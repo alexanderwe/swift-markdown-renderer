@@ -9,10 +9,10 @@ import SwiftMath
 struct LaTeXTranslator {
     /// The number of UTF-8 bytes. Together with ``LargeStack`` it guarantees that nested groups never use up the stack.
     static let maximumLength = 4000
-    /// Brackets around a matrix are built from small pieces, which takes seconds for thousands of rows.
-    private static let maximumRowCount = 200
+    /// SwiftMath tries out how many pieces a large bracket needs, which takes seconds if it is extremely high.
+    private static let maximumRowCount = 100
     /// The sum of all lengths in a formula in multiples of the font size.
-    private static let maximumTotalLength: CGFloat = 200
+    private static let maximumTotalLength: CGFloat = 100
 
     private var reader: LaTeXReader
     private var result = ""
@@ -21,12 +21,18 @@ struct LaTeXTranslator {
     /// The length of ``result`` after the last line break.
     private var rowStart = 0
     private var totalLength: CGFloat = 0
-    /// Whether the reader is in a formula inside of a text. `nil` outside of texts.
-    private var isFormulaInText: Bool?
+    /// The command of the text that contains the reader.
+    private var textCommand: String?
+    /// Whether the reader is in a formula inside of the text: `\text{if $x > 0$}`
+    private var isInEmbeddedFormula = false
+    private let hasSmallOperators: Bool
 
-    static func translate(_ latex: String) throws(MarkdownMathError) -> String {
+    static func translate(_ latex: String, style: MarkdownMathConfiguration.Style) throws(MarkdownMathError) -> String {
         guard latex.utf8.count <= maximumLength else { throw .invalidFormula(reason: "The formula is too long.") }
-        var translator = LaTeXTranslator(reader: LaTeXReader(latex))
+        var translator = LaTeXTranslator(
+            reader: LaTeXReader(latex),
+            hasSmallOperators: style == .inline && !latex.contains("displaystyle") && !latex.contains("limits"),
+        )
         try translator.translateAll()
         // Replacements can be longer than what they replace.
         guard translator.result.utf8.count <= 2 * maximumLength else {
@@ -35,23 +41,16 @@ struct LaTeXTranslator {
         return translator.result
     }
 
-    private init(reader: LaTeXReader) {
+    private init(reader: LaTeXReader, hasSmallOperators: Bool) {
         self.reader = reader
+        self.hasSmallOperators = hasSmallOperators
     }
 
     private mutating func translateAll() throws(MarkdownMathError) {
         while let token = reader.next() {
             switch token {
-            case .character("&"):
-                result += "&" + beginColumn()
-            case .character("$") where isFormulaInText != nil:
-                // `\text{if $x > 0$}`
-                isFormulaInText?.toggle()
-                result += isFormulaInText == true ? "}{" : #"}\text{"#
-            case let .character(character):
-                result += Self.characters[character] ?? String(character)
-            case let .command(name):
-                try translate(name)
+            case let .character(character): translate(character)
+            case let .command(name): try translate(name)
             }
         }
     }
@@ -64,12 +63,44 @@ struct LaTeXTranslator {
         reader = outer
     }
 
+    private mutating func translate(_ character: Character) {
+        let isText = textCommand != nil && !isInEmbeddedFormula
+        switch character {
+        case "$":
+            guard let textCommand else { return result += "$" }
+            isInEmbeddedFormula.toggle()
+            result += isInEmbeddedFormula ? "}{" : #"}\#(textCommand){"#
+        case "&":
+            result += "&" + beginColumn()
+        case "'" where !isText:
+            result += "′"
+        case "^" where reader.skip(#"{\prime}"#) || reader.skip(#"\prime"#):
+            result += "′"
+        case "{" where reader.skip("}"):
+            // SwiftMath ignores empty groups, and would give the index in `a + {}_2F` to the plus sign.
+            result += #"{\mathord{}}"#
+        case "{" where reader.skip(",}"):
+            // The comma in `1{,}000` has no space.
+            result += #"\mathord{,}"#
+        default:
+            result += Self.characters[character] ?? String(character)
+        }
+    }
+
     // MARK: Commands
     private mutating func translate(_ name: String) throws(MarkdownMathError) {
         if let replacement = Self.commands[name] {
             // The space is needed if the replacement ends with a command and a letter follows.
             result += replacement + " "
             return
+        }
+        if hasSmallOperators, let symbol = Self.operators[name] {
+            // SwiftMath draws the large version also in a line of text, unless the symbol has a font style.
+            result += #"\mathop{\textbf{\#(symbol)}}"#
+            return
+        }
+        if let (left, right) = Self.brackets[name] {
+            return try translate(latex: #"\left\#(left) \#(argument(of: name))\right\#(right) "#)
         }
         switch name {
         case "color", "textcolor", "colorbox":
@@ -84,13 +115,33 @@ struct LaTeXTranslator {
             try translate(latex: #"\qquad\text{(\#(argument(of: name)))}"#)
         case "tag*":
             try translate(latex: #"\qquad\text{\#(argument(of: name))}"#)
-        case "text", "textrm", "textnormal", "mbox":
-            let outer = isFormulaInText
-            isFormulaInText = false
-            result += #"{\text{"#
+        case "text", "textrm", "textnormal", "textbf", "textit", "textsf", "texttt", "mbox", "emph":
+            let outer = (textCommand, isInEmbeddedFormula)
+            let command = name == "textnormal" ? "text" : name
+            (textCommand, isInEmbeddedFormula) = (command, false)
+            result += #"{\#(command){"#
             try translate(latex: argument(of: name))
             result += "}}"
-            isFormulaInText = outer
+            (textCommand, isInEmbeddedFormula) = outer
+        case "operatorname", "operatorname*":
+            // SwiftMath ignores all other spaces in names: `arg\,max`
+            let operatorName = try argument(of: name).replacing(#"\,"#, with: #"\ "#)
+            result += #"\#(name){"#
+            try translate(latex: operatorName)
+            result += "}"
+        case "sqrt":
+            result += #"\sqrt"#
+            if let degree = reader.optionalArgument() {
+                // SwiftMath draws it larger than LaTeX.
+                result += #"[\scriptscriptstyle "#
+                try translate(latex: degree)
+                result += "]"
+            }
+        case "braket":
+            // SwiftMath only knows the version with two arguments.
+            let content = try argument(of: name)
+            let end = content.contains("|") ? "" : try "|" + argument(of: name)
+            try translate(latex: #"\left\langle \#(content)\#(end)\right\rangle "#)
         case "ce":
             try translate(latex: ChemicalEquation.latex(for: argument(of: name)))
         case "\\", "cr", "newline":
@@ -109,7 +160,7 @@ struct LaTeXTranslator {
             throw .invalidFormula(reason: #"Unsupported command \\#(name)"#)
         default:
             // A star behind a symbol is a multiplication.
-            if name.count > 1, name.hasSuffix("*"), name != "operatorname*" {
+            if name.count > 1, name.hasSuffix("*") {
                 try translate(String(name.dropLast()))
                 result += " *"
             } else {

@@ -61,7 +61,8 @@ enum FormulaTypesetter {
         var result: Result<MarkdownMathImage, MarkdownMathError>?
         let hasFinished = LargeStack.run {
             result = Result { () throws(MarkdownMathError) in
-                let latex = try LaTeXTranslator.translate(latex)
+                let latex = try LaTeXTranslator.translate(latex, style: configuration.style)
+                try FormulaNesting.check(latex)
                 return try FormulaBitmap(latex, font: font, configuration: configuration).mask()
             }
         }

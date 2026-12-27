@@ -50,7 +50,7 @@ struct MathSnapshots {
         try await write(Self.mixed, style: RenderStyle(dynamicTypeSize: .accessibility3), name: "mixed-accessibility3")
     }
 
-    private func write(
+    func write(
         _ source: String,
         renderer: (any MarkdownMathRenderer)? = SwiftMathRenderer(),
         style: RenderStyle = RenderStyle(font: .system(size: 17), dynamicTypeSize: .large),

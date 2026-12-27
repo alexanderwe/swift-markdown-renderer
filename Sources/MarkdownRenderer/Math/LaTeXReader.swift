@@ -49,7 +49,14 @@ struct LaTeXReader {
         return nil
     }
 
-    mutating func skipSpaces() {
+    /// Moves behind a text if it comes next.
+    mutating func skip(_ text: String) -> Bool {
+        guard rest.hasPrefix(text) else { return false }
+        rest.removeFirst(text.count)
+        return true
+    }
+
+    private mutating func skipSpaces() {
         rest = rest.drop(while: \.isWhitespace)
     }
 

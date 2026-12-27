@@ -18,9 +18,12 @@ extension LaTeXTranslator {
             "overarc": #"\overgroup"#, "wideparen": #"\overgroup"#,
             // Both sides are as high as their content, and so is the bracket between them.
             "middle": #"\right.\left"#,
-            "argmax": #"\operatorname*{arg\,max}"#, "argmin": #"\operatorname*{arg\,min}"#,
-            "varlimsup": #"\operatorname*{lim\,sup}"#, "varliminf": #"\operatorname*{lim\,inf}"#,
+            "argmax": #"\operatorname*{arg\ max}"#, "argmin": #"\operatorname*{arg\ min}"#,
+            "varlimsup": #"\limsup"#, "varliminf": #"\liminf"#,
         ]
+        for name in ["Tr", "tr", "rank", "diag", "sgn", "sign", "erf", "softmax", "Var", "Cov"] {
+            commands[name] = #"\operatorname{\#(name)}"#
+        }
         // The fonts have these symbols, only the commands are missing.
         for (kind, symbols) in symbols {
             for (name, symbol) in symbols { commands[name] = #"\\#(kind){\#(symbol)}"# }
@@ -28,12 +31,23 @@ extension LaTeXTranslator {
         return commands
     }()
 
+    /// Operators that are larger in display formulas.
+    static let operators: [String: Character] = [
+        "sum": "∑", "prod": "∏", "coprod": "∐", "int": "∫", "iint": "∬", "iiint": "∭", "oint": "∮", "bigcup": "⋃",
+        "bigcap": "⋂", "bigsqcup": "⨆", "bigvee": "⋁", "bigwedge": "⋀", "bigoplus": "⨁", "bigotimes": "⨂",
+    ]
+
+    /// Commands that put brackets around their argument.
+    static let brackets: [String: (left: String, right: String)] = [
+        "abs": ("|", "|"), "norm": (#"\|"#, #"\|"#), "set": (#"\{"#, #"\}"#), "Set": (#"\{"#, #"\}"#),
+    ]
+
     private static let symbols: [String: [String: Character]] = [
         "mathrel": [
             "leadsto": "⇝", "rightsquigarrow": "⇝", "rightharpoonup": "⇀", "rightharpoondown": "⇁", "leftharpoonup": "↼",
             "leftharpoondown": "↽", "leftrightharpoons": "⇋", "rightleftarrows": "⇄", "rightrightarrows": "⇉",
             "curvearrowleft": "↶", "curvearrowright": "↷", "circlearrowleft": "↺", "circlearrowright": "↻", "multimap": "⊸",
-            "nrightarrow": "↛", "nleftarrow": "↚", "nRightarrow": "⇏", "nLeftarrow": "⇍", "triangleq": "≜",
+            "upharpoonright": "↾", "nrightarrow": "↛", "nleftarrow": "↚", "nRightarrow": "⇏", "nLeftarrow": "⇍", "triangleq": "≜",
             "coloneqq": "≔", "eqqcolon": "≕", "vcentcolon": "∶", "vDash": "⊨", "Vdash": "⊩", "Vvdash": "⊪", "Join": "⋈",
             "lessgtr": "≶", "gtrless": "≷", "lesssim": "≲", "gtrsim": "≳", "lessapprox": "⪅", "gtrapprox": "⪆",
             "leqq": "≦", "geqq": "≧", "approxeq": "≊", "backsim": "∽", "eqsim": "≂", "trianglelefteq": "⊴",

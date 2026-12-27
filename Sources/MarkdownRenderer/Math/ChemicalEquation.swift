@@ -42,18 +42,21 @@ struct ChemicalEquation {
             rest.removeFirst()
             let script = rest.first == "{" ? takeGroup() : take { $0.isNumber || "+-".contains($0) }
             // A gas, as in `CO2 ^`
-            result += script.isEmpty ? #"\uparrow "# : "\(character){\(script)}"
+            if script.isEmpty { return result += #"\uparrow "# }
+            // The numbers of an isotope are in front of it.
+            if !isBehindSubstance, !result.hasSuffix("}") { result += "{}" }
+            result += "\(character){\(script)}"
         case "+", "-":
             rest.removeFirst()
             let isCharge = isBehindSubstance && rest.first.map { " )]}".contains($0) } ?? true
-            result += isCharge ? "^{\(character)}" : isBehindSubstance ? "{\(character)}" : String(character)
+            result += isCharge ? "^{\(character)}" : isBehindSubstance ? #"\mathord{\#(character)}"# : String(character)
         case "\\":
             rest.removeFirst()
             result += #"\\#(take(while: \.isLetter)) "#
             if rest.first == "{" { result += "{\(takeGroup())}" }
         case "=", "#", "*", ".":
             rest.removeFirst()
-            result += ["=": "{=}", "#": #"{\equiv}"#][character] ?? #"\cdot "#
+            result += ["=": #"\mathord{=}"#, "#": #"\mathord{\equiv}"#][character] ?? #"\cdot "#
             isBehindSubstance = false
         default:
             rest.removeFirst()
