@@ -40,6 +40,11 @@ final class HostedView<Content: View> {
         }
     }
 
+    /// The size the content chooses if it can use the given size.
+    func size(fitting size: CGSize) -> CGSize {
+        controller.sizeThatFits(in: size)
+    }
+
     /// The text views from top to bottom.
     var textViews: [MarkdownTextView] {
         func find(in view: PlatformView) -> [MarkdownTextView] {

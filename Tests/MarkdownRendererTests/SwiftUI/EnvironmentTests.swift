@@ -183,11 +183,14 @@ struct EnvironmentTests {
     }
 
     @Test("A redacted view keeps its size, but hides the text")
-    func aRedactedViewKeepsItsSize() throws {
+    func aRedactedViewKeepsItsSize() {
         let host = HostedView(MarkdownView("Hello **world**"))
-        let size = try #require(host.textView).bounds.size
         let redacted = HostedView(MarkdownView("Hello **world**").redacted(reason: .placeholder))
-        #expect(try #require(redacted.textView).bounds.size == size)
+        let size = CGSize(width: 300, height: 300)
+        #expect(redacted.size(fitting: size) == host.size(fitting: size))
+        #expect(redacted.size(fitting: size).width > 20)
+        // The text cannot be selected, tapped or read by VoiceOver either.
+        #expect(host.textView != nil && redacted.textView == nil)
     }
 
     @Test("Tells the observer when there is something to see")

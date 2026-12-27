@@ -10,15 +10,19 @@ struct DocumentView: View {
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
-        let isRedacted = redactionReasons.contains(.placeholder)
-        // Hiding the view keeps its size. It also turns off its links, its selection and its accessibility elements.
+        // An overlay that is only empty most of the time made SwiftUI leave out rows of a `LazyVStack` on tvOS.
+        if redactionReasons.contains(.placeholder) {
+            // Hiding the view keeps its size. It also turns off its links, its selection and its accessibility elements.
+            textView
+                .hidden()
+                .overlay { RedactedDocument(document: document) }
+        } else {
+            textView
+        }
+    }
+
+    private var textView: some View {
         HostedTextView(document: document, animatesChanges: animatesChanges)
-            .opacity(isRedacted ? 0 : 1)
-            .overlay {
-                if isRedacted {
-                    RedactedDocument(document: document)
-                }
-            }
     }
 }
 
