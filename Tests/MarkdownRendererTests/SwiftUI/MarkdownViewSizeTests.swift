@@ -109,6 +109,26 @@ struct MarkdownViewSizeTests {
         }
     }
 
+    @Test("A long lazy stack only creates the rows that are visible, also at its end")
+    func aLongLazyStackOnlyCreatesVisibleRows() {
+        final class Counter { var count = 0 }
+        let counter = Counter()
+        let document = MarkdownDocument(parsing: Self.short)
+        let host = HostedView(
+            ScrollView {
+                LazyVStack {
+                    ForEach(0 ..< 5000) { _ in
+                        counter.count += 1
+                        return MarkdownView(document)
+                    }
+                }
+            }
+            .defaultScrollAnchor(.bottom),
+        )
+        #expect(host.textViews.count > 5)
+        #expect(counter.count < 500)
+    }
+
     @Test("The size is correct after the rest was laid out in the background")
     func theSizeIsCorrectAfterTheRestWasLaidOut() async throws {
         let document = MarkdownDocument(parsing: TestDocuments.long(paragraphs: 3000))

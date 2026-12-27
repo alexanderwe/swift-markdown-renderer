@@ -71,11 +71,15 @@ public struct MarkdownView: View {
     }
 
     public var body: some View {
-        switch content {
-        case let .source(source, isComplete):
-            SourceView(source: source, isComplete: isComplete)
-        case let .document(document, animatesChanges):
-            DocumentView(document: document, animatesChanges: animatesChanges)
+        // With a container, SwiftUI knows that this is always a single view. Without it, a `ForEach` in a lazy stack creates all
+        // of its rows to count their views, which makes a long chat several times slower.
+        ZStack {
+            switch content {
+            case let .source(source, isComplete):
+                SourceView(source: source, isComplete: isComplete)
+            case let .document(document, animatesChanges):
+                DocumentView(document: document, animatesChanges: animatesChanges)
+            }
         }
     }
 }
