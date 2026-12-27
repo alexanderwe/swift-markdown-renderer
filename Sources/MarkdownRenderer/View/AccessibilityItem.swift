@@ -14,7 +14,8 @@ struct AccessibilityItem: Hashable {
     }
 
     let role: Role
-    /// The text to read. Images are represented by their alternative text and formulas by their LaTeX source.
+    /// The text to read. Images are represented by their alternative text and formulas by their LaTeX source. Empty for tables,
+    /// see ``AccessibleTable``.
     let label: String
     /// The marker of the list item that starts with this unit.
     let marker: MarkdownSegment.Marker?
@@ -28,8 +29,7 @@ extension MarkdownSegment {
             case let .paragraph(inlines): (.text, inlines.spokenText)
             case let .heading(level, inlines): (.heading(level: level), inlines.spokenText)
             case let .code(chunk): (.code(language: chunk.language), chunk.code)
-            case let .table(chunk):
-                (.table, chunk.rows.map { $0.map(\.spokenText).joined(separator: ", ") }.joined(separator: "\n"))
+            case .table: (.table, "")
             case let .math(latex): (.math, latex)
             case let .html(html): (.text, html)
             case .thematicBreak: (.separator, "")

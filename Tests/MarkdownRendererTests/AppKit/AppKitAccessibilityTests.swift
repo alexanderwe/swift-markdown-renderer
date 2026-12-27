@@ -192,6 +192,13 @@ struct AppKitAccessibilityTests {
     }
 }
 
+extension MarkdownTextView {
+    /// The elements for everything but tables.
+    fileprivate var unitAccessibilityElements: [UnitAccessibilityElement] {
+        blockAccessibilityElements.compactMap { $0 as? UnitAccessibilityElement }
+    }
+}
+
 extension UnitAccessibilityElement {
     /// Calling the method directly would give a deprecation warning.
     fileprivate func accessibilityPerformScrollToVisible() {

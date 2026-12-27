@@ -36,8 +36,7 @@ extension [TableColumn] {
         let kept = map { $0.natural <= share ? $0.natural : $0.minimum }
         return widths(from: kept, to: natural, fitting: available)
             ?? widths(from: minimum, to: kept, fitting: available)
-            // Not even the words fit, so all of them are shortened by a similar amount.
-            ?? widths(from: map(\.smallest), to: minimum, weights: minimum, fitting: available)
+            ?? widths(from: map(\.smallest), to: minimum, fitting: available)
             ?? map(\.smallest)
     }
 
@@ -54,17 +53,11 @@ extension [TableColumn] {
 
     /// Distributes the available space, or returns `nil` if it is too small for the lower bounds.
     ///
-    /// The widths are proportional to the weights. By default, these are the square roots of what the columns need: With equal
-    /// widths, a column with a long text would make the table very high, and with proportional ones, a short text next to it
-    /// would get no space at all.
-    private func widths(
-        from lower: [CGFloat],
-        to upper: [CGFloat],
-        weights: [CGFloat]? = nil,
-        fitting available: CGFloat,
-    ) -> [CGFloat]? {
+    /// The widths are proportional to the square root of what the columns need. With equal widths, a column with a long text
+    /// would make the table very high, and with proportional ones, a short text next to it would get no space at all.
+    private func widths(from lower: [CGFloat], to upper: [CGFloat], fitting available: CGFloat) -> [CGFloat]? {
         guard lower.reduce(0, +) <= available else { return nil }
-        let weights = weights ?? map { $0.natural.squareRoot() }
+        let weights = map { $0.natural.squareRoot() }
         func widths(scale: CGFloat) -> [CGFloat] {
             indices.map { Swift.min(Swift.max(scale * weights[$0], lower[$0]), upper[$0]) }
         }

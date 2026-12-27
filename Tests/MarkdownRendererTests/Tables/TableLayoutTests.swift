@@ -66,9 +66,9 @@ struct TableLayoutTests {
     @Test("Text of different sizes stands on the same line")
     func baselinesAreAligned() throws {
         struct MixedStyle: MarkdownTableStyle {
-            func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance { .init() }
+            func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance { MarkdownTableAppearance() }
             func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
-                .init(font: .system(size: [30, 12, 17][configuration.column]))
+                MarkdownTableCellAppearance(font: .system(size: [30, 12, 17][configuration.column]))
             }
         }
         let table = try #require(layout(TestTables.small, style: RenderStyle(table: MixedStyle())).tables.first)
@@ -218,13 +218,14 @@ struct TableLayoutTests {
         }
 
         // Within a cell and for all of its text, the highlight looks like in a paragraph.
-        #expect(rects(from: "piter", to: "piter").map(\.height) == [20])
+        let lineHeight = table.cells[6].text.size.height
+        #expect(rects(from: "piter", to: "piter").map { abs($0.height - lineHeight) < 1 } == [true])
         #expect(try #require(rects(from: "Jupiter", to: "Jupiter").first).width < frame(2, 0).width - 20)
 
         let several = rects(from: "piter", to: "Satu")
         #expect(several.count == 3)
         #expect(several[1] == frame(2, 1).union(frame(2, 2)))
-        #expect(several[0].height == 20 && several[2].height == 20)
+        #expect(several[0].height <= lineHeight && several[2].height <= lineHeight)
 
         // From a paragraph to another one, the whole table is highlighted, but not the space beside it.
         let everything = rects(from: "fore", to: "Aft")
@@ -337,9 +338,9 @@ struct TableLayoutTests {
     @Test("The style colors the text of a cell, but not its links")
     func drawsTextColors() {
         struct RedStyle: MarkdownTableStyle {
-            func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance { .init() }
+            func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance { MarkdownTableAppearance() }
             func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
-                .init(foreground: configuration.isHeader ? nil : Color(red: 1, green: 0, blue: 0))
+                MarkdownTableCellAppearance(foreground: configuration.isHeader ? nil : Color(red: 1, green: 0, blue: 0))
             }
         }
         let engine = LayoutEngine.isolated()

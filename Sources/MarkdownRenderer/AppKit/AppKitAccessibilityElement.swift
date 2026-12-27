@@ -6,7 +6,7 @@ import MarkdownCore
 // depend on the view therefore have to assume that they are called there.
 
 class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementProtocol {
-    fileprivate(set) weak var view: MarkdownTextView?
+    weak var view: MarkdownTextView?
 
     /// The protocol wants a string that is not optional, other than the class.
     override func accessibilityIdentifier() -> String {
@@ -14,18 +14,28 @@ class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementPr
     }
 }
 
-/// Describes a unit: a paragraph, a heading or a part of a code block.
+/// An element directly below the view: a unit or a whole table.
+protocol BlockAccessibilityElement: TextAccessibilityElement {
+    /// The position in ``MarkdownDocument/text``.
+    var textRange: NSRange { get }
+    /// The links in reading order.
+    var links: [LinkAccessibilityElement] { get }
+
+    /// The element for the text at a position in the document.
+    func text(at offset: Int) -> UnitAccessibilityElement?
+}
+
+/// Describes a unit: a paragraph, a heading or a part of a code block. The text in the cell of a table is a paragraph as well.
 ///
 /// In the same way as SwiftUI describes a `Text`, the text is the value, a heading has a label and a level instead, and the
 /// links are children. In addition, the text can be explored by character, word and line.
-final class UnitAccessibilityElement: TextAccessibilityElement {
+final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibilityElement {
     private(set) var links: [LinkAccessibilityElement] = []
     private(set) var headingLevel: Int?
     private(set) var spokenText: SpokenText
     private var segment: MarkdownSegment
     private var isQuoteStart: Bool
 
-    @MainActor
     init(_ segment: MarkdownSegment, isQuoteStart: Bool, view: MarkdownTextView) {
         self.segment = segment
         self.isQuoteStart = isQuoteStart
@@ -37,7 +47,6 @@ final class UnitAccessibilityElement: TextAccessibilityElement {
     }
 
     /// Shows another version of the same segment, for example after more text has arrived.
-    @MainActor
     func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
         guard segment != self.segment || isQuoteStart != self.isQuoteStart else { return }
         let previous = (content: self.segment.content, isQuoteStart: self.isQuoteStart)
@@ -49,7 +58,6 @@ final class UnitAccessibilityElement: TextAccessibilityElement {
         update()
     }
 
-    @MainActor
     private func update() {
         if case let .heading(level, _) = segment.content {
             headingLevel = level
@@ -78,6 +86,8 @@ final class UnitAccessibilityElement: TextAccessibilityElement {
     }
 
     var textRange: NSRange { segment.textRange }
+
+    func text(at _: Int) -> UnitAccessibilityElement? { self }
 
     override func accessibilityFrame() -> NSRect {
         let (view, range) = (view, segment.textRange)
@@ -192,7 +202,6 @@ final class UnitAccessibilityElement: TextAccessibilityElement {
 final class LinkAccessibilityElement: TextAccessibilityElement {
     private(set) var link = UnitLink(destination: "", range: NSRange())
 
-    @MainActor
     init(parent: UnitAccessibilityElement, view: MarkdownTextView?) {
         super.init()
         self.view = view
@@ -201,7 +210,6 @@ final class LinkAccessibilityElement: TextAccessibilityElement {
         setAccessibilitySubrole(.textLink)
     }
 
-    @MainActor
     func show(_ link: UnitLink, title: String) {
         self.link = link
         setAccessibilityLabel(title)

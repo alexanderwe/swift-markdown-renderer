@@ -143,6 +143,79 @@ struct AppKitTableTests {
     }
 }
 
+@MainActor
+struct AppKitTableAccessibilityTests {
+    private func table(in stage: TestStage) throws -> TableAccessibilityElement {
+        try #require(stage.view.accessibilityChildren()?.compactMap { $0 as? TableAccessibilityElement }.first)
+    }
+
+    @Test("A long table is one element with rows, columns and cells")
+    func structure() throws {
+        let stage = TestStage("Text\n\n\(TestTables.generated(rows: 100))\n\nText")
+        #expect(stage.view.accessibilityChildren()?.count == 3)
+        let table = try table(in: stage)
+        #expect(table.accessibilityRole() == .table && table.accessibilityParent() as? MarkdownTextView === stage.view)
+        #expect(table.accessibilityRowCount() == 101 && table.accessibilityColumnCount() == 5)
+        let rows = try #require(table.accessibilityRows() as? [TableRowAccessibilityElement])
+        #expect(rows.count == 101 && rows.allSatisfy { $0.accessibilityRole() == .row })
+        #expect(rows.map { $0.accessibilityIndex() } == Array(0 ... 100))
+
+        // From row 80 on, everything is still estimated.
+        let cell = try #require(rows[80].accessibilityChildren()?[2] as? TableCellAccessibilityElement)
+        #expect(cell.accessibilityRole() == .cell && cell.accessibilityParent() as? TableRowAccessibilityElement === rows[80])
+        #expect(cell.accessibilityRowIndexRange() == NSRange(location: 80, length: 1))
+        #expect(cell.accessibilityColumnIndexRange() == NSRange(location: 2, length: 1))
+        #expect(cell.text.accessibilityValue() as? String == "Delta and more 79")
+        #expect(cell.text.textRange == stage.range(of: "Delta and more 79"))
+        let header = try #require(cell.accessibilityColumnHeaderUIElements()?.first as? TableCellAccessibilityElement)
+        #expect(header.text.accessibilityValue() as? String == "Column 2")
+        #expect(table.accessibilityCell(forColumn: 2, row: 80) as? TableCellAccessibilityElement === cell)
+        let columns = try #require(table.accessibilityColumns() as? [TableColumnAccessibilityElement])
+        #expect(columns.count == 5 && columns[2].accessibilityHeader() as? TableCellAccessibilityElement === header)
+        #expect(columns[2].accessibilityChildren()?.count == 101)
+    }
+
+    @Test("Cells have the frame they have on screen, and contain their links")
+    func framesAndLinks() throws {
+        let stage = TestStage("Text\n\n\(TestTables.formatted)", size: CGSize(width: 600, height: 500))
+        let table = try table(in: stage)
+        let cell = try #require(table.cell(at: AccessibleTable.Position(row: 1, column: 2)))
+        let layout = stage.view.controller.layout
+        let expected = try #require(layout.tableCell(at: stage.range(of: "Strong").location)?.frame)
+        #expect(cell.accessibilityFrame() == stage.window.convertToScreen(stage.view.convert(expected, to: nil)))
+        #expect(table.accessibilityFrame().contains(cell.accessibilityFrame()))
+
+        let link = try #require(table.links.first)
+        #expect(table.links.count == 1 && link.accessibilityLabel() == "link" && link.link.range == stage.range(of: "link"))
+        #expect(cell.text.links.first === link)
+        let point = CGPoint(x: link.accessibilityFrame().midX, y: link.accessibilityFrame().midY)
+        #expect(stage.view.accessibilityHitTest(point) as? LinkAccessibilityElement === link)
+        let corner = CGPoint(x: cell.accessibilityFrame().minX + 3, y: cell.accessibilityFrame().midY)
+        #expect(stage.view.accessibilityHitTest(corner) as? UnitAccessibilityElement === cell.text)
+
+        let parameters = NSAccessibilityCustomRotor.SearchParameters()
+        parameters.searchDirection = .next
+        let rotor = stage.view.accessibilityRotors
+        #expect(rotor.rotor(rotor.links, resultFor: parameters)?.targetElement as? LinkAccessibilityElement === link)
+    }
+
+    @Test("Cells stay the same while rows arrive")
+    func cellsStayTheSame() throws {
+        let stage = TestStage(TestTables.generated(rows: 12))
+        let before = try table(in: stage)
+        let cell = try #require(before.cell(at: AccessibleTable.Position(row: 12, column: 4)))
+        stage.view.document = MarkdownDocument(parsing: TestTables.generated(rows: 13).replacing(
+            "Epsilon 11",
+            with: "Epsilon 11 changed",
+        ))
+        let after = try table(in: stage)
+        #expect(after === before && after.accessibilityRowCount() == 14)
+        #expect(after.cell(at: AccessibleTable.Position(row: 12, column: 4)) === cell)
+        stage.view.document = MarkdownDocument(parsing: TestTables.small)
+        #expect(try table(in: stage).accessibilityRows()?.count == 4)
+    }
+}
+
 /// Writes images of the view with selected tables. See ``TableSnapshots``.
 @MainActor
 struct AppKitTableSnapshots {

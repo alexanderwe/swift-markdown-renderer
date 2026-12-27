@@ -34,10 +34,10 @@ struct SpokenText: Equatable {
                 append(title + "\n", insteadOf: "")
             }
             append(chunk.code)
-        case let .table(chunk): append(chunk)
         case let .math(latex): append(latex, insteadOf: MarkdownInline.attachmentCharacter)
         case let .html(html): append(html)
-        case .thematicBreak: break
+        // The cells of a table have elements of their own.
+        case .table, .thematicBreak: break
         }
     }
 
@@ -110,16 +110,6 @@ struct SpokenText: Equatable {
                 append([inline].spokenText, insteadOf: inline.renderedText)
             case .text, .code, .html, .footnoteReference, .softBreak:
                 append(inline.renderedText)
-            }
-        }
-    }
-
-    private mutating func append(_ table: MarkdownSegment.TableChunk) {
-        for (rowIndex, row) in table.rows.enumerated() {
-            if rowIndex > 0 { append("\n") }
-            for (columnIndex, cell) in row.enumerated() {
-                if columnIndex > 0 { append(", ", insteadOf: "\t") }
-                append(cell)
             }
         }
     }

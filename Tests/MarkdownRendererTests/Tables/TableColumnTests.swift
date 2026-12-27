@@ -30,10 +30,10 @@ struct TableColumnTests {
         #expect(widths.reduce(0, +) == 270)
         #expect(zip(widths, columns).allSatisfy { $0 >= $1.minimum })
 
-        // All words are shortened by a similar amount.
+        // The longest text gets the most space, but never more than its words need.
         let narrow = columns.widths(fitting: 130, limit: nil)
         #expect(narrow.reduce(0, +) == 130)
-        #expect(zip(narrow, columns).allSatisfy { abs($0 / $1.minimum - 0.5) < 0.02 })
+        #expect(narrow[1] == 50 && narrow[0] > narrow[2] && narrow[2] >= 20)
 
         // A column that is too narrow for a letter is of no use.
         #expect(columns.widths(fitting: 10, limit: nil) == [20, 20, 20])
