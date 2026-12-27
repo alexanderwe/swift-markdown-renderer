@@ -26,6 +26,8 @@ public final class MarkdownTextView: UIView {
     /// Recognizes selections, or `nil` as long as the view was not touched.
     var selectionView: UIKitSelectionView?
     var linkRecognizer: UIKitLinkRecognizer?
+    /// Where copied text goes. Tests use another one, because the general one belongs to the user.
+    var pasteboard = UIPasteboard.general
     /// The scroll views of wide content that was touched.
     var wideContentScrollViews: [MarkdownSegment.ID: UIKitWideContentScrollView] = [:]
     /// The link under the finger.

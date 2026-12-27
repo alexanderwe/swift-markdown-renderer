@@ -61,8 +61,8 @@ extension MarkdownTextView {
             UIAction(
                 title: String(localized: "Copy Link", bundle: .module),
                 image: UIImage(systemName: "document.on.document"),
-            ) { _ in
-                UIPasteboard.general.url = url
+            ) { [weak self] _ in
+                self?.pasteboard.url = url
             },
             UIAction(
                 title: String(localized: "Share Link…", bundle: .module),

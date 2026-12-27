@@ -127,7 +127,7 @@ final class UIKitSelectionView: UIView, UITextInput {
 
     override func copy(_: Any?) {
         guard let range = controller.selectedRange else { return }
-        UIPasteboard.general.string = controller.document.copyText(in: range)
+        textView?.pasteboard.string = controller.document.copyText(in: range)
     }
 
     override func selectAll(_: Any?) {

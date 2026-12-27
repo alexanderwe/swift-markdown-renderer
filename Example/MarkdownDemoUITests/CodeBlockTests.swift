@@ -1,6 +1,9 @@
 import XCTest
 
 /// Touches code blocks in the way people do, because scrolling, selecting and going back all start with the same touch.
+///
+/// Nothing here may copy. The Simulator shares its pasteboard with the Mac, so a test would replace what somebody has copied
+/// there. The unit tests check copying with a pasteboard of their own.
 @MainActor
 final class CodeBlockTests: XCTestCase {
     private let app = XCUIApplication()
@@ -58,6 +61,7 @@ final class CodeBlockTests: XCTestCase {
 
     func testDraggingAHandleToTheEdgeScrollsCode() {
         openCodeBlocks()
+        let before = wideCode.screenshot().pngRepresentation
         wideCode.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).press(forDuration: 1)
         XCTAssertTrue(app.menuItems["Copy"].waitForExistence(timeout: 5))
         takeScreenshot(named: "handle-before")
@@ -70,10 +74,11 @@ final class CodeBlockTests: XCTestCase {
             thenHoldForDuration: 2,
         )
         takeScreenshot(named: "handle-after")
-        XCTAssertTrue(app.menuItems["Copy"].waitForExistence(timeout: 5))
-        app.menuItems["Copy"].tap()
-        let copied = paste()
-        XCTAssertTrue(copied.hasPrefix("xcodebuild test -scheme MarkdownDemo -destination"), "The code did not scroll: \(copied)")
+        // Without the selection, only the position of the code can make a difference.
+        app.staticTexts["No language, no label."].firstMatch.tap()
+        XCTAssertTrue(app.menuItems["Copy"].waitForNonExistence(timeout: 5))
+        takeScreenshot(named: "handle-deselected")
+        XCTAssertNotEqual(wideCode.screenshot().pngRepresentation, before, "The code did not scroll")
     }
 
     private func openCodeBlocks() {
@@ -81,20 +86,6 @@ final class CodeBlockTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.navigationBars["Code Blocks"].waitForExistence(timeout: 10))
         XCTAssertTrue(wideCode.waitForExistence(timeout: 5))
-    }
-
-    /// Returns what is on the pasteboard. Only a text field may read it without asking the user.
-    private func paste() -> String {
-        app.launchArguments = ["-screen", "selection"]
-        app.launch()
-        let field = app.descendants(matching: .any)["pasted-text"].firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
-        field.press(forDuration: 1)
-        XCTAssertTrue(app.menuItems["Paste"].waitForExistence(timeout: 5))
-        app.menuItems["Paste"].tap()
-        takeScreenshot(named: "pasted")
-        return field.value as? String ?? ""
     }
 
     /// Drags horizontally without deceleration. The positions are fractions of the width.

@@ -37,7 +37,6 @@ struct SelectionScreen: View {
     ]
 
     @State private var selection: NSRange?
-    @State private var pastedText = ""
 
     var body: some View {
         ScrollView {
@@ -77,12 +76,6 @@ struct SelectionScreen: View {
                     .padding(10)
                     .background(.quaternary, in: .rect(cornerRadius: 8))
             }
-            #if !os(tvOS)
-            // Shows what other apps receive.
-            TextField("Paste copied text here", text: $pastedText, axis: .vertical)
-                .textFieldStyle(.roundedBorder)
-                .accessibilityIdentifier("pasted-text")
-            #endif
         }
     }
 

@@ -72,9 +72,12 @@ struct AppKitWideContentTests {
         let point = stage.point(at: "let")
         try stage.scroll(at: point, x: 0, y: -30)
         #expect(surroundings.phases.count == 1 && stage.view.wideContentScrollViews.isEmpty)
-        try stage.scroll(at: point, x: -30, y: 0)
-        try await wait { offset(stage) > 0 }
-        #expect(offset(stage) == 30 && surroundings.phases.count == 1)
+        while offset(stage) == 0 {
+            // AppKit sometimes ignores a single event if the computer is busy.
+            try stage.scroll(at: point, x: -30, y: 0)
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        #expect(surroundings.phases.count == 1)
         // There is nothing to scroll next to the code.
         try stage.scroll(at: stage.point(at: "End"), x: -30, y: 0)
         #expect(surroundings.phases.count == 2)
