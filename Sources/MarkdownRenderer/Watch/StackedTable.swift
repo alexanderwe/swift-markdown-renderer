@@ -123,7 +123,6 @@ private struct StackedCell: View {
             }
             cell
         }
-        .accessibilityAddTraits(header == nil ? .isHeader : [])
     }
 }
 

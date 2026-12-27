@@ -145,6 +145,8 @@ struct StackedRowView: View {
             .overlay(alignment: .leadingFirstTextBaseline) {
                 ForEach(row.markers, id: \.trailing) { marker in
                     StackedMarker(marker: marker.marker)
+                        // Although it lies above the text, VoiceOver has to read it first.
+                        .accessibilitySortPriority(1)
                         .padding(.trailing, 5)
                         .frame(width: marker.trailing, alignment: .trailing)
                 }
@@ -181,9 +183,9 @@ private struct StackedMarker: View {
                 // Digits and dots have no direction of their own. The invisible mark puts the dot on the side of the text.
                 Text(verbatim: layoutDirection == .rightToLeft ? "\(number).\u{200F}" : "\(number).").monospacedDigit()
             case let .checkbox(checkbox):
-                // The symbols come with a description for VoiceOver in the language of the system.
                 Image(systemName: checkbox == .checked ? "checkmark.square.fill" : "square")
                     .imageScale(.small)
+                    .accessibilityLabel(checkbox == .checked ? Text("Completed") : Text("Not completed"))
             }
         }
         .foregroundStyle(theme.list.markerColor ?? theme.text.color)
