@@ -37,8 +37,8 @@ extension DocumentLayout {
             if content.size.width > unit.frame.width {
                 context.clip(to: unit.frame)
             }
-            context.translateBy(x: unit.frame.minX, y: unit.frame.minY)
-            let visible = dirtyRect.offsetBy(dx: -unit.frame.minX, dy: -unit.frame.minY)
+            context.translateBy(x: unit.frame.minX - unit.contentOffset, y: unit.frame.minY)
+            let visible = dirtyRect.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)
             content.draw(in: context, dirtyRect: visible, environment: environment.relative(to: unit.segment))
             context.restoreGState()
         }

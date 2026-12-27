@@ -110,6 +110,8 @@ struct LayoutUnit: Sendable, Identifiable {
     /// Wider content scrolls or overflows, depending on ``MarkdownTableLayout``.
     var frame: CGRect
     var state: State
+    /// How far wide content is scrolled to the left inside of ``frame``.
+    var contentOffset: CGFloat = 0
 
     var id: MarkdownSegment.ID { segment.id }
 
@@ -145,7 +147,7 @@ struct DocumentLayout: Sendable {
     /// reuses the contents of left-aligned text.
     let size: CGSize
     /// The units from top to bottom.
-    let units: [LayoutUnit]
+    private(set) var units: [LayoutUnit]
     /// The decorations sorted by the top edge of their frame.
     let decorations: [LayoutDecoration]
     /// The fonts and colors for ``decorations``, or `nil` for an empty layout.
@@ -155,6 +157,15 @@ struct DocumentLayout: Sendable {
 
     var isComplete: Bool {
         units.allSatisfy { $0.content != nil }
+    }
+
+    /// Scrolls wide content. All chunks of a code block move together, although they differ in width.
+    mutating func setContentOffset(_ offset: CGFloat, of block: MarkdownBlock.ID) {
+        let indices = units.indices.filter { units[$0].segment.id.block == block }
+        let maximum = indices.map { (units[$0].content?.size.width ?? 0) - units[$0].frame.width }.max() ?? 0
+        for index in indices {
+            units[index].contentOffset = min(max(0, offset), max(0, maximum))
+        }
     }
 
     /// The indices of the units that intersect a vertical range.

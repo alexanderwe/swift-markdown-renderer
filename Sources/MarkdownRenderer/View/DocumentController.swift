@@ -1,0 +1,195 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+import QuartzCore
+
+/// The state of a view that shows a document, independent of UIKit and AppKit.
+///
+/// The view forwards its size and its visible area, and draws ``layout`` whenever ``didChangeLayout`` is called:
+///
+/// - ``size(fitting:)`` answers how much space the document needs.
+/// - ``updateLayout(width:)`` lays out the visible part at once and the rest in the background.
+/// - ``showArea(_:)`` makes sure that the visible part never consists of estimates while scrolling.
+@MainActor
+final class DocumentController {
+    /// The time to spend on the main thread before the rest continues in the background.
+    static let budget = Duration.milliseconds(4)
+
+    private(set) var document: MarkdownDocument
+    private(set) var layout = DocumentLayout.empty
+    /// The visible part of the document in the coordinate system of the layout.
+    private(set) var visibleArea = CGRect(x: 0, y: 0, width: 0, height: 1000)
+
+    var style: RenderStyle {
+        didSet { if style != oldValue { invalidate() } }
+    }
+
+    /// The sizes of the images and formulas that are known so far.
+    var attachments: AttachmentSizes = [:] {
+        didSet { if attachments != oldValue { invalidate() } }
+    }
+
+    /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
+    var selectedRange: NSRange? {
+        didSet { selectedRange = selectedRange.flatMap(clamped) }
+    }
+
+    /// Whether ``layout`` belongs to an older document, style or attachment.
+    private(set) var needsLayout = true
+
+    /// Called with the previous layout after a new one is available, also when it was completed in the background.
+    var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
+
+    private let engine: LayoutEngine
+    private var completion: Task<Void, Never>?
+    /// Layouts for widths the view only asked about. SwiftUI tries several ones before it decides.
+    private var measurements: [DocumentLayout] = []
+    private var scrollOffsets: [MarkdownBlock.ID: CGFloat] = [:]
+    private var timeline: RevealTimeline
+
+    init(
+        document: MarkdownDocument = MarkdownDocument(parsing: ""),
+        style: RenderStyle = RenderStyle(),
+        engine: LayoutEngine = .shared,
+    ) {
+        self.document = document
+        self.style = style
+        self.engine = engine
+        self.timeline = RevealTimeline(showing: document, animation: .identity)
+    }
+
+    deinit {
+        completion?.cancel()
+    }
+
+    // MARK: Document
+    /// Replaces the document.
+    ///
+    /// - Parameter isAnimated: Whether the text that is new appears with the ``streamingAnimation``.
+    func show(_ document: MarkdownDocument, isAnimated: Bool, at time: TimeInterval = CACurrentMediaTime()) {
+        guard document != self.document else { return }
+        self.document = document
+        if isAnimated {
+            timeline.update(to: document, at: time)
+        } else {
+            timeline = RevealTimeline(showing: document, animation: timeline.animation)
+        }
+        selectedRange = selectedRange.flatMap(clamped)
+        invalidate()
+    }
+
+    private func clamped(_ range: NSRange) -> NSRange? {
+        let length = document.segments.last.map { NSMaxRange($0.textRange) } ?? 0
+        guard range.location != NSNotFound, range.location >= 0, range.length > 0, range.location < length else { return nil }
+        return NSIntersectionRange(range, NSRange(location: 0, length: length))
+    }
+
+    // MARK: Layout
+    /// The size the document needs if a certain width is available. Can be an estimate for long documents.
+    func size(fitting width: CGFloat) -> CGSize {
+        if !needsLayout, layout.width == width { return layout.size }
+        if let measured = measurements.first(where: { $0.width == width }) { return measured.size }
+        let measured = engine.layout(request(width: width), reusing: layout, budget: Self.budget)
+        measurements = [measured] + measurements.prefix(2)
+        return measured.size
+    }
+
+    /// Lays out the document for the width of the view. Does nothing if there is a layout for it already.
+    func updateLayout(width: CGFloat) {
+        guard needsLayout || layout.width != width else { return }
+        let request = request(width: width)
+        let measured = measurements.first { $0.width == width }
+        needsLayout = false
+        measurements = []
+        replaceLayout(with: engine.layout(request, reusing: measured ?? layout, budget: Self.budget))
+        completeLayout(request)
+    }
+
+    /// Tells the controller which part is visible. Call this whenever the view was scrolled.
+    func showArea(_ area: CGRect) {
+        visibleArea = area
+        guard !needsLayout, layout.units[layout.unitIndices(in: area)].contains(where: { $0.content == nil }) else { return }
+        let request = request(width: layout.width)
+        replaceLayout(with: engine.layout(request, reusing: layout, budget: Self.budget))
+        // The background task has to continue with the units around the new position.
+        completeLayout(request)
+    }
+
+    private func request(width: CGFloat) -> LayoutRequest {
+        LayoutRequest(document: document, width: width, style: style, attachments: attachments, visibleRect: visibleArea)
+    }
+
+    private func invalidate() {
+        needsLayout = true
+        measurements = []
+        completion?.cancel()
+        completion = nil
+    }
+
+    private func completeLayout(_ request: LayoutRequest) {
+        completion?.cancel()
+        completion = nil
+        guard !layout.isComplete else { return }
+        completion = Task { [engine, layout, weak self] in
+            // Units that are finished before a cancellation stay in the cache.
+            guard let complete = try? await engine.completeLayout(request, reusing: layout), !Task.isCancelled else { return }
+            self?.completion = nil
+            self?.replaceLayout(with: complete)
+        }
+    }
+
+    private func replaceLayout(with layout: DocumentLayout) {
+        let previous = self.layout
+        self.layout = layout
+        applyScrollOffsets()
+        didChangeLayout?(previous)
+    }
+
+    /// How far content has moved down because estimates above it were replaced by real heights.
+    ///
+    /// Scroll views add this to their position, so that the text on screen does not jump.
+    func displacement(of y: CGFloat, since previous: DocumentLayout) -> CGFloat {
+        guard previous.width == layout.width, let index = previous.unitIndex(closestTo: y), index < layout.units.count,
+              previous.units[index].id == layout.units[index].id
+        else { return 0 }
+        return layout.units[index].frame.minY - previous.units[index].frame.minY
+    }
+
+    // MARK: Wide content
+    /// Scrolls a code block or table that is wider than the space for it.
+    func scroll(_ block: MarkdownBlock.ID, to offset: CGFloat) {
+        scrollOffsets[block] = offset
+        applyScrollOffsets()
+    }
+
+    private func applyScrollOffsets() {
+        guard !scrollOffsets.isEmpty else { return }
+        for (block, offset) in scrollOffsets {
+            layout.setContentOffset(offset, of: block)
+        }
+    }
+
+    // MARK: Streaming animation
+    /// How text appears that is new when a document is shown with an animation.
+    var streamingAnimation: any MarkdownStreamingAnimation {
+        get { timeline.animation }
+        set { timeline.animation = newValue }
+    }
+
+    /// The indices of the units that have to be drawn again because of the animation.
+    ///
+    /// Redraw them for every frame until there are none, and those of the last frame once more.
+    func animatedUnits(at time: TimeInterval = CACurrentMediaTime()) -> IndexSet {
+        IndexSet(timeline.activeRanges(at: time).flatMap { range in
+            let first = layout.unitIndex(forTextOffset: range.lowerBound) ?? 0
+            let end = layout.units.partitioningIndex { $0.segment.textRange.location > range.upperBound }
+            return Array(first ..< max(first, end))
+        })
+    }
+
+    func reveals(at time: TimeInterval = CACurrentMediaTime(), reducesMotion: Bool) -> [Reveal] {
+        timeline.reveals(at: time, lineHeight: layout.style?.bodyMetrics.lineHeight ?? 0, reducesMotion: reducesMotion)
+    }
+}
+#endif
