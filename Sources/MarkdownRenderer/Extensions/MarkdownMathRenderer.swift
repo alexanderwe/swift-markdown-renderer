@@ -4,7 +4,18 @@ public import CoreGraphics
 ///
 /// The renderer is called on a background thread. If it throws, the LaTeX source is shown instead.
 public protocol MarkdownMathRenderer: Sendable {
-    func render(_ latex: String, configuration: MarkdownMathConfiguration) async throws -> MarkdownMathImage
+    func render(
+        _ latex: String,
+        configuration: MarkdownMathConfiguration,
+    ) async throws(MarkdownMathError) -> MarkdownMathImage
+}
+
+/// The reasons why a formula cannot be rendered.
+public enum MarkdownMathError: Error {
+    /// The LaTeX source is malformed or uses commands the renderer does not know.
+    case invalidFormula(reason: String)
+    /// The formula is valid, but no image could be created.
+    case renderingFailed(any Error)
 }
 
 public struct MarkdownMathConfiguration: Sendable, Hashable {
