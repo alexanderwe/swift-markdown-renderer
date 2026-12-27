@@ -49,7 +49,9 @@ final class CodeBlockTests: XCTestCase {
         )
         XCTAssertLessThan(code.frame.minY, position - 50, "The page did not scroll")
         takeScreenshot(named: "page-scrolled")
-        code.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1)
+        // The first block is behind the navigation bar now.
+        let visibleCode = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'class Point'")).firstMatch
+        visibleCode.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 1)
         XCTAssertTrue(app.menuItems["Copy"].waitForExistence(timeout: 5), "A long press does not select code")
         takeScreenshot(named: "code-selected")
     }
