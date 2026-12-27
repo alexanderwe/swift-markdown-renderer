@@ -2,124 +2,174 @@
 import CoreGraphics
 import SwiftMath
 
-/// Rewrites LaTeX that language models often use, but that SwiftMath does not know.
+/// Rewrites LaTeX that language models often use, but that SwiftMath does not know, and refuses what is too large for it.
 ///
 /// Only replaces commands that have an equivalent, and removes those that do not change what a formula means, such as
 /// labels and colors.
 struct LaTeXTranslator {
-    /// The sum of all lengths in a formula in multiples of the font size. SwiftMath builds large brackets from small pieces
-    /// and needs seconds if they are very high.
+    /// The number of UTF-8 bytes. Together with ``LargeStack`` it guarantees that nested groups never use up the stack.
+    static let maximumLength = 4000
+    /// Brackets around a matrix are built from small pieces, which takes seconds for thousands of rows.
+    private static let maximumRowCount = 200
+    /// The sum of all lengths in a formula in multiples of the font size.
     private static let maximumTotalLength: CGFloat = 200
 
     private var reader: LaTeXReader
     private var result = ""
-    private var endsWithCommand = false
     private var environments: [Environment] = []
+    private var rowCount = 0
+    /// The length of ``result`` after the last line break.
+    private var rowStart = 0
     private var totalLength: CGFloat = 0
-
-    private struct Environment {
-        let name: String
-        /// The name for SwiftMath, or `nil` if only the content is needed.
-        let replacement: String?
-    }
-
-    private init(_ latex: String) {
-        self.reader = LaTeXReader(latex)
-    }
+    /// Whether the reader is in a formula inside of a text. `nil` outside of texts.
+    private var isFormulaInText: Bool?
 
     static func translate(_ latex: String) throws(MarkdownMathError) -> String {
-        var translator = LaTeXTranslator(latex)
-        while let token = translator.reader.next() {
-            switch token {
-            case .character("~"): translator.append(#"\ "#)
-            case let .character(character): translator.append(String(character))
-            case let .command(name): try translator.translate(name)
-            }
+        guard latex.utf8.count <= maximumLength else { throw .invalidFormula(reason: "The formula is too long.") }
+        var translator = LaTeXTranslator(reader: LaTeXReader(latex))
+        try translator.translateAll()
+        // Replacements can be longer than what they replace.
+        guard translator.result.utf8.count <= 2 * maximumLength else {
+            throw .invalidFormula(reason: "The formula is too long.")
         }
         return translator.result
     }
 
+    private init(reader: LaTeXReader) {
+        self.reader = reader
+    }
+
+    private mutating func translateAll() throws(MarkdownMathError) {
+        while let token = reader.next() {
+            switch token {
+            case .character("&"):
+                result += "&" + beginColumn()
+            case .character("$") where isFormulaInText != nil:
+                // `\text{if $x > 0$}`
+                isFormulaInText?.toggle()
+                result += isFormulaInText == true ? "}{" : #"}\text{"#
+            case let .character(character):
+                result += Self.characters[character] ?? String(character)
+            case let .command(name):
+                try translate(name)
+            }
+        }
+    }
+
+    /// Translates LaTeX that is the result of another translation.
+    private mutating func translate(latex: String) throws(MarkdownMathError) {
+        let outer = reader
+        reader = LaTeXReader(latex)
+        try translateAll()
+        reader = outer
+    }
+
     // MARK: Commands
     private mutating func translate(_ name: String) throws(MarkdownMathError) {
-        if let replacement = Self.replacements[name] {
-            return append(replacement)
+        if let replacement = Self.commands[name] {
+            // The space is needed if the replacement ends with a command and a letter follows.
+            result += replacement + " "
+            return
         }
         switch name {
         case "color", "textcolor", "colorbox":
             // The formula has the color of the text. A background would hide its content.
             _ = reader.optionalArgument()
             _ = try argument(of: name)
-        case "fcolorbox":
-            _ = try argument(of: name)
-            _ = try argument(of: name)
-            append(#"\boxed"#)
-        case "bbox":
-            append(reader.optionalArgument()?.contains("border") == true ? #"\boxed"#: " ")
-        case "enclose":
-            try append(#"\enclose{\#(argument(of: name))}"#)
-            _ = reader.optionalArgument()
+            result += " "
         case "label", "cline", "require", "phantom", "hphantom", "vphantom":
             _ = try argument(of: name)
-            append(" ")
+            result += " "
         case "tag":
-            try append(#"\qquad\text{(\#(argument(of: name)))}"#)
+            try translate(latex: #"\qquad\text{(\#(argument(of: name)))}"#)
         case "tag*":
-            try append(#"\qquad\text{\#(argument(of: name))}"#)
+            try translate(latex: #"\qquad\text{\#(argument(of: name))}"#)
+        case "text", "textrm", "textnormal", "mbox":
+            let outer = isFormulaInText
+            isFormulaInText = false
+            result += #"{\text{"#
+            try translate(latex: argument(of: name))
+            result += "}}"
+            isFormulaInText = outer
         case "ce":
-            guard let equation = try ChemicalEquation.latex(for: argument(of: name)) else {
-                throw .invalidFormula(reason: "Unsupported chemical equation")
-            }
-            append(equation)
-        case "\\":
-            append(#"\\"#)
-            _ = reader.skip("*")
-            skipRowSpacing()
+            try translate(latex: ChemicalEquation.latex(for: argument(of: name)))
+        case "\\", "cr", "newline":
+            try breakRow()
         case "begin":
             try beginEnvironment()
         case "end":
             try endEnvironment()
         case "hspace", "hspace*", "mspace":
-            try append(space: argument(of: name))
-        case "kern", "mkern", "hskip", "mskip":
-            try append(space: dimension(of: name))
+            // SwiftMath has no command for a space of any width.
+            result += try #"\rule{\#(length(of: name))}{0pt}"#
         case "rule":
-            append(#"\rule"#)
-            if let shift = reader.optionalArgument() {
-                try append("[\(checked(shift))]")
-            }
-            try append("{\(checked(argument(of: name)))}{\(checked(argument(of: name)))}")
-        case "raise", "lower", "raisebox":
-            try append("\\\(name){\(checked(dimension(of: name)))}")
-            while name == "raisebox", let size = reader.optionalArgument() {
-                try append("[\(checked(size))]")
-            }
+            result += try #"\rule{\#(length(of: name))}{\#(length(of: name))}"#
+        case "raise", "lower", "raisebox", "enclose", "bbox":
+            // They can have a size that is not checked here.
+            throw .invalidFormula(reason: #"Unsupported command \\#(name)"#)
         default:
             // A star behind a symbol is a multiplication.
             if name.count > 1, name.hasSuffix("*"), name != "operatorname*" {
                 try translate(String(name.dropLast()))
-                append("*")
+                result += " *"
             } else {
-                append("\\" + name)
+                result += "\\" + name
             }
         }
     }
 
     // MARK: Environments
+    private struct Environment {
+        let name: String
+        /// What to write for SwiftMath at the beginning and at the end.
+        var begin = ""
+        var end = ""
+        /// The columns of an array that begin with a vertical line.
+        var separatedColumns: Set<Int> = []
+        var column = 0
+    }
+
     private mutating func beginEnvironment() throws(MarkdownMathError) {
         let name = try argument(of: "begin")
-        var replacement: String? = name
-        switch name {
-        case "array":
-            _ = reader.optionalArgument()
-            _ = try argument(of: name)
-            replacement = "matrix"
-        case "subequations", "math", "displaymath":
-            replacement = nil
-        default:
-            break
+        let environment = switch name {
+        case "array": try array()
+        case "subequations", "math", "displaymath": Environment(name: name)
+        default: Environment(name: name, begin: #"\begin{\#(name)}"#, end: #"\end{\#(name)}"#)
         }
-        environments.append(Environment(name: name, replacement: replacement))
-        append(replacement.map { #"\begin{\#($0)}"# } ?? " ")
+        environments.append(environment)
+        result += environment.begin
+    }
+
+    /// SwiftMath has no arrays, but environments for the most common alignments of their columns.
+    private mutating func array() throws(MarkdownMathError) -> Environment {
+        _ = reader.optionalArgument()
+        let format = try argument(of: "array")
+        let columns = format.filter(\.isLetter)
+        var separatedColumns: Set<Int> = []
+        for part in format.split(separator: "|").dropLast() {
+            separatedColumns.insert((separatedColumns.max() ?? 0) + part.count(where: \.isLetter))
+        }
+        let (name, option) = switch columns {
+        case "rcl" where separatedColumns.isEmpty: ("eqnarray", "")
+        case "rl" where separatedColumns.isEmpty: ("aligned", "")
+        case _ where columns.allSatisfy { $0 == "l" }: ("matrix*", "[l]")
+        case _ where columns.allSatisfy { $0 == "r" }: ("matrix*", "[r]")
+        default: ("matrix", "")
+        }
+        return Environment(
+            name: "array",
+            begin: #"\begin{\#(name)}\#(option)"#,
+            end: #"\end{\#(name)}"#,
+            separatedColumns: separatedColumns,
+        )
+    }
+
+    /// - Returns: The vertical line in front of the column, which is a column of its own.
+    private mutating func beginColumn() -> String {
+        guard !environments.isEmpty else { return "" }
+        environments[environments.count - 1].column += 1
+        let environment = environments[environments.count - 1]
+        return environment.separatedColumns.contains(environment.column) ? #"\vert &"# : ""
     }
 
     private mutating func endEnvironment() throws(MarkdownMathError) {
@@ -127,56 +177,40 @@ struct LaTeXTranslator {
         guard let environment = environments.popLast(), environment.name == name else {
             throw .invalidFormula(reason: #"Missing \begin{\#(name)}"#)
         }
-        append(environment.replacement.map { #"\end{\#($0)}"# } ?? " ")
+        // A line break after the last row does not begin another one.
+        let end = result.lastIndex { !$0.isWhitespace } ?? result.startIndex
+        if result.utf8.distance(from: result.startIndex, to: end) + 1 == rowStart {
+            result.removeSubrange(result.index(before: end)...)
+        }
+        result += environment.end
     }
 
-    /// Skips the additional space after a line break, as in `\\[4pt]`.
-    private mutating func skipRowSpacing() {
+    private mutating func breakRow() throws(MarkdownMathError) {
+        rowCount += 1
+        guard rowCount <= Self.maximumRowCount else { throw .invalidFormula(reason: "The formula has too many rows.") }
+        if !environments.isEmpty { environments[environments.count - 1].column = 0 }
+        result += #"\\"#
+        rowStart = result.utf8.count
+        // An additional space, as in `\\[4pt]`. Anything else in brackets belongs to the next row.
         var ahead = reader
-        guard ahead.skip("[") else { return }
-        ahead = reader
-        if let space = ahead.optionalArgument(), MTDimension(string: space) != nil {
-            reader = ahead
-        }
+        if let space = ahead.optionalArgument(), MTDimension(string: space) != nil { reader = ahead }
     }
 
-    // MARK: Lengths
-    private mutating func append(space: String) throws(MarkdownMathError) {
-        // SwiftMath has no command for a space of any width.
-        try append(#"\rule{\#(checked(space))}{0pt}"#)
-    }
-
-    private mutating func checked(_ dimension: String) throws(MarkdownMathError) -> String {
-        guard let length = MTDimension(string: dimension)?.length(fontSize: 1, xHeight: 0.5) else {
-            throw .invalidFormula(reason: "Invalid dimension \(dimension)")
-        }
-        totalLength += abs(length)
-        guard totalLength <= Self.maximumTotalLength else { throw .invalidFormula(reason: "The formula is too large.") }
-        return dimension
-    }
-
-    // MARK: Reading and writing
+    // MARK: Arguments
     private mutating func argument(of command: String) throws(MarkdownMathError) -> String {
         // This is common while a formula is still being received.
         guard let argument = reader.argument() else { throw .invalidFormula(reason: #"Missing argument of \\#(command)"#) }
         return argument
     }
 
-    private mutating func dimension(of command: String) throws(MarkdownMathError) -> String {
-        guard let dimension = reader.dimension() else { throw .invalidFormula(reason: #"Missing argument of \\#(command)"#) }
-        return dimension
-    }
-
-    private mutating func append(_ latex: String) {
-        guard let first = latex.first else { return }
-        if endsWithCommand, first.isLetter || first == "*" {
-            // Something between them was removed.
-            result += " "
+    private mutating func length(of command: String) throws(MarkdownMathError) -> String {
+        let argument = try argument(of: command)
+        guard let length = MTDimension(string: argument)?.length(fontSize: 1, xHeight: 0.5) else {
+            throw .invalidFormula(reason: "Invalid length \(argument)")
         }
-        result += latex
-        endsWithCommand = latex.count > 1 && latex.last?.isLetter == true && latex.lastIndex(of: "\\").map { index in
-            latex[latex.index(after: index)...].allSatisfy(\.isLetter)
-        } == true
+        totalLength += abs(length)
+        guard totalLength <= Self.maximumTotalLength else { throw .invalidFormula(reason: "The formula is too large.") }
+        return argument
     }
 }
 #endif

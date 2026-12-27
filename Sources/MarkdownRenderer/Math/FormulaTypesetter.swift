@@ -29,28 +29,44 @@ enum FormulaTypesetter {
     }
 
     static func render(
-        _ source: FormulaSource,
+        _ latex: String,
         font: SwiftMathRenderer.Font,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) -> MarkdownMathImage {
         try loadedFonts.withLock { fonts throws(MarkdownMathError) in
             load(font, into: &fonts)
-            return try FormulaBitmap(source, font: font, configuration: configuration).mask()
+            return try image(of: latex, font: font, configuration: configuration)
         }
     }
 
-    /// Never waits, so that the main thread can call it.
+    /// Never waits for another formula, so that the main thread can call it.
     static func renderIfReady(
-        _ source: FormulaSource,
+        _ latex: String,
         font: SwiftMathRenderer.Font,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) -> MarkdownMathImage {
         let image = try loadedFonts.withLockIfAvailable { fonts throws(MarkdownMathError) -> MarkdownMathImage? in
             guard fonts.contains(font) else { return nil }
-            return try FormulaBitmap(source, font: font, configuration: configuration).mask()
+            return try image(of: latex, font: font, configuration: configuration)
         }
         guard let image = image ?? nil else { throw .renderingFailed(Busy()) }
         return image
+    }
+
+    private static func image(
+        of latex: String,
+        font: SwiftMathRenderer.Font,
+        configuration: MarkdownMathConfiguration,
+    ) throws(MarkdownMathError) -> MarkdownMathImage {
+        var result: Result<MarkdownMathImage, MarkdownMathError>?
+        let hasFinished = LargeStack.run {
+            result = Result { () throws(MarkdownMathError) in
+                let latex = try LaTeXTranslator.translate(latex)
+                return try FormulaBitmap(latex, font: font, configuration: configuration).mask()
+            }
+        }
+        guard hasFinished, let result else { throw .renderingFailed(POSIXError(.EAGAIN)) }
+        return try result.get()
     }
 
     private static func load(_ font: SwiftMathRenderer.Font, into fonts: inout Set<SwiftMathRenderer.Font>) {
@@ -58,9 +74,8 @@ enum FormulaTypesetter {
         // Fractions and limits in a line of text are as small as in LaTeX, so that the line hardly gets higher.
         MTLayoutConventions.current = .tex
         // The tables are created when a formula needs them first. This one uses all of them.
-        var formula = MathImage(latex: #"\frac{\sqrt{x}}{2} \times α"#, fontSize: 17, textColor: .black)
-        formula.font = font.mathFont
-        _ = formula.asImage()
+        let configuration = MarkdownMathConfiguration(style: .inline, fontSize: 17, displayScale: 2)
+        _ = try? image(of: #"\frac{\sqrt{x}}{2} \times α"#, font: font, configuration: configuration)
     }
 }
 
@@ -78,7 +93,7 @@ private struct FormulaBitmap {
     private let scale: CGFloat
 
     init(
-        _ source: FormulaSource,
+        _ latex: String,
         font: SwiftMathRenderer.Font,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) {
@@ -86,7 +101,7 @@ private struct FormulaBitmap {
         let rasterScale = Self.rasterScale(for: scale)
         let fontSize = configuration.fontSize * scale / rasterScale
         var formula = MathImage(
-            latex: source.latex,
+            latex: latex,
             fontSize: fontSize,
             textColor: .black,
             labelMode: configuration.style == .display ? .display : .text,
@@ -95,9 +110,7 @@ private struct FormulaBitmap {
         formula.font = font.mathFont
         let margin = (fontSize / 3).rounded(.up)
         #if canImport(UIKit)
-        if !source.isWithin(.immediate) {
-            try Self.checkSize(of: formula, margin: margin, scale: rasterScale)
-        }
+        try Self.checkSize(of: formula, margin: margin, scale: rasterScale)
         #endif
         formula.contentInsets = MTEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
 

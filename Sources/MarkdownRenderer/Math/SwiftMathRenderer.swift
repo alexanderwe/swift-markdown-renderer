@@ -17,8 +17,8 @@
 /// textView.mathRenderer = SwiftMathRenderer(font: .firaSans)
 /// ```
 ///
-/// Formulas can come from untrusted sources. The source is shown instead of a formula that SwiftMath does not support, that
-/// is nested too deeply or that is too long. Colors are ignored, because a formula always has the color of its text.
+/// Formulas can come from untrusted sources. The source is shown instead of a formula that SwiftMath does not support or
+/// that is too long. Colors are ignored, because a formula always has the color of its text.
 ///
 /// The trait has no effect on tvOS and watchOS, where SwiftMath is not available.
 public struct SwiftMathRenderer: MarkdownMathRenderer {
@@ -57,19 +57,20 @@ public struct SwiftMathRenderer: MarkdownMathRenderer {
         _ latex: String,
         configuration: MarkdownMathConfiguration,
     ) async throws(MarkdownMathError) -> MarkdownMathImage {
-        let source = try FormulaSource(latex, limits: .background)
-        return try await FormulaQueue.shared.render(source, font: font, configuration: configuration)
+        try await FormulaQueue.shared.render(latex, font: font, configuration: configuration)
     }
 }
 
 extension SwiftMathRenderer: ImmediateMathRenderer {
+    /// The number of UTF-8 bytes. Longer formulas can take several milliseconds.
+    private static let maximumImmediateLength = 300
+
     func renderImmediately(
         _ latex: String,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) -> MarkdownMathImage {
-        let source = try FormulaSource(latex, limits: .background)
-        guard source.isWithin(.immediate) else { throw .renderingFailed(FormulaTypesetter.Busy()) }
-        return try FormulaTypesetter.renderIfReady(source, font: font, configuration: configuration)
+        guard latex.utf8.count <= Self.maximumImmediateLength else { throw .renderingFailed(FormulaTypesetter.Busy()) }
+        return try FormulaTypesetter.renderIfReady(latex, font: font, configuration: configuration)
     }
 }
 
@@ -78,13 +79,13 @@ private actor FormulaQueue {
     static let shared = FormulaQueue()
 
     func render(
-        _ source: FormulaSource,
+        _ latex: String,
         font: SwiftMathRenderer.Font,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) -> MarkdownMathImage {
         // It can have scrolled out of view while others were rendered.
         guard !Task.isCancelled else { throw .renderingFailed(CancellationError()) }
-        return try FormulaTypesetter.render(source, font: font, configuration: configuration)
+        return try FormulaTypesetter.render(latex, font: font, configuration: configuration)
     }
 }
 #endif
