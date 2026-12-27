@@ -58,7 +58,7 @@ final class UnitBackgroundLayer: CALayer {
         isRevealing: Bool,
         displayScale: CGFloat,
     ) {
-        // Lines are only sharp if the layer starts at a pixel.
+        /// Lines are only sharp if the layer starts at a pixel.
         func aligned(_ value: CGFloat) -> CGFloat { (value * displayScale).rounded() / displayScale }
         anchorPoint = .zero
         position = CGPoint(x: aligned(unit.frame.minX), y: aligned(unit.frame.minY))

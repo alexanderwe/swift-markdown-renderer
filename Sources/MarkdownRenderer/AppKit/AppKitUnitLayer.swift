@@ -39,7 +39,8 @@ struct UnitTile {
         let area = area.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)
         let rows = pieces(from: bounds.minY, to: bounds.maxY, between: area.minY, and: area.maxY)
         // Only content that overflows can be much wider than the view.
-        let columns = unit.isOverflowing ? pieces(from: bounds.minX, to: bounds.maxX, between: area.minX, and: area.maxX) : 0 ..< 1
+        let columns = unit
+            .isOverflowing ? pieces(from: bounds.minX, to: bounds.maxX, between: area.minX, and: area.maxX) : 0 ..< 1
         return rows.flatMap { row in
             columns.map { column in
                 let origin = CGPoint(
