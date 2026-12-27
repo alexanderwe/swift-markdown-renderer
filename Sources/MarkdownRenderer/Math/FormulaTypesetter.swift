@@ -99,7 +99,14 @@ private struct FormulaBitmap {
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) {
         self.scale = configuration.displayScale
-        let rasterScale = Self.rasterScale(for: scale)
+        #if canImport(UIKit)
+        // SwiftMath always creates bitmaps with the scale of the main screen. For a screen with a lower scale, a bitmap
+        // is scaled down. A smaller font would not work, because indices have a minimum size.
+        let bitmapScale = UIGraphicsImageRendererFormat.default().scale
+        let rasterScale = min(scale, bitmapScale)
+        #else
+        let rasterScale = scale
+        #endif
         let fontSize = configuration.fontSize * scale / rasterScale
         var formula = MathImage(
             latex: latex,
@@ -109,7 +116,7 @@ private struct FormulaBitmap {
             textAlignment: .left,
         )
         formula.font = font.mathFont
-        self.bearing = Int((fontSize * rasterScale / 20).rounded(.up))
+        self.bearing = Int((configuration.fontSize * scale / 20).rounded(.up))
 
         // Nothing is drawn if the size is negative, but the height is known afterwards.
         formula.contentInsets.right = -1e9
@@ -128,11 +135,11 @@ private struct FormulaBitmap {
         #if canImport(UIKit)
         // UIKit creates the bitmap before its size is known. No character is wider than 2.5 times the font size.
         let maximumWidth = fontSize * 2.5 * (CGFloat(latex.utf8.count) + LaTeXTranslator.maximumTotalLength)
-        if (try? Self.pixels(CGSize(width: maximumWidth, height: contentHeight + top + bottom), scale: rasterScale)) == nil {
+        if (try? Self.pixels(CGSize(width: maximumWidth, height: contentHeight + top + bottom), scale: bitmapScale)) == nil {
             var line = formula
             line.contentInsets.top = 1 - contentHeight - bottom
             let width = try line.render().image.size.width
-            _ = try Self.pixels(CGSize(width: width, height: contentHeight + top + bottom), scale: rasterScale)
+            _ = try Self.pixels(CGSize(width: width, height: contentHeight + top + bottom), scale: bitmapScale)
         }
         #endif
 
@@ -160,20 +167,13 @@ private struct FormulaBitmap {
     }
 
     #if canImport(UIKit)
-    /// SwiftMath always creates bitmaps with the scale of the main screen.
-    private static func rasterScale(for _: CGFloat) -> CGFloat {
-        UIGraphicsImageRendererFormat.default().scale
-    }
-
-    private static func draw(_ image: UIImage, in context: CGContext, scale _: CGFloat) {
-        guard let image = image.cgImage else { return }
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    private static func draw(_ image: UIImage, in context: CGContext, scale: CGFloat) {
+        guard let bitmap = image.cgImage else { return }
+        context.interpolationQuality = .high
+        context.scaleBy(x: scale / image.scale, y: scale / image.scale)
+        context.draw(bitmap, in: CGRect(x: 0, y: 0, width: bitmap.width, height: bitmap.height))
     }
     #else
-    private static func rasterScale(for displayScale: CGFloat) -> CGFloat {
-        displayScale
-    }
-
     private static func draw(_ image: NSImage, in context: CGContext, scale: CGFloat) {
         context.scaleBy(x: scale, y: scale)
         NSGraphicsContext.saveGraphicsState()

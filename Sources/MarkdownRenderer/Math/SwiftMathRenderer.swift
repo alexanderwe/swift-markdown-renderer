@@ -63,7 +63,7 @@ public struct SwiftMathRenderer: MarkdownMathRenderer {
 
 extension SwiftMathRenderer: ImmediateMathRenderer {
     /// The number of UTF-8 bytes. Longer formulas can take several milliseconds.
-    private static let maximumImmediateLength = 300
+    private static let maximumImmediateLength = 200
 
     func renderImmediately(
         _ latex: String,

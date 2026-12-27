@@ -6,8 +6,8 @@ import Foundation
 /// SwiftMath calls itself for every group in a formula. If that uses up the stack, the app crashes, and nothing can catch it.
 /// The usual stack of 512 KB is only enough for 24 fractions inside of each other.
 enum LargeStack {
-    /// A formula of ``LaTeXTranslator/maximumLength`` that only consists of braces needs the most: 42 MB in a debug build of
-    /// SwiftMath 1.8.1. Memory that is not used does not count, so a usual formula does not need more than on any other thread.
+    /// A formula that only consists of braces needs the most. At twice the ``LaTeXTranslator/maximumLength``, which a translated
+    /// formula can have, it is 42 MB in a debug build of SwiftMath 1.8.1. Memory that is not used does not count, so a usual formula does not need more than on any other thread.
     private static let size = 96 << 20
 
     /// Waits until `body` has finished.

@@ -4,8 +4,9 @@ import Foundation
 import Testing
 @testable import MarkdownRenderer
 
-/// A mistake here crashes the test process, because an overflow of the stack cannot be caught.
-@Suite(.serialized, .timeLimit(.minutes(5)))
+/// A mistake here crashes the test process, because an overflow of the stack cannot be caught. Whether a formula is valid does
+/// not matter.
+@Suite(.serialized, .timeLimit(.minutes(1)))
 struct HostileFormulaTests {
     private static let maximumLength = LaTeXTranslator.maximumLength
 
@@ -55,10 +56,7 @@ struct HostileFormulaTests {
 
     private func render(_ latex: String) async {
         #expect(latex.utf8.count <= Self.maximumLength)
-        let start = ContinuousClock.now
-        let image = try? await SwiftMathRenderer().render(latex, configuration: .test(.display, scale: 3))
-        let time = ContinuousClock.now - start
-        if time > .milliseconds(100) { print("SLOW \(time) \(latex.prefix(40)) \(image.map { "\($0.size)" } ?? "invalid")") }
+        _ = try? await SwiftMathRenderer().render(latex, configuration: .test(.display, scale: 3))
     }
 }
 #endif
