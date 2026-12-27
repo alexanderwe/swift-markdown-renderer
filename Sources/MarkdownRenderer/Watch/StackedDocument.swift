@@ -55,7 +55,7 @@ struct StackedDocument: View {
     }
 }
 
-/// A segment and its position. The space around it is part of the row, so that quote bars have no gaps.
+/// A segment, or a whole table, and its position. The space around it is part of the row, so that quote bars have no gaps.
 struct StackedRow: Identifiable {
     struct QuoteBar: Hashable {
         let leading: CGFloat
@@ -86,6 +86,7 @@ struct StackedRow: Identifiable {
         lineSpacing: CGFloat = 0,
         isRightToLeft: Bool = false,
     ) -> [StackedRow] {
+        let segments = segments.joiningTables
         let directions = segments.areRightToLeft(default: isRightToLeft)
         var previous: MarkdownSegment?
         // The other rows of a list item have to be indented like the first one, which contains the marker.
@@ -117,6 +118,28 @@ struct StackedRow: Identifiable {
                 indentation: leading,
                 quoteBars: quoteBars,
                 markers: markers,
+            )
+        }
+    }
+}
+
+extension [MarkdownSegment] {
+    /// Joins the parts of long tables, because only a single grid can align the columns of all rows.
+    fileprivate var joiningTables: [MarkdownSegment] {
+        reduce(into: []) { result, segment in
+            guard case let .table(chunk) = segment.content, !chunk.isFirst,
+                  let previous = result.last, case let .table(start) = previous.content
+            else { return result.append(segment) }
+            result[result.count - 1] = MarkdownSegment(
+                id: previous.id,
+                content: .table(MarkdownSegment.TableChunk(
+                    alignments: start.alignments,
+                    rows: start.rows + chunk.rows,
+                    firstRow: 0,
+                    isLast: chunk.isLast,
+                )),
+                containers: previous.containers,
+                textRange: NSUnionRange(previous.textRange, segment.textRange),
             )
         }
     }

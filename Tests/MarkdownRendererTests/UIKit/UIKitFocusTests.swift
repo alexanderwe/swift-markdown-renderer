@@ -36,5 +36,20 @@ struct UIKitFocusTests {
         #expect(items.count > 3 && items.allSatisfy { $0.frame.height <= 400 })
         #expect(items.map(\.frame.minY) == items.map(\.frame.minY).sorted())
     }
+
+    @Test("A long table is focused in groups of whole rows")
+    func aLongTableIsFocusedInGroupsOfRows() {
+        let host = HostedTextView(TestTables.generated(rows: 60))
+        host.textView.controller.updateLayout(width: 400, budget: .seconds(10))
+        let layout = host.textView.controller.layout
+        #expect(layout.isComplete)
+        let items = items(host.textView)
+        #expect(items.count > 3 && items.allSatisfy { $0.frame.height <= 400 })
+        let rows = layout.units.flatMap { unit in
+            ((unit.content as? TableUnitContent)?.cells ?? []).map { unit.frame.minY + $0.frame.minY }
+        }
+        #expect(items.allSatisfy { item in rows.contains { abs($0 - item.frame.minY) < 0.01 } })
+        #expect(zip(items, items.dropFirst()).allSatisfy { abs($0.frame.maxY - $1.frame.minY) < 0.01 })
+    }
 }
 #endif

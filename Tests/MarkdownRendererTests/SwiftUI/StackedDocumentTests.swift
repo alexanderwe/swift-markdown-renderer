@@ -76,6 +76,17 @@ struct StackedDocumentTests {
         #expect(rows("123", isRightToLeft: true).map(\.isRightToLeft) == [true])
     }
 
+    @Test("A long table is one row, so its columns are aligned")
+    func aLongTableIsOneRow() throws {
+        let source = "Text\n\n\(TestTables.generated(rows: 100))\n\n- \(TestTables.small.replacing("\n", with: "\n  "))"
+        let rows = rows(source)
+        #expect(rows.count == 3 && rows[2].markers.count == 1)
+        let table: MarkdownSegment.TableChunk? = if case let .table(table) = rows[1].segment.content { table } else { nil }
+        let all = try #require(table)
+        #expect(all.rows.count == 101 && all.isFirst && all.isLast)
+        #expect(all.rows[100][0] == [.text("Delta and more 99")])
+    }
+
     // MARK: Text
     @Test("Emphasis can be combined")
     func emphasisCanBeCombined() throws {
@@ -140,5 +151,33 @@ struct StackedDocumentTests {
         var size = CGSize.zero
         renderer.render { renderedSize, _ in size = renderedSize }
         #expect(size.width > 20 && size.width < 80)
+    }
+
+    private func size(ofTable source: String, layout: MarkdownTableLayout, width: CGFloat) -> CGSize {
+        let document = StackedDocument(document: MarkdownDocument(parsing: source)).markdownTableLayout(layout)
+        let renderer = ImageRenderer(content: document.markdownTableStyle(.grid))
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        var size = CGSize.zero
+        renderer.render { renderedSize, _ in size = renderedSize }
+        return size
+    }
+
+    @Test("A table that fits is only as wide as its text, and its words stay whole")
+    func aTableThatFitsIsOnlyAsWideAsItsText() {
+        let source = "| A | A longer title |\n|---|---|\n| b | c |"
+        let natural = size(ofTable: source, layout: .wraps, width: 1000)
+        #expect(natural.width < 250)
+        // All columns would have to be as wide as the longest one if they shared the space equally.
+        #expect(size(ofTable: source, layout: .wraps, width: natural.width) == natural)
+        let wrapped = size(ofTable: source, layout: .wraps, width: natural.width - 20)
+        #expect(wrapped.width <= natural.width - 20 && wrapped.height > natural.height)
+        #expect(size(ofTable: source, layout: .scrolls, width: natural.width - 20).height == natural.height)
+    }
+
+    @Test("The longest word limits how narrow a column gets", arguments: [
+        ("", 1), ("word", 1), ("a word and another", 1.2 * 7 / 18), ("one\ntwo words", 1.2 * 5 / 9),
+    ] as [(String, CGFloat)])
+    func theLongestWordLimitsHowNarrowAColumnGets(text: String, expected: CGFloat) {
+        #expect(text.shareOfLongestWord == expected)
     }
 }

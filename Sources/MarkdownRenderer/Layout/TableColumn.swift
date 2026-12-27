@@ -1,4 +1,3 @@
-#if !os(watchOS)
 import CoreGraphics
 import Foundation
 
@@ -77,4 +76,3 @@ extension [TableColumn] {
         return result
     }
 }
-#endif

@@ -31,8 +31,8 @@ struct StackedSegment: View {
             heading(level: level, inlines)
         case let .code(chunk):
             code(chunk)
-        case let .table(chunk):
-            StackedTable(chunk: chunk)
+        case let .table(table):
+            StackedTable(table: table)
                 .foregroundStyle(textColor)
         case let .math(latex):
             Text(verbatim: latex)

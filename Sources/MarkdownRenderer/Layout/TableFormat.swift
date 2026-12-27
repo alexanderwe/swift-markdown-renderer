@@ -35,21 +35,12 @@ struct TableFormat: Sendable, Hashable {
 
     /// The line above a row of this chunk.
     func separator(aboveRow row: Int) -> MarkdownTableLine? {
-        switch firstRow + row {
-        case 0: nil
-        case 1: appearance.headerSeparator ?? appearance.rowSeparator
-        default: appearance.rowSeparator
-        }
+        appearance.separator(aboveRow: firstRow + row)
     }
 
     func cell(row: Int, column: Int) -> TableCellFormat {
         cells[row * columnCount + column]
     }
-}
-
-extension MarkdownTableLine? {
-    /// The space a line takes between two cells. Whole numbers keep the text on pixel boundaries.
-    var space: CGFloat { self.map { max(0, $0.width).rounded(.up) } ?? 0 }
 }
 
 /// The appearance a style has chosen for some cells, together with the fonts for it.

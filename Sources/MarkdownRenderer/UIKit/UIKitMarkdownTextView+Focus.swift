@@ -31,8 +31,7 @@ extension MarkdownTextView {
             let link = unit.documentLink(link)
             return focusItem(UIKitFocusItem.Position(offset: link.range.location, part: nil), link: link)
         }
-        return (0 ..< unit.focusPartCount).flatMap { part -> [UIKitFocusItem] in
-            let frame = unit.focusFrame(ofPart: part)
+        return unit.focusFrames.enumerated().flatMap { part, frame -> [UIKitFocusItem] in
             guard frame.intersects(rect) else { return [] }
             let linksInPart = links.filter { frame.minY <= $0.frame.midY && $0.frame.midY < frame.maxY }
             guard linksInPart.isEmpty else { return linksInPart }
@@ -53,14 +52,32 @@ extension LayoutUnit {
     /// Less than half of a screen, so there is always some context around the focused text.
     private static let maximumFocusHeight: CGFloat = 400
 
-    /// A block that is higher than the screen would be impossible to read if it was only focused as a whole.
-    fileprivate var focusPartCount: Int {
-        max(1, Int((frame.height / Self.maximumFocusHeight).rounded(.up)))
+    /// The parts that get the focus one after the other. A block that is higher than the screen would be impossible to read if
+    /// it was only focused as a whole.
+    fileprivate var focusFrames: [CGRect] {
+        guard let table = content as? TableUnitContent else { return Self.divide(frame) }
+        // A part of a table consists of whole rows, unless a single one is too high.
+        return table.cells.filter { $0.column == 0 }.reduce(into: []) { parts, cell in
+            let row = CGRect(
+                x: visibleFrame.minX,
+                y: frame.minY + cell.frame.minY,
+                width: visibleFrame.width,
+                height: cell.frame.height,
+            )
+            if let last = parts.last, row.maxY - last.minY <= Self.maximumFocusHeight {
+                parts[parts.count - 1] = last.union(row)
+            } else {
+                parts += Self.divide(row)
+            }
+        }
     }
 
-    fileprivate func focusFrame(ofPart part: Int) -> CGRect {
-        let height = frame.height / CGFloat(focusPartCount)
-        return CGRect(x: frame.minX, y: frame.minY + CGFloat(part) * height, width: frame.width, height: height)
+    private static func divide(_ frame: CGRect) -> [CGRect] {
+        let count = max(1, Int((frame.height / maximumFocusHeight).rounded(.up)))
+        let height = frame.height / CGFloat(count)
+        return (0 ..< count).map { part in
+            CGRect(x: frame.minX, y: frame.minY + CGFloat(part) * height, width: frame.width, height: height)
+        }
     }
 }
 
@@ -87,7 +104,10 @@ final class UIKitFocusItem: NSObject, UIFocusItem {
         guard let layout = textView?.controller.layout,
               let index = layout.unitIndex(forTextOffset: position.offset) else { return [] }
         let linkFrames = link.map { layout.textRects(for: $0.range) } ?? []
-        return linkFrames.isEmpty ? [layout.units[index].focusFrame(ofPart: position.part ?? 0)] : linkFrames
+        guard linkFrames.isEmpty else { return linkFrames }
+        // A block can have fewer parts than before, for example if the text gets smaller.
+        let parts = layout.units[index].focusFrames
+        return [parts[min(position.part ?? 0, parts.count - 1)]]
     }
 
     var frame: CGRect { highlightedFrames.first ?? .zero }

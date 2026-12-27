@@ -89,6 +89,22 @@ public struct MarkdownTableAppearance: Sendable, Hashable {
     }
 }
 
+extension MarkdownTableAppearance {
+    /// The line above a row. The header is row 0.
+    func separator(aboveRow row: Int) -> MarkdownTableLine? {
+        switch row {
+        case 0: nil
+        case 1: headerSeparator ?? rowSeparator
+        default: rowSeparator
+        }
+    }
+}
+
+extension MarkdownTableLine? {
+    /// The space a line takes between two cells. Whole numbers keep the text on pixel boundaries.
+    var space: CGFloat { self.map { max(0, $0.width).rounded(.up) } ?? 0 }
+}
+
 /// The appearance of a single cell.
 public struct MarkdownTableCellAppearance: Sendable, Hashable {
     public enum VerticalAlignment: Sendable, Hashable {
