@@ -13,8 +13,7 @@ extension DocumentLayout {
     func textOffset(inLineNextTo offset: Int, isBelow: Bool) -> Int {
         guard let index = unitIndex(forTextOffset: offset) else { return offset }
         let caret = caretRect(at: offset)
-        let y = isBelow ? caret.maxY + 1 : caret.minY - 1
-        if (units[index].frame.minY ..< units[index].frame.maxY).contains(y) {
+        if let y = line(nextTo: caret, inUnitAt: index, isBelow: isBelow) {
             let result = textOffset(closestTo: CGPoint(x: caret.minX, y: y))
             if isBelow ? result > offset : result < offset { return result }
         }

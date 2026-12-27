@@ -9,7 +9,7 @@ struct AppKitStreamingTests {
     /// How often every segment was drawn so far, including what is still missing for the next frame.
     private func drawingCounts(_ view: MarkdownTextView) -> [Int] {
         CATransaction.flush()
-        return view.document.segments.map { view.layers.units[UnitTile.ID(unit: $0.id, index: 0)]?.drawingCount ?? 0 }
+        return view.document.segments.map { view.layers.units[UnitTile.ID(unit: $0.id, row: 0, column: 0)]?.drawingCount ?? 0 }
     }
 
     private func marker(_ view: MarkdownTextView) -> CALayer? {

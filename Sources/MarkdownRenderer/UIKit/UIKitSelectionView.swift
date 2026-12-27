@@ -45,6 +45,11 @@ final class UIKitSelectionView: UIView, UITextInput {
         nil
     }
 
+    /// Includes tables that are wider than the view.
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) || controller.layout.isOverflowing(at: point)
+    }
+
     // MARK: Showing the selection
     private var displayInteraction: UITextSelectionDisplayInteraction? {
         interactions.lazy.compactMap { $0 as? UITextSelectionDisplayInteraction }.first
@@ -104,7 +109,7 @@ final class UIKitSelectionView: UIView, UITextInput {
     /// Removes the selection after a tap somewhere else.
     @objc
     private func handleTapInWindow(_ recognizer: UITapGestureRecognizer) {
-        guard !bounds.contains(recognizer.location(in: self)), let range = controller.selectedRange else { return }
+        guard !point(inside: recognizer.location(in: self), with: nil), let range = controller.selectedRange else { return }
         // A button that was tapped can use the selection or change it, so its action comes first.
         DispatchQueue.main.async { [self] in
             if controller.selectedRange == range { textView?.selectedRange = nil }
@@ -142,7 +147,7 @@ final class UIKitSelectionView: UIView, UITextInput {
         // Without the line break at the end.
         var (start, end) = (0, 0)
         text.getParagraphStart(&start, end: nil, contentsEnd: &end, for: NSRange(location: offset, length: 0))
-        let range = NSRange(location: start, length: end - start)
+        let range = controller.layout.tableCell(at: offset)?.range ?? NSRange(location: start, length: end - start)
         guard range.length > 0, isFirstResponder || becomeFirstResponder() else { return }
         select(range)
         showMenu()

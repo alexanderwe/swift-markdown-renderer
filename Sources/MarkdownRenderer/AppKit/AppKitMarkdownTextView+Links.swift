@@ -27,6 +27,12 @@ extension MarkdownTextView {
         ))
     }
 
+    /// Includes tables that are wider than the view.
+    override public func hitTest(_ point: NSPoint) -> NSView? {
+        if let view = super.hitTest(point) { return view }
+        return !isHidden && controller.layout.isOverflowing(at: convert(point, from: superview)) ? self : nil
+    }
+
     override public func cursorUpdate(with event: NSEvent) {
         updateCursor(with: event)
     }

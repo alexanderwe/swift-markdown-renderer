@@ -10,6 +10,7 @@ final class DocumentLayers {
     /// Contains all other layers in the coordinate system of the layout.
     let root = CALayer()
     private let decorationContainer = CALayer()
+    let unitBackgrounds = UnitBackgroundLayers()
     private let selectionLayer = CAShapeLayer()
     private let unitContainer = CALayer()
 
@@ -17,10 +18,11 @@ final class DocumentLayers {
     private(set) var decorations: [DecorationLayer] = []
     private var reusableUnits: [UnitLayer] = []
     private let attachments: AttachmentController
+    private var environment: LayerEnvironment?
 
     init(attachments: AttachmentController) {
         self.attachments = attachments
-        for layer in [decorationContainer, selectionLayer, unitContainer] {
+        for layer in [decorationContainer, unitBackgrounds.root, selectionLayer, unitContainer] {
             root.addSublayer(layer)
         }
     }
@@ -32,6 +34,11 @@ final class DocumentLayers {
         withoutAnimations {
             showUnits(of: layout, in: area, environment: environment, reveals: reveals)
             showDecorations(of: layout, in: area, environment: environment, reveals: reveals)
+            if environment != self.environment { unitBackgrounds.setNeedsUpdate() }
+            self.environment = environment
+            environment.appearance.performAsCurrentDrawingAppearance {
+                unitBackgrounds.show(layout, in: area, reveals: reveals, displayScale: environment.displayScale)
+            }
         }
     }
 

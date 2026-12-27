@@ -100,7 +100,7 @@ struct AppKitLayerTests {
         let stage = TestStage(TestDocuments.scripts)
         for unit in stage.view.controller.layout.units {
             guard let content = unit.content,
-                  let shown = stage.view.layers.units[UnitTile.ID(unit: unit.id, index: 0)] else { continue }
+                  let shown = stage.view.layers.units[UnitTile.ID(unit: unit.id, row: 0, column: 0)] else { continue }
             #expect(shown.layer.bounds == content.drawingBounds)
             #expect(shown.layer.position == CGPoint(
                 x: unit.frame.minX + content.drawingBounds.minX,
@@ -117,7 +117,7 @@ struct AppKitLayerTests {
         for y in [0, 3000, stage.view.frame.height - 400] {
             stage.scroll(to: y)
             let layers = stage.view.layers.units.values.map(\.layer)
-            #expect(layers.count <= 4 && layers.allSatisfy { $0.bounds.height <= UnitTile.maximumHeight })
+            #expect(layers.count <= 4 && layers.allSatisfy { $0.bounds.height <= UnitTile.maximumLength })
             let covered = layers.map(\.frame).reduce(CGRect.null) { $0.union($1) }
             #expect(covered.minY <= y && covered.maxY >= y + 400)
         }

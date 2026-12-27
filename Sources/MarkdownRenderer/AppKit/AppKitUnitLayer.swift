@@ -16,11 +16,12 @@ struct LayerEnvironment: Equatable {
 struct UnitTile {
     struct ID: Hashable {
         let unit: MarkdownSegment.ID
-        let index: Int
+        let row: Int
+        let column: Int
     }
 
-    /// Higher units are split, because a layer keeps all of its pixels in memory and the size of a texture is limited.
-    static let maximumHeight: CGFloat = 1024
+    /// Larger units are split, because a layer keeps all of its pixels in memory and the size of a texture is limited.
+    static let maximumLength: CGFloat = 1024
 
     let id: ID
     /// The area in the coordinate system of the content.
@@ -30,25 +31,42 @@ struct UnitTile {
     static func tiles(of unit: LayoutUnit, content: any UnitContent, in area: CGRect) -> [UnitTile] {
         var bounds = content.drawingBounds
         guard !bounds.isEmpty else { return [] }
-        if content.size.width > unit.frame.width {
+        if unit.isClipped {
             // Wide content is cut off. Its layer does not grow with the length of the longest line.
             bounds.origin.x = unit.contentOffset
             bounds.size.width = unit.frame.width
         }
-        guard bounds.height > maximumHeight else {
-            return [UnitTile(id: ID(unit: unit.id, index: 0), rect: bounds)]
+        let area = area.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)
+        let rows = pieces(from: bounds.minY, to: bounds.maxY, between: area.minY, and: area.maxY)
+        // Only content that overflows can be much wider than the view.
+        let columns = unit.isOverflowing ? pieces(from: bounds.minX, to: bounds.maxX, between: area.minX, and: area.maxX) : 0 ..< 1
+        return rows.flatMap { row in
+            columns.map { column in
+                let origin = CGPoint(
+                    x: bounds.minX + CGFloat(column) * maximumLength,
+                    y: bounds.minY + CGFloat(row) * maximumLength,
+                )
+                return UnitTile(id: ID(unit: unit.id, row: row, column: column), rect: CGRect(
+                    x: origin.x,
+                    y: origin.y,
+                    width: unit.isOverflowing ? min(maximumLength, bounds.maxX - origin.x) : bounds.width,
+                    height: min(maximumLength, bounds.maxY - origin.y),
+                ))
+            }
         }
-        let first = max(0, ((area.minY - unit.frame.minY - bounds.minY) / maximumHeight).rounded(.down))
-        let last = ((min(area.maxY - unit.frame.minY, bounds.maxY - 1) - bounds.minY) / maximumHeight).rounded(.down)
-        guard first <= last else { return [] }
-        return (Int(first) ... Int(last)).map { index in
-            let minY = bounds.minY + CGFloat(index) * maximumHeight
-            let height = min(maximumHeight, bounds.maxY - minY)
-            return UnitTile(
-                id: ID(unit: unit.id, index: index),
-                rect: CGRect(x: bounds.minX, y: minY, width: bounds.width, height: height),
-            )
-        }
+    }
+
+    /// The pieces of a long side that touch a part of it.
+    private static func pieces(
+        from minimum: CGFloat,
+        to maximum: CGFloat,
+        between start: CGFloat,
+        and end: CGFloat,
+    ) -> Range<Int> {
+        guard maximum - minimum > maximumLength else { return 0 ..< 1 }
+        let first = max(0, ((start - minimum) / maximumLength).rounded(.down))
+        let last = ((min(end, maximum - 1) - minimum) / maximumLength).rounded(.down)
+        return first <= last ? Int(first) ..< Int(last) + 1 : 0 ..< 0
     }
 }
 

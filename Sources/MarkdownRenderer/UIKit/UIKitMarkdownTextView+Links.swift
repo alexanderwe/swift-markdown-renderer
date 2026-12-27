@@ -7,8 +7,13 @@ extension MarkdownTextView {
     // MARK: Touches
     /// Adds the gestures as soon as the first touch arrives, which is early enough for them to see it.
     override public func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if bounds.contains(point) { prepareForTouches() }
+        if self.point(inside: point, with: event) { prepareForTouches() }
         return super.hitTest(point, with: event)
+    }
+
+    /// Includes tables that are wider than the view.
+    override public func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) || controller.layout.isOverflowing(at: point)
     }
 
     func prepareForLinks() {

@@ -114,7 +114,7 @@ struct UIKitLayoutRendererTests {
         let layout = layout("```\n\(lines)\n```")
         _ = show(layout, in: CGRect(origin: .zero, size: layout.size))
         #expect(renderer.visibleLayers.count > 1)
-        #expect(renderer.visibleLayers.allSatisfy { $0.frame.width <= 361 && $0.frame.height <= UIKitLayoutRenderer.tileHeight })
+        #expect(renderer.visibleLayers.allSatisfy { $0.frame.width <= 361 && $0.frame.height <= UIKitLayoutRenderer.tileLength })
         _ = show(layout, in: CGRect(x: 0, y: 0, width: 360, height: 100))
         #expect(renderer.visibleLayers.count == 1)
     }

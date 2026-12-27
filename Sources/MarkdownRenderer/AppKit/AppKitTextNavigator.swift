@@ -87,7 +87,7 @@ struct TextNavigator {
         return NSRange(location: word.location + paragraph.start, length: word.length)
     }
 
-    /// The paragraph without its line break. Every line of a code block counts as one.
+    /// The paragraph without its line break. Every line of a code block and every cell of a table counts as one.
     func paragraph(at offset: Int) -> NSRange {
         guard let paragraph = paragraphText(at: offset) else { return NSRange(location: offset, length: 0) }
         return NSRange(location: paragraph.start, length: paragraph.text.length)
@@ -101,6 +101,9 @@ struct TextNavigator {
     }
 
     private func paragraphText(at offset: Int) -> Paragraph? {
+        if let cell = layout.tableCell(at: offset) {
+            return Paragraph(start: cell.range.location, text: segmentText(in: cell.range))
+        }
         guard let index = layout.unitIndex(forTextOffset: offset) else { return nil }
         let range = layout.units[index].segment.textRange
         let text = segmentText(in: range)
@@ -193,8 +196,12 @@ struct TextNavigator {
     private func lineBoundary(of position: Position, isEnd: Bool) -> Position {
         var caret = caretRect(for: position)
         let isRight = isEnd != isRightToLeft(at: position.offset)
-        // Far outside, because code can be wider than the document.
-        caret.origin.x = isRight ? 100_000 : -100_000
+        if let cell = layout.tableCell(at: position.offset) {
+            caret.origin.x = isRight ? cell.frame.maxX - 1 : cell.frame.minX + 1
+        } else {
+            // Far outside, because code can be wider than the document.
+            caret.origin.x = isRight ? 100_000 : -100_000
+        }
         let offset = layout.textOffset(closestTo: CGPoint(x: caret.minX, y: caret.midY))
         // The end of a wrapped line is also the beginning of the next one.
         let isLineEnd = isEnd && layout.caretRect(at: offset).minY > caret.minY
@@ -206,17 +213,19 @@ struct TextNavigator {
         let caret = caretRect(for: position)
         let column = position.column ?? caret.minX
         var y = isForward ? caret.maxY + 1 + distance : caret.minY - 1 - distance
-        if distance == 0, var index = layout.unitIndex(closestTo: caret.midY),
-           isForward ? y > layout.units[index].frame.maxY : y < layout.units[index].frame.minY
-        {
-            // Skips the space between two blocks and units without text.
-            repeat {
-                index += isForward ? 1 : -1
-                guard layout.units.indices.contains(index) else {
-                    return Position(offset: isForward ? length : 0, column: column)
-                }
-            } while layout.units[index].isRule
-            y = isForward ? layout.units[index].frame.minY + 1 : layout.units[index].frame.maxY - 1
+        if distance == 0, var index = layout.unitIndex(closestTo: caret.midY) {
+            if let line = layout.line(nextTo: caret, inUnitAt: index, isBelow: isForward) {
+                y = line
+            } else {
+                // Skips the space between two blocks and units without text.
+                repeat {
+                    index += isForward ? 1 : -1
+                    guard layout.units.indices.contains(index) else {
+                        return Position(offset: isForward ? length : 0, column: column)
+                    }
+                } while layout.units[index].isRule
+                y = isForward ? layout.units[index].frame.minY + 1 : layout.units[index].frame.maxY - 1
+            }
         }
         return Position(offset: self.offset(at: CGPoint(x: column, y: y)), column: column)
     }
