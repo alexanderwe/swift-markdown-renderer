@@ -166,15 +166,15 @@ struct EnvironmentTests {
     @Test("Tells the observer when there is something to see")
     func tellsTheObserverWhenThereIsSomethingToSee() {
         final class Observer: MarkdownContentObserver {
-            var count = 0
-            func markdownViewDidShowContent() { count += 1 }
+            var wasCalled = false
+            func markdownViewDidShowContent() { wasCalled = true }
         }
         let observer = Observer()
         let empty = HostedView(MarkdownView("").markdownContentObserver(observer))
-        #expect(observer.count == 0)
+        #expect(!observer.wasCalled)
         withExtendedLifetime(empty) {}
         let host = HostedView(MarkdownView("Hello").markdownContentObserver(observer))
-        #expect(observer.count > 0)
+        #expect(observer.wasCalled)
         withExtendedLifetime(host) {}
     }
 }

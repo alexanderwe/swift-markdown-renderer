@@ -22,10 +22,10 @@ struct SourceParserTests {
 
     @Test("Short sources are parsed at once")
     func shortSourcesAreParsedAtOnce() {
-        let output = SourceParser().output(for: .init(source: "Hello **world**"))
+        let output = SourceParser().output(for: SourceParser.Input(source: "Hello **world**"))
         #expect(output.document == MarkdownDocument(parsing: "Hello **world**"))
         #expect(!output.isContinuation)
-        #expect(SourceParser().output(for: .init(source: "")).document.blocks.isEmpty)
+        #expect(SourceParser().output(for: SourceParser.Input(source: "")).document.blocks.isEmpty)
     }
 
     @Test("Long sources show their beginning at once and the rest later")
@@ -47,7 +47,7 @@ struct SourceParserTests {
     func aLongSourceWithoutLineBreaksIsNotCutWithinACharacter() {
         for offset in 0 ..< 4 {
             let source = String(repeating: "a", count: offset) + String(repeating: "🎉", count: 10000)
-            let output = SourceParser().output(for: .init(source: source))
+            let output = SourceParser().output(for: SourceParser.Input(source: source))
             #expect(source.hasPrefix(output.document.source))
             #expect(output.document.source.utf8.count > 16000)
         }
@@ -59,40 +59,40 @@ struct SourceParserTests {
         var source = ""
         for piece in ["", "# Tit", "le\n\n", "Some **bo", "ld** text", "\n\n| a | b |\n", "|--|--|\n| 1", " | 2 |"] {
             source += piece
-            let output = parser.output(for: .init(source: source, isComplete: false))
+            let output = parser.output(for: SourceParser.Input(source: source, isComplete: false))
             var expected = MarkdownIncrementalParser()
             expected.append(source)
             #expect(output.document == expected.provisionalDocument)
-            #expect(output.isContinuation == (source != ""))
+            #expect(output.isContinuation == !source.isEmpty)
         }
-        #expect(parser.output(for: .init(source: source)).document == MarkdownDocument(parsing: source))
+        #expect(parser.output(for: SourceParser.Input(source: source)).document == MarkdownDocument(parsing: source))
     }
 
     @Test("Markup that is still open is only closed while text is missing")
     func openMarkupIsOnlyClosedWhileTextIsMissing() {
         let parser = SourceParser()
-        #expect(parser.output(for: .init(source: "A **bold", isComplete: false)).document.text == "A bold")
-        #expect(parser.output(for: .init(source: "A **bold")).document.text == "A **bold")
-        #expect(SourceParser().output(for: .init(source: "A **bold")).document.text == "A **bold")
+        #expect(parser.output(for: SourceParser.Input(source: "A **bold", isComplete: false)).document.text == "A bold")
+        #expect(parser.output(for: SourceParser.Input(source: "A **bold")).document.text == "A **bold")
+        #expect(SourceParser().output(for: SourceParser.Input(source: "A **bold")).document.text == "A **bold")
     }
 
     @Test("Another text or other options start from the beginning")
     func anotherTextStartsFromTheBeginning() {
         let parser = SourceParser()
-        _ = parser.output(for: .init(source: "Costs $1$"))
-        let replaced = parser.output(for: .init(source: "Price $1$"))
+        _ = parser.output(for: SourceParser.Input(source: "Costs $1$"))
+        let replaced = parser.output(for: SourceParser.Input(source: "Price $1$"))
         #expect(replaced.document == MarkdownDocument(parsing: "Price $1$") && !replaced.isContinuation)
         let options = MarkdownParsingOptions(parsesMath: false)
-        let other = parser.output(for: .init(source: "Price $1$", options: options))
+        let other = parser.output(for: SourceParser.Input(source: "Price $1$", options: options))
         #expect(other.document.text == "Price $1$" && !other.isContinuation)
         // Deleting the end is not something the parser can continue.
-        #expect(parser.output(for: .init(source: "Price", options: options)).document.text == "Price")
+        #expect(parser.output(for: SourceParser.Input(source: "Price", options: options)).document.text == "Price")
     }
 
     @Test("A replaced source never appears later")
     func aReplacedSourceNeverAppearsLater() async throws {
         let parser = SourceParser()
-        _ = parser.output(for: .init(source: Self.long))
+        _ = parser.output(for: SourceParser.Input(source: Self.long))
         let input = SourceParser.Input(source: "Short")
         #expect(parser.output(for: input).document.text == "Short")
         try await Task.sleep(for: .milliseconds(200))
@@ -102,7 +102,7 @@ struct SourceParserTests {
     @Test("Text that arrives during the background work is not lost")
     func textThatArrivesDuringTheBackgroundWorkIsNotLost() async throws {
         let parser = SourceParser()
-        _ = parser.output(for: .init(source: Self.long, isComplete: false))
+        _ = parser.output(for: SourceParser.Input(source: Self.long, isComplete: false))
         for count in 1 ... 5 {
             let input = SourceParser.Input(source: Self.long + String(repeating: " more", count: count), isComplete: false)
             _ = parser.output(for: input)
@@ -115,7 +115,7 @@ struct SourceParserTests {
     @Test("The work moves to the background when it takes too long")
     func theWorkMovesToTheBackgroundWhenItTakesTooLong() async throws {
         let parser = SourceParser(budget: .zero)
-        #expect(parser.output(for: .init(source: "One")).document.text == "One")
+        #expect(parser.output(for: SourceParser.Input(source: "One")).document.text == "One")
         let input = SourceParser.Input(source: "One two")
         #expect(parser.output(for: input).document.text == "One")
         let output = try await finishedOutput(of: parser, for: input)
