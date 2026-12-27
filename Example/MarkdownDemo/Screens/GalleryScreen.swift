@@ -22,6 +22,9 @@ struct GalleryScreen: View {
                 }
             }
         }
+        #if os(tvOS)
+        .labelReservedIconWidth(60) // Otherwise wide symbols touch the title.
+        #endif
         .navigationTitle("Gallery")
         .navigationDestination(for: GalleryPage.self) { page in
             DocumentPage(title: page.title, source: page.source, plannedFeatures: page.plannedFeatures)
