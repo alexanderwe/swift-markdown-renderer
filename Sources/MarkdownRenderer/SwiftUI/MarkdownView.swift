@@ -19,6 +19,8 @@ public import SwiftUI
 ///     .markdownStreamingAnimation(.fade)
 /// ```
 ///
+/// If you receive single pieces and not the whole text, append them to a ``MarkdownStream``.
+///
 /// ### Changing the appearance
 ///
 /// Modifiers for the font, the line spacing, the text alignment and the tint work as with a `Text`. They can be applied to a
@@ -38,7 +40,8 @@ public import SwiftUI
 public struct MarkdownView: View {
     private enum Content {
         case source(String, isComplete: Bool)
-        case document(MarkdownDocument, animatesChanges: Bool)
+        case document(MarkdownDocument)
+        case stream(MarkdownStream)
     }
 
     private let content: Content
@@ -59,15 +62,12 @@ public struct MarkdownView: View {
     ///
     /// This is the fastest way to show many messages, because scrolling does not have to parse anything.
     public init(_ document: MarkdownDocument) {
-        self.init(document, animatesChanges: false)
+        content = .document(document)
     }
 
-    /// Creates a view for a document that changes while it is visible.
-    ///
-    /// - Parameter animatesChanges: Whether text that was not part of the previous document appears with the streaming
-    ///   animation. The first document never does.
-    init(_ document: MarkdownDocument, animatesChanges: Bool) {
-        content = .document(document, animatesChanges: animatesChanges)
+    /// Creates a view that follows a stream. New text appears with the streaming animation.
+    public init(_ stream: MarkdownStream) {
+        content = .stream(stream)
     }
 
     public var body: some View {
@@ -77,10 +77,23 @@ public struct MarkdownView: View {
             switch content {
             case let .source(source, isComplete):
                 SourceView(source: source, isComplete: isComplete)
-            case let .document(document, animatesChanges):
-                DocumentView(document: document, animatesChanges: animatesChanges)
+            case let .document(document):
+                DocumentView(document: document, animatesChanges: false)
+            case let .stream(stream):
+                StreamView(stream: stream)
+                    // The text of another stream is not new.
+                    .id(ObjectIdentifier(stream))
             }
         }
+    }
+}
+
+/// Shows a stream. It is a view of its own, so that new text only updates this view.
+private struct StreamView: View {
+    let stream: MarkdownStream
+
+    var body: some View {
+        DocumentView(document: stream.document, animatesChanges: true)
     }
 }
 
