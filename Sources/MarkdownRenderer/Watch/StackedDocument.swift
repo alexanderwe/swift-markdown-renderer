@@ -185,7 +185,7 @@ private struct StackedMarker: View {
             case let .checkbox(checkbox):
                 Image(systemName: checkbox == .checked ? "checkmark.square.fill" : "square")
                     .imageScale(.small)
-                    .accessibilityLabel(checkbox == .checked ? Text("Completed") : Text("Not completed"))
+                    .accessibilityLabel(checkbox == .checked ? Text("Checked", bundle: .module) : Text("Not checked", bundle: .module))
             }
         }
         .foregroundStyle(theme.list.markerColor ?? theme.text.color)
