@@ -75,7 +75,7 @@ final class CodeBlockTests: XCTestCase {
         )
         takeScreenshot(named: "handle-after")
         // Without the selection, only the position of the code can make a difference.
-        app.staticTexts["No language, no label."].firstMatch.tap()
+        app.staticTexts["A block without a language:"].firstMatch.tap()
         XCTAssertTrue(app.menuItems["Copy"].waitForNonExistence(timeout: 5))
         takeScreenshot(named: "handle-deselected")
         XCTAssertNotEqual(wideCode.screenshot().pngRepresentation, before, "The code did not scroll")
