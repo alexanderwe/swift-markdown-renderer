@@ -1,0 +1,286 @@
+{
+  "date" : "2026-12-27T11:17:02Z",
+  "duration" : 10.270081043243408,
+  "environment" : {
+    "configuration" : "release",
+    "device" : "Mac17,8",
+    "isSimulator" : false,
+    "osVersion" : "27.0.1",
+    "platform" : "macOS",
+    "showsLiveDisplay" : false
+  },
+  "scenarios" : [
+    {
+      "id" : "parse-chat-replies",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 3.0202850877192984
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 3.1630131578947367
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 40.476311490288616
+        }
+      ],
+      "title" : "Parse: Short Replies (per reply)"
+    },
+    {
+      "id" : "parse-long-answer",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 270.552
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 282.4375
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 73.39069753688754
+        }
+      ],
+      "title" : "Parse: Long Answer"
+    },
+    {
+      "id" : "parse-table-heavy",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 135.33928571428572
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 142.90471428571428
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 22.454677398073624
+        }
+      ],
+      "title" : "Parse: Many Tables"
+    },
+    {
+      "id" : "parse-code-heavy",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 63.330533333333335
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 65.2556
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 61.25007631916358
+        }
+      ],
+      "title" : "Parse: Much Code"
+    },
+    {
+      "id" : "parse-bidirectional-and-emoji",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 48.05042105263158
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 49.80705263157895
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 48.116123633288716
+        }
+      ],
+      "title" : "Parse: Right-to-Left and Emoji"
+    },
+    {
+      "id" : "parse-torture-test",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 98.48611111111111
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 102.13433333333333
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 35.17247214779297
+        }
+      ],
+      "title" : "Parse: Torture Test"
+    },
+    {
+      "id" : "parse-generated-1mb",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 13900.583
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 14826.542
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 72.00043336311865
+        }
+      ],
+      "title" : "Parse: Generated, 1 MB"
+    },
+    {
+      "id" : "parse-generated-5mb",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 71794.208
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 74594.75
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 69.66660876041699
+        }
+      ],
+      "title" : "Parse: Generated, 5 MB"
+    },
+    {
+      "id" : "parse-long-list",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 8778.166
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 9008.083
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 59.775584102647414
+        }
+      ],
+      "title" : "Parse: List with 5,000 items"
+    },
+    {
+      "id" : "stream-long-answer",
+      "metrics" : [
+        {
+          "id" : "time.median",
+          "isTracked" : true,
+          "title" : "Median",
+          "unit" : "µs",
+          "value" : 139.54419191919192
+        },
+        {
+          "id" : "time.p95",
+          "isTracked" : false,
+          "title" : "95 %",
+          "unit" : "µs",
+          "value" : 142.62962626262626
+        },
+        {
+          "id" : "throughput",
+          "isTracked" : false,
+          "title" : "Throughput",
+          "unit" : "MB/s",
+          "value" : 71.83184791755264
+        }
+      ],
+      "title" : "Stream: Long Answer (per update)"
+    }
+  ],
+  "tool" : "benchmark",
+  "version" : 1
+}

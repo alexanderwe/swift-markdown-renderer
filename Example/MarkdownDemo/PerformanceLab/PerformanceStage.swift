@@ -1,0 +1,92 @@
+import MarkdownRenderer
+import SwiftUI
+
+/// The content a scenario shows.
+enum PerformanceStage {
+    case empty
+    case control(ScrollDriver)
+    case document(MarkdownDocument)
+    case streaming(StreamingReply)
+    case messages([ChatMessage], ScrollDriver)
+    case list(MarkdownDocument, ScrollDriver)
+}
+
+/// Shows the content of a scenario over the whole screen.
+struct PerformanceStageView: View {
+    let runner: PerformanceRunner
+
+    var body: some View {
+        Group {
+            switch runner.stage {
+            case .empty:
+                Color.clear
+            case let .control(driver):
+                DrivenScrollView(driver: driver) { ControlRows() }
+            case let .document(document):
+                ScrollView { DocumentContent { MarkdownPreview(document: document) } }
+            case let .streaming(reply):
+                ScrollView { DocumentContent { StreamedText(reply: reply) } }
+                    .defaultScrollAnchor(.bottom)
+            case let .messages(messages, driver):
+                DrivenScrollView(driver: driver) { MessageRows(messages: messages) }
+            case let .list(document, driver):
+                DrivenScrollView(driver: driver) { DocumentContent { MarkdownPreview(document: document) } }
+            }
+        }
+        .environment(\.previewProbe, runner.probe)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A scroll view that is moved by the lab.
+private struct DrivenScrollView<Content: View>: View {
+    let driver: ScrollDriver
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            content
+                .background { PlatformScrollViewReader(driver: driver) }
+        }
+    }
+}
+
+private struct DocumentContent<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+    }
+}
+
+private struct ControlRows: View {
+    var body: some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(0 ..< 10000) { _ in
+                Text(verbatim: "Row").frame(height: 60)
+            }
+        }
+        .padding(.horizontal)
+    }
+}
+
+private struct MessageRows: View {
+    let messages: [ChatMessage]
+
+    var body: some View {
+        LazyVStack(spacing: 20) {
+            ForEach(messages) { MessageRow($0) }
+        }
+        .padding()
+    }
+}
+
+private struct StreamedText: View {
+    let reply: StreamingReply
+
+    var body: some View {
+        MarkdownPreview(reply.source)
+    }
+}

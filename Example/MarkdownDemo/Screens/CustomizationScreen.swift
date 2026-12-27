@@ -1,0 +1,193 @@
+import MarkdownRenderer
+import SwiftUI
+
+/// Changes the theme, the tables, the images and what happens when a link is opened.
+struct CustomizationScreen: View {
+    private static let source = """
+    ## Customization
+
+    Text with **strong** words, `inline code` and [a link](https://example.com/link).
+
+    | Product | Price | In stock |
+    |:--------|------:|:--------:|
+    | Pencil | 1 € | ✓ |
+    | Notebook | 4 € | ✓ |
+    | Desk lamp | 39 € | – |
+
+    > A quote with a second line that shows the indentation.
+
+    ```swift
+    let style = MarkdownTheme.default
+    ```
+
+    ![A generated picture](https://example.com/picture.png)
+    """
+
+    #if os(tvOS)
+    private static let optionsWidth: CGFloat = 700
+    #else
+    private static let optionsWidth: CGFloat = 380
+    #endif
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.openURL) private var openURL
+
+    @State private var theme = DemoTheme.standard
+    @State private var fontDesign = DemoFontDesign.standard
+    @State private var tableStyle = DemoTableStyle.automatic
+    @State private var tableLayout = MarkdownTableLayout.scrolls
+    @State private var linkHandling = LinkHandling.askFirst
+    @State private var imageSource = DemoImageSource.generated
+    @State private var openedLink: URL?
+    @State private var isAskingForLink = false
+
+    var body: some View {
+        let layout = horizontalSizeClass == .compact ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
+            ScrollView {
+                preview
+                    .padding()
+                    .readableWidth()
+            }
+            Divider()
+            options
+                .frame(maxWidth: horizontalSizeClass == .compact ? .infinity : Self.optionsWidth)
+        }
+        .rendererNotice(for: .theme)
+        .navigationTitle("Customization")
+        #if !os(macOS) && !os(tvOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .confirmationDialog("Open this link?", isPresented: $isAskingForLink, presenting: openedLink) { url in
+            // The action from outside of the preview is the one of the system.
+            Button("Open") { openURL(url) }
+        } message: { url in
+            Text(url.absoluteString)
+        }
+    }
+
+    private var preview: some View {
+        styledTable
+            .markdownTheme(theme.value)
+            .markdownTableLayout(tableLayout)
+            .fontDesign(fontDesign.value)
+            .environment(\.openURL, OpenURLAction(handler: open))
+    }
+
+    /// Every style is a type of its own, therefore the selected one cannot be stored in a property.
+    @ViewBuilder private var styledTable: some View {
+        switch tableStyle {
+        case .automatic: previewWithImages.markdownTableStyle(.automatic)
+        case .grid: previewWithImages.markdownTableStyle(.grid)
+        case .striped: previewWithImages.markdownTableStyle(.striped)
+        case .plain: previewWithImages.markdownTableStyle(.plain)
+        case .custom: previewWithImages.markdownTableStyle(HighlightedColumnTableStyle())
+        }
+    }
+
+    @ViewBuilder private var previewWithImages: some View {
+        if let loader = imageSource.loader {
+            MarkdownPreview(Self.source).markdownImageLoader(loader)
+        } else {
+            MarkdownPreview(Self.source)
+        }
+    }
+
+    private var options: some View {
+        Form {
+            Section {
+                OptionPicker(title: "Theme", selection: $theme)
+                OptionPicker(title: "Font design", selection: $fontDesign)
+            } header: {
+                Text("Text")
+            } footer: {
+                Text("The font design is a standard modifier of SwiftUI, so it already works.")
+            }
+            Section("Tables") {
+                OptionPicker(title: "Style", selection: $tableStyle)
+                Picker("Wide tables", selection: $tableLayout) {
+                    Text("Scroll").tag(MarkdownTableLayout.scrolls)
+                    Text("Overflow").tag(MarkdownTableLayout.overflows)
+                    Text("Wrap").tag(MarkdownTableLayout.wraps)
+                }
+            }
+            Section("Links") {
+                OptionPicker(title: "Open links", selection: $linkHandling)
+                LabeledContent("Last link", value: openedLink?.absoluteString ?? "None")
+            }
+            Section("Images") {
+                OptionPicker(title: "Loader", selection: $imageSource)
+                if let loader = imageSource.loader {
+                    LoadedImageRow(loader: loader)
+                        .id(imageSource)
+                }
+            }
+        }
+        #if os(macOS)
+        .formStyle(.grouped)
+        #endif
+    }
+
+    private func open(_ url: URL) -> OpenURLAction.Result {
+        openedLink = url
+        switch linkHandling {
+        case .system:
+            return .systemAction
+        case .askFirst:
+            isAskingForLink = true
+            return .handled
+        case .ignore:
+            return .discarded
+        }
+    }
+}
+
+/// Lets people choose one of the cases of an enumeration.
+private struct OptionPicker<Option>: View
+    where Option: CaseIterable & Hashable & RawRepresentable<String>, Option.AllCases: RandomAccessCollection
+{
+    let title: String
+    @Binding var selection: Option
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            ForEach(Option.allCases, id: \.self) { Text($0.rawValue) }
+        }
+    }
+}
+
+/// Calls the image loader without the renderer and shows what it returns.
+private struct LoadedImageRow: View {
+    let loader: any MarkdownImageLoader
+
+    @State private var result: Result<MarkdownLoadedImage, any Error>?
+
+    var body: some View {
+        LabeledContent("Result of the loader") {
+            switch result {
+            case let .success(image):
+                Image(decorative: image.cgImage, scale: image.scale)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 88, height: 44)
+                    .clipShape(.rect(cornerRadius: 6))
+            case let .failure(error):
+                Text(error.localizedDescription)
+            case nil:
+                ProgressView()
+            }
+        }
+        .task {
+            guard let url = URL(string: "https://example.com/picture.png") else { return }
+            do {
+                result = try await .success(loader.image(for: url))
+            } catch {
+                result = .failure(error)
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack { CustomizationScreen() }
+}
