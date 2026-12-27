@@ -1,0 +1,264 @@
+package import Foundation
+
+/// The smallest part of a document that is laid out, cached and drawn on its own.
+///
+/// Flattening the block tree keeps every layout small. While streaming, only the last segments change.
+package struct MarkdownSegment: Sendable, Hashable, Identifiable {
+    package struct ID: Sendable, Hashable {
+        package let block: MarkdownBlock.ID
+        /// The index of the chunk if a block is split into several segments.
+        package let part: Int
+
+        package init(block: MarkdownBlock.ID, part: Int = 0) {
+            self.block = block
+            self.part = part
+        }
+    }
+
+    package enum Content: Sendable, Hashable {
+        case paragraph([MarkdownInline])
+        case heading(level: Int, [MarkdownInline])
+        case code(CodeChunk)
+        case table(MarkdownTable)
+        case math(String)
+        case html(String)
+        case thematicBreak
+    }
+
+    /// A run of lines of a code block. Long blocks are split so that appending a line stays cheap.
+    package struct CodeChunk: Sendable, Hashable {
+        package let language: String?
+        package let code: String
+        package let isFirst: Bool
+        package let isLast: Bool
+
+        package init(language: String?, code: String, isFirst: Bool, isLast: Bool) {
+            self.language = language
+            self.code = code
+            self.isFirst = isFirst
+            self.isLast = isLast
+        }
+    }
+
+    /// An element that surrounds a segment and is drawn around or next to it.
+    package enum Container: Sendable, Hashable {
+        case blockQuote(MarkdownBlock.ID)
+        /// `marker` is only set on the first segment of an item.
+        case listItem(MarkdownBlock.ID, marker: Marker?, isLoose: Bool)
+        case footnote(MarkdownBlock.ID, marker: Marker?)
+    }
+
+    package enum Marker: Sendable, Hashable {
+        /// `level` is the nesting depth of the list, starting at 0.
+        case bullet(level: Int)
+        case number(Int)
+        case checkbox(MarkdownList.Checkbox)
+    }
+
+    package let id: ID
+    package let content: Content
+
+    /// The surrounding elements from the outermost to the innermost.
+    package let containers: [Container]
+
+    /// The UTF-16 range of this segment in ``MarkdownDocument/text``.
+    ///
+    /// The attributed string built for a segment must have exactly this length.
+    package let textRange: NSRange
+
+    package init(id: ID, content: Content, containers: [Container], textRange: NSRange) {
+        self.id = id
+        self.content = content
+        self.containers = containers
+        self.textRange = textRange
+    }
+}
+
+/// Flattens blocks into segments and collects their text.
+enum SegmentBuilder {
+    /// The number of lines in one ``MarkdownSegment/CodeChunk``.
+    static let linesPerCodeChunk = 64
+
+    static func build(_ blocks: [MarkdownBlock]) -> (segments: [MarkdownSegment], text: String) {
+        var state = State()
+        for block in blocks {
+            state.append(block, containers: [], listLevel: 0)
+        }
+        return (state.segments, state.text)
+    }
+
+    private struct State {
+        var segments: [MarkdownSegment] = []
+        var text = ""
+        var length = 0
+
+        mutating func append(_ block: MarkdownBlock, containers: [MarkdownSegment.Container], listLevel: Int) {
+            switch block.kind {
+            case let .paragraph(inlines):
+                emit(.paragraph(inlines), text: inlines.renderedText, block: block, containers: containers)
+            case let .heading(level, inlines):
+                emit(.heading(level: level, inlines), text: inlines.renderedText, block: block, containers: containers)
+            case let .codeBlock(code):
+                append(code, block: block, containers: containers)
+            case let .table(table):
+                emit(.table(table), text: table.renderedText, block: block, containers: containers)
+            case let .math(latex):
+                emit(.math(latex), text: MarkdownInline.attachmentCharacter, block: block, containers: containers)
+            case let .html(html):
+                emit(.html(html), text: html, block: block, containers: containers)
+            case .thematicBreak:
+                emit(.thematicBreak, text: "", block: block, containers: containers)
+            case let .blockQuote(children):
+                for child in children {
+                    append(child, containers: containers + [.blockQuote(block.id)], listLevel: listLevel)
+                }
+            case let .list(list):
+                append(list, block: block, containers: containers, listLevel: listLevel)
+            case let .footnote(footnote):
+                append(footnote.blocks, of: block, containers: containers, listLevel: listLevel) { isFirst in
+                    .footnote(block.id, marker: isFirst ? .number(footnote.number) : nil)
+                }
+            }
+        }
+
+        private mutating func append(
+            _ list: MarkdownList,
+            block: MarkdownBlock,
+            containers: [MarkdownSegment.Container],
+            listLevel: Int,
+        ) {
+            for (index, item) in list.items.enumerated() {
+                let itemID = block.id.appending(index)
+                let marker: MarkdownSegment.Marker =
+                    if let checkbox = item.checkbox {
+                        .checkbox(checkbox)
+                    } else if let start = list.start {
+                        .number(start + index)
+                    } else {
+                        .bullet(level: listLevel)
+                    }
+                append(item.blocks, of: block, itemID: itemID, containers: containers, listLevel: listLevel + 1) { isFirst in
+                    .listItem(itemID, marker: isFirst ? marker : nil, isLoose: list.isLoose)
+                }
+            }
+        }
+
+        /// Appends the children of a container whose marker belongs to the first segment.
+        private mutating func append(
+            _ children: [MarkdownBlock],
+            of block: MarkdownBlock,
+            itemID: MarkdownBlock.ID? = nil,
+            containers: [MarkdownSegment.Container],
+            listLevel: Int,
+            container: (_ isFirst: Bool) -> MarkdownSegment.Container,
+        ) {
+            guard !children.isEmpty else {
+                // An empty item still shows its marker.
+                let placeholder = MarkdownBlock(
+                    id: (itemID ?? block.id).appending(0),
+                    kind: .paragraph([]),
+                    sourceRange: block.sourceRange,
+                )
+                append(placeholder, containers: containers + [container(true)], listLevel: listLevel)
+                return
+            }
+            for (index, child) in children.enumerated() {
+                let start = segments.count
+                append(child, containers: containers + [container(index == 0)], listLevel: listLevel)
+                guard index == 0, segments.count > start + 1 else { continue }
+                // The first child produced several segments, so the marker stays only on the first one.
+                for position in (start + 1) ..< segments.count {
+                    var nested = segments[position].containers
+                    nested[containers.count] = container(false)
+                    segments[position] = MarkdownSegment(
+                        id: segments[position].id,
+                        content: segments[position].content,
+                        containers: nested,
+                        textRange: segments[position].textRange,
+                    )
+                }
+            }
+        }
+
+        private mutating func append(
+            _ block: MarkdownCodeBlock,
+            block parent: MarkdownBlock,
+            containers: [MarkdownSegment.Container],
+        ) {
+            let lines = block.code.split(separator: "\n", omittingEmptySubsequences: false)
+            let count = max(1, (lines.count + SegmentBuilder.linesPerCodeChunk - 1) / SegmentBuilder.linesPerCodeChunk)
+            for part in 0 ..< count {
+                let lower = part * SegmentBuilder.linesPerCodeChunk
+                let upper = min(lines.count, lower + SegmentBuilder.linesPerCodeChunk)
+                let code = lines[lower ..< upper].joined(separator: "\n")
+                let chunk = MarkdownSegment.CodeChunk(
+                    language: block.language,
+                    code: code,
+                    isFirst: part == 0,
+                    isLast: part == count - 1,
+                )
+                emit(.code(chunk), text: code, block: parent, part: part, containers: containers)
+            }
+        }
+
+        private mutating func emit(
+            _ content: MarkdownSegment.Content,
+            text segmentText: String,
+            block: MarkdownBlock,
+            part: Int = 0,
+            containers: [MarkdownSegment.Container],
+        ) {
+            if !segments.isEmpty {
+                text += "\n"
+                length += 1
+            }
+            let segmentLength = segmentText.utf16.count
+            segments.append(MarkdownSegment(
+                id: MarkdownSegment.ID(block: block.id, part: part),
+                content: content,
+                containers: containers,
+                textRange: NSRange(location: length, length: segmentLength),
+            ))
+            text += segmentText
+            length += segmentLength
+        }
+    }
+}
+
+extension MarkdownInline {
+    /// Stands in for images and formulas in the rendered text.
+    package static let attachmentCharacter = "\u{FFFC}"
+
+    /// Separates lines within a paragraph without starting a new one.
+    package static let lineSeparator = "\u{2028}"
+
+    /// The text shown for this element.
+    ///
+    /// The attributed string for a segment has to match this text character by character.
+    package var renderedText: String {
+        switch self {
+        case let .text(text), let .code(text), let .html(text): text
+        case let .emphasis(children), let .strong(children), let .strikethrough(children): children.renderedText
+        case let .link(link): link.content.renderedText
+        case .image, .math: Self.attachmentCharacter
+        case let .footnoteReference(number, _): String(number)
+        case .softBreak: " "
+        case .lineBreak: Self.lineSeparator
+        }
+    }
+}
+
+extension [MarkdownInline] {
+    package var renderedText: String {
+        reduce(into: "") { $0 += $1.renderedText }
+    }
+}
+
+extension MarkdownTable {
+    /// The cells separated by tabs and the rows separated by newlines.
+    package var renderedText: String {
+        ([header] + rows)
+            .map { row in row.map(\.renderedText).joined(separator: "\t") }
+            .joined(separator: "\n")
+    }
+}

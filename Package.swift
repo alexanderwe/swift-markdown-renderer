@@ -1,0 +1,74 @@
+// swift-tools-version: 6.2
+// The swift-tools-version declares the minimum version of Swift required to build this package.
+
+import PackageDescription
+
+let package = Package(
+    name: "swift-markdown-renderer",
+    platforms: [
+        .iOS(.v26),
+        .macOS(.v26),
+        .tvOS(.v26),
+        .visionOS(.v26),
+        .watchOS(.v26),
+    ],
+    products: [
+        .library(
+            name: "MarkdownRenderer",
+            targets: ["MarkdownRenderer"]
+        ),
+    ],
+    traits: [
+        // Off by default, so apps without formulas never download SwiftMath and its fonts.
+        .trait(name: "Math", description: "Renders LaTeX formulas with SwiftMath on iOS, macOS and visionOS."),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/swiftlang/swift-cmark.git", from: "0.9.0"),
+        .package(url: "https://github.com/mgriebling/SwiftMath.git", from: "1.8.1"),
+    ],
+    targets: [
+        // Parsing and the document model. Contains no user interface code.
+        .target(
+            name: "MarkdownCore",
+            dependencies: [
+                .product(name: "cmark-gfm", package: "swift-cmark"),
+                .product(name: "cmark-gfm-extensions", package: "swift-cmark"),
+            ]
+        ),
+        .target(
+            name: "MarkdownRenderer",
+            dependencies: [
+                "MarkdownCore",
+                // SwiftMath 1.8.1 declares tvOS and watchOS but does not compile there.
+                .product(
+                    name: "SwiftMath",
+                    package: "SwiftMath",
+                    condition: .when(platforms: [.iOS, .macOS, .visionOS, .macCatalyst], traits: ["Math"])
+                ),
+            ],
+            resources: [
+                .process("Resources/PrivacyInfo.xcprivacy"),
+            ]
+        ),
+        .testTarget(
+            name: "MarkdownCoreTests",
+            dependencies: ["MarkdownCore"]
+        ),
+        .testTarget(
+            name: "MarkdownRendererTests",
+            dependencies: ["MarkdownRenderer"]
+        ),
+    ]
+)
+
+for target in package.targets {
+    target.swiftSettings = target.swiftSettings ?? []
+    target.swiftSettings?.append(contentsOf: [
+        .enableUpcomingFeature("ExistentialAny"),
+        .enableUpcomingFeature("ImmutableWeakCaptures"),
+        .enableUpcomingFeature("InferIsolatedConformances"),
+        .enableUpcomingFeature("InternalImportsByDefault"),
+        .enableUpcomingFeature("MemberImportVisibility"),
+        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    ])
+}

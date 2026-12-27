@@ -1,0 +1,63 @@
+import SwiftUI
+
+/// Everything apart from the content and the width that influences a layout.
+///
+/// A style is a snapshot of the view environment, so layouts can be created on any thread. It is part of the cache key.
+struct RenderStyle: Sendable, Hashable {
+    var theme = MarkdownTheme.default
+    var bodyFont: ResolvedFont
+
+    /// Resolves the fonts of table styles with the same Dynamic Type size as the body font.
+    ///
+    /// Not part of the identity of a style, because equal contexts return different hash values.
+    /// ``referenceFont`` represents it instead.
+    let fontContext: Font.Context
+
+    /// The standard body font, which reflects all settings of ``fontContext``.
+    private let referenceFont: ResolvedFont
+
+    var lineSpacing: CGFloat = 0
+    var alignment = TextAlignment.leading
+    var layoutDirection = LayoutDirection.leftToRight
+    var tableLayout = MarkdownTableLayout.scrolls
+    var tableStyle: any MarkdownTableStyle = AutomaticMarkdownTableStyle()
+
+    init(font: Font? = nil, fontContext: Font.Context) {
+        self.fontContext = fontContext
+        self.referenceFont = ResolvedFont(ctFont: Font.body.resolve(in: fontContext).ctFont)
+        self.bodyFont = ResolvedFont(ctFont: (font ?? .body).resolve(in: fontContext).ctFont)
+    }
+
+    /// Creates a style without a SwiftUI environment, as needed by UIKit and AppKit.
+    init(font: Font? = nil, dynamicTypeSize: DynamicTypeSize = .large) {
+        var environment = EnvironmentValues()
+        environment.dynamicTypeSize = dynamicTypeSize
+        self.init(font: font, fontContext: environment.fontResolutionContext)
+    }
+
+    func resolve(_ font: Font) -> ResolvedFont {
+        ResolvedFont(ctFont: font.resolve(in: fontContext).ctFont)
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.theme == rhs.theme
+            && lhs.bodyFont == rhs.bodyFont
+            && lhs.referenceFont == rhs.referenceFont
+            && lhs.lineSpacing == rhs.lineSpacing
+            && lhs.alignment == rhs.alignment
+            && lhs.layoutDirection == rhs.layoutDirection
+            && lhs.tableLayout == rhs.tableLayout
+            && AnyHashable(lhs.tableStyle) == AnyHashable(rhs.tableStyle)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(theme)
+        hasher.combine(bodyFont)
+        hasher.combine(referenceFont)
+        hasher.combine(lineSpacing)
+        hasher.combine(alignment)
+        hasher.combine(layoutDirection)
+        hasher.combine(tableLayout)
+        hasher.combine(AnyHashable(tableStyle))
+    }
+}

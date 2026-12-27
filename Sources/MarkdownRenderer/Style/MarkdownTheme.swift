@@ -1,0 +1,90 @@
+public import SwiftUI
+
+/// The colors, fonts and distances used to render a Markdown document.
+///
+/// Fonts that are not set explicitly follow the font of the view, so `.font(_:)` and Dynamic Type keep working.
+public struct MarkdownTheme: Sendable, Hashable {
+    public static let `default` = MarkdownTheme()
+
+    public var text = Text()
+    public var headings = Headings()
+    public var inlineCode = InlineCode()
+    public var codeBlock = CodeBlock()
+    public var blockQuote = BlockQuote()
+    public var list = List()
+
+    /// The distance between two blocks.
+    public var blockSpacing: CGFloat = 12
+
+    /// The color of thematic breaks.
+    public var separator = Color.secondary.opacity(0.35)
+
+    public init() {}
+}
+
+extension MarkdownTheme {
+    public struct Text: Sendable, Hashable {
+        public var color = Color.primary
+        public var secondaryColor = Color.secondary
+
+        /// The color of links, or `nil` to use the tint of the view.
+        public var linkColor: Color?
+
+        public init() {}
+    }
+
+    public struct Headings: Sendable, Hashable {
+        /// The font sizes for level 1 to 6 relative to the size of the body font.
+        public var scales: [CGFloat] = [1.6, 1.4, 1.2, 1.1, 1, 1]
+        public var weight = Font.Weight.semibold
+
+        /// The font design, or `nil` to use the design of the body font.
+        public var design: Font.Design?
+        public var color: Color?
+
+        /// Additional space above a heading that is not the first block.
+        public var spacingBefore: CGFloat = 8
+
+        public init() {}
+    }
+
+    public struct InlineCode: Sendable, Hashable {
+        /// The font size relative to the surrounding text.
+        public var scale: CGFloat = 0.92
+        public var color: Color?
+        public var background: Color? = Color.secondary.opacity(0.15)
+
+        public init() {}
+    }
+
+    public struct CodeBlock: Sendable, Hashable {
+        /// The font size relative to the body font.
+        public var scale: CGFloat = 0.88
+        public var color: Color?
+        public var background = Color.secondary.opacity(0.1)
+        public var cornerRadius: CGFloat = 10
+        public var padding: CGFloat = 12
+
+        public init() {}
+    }
+
+    public struct BlockQuote: Sendable, Hashable {
+        public var color: Color? = Color.secondary
+        public var barColor = Color.secondary.opacity(0.4)
+        public var barWidth: CGFloat = 3
+        public var indentation: CGFloat = 14
+
+        public init() {}
+    }
+
+    public struct List: Sendable, Hashable {
+        /// The width reserved for the markers of every level.
+        public var indentation: CGFloat = 26
+
+        /// The distance between two items of a list that has no blank lines between its items.
+        public var itemSpacing: CGFloat = 4
+        public var markerColor: Color? = Color.secondary
+
+        public init() {}
+    }
+}

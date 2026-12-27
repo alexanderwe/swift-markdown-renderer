@@ -1,0 +1,148 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+import SwiftUI
+
+/// The laid out content of a segment.
+///
+/// Implementations wrap TextKit objects, which may only be used by one thread at a time. They follow one rule that makes
+/// them safe to share: the initializer does all the work on whatever thread it is called, and afterwards the TextKit
+/// objects are only touched on the main actor. Properties without isolation must be immutable.
+protocol UnitContent: AnyObject, Sendable {
+    /// The size of the content, which can be wider than the space available for it.
+    var size: CGSize { get }
+
+    /// Draws the content into a context with a flipped coordinate system whose origin is the top left corner.
+    ///
+    /// Dynamic colors resolve with the current trait collection or appearance.
+    @MainActor
+    func draw(in context: CGContext, dirtyRect: CGRect, environment: DrawingEnvironment)
+
+    // Offsets and ranges count UTF-16 code units and start at 0 for the beginning of the segment.
+
+    @MainActor
+    func textOffset(closestTo point: CGPoint) -> Int
+
+    @MainActor
+    func selectionRects(for range: NSRange) -> [CGRect]
+
+    @MainActor
+    func caretRect(at offset: Int) -> CGRect
+
+    /// The link at a point, or `nil` if there is none.
+    @MainActor
+    func link(at point: CGPoint) -> UnitLink?
+
+    /// All links in reading order, needed for accessibility and focus.
+    @MainActor
+    func links() -> [UnitLink]
+}
+
+struct UnitLink: Sendable, Hashable {
+    let destination: String
+    /// The range relative to the beginning of the segment.
+    let range: NSRange
+}
+
+/// Values that are only known when drawing and never influence the layout.
+struct DrawingEnvironment {
+    /// The color of links that have no color in the theme.
+    var tint: PlatformColor
+    var displayScale: CGFloat
+}
+
+/// A segment together with its position in the document.
+struct LayoutUnit: Sendable, Identifiable {
+    enum State: Sendable {
+        case ready(any UnitContent)
+        /// The content is still being laid out, so the frame is an estimate.
+        case estimated
+    }
+
+    let segment: MarkdownSegment
+    /// The visible area of the content in the coordinate system of the document.
+    ///
+    /// Wider content scrolls or overflows, depending on ``MarkdownTableLayout``.
+    var frame: CGRect
+    var state: State
+
+    var id: MarkdownSegment.ID { segment.id }
+
+    var content: (any UnitContent)? {
+        if case let .ready(content) = state { content } else { nil }
+    }
+}
+
+/// Something that is drawn behind or next to the units, such as the bar of a block quote.
+struct LayoutDecoration: Sendable, Hashable {
+    enum Kind: Sendable, Hashable {
+        case quoteBar
+        case codeBackground
+        case marker(MarkdownSegment.Marker)
+        case thematicBreak
+    }
+
+    let kind: Kind
+    let frame: CGRect
+}
+
+/// The position of all units of a document for a certain width.
+struct DocumentLayout: Sendable {
+    let width: CGFloat
+    let size: CGSize
+    /// The units from top to bottom.
+    let units: [LayoutUnit]
+    /// The decorations sorted by the top edge of their frame.
+    let decorations: [LayoutDecoration]
+
+    static let empty = DocumentLayout(width: 0, size: .zero, units: [], decorations: [])
+
+    var isComplete: Bool {
+        units.allSatisfy { $0.content != nil }
+    }
+
+    /// The indices of the units that intersect a vertical range.
+    func unitIndices(in rect: CGRect) -> Range<Int> {
+        let lower = units.partitioningIndex { $0.frame.maxY >= rect.minY }
+        let upper = units.partitioningIndex { $0.frame.minY > rect.maxY }
+        return lower ..< max(lower, upper)
+    }
+
+    /// The index of the unit that contains an offset in ``MarkdownDocument/text``.
+    func unitIndex(forTextOffset offset: Int) -> Int? {
+        let index = units.partitioningIndex { $0.segment.textRange.location > offset }
+        return index > 0 ? index - 1 : units.isEmpty ? nil : 0
+    }
+
+    /// The index of the unit that is closest to a vertical position.
+    func unitIndex(closestTo y: CGFloat) -> Int? {
+        guard !units.isEmpty else { return nil }
+        let index = units.partitioningIndex { $0.frame.maxY >= y }
+        guard index < units.count else { return units.count - 1 }
+        guard index > 0, y < units[index].frame.minY else { return index }
+        let previous = y - units[index - 1].frame.maxY
+        let next = units[index].frame.minY - y
+        return previous <= next ? index - 1 : index
+    }
+}
+
+extension RandomAccessCollection {
+    /// Returns the first index for which a predicate holds, assuming it holds for all indices after that one.
+    func partitioningIndex(where predicate: (Element) -> Bool) -> Index {
+        var lower = startIndex
+        var remaining = count
+        while remaining > 0 {
+            let half = remaining / 2
+            let middle = index(lower, offsetBy: half)
+            if predicate(self[middle]) {
+                remaining = half
+            } else {
+                lower = index(after: middle)
+                remaining -= half + 1
+            }
+        }
+        return lower
+    }
+}
+#endif

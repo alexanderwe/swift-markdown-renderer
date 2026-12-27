@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+.netrc
+
+# SPM
+.swiftpm
+# The content depends on the enabled traits, and packages that use this library ignore it.
+/Package.resolved
+/.deriveddata
+/.build
+/Packages
+DerivedData/
+xcuserdata/
+
+# Documentation
+.documentation_website
+*.doccarchive
+.docs-out/
+*.docc-build/

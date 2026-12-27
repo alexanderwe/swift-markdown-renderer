@@ -1,0 +1,13 @@
+version: 1
+builder:
+  configs:
+    - platform: ios
+      scheme: swift-markdown-renderer
+    - platform: watchos
+      scheme: swift-markdown-renderer
+    - platform: visionOS
+      scheme: swift-markdown-renderer
+    - platform: tvOS
+      scheme: swift-markdown-renderer
+    - platform: macOS
+      scheme: swift-markdown-renderer

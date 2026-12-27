@@ -1,0 +1,9 @@
+[tools]
+node = "26.15.1"
+swiftformat = "0.64.8"
+swiftlint = "0.65.1"
+xcbeautify = "3.2.1"
+
+[settings] # project-local settings
+# Lock file enabled
+lockfile = true

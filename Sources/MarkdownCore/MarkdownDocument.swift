@@ -1,0 +1,69 @@
+/// A parsed Markdown document.
+///
+/// A document is an immutable value that can be created on any thread and shared freely.
+/// Parsing large sources off the main actor keeps scrolling smooth:
+///
+/// ```swift
+/// let document = await MarkdownDocument.parse(source)
+/// ```
+public struct MarkdownDocument: Sendable, Hashable {
+    /// The Markdown source this document was parsed from.
+    public let source: String
+
+    /// The top-level blocks in source order, followed by the footnote definitions.
+    public let blocks: [MarkdownBlock]
+
+    /// The rendered text, without any Markdown syntax.
+    ///
+    /// Selection ranges refer to this string and count UTF-16 code units, like `NSString`.
+    /// Images and formulas are represented by a single object replacement character (`U+FFFC`).
+    public let text: String
+
+    /// The blocks flattened into the units that are laid out one by one.
+    package let segments: [MarkdownSegment]
+
+    /// Creates a document from already parsed blocks.
+    package init(source: String, blocks: [MarkdownBlock]) {
+        self.source = source
+        self.blocks = blocks
+        let flattened = SegmentBuilder.build(blocks)
+        self.segments = flattened.segments
+        self.text = flattened.text
+    }
+
+    /// Parses a Markdown source on the current thread.
+    public init(parsing source: String, options: MarkdownParsingOptions = MarkdownParsingOptions()) {
+        self.init(source: source, blocks: BlockParser.parse(source, options: options))
+    }
+
+    /// Parses a Markdown source without blocking the calling actor.
+    @concurrent
+    public static func parse(
+        _ source: String,
+        options: MarkdownParsingOptions = MarkdownParsingOptions(),
+    ) async -> MarkdownDocument {
+        MarkdownDocument(parsing: source, options: options)
+    }
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.source == rhs.source && lhs.blocks == rhs.blocks
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(source)
+    }
+}
+
+/// The syntax extensions that are recognized while parsing.
+public struct MarkdownParsingOptions: Sendable, Hashable {
+    /// Recognizes `$…$`, `$$…$$`, `\(…\)` and `\[…\]` as formulas.
+    public var parsesMath: Bool
+
+    /// Recognizes `[^label]` footnotes.
+    public var parsesFootnotes: Bool
+
+    public init(parsesMath: Bool = true, parsesFootnotes: Bool = true) {
+        self.parsesMath = parsesMath
+        self.parsesFootnotes = parsesFootnotes
+    }
+}
