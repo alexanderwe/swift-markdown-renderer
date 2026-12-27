@@ -217,15 +217,14 @@ final class UIKitSelectionView: UIView, UITextInput {
     /// Scrolls while the finger is at the edge of the visible area, which the system only does in its own text views.
     private func scrollAtEdge() {
         guard let dragGesture, let range = controller.selectedRange else { return displayLink.stop() }
-        let layout = controller.layout
-        let previous = layout.textOffset(closestTo: dragGesture.location(in: self))
+        let previous = textOffset(closestTo: dragGesture.location(in: self))
         let isMoved = scrollVertically(for: dragGesture)
         guard scrollHorizontally(for: dragGesture) || isMoved else { return }
 
         // The system only looks for the new position of the handle when the finger moves.
         let isStartMoving = abs(previous - range.location) < abs(previous - NSMaxRange(range))
         let fixed = isStartMoving ? NSMaxRange(range) : range.location
-        let position = controller.layout.textOffset(closestTo: dragGesture.location(in: self))
+        let position = textOffset(closestTo: dragGesture.location(in: self))
         if position != fixed {
             select(NSRange(location: min(position, fixed), length: abs(position - fixed)))
         }
@@ -402,12 +401,16 @@ final class UIKitSelectionView: UIView, UITextInput {
 
     func closestPosition(to point: CGPoint) -> UITextPosition? {
         if dragGesture != nil { displayLink.start(for: self) }
-        return UIKitTextPosition(controller.layout.textOffset(closestTo: point))
+        return UIKitTextPosition(textOffset(closestTo: point))
+    }
+
+    private func textOffset(closestTo point: CGPoint) -> Int {
+        controller.layout.textOffset(closestTo: controller.layout.visiblePoint(closestTo: point))
     }
 
     func closestPosition(to point: CGPoint, within range: UITextRange) -> UITextPosition? {
         let range = nsRange(range)
-        let offset = controller.layout.textOffset(closestTo: point)
+        let offset = textOffset(closestTo: point)
         return UIKitTextPosition(min(max(offset, range.location), NSMaxRange(range)))
     }
 

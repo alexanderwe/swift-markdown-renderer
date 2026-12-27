@@ -39,7 +39,10 @@ extension MarkdownTextView {
     private func updateCursor(with event: NSEvent) {
         // Another view can lie above this one, such as a button for copying.
         let view = window?.contentView?.superview?.hitTest(event.locationInWindow)
-        guard view === self else { return }
+        guard view === self else {
+            if view is NSScroller { NSCursor.arrow.set() }
+            return
+        }
         cursor(at: convert(event.locationInWindow, from: nil)).set()
     }
 
@@ -103,6 +106,7 @@ extension MarkdownTextView {
     func focus(_ link: UnitLink?) {
         guard link != focusedLink else { return }
         focusedLink = link
+        if let link { controller.scrollContent(toShow: link.range) }
         noteFocusRingMaskChanged()
         guard let link else { return }
         scrollToVisible(focusRingMaskBounds.insetBy(dx: -10, dy: -10))

@@ -55,7 +55,10 @@ public final class MarkdownTextView: UIView {
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
-    /// Setting it selects the text as if the user had done it, but never takes the keyboard away from a text field.
+    /// Setting it selects the text as if the user had done it, but never takes the keyboard away from a text field. It does not
+    /// scroll the views around the text. Only code that is wider than the view scrolls until the beginning of the selection is
+    /// visible.
+    ///
     /// A window has one selection, so selecting text in a view removes the selection from all others.
     public var selectedRange: NSRange? {
         get { controller.selectedRange }

@@ -4,7 +4,9 @@ import MarkdownCore
 import Testing
 @testable import MarkdownRenderer
 
+/// Not in parallel, because AppKit knows only one gesture at a time.
 @MainActor
+@Suite(.serialized, .timeLimit(.minutes(1)))
 struct AppKitWideContentTests {
     private static let wideLine = WideContentTests.wideLine
 
@@ -39,6 +41,155 @@ struct AppKitWideContentTests {
         let end = try #require(controller.layout.textRects(for: stage.range(of: "\"\nshort")).first)
         #expect(end.maxX < 320 && end.minX > 200)
         #expect(stage.image().bounds { red, _, _, _ in red < 100 }.maxX > end.maxX - 10)
+    }
+
+    // MARK: Trackpad and mouse wheel
+    private static let source = "Text\n\n```\n\(wideLine)\nshort\n```\n\nEnd"
+
+    private final class Surroundings: NSResponder {
+        var phases: [NSEvent.Phase] = []
+
+        override func scrollWheel(with event: NSEvent) { phases.append(event.phase) }
+    }
+
+    private func stage() -> (TestStage, Surroundings) {
+        let stage = TestStage(Self.source, isScrolling: false)
+        stage.view.scrollerStyle = .overlay
+        let surroundings = Surroundings()
+        stage.view.nextResponder = surroundings
+        return (stage, surroundings)
+    }
+
+    private func offset(_ stage: TestStage) -> CGFloat { stage.view.controller.layout.units[1].contentOffset }
+
+    private func wait(until condition: () -> Bool) async throws {
+        while !condition() { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test("The mouse wheel moves code horizontally, and the surroundings vertically")
+    func mouseWheel() async throws {
+        let (stage, surroundings) = stage()
+        let point = stage.point(at: "let")
+        try stage.scroll(at: point, x: 0, y: -30)
+        #expect(surroundings.phases.count == 1 && stage.view.wideContentScrollViews.isEmpty)
+        try stage.scroll(at: point, x: -30, y: 0)
+        try await wait { offset(stage) > 0 }
+        #expect(offset(stage) == 30 && surroundings.phases.count == 1)
+        // There is nothing to scroll next to the code.
+        try stage.scroll(at: stage.point(at: "End"), x: -30, y: 0)
+        #expect(surroundings.phases.count == 2)
+    }
+
+    @Test("A gesture keeps the direction in which it starts")
+    func gesturesKeepTheirDirection() async throws {
+        let (stage, surroundings) = stage()
+        let point = stage.point(at: "let")
+        try stage.scroll(at: point, x: 0, y: 0, phase: .mayBegin)
+        try stage.scroll(at: point, x: 0, y: 0, phase: .began)
+        try stage.scroll(at: point, x: -1, y: -8, phase: .changed)
+        try stage.scroll(at: point, x: -20, y: 0, phase: .changed)
+        try stage.scroll(at: point, x: 0, y: 0, phase: .ended)
+        #expect(surroundings.phases == [.began, .changed, .changed, .ended])
+        #expect(offset(stage) == 0 && stage.view.wideContentScrollViews.isEmpty)
+
+        try stage.scroll(at: point, x: 0, y: 0, phase: .mayBegin)
+        try stage.scroll(at: point, x: -8, y: -1, phase: .began)
+        try stage.scroll(at: point, x: 0, y: -20, phase: .changed)
+        try stage.scroll(at: point, x: -20, y: 0, phase: .changed)
+        try await wait { offset(stage) > 20 }
+        try stage.scroll(at: point, x: 0, y: 0, phase: .ended)
+        #expect(surroundings.phases.count == 4)
+    }
+
+    @Test("Code can be pulled beyond its edge, and returns on its own")
+    func elasticity() async throws {
+        let (stage, _) = stage()
+        let point = stage.point(at: "let")
+        try stage.scroll(at: point, x: 20, y: 0, phase: .began)
+        for _ in 0 ..< 5 {
+            try stage.scroll(at: point, x: 20, y: 0, phase: .changed)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try await wait { offset(stage) < 0 }
+        try stage.scroll(at: point, x: 0, y: 0, phase: .ended)
+        try await wait { offset(stage) == 0 }
+    }
+
+    @Test("Only the scroller itself is in the way of the mouse")
+    func theMouseReachesTheText() throws {
+        let (stage, _) = stage()
+        stage.view.scrollerStyle = .legacy
+        stage.view.updateLayers()
+        let scrollView = try #require(stage.view.wideContentScrollViews.values.first)
+        let content = try #require(stage.view.controller.layout.wideContent(ofUnitAt: 1))
+        #expect(scrollView.frame == content.frame && stage.view.wideContentScrollViews.count == 1)
+        func hit(_ point: CGPoint) -> NSView? { stage.window.contentView?.hitTest(stage.view.convert(point, to: nil)) }
+        #expect(hit(stage.point(at: "let")) === stage.view)
+        #expect(hit(CGPoint(x: content.frame.midX, y: content.frame.maxY - 3)) === scrollView.horizontalScroller)
+        stage.view.document = MarkdownDocument(parsing: "Something else")
+        stage.settle()
+        #expect(stage.view.wideContentScrollViews.isEmpty && scrollView.superview == nil)
+    }
+
+    // MARK: Selection
+    @Test("Dragging a selection beyond the edge scrolls code")
+    func draggingBeyondTheEdge() async throws {
+        let (stage, _) = stage()
+        let start = stage.start(of: "let")
+        try stage.send(stage.mouse(.leftMouseDown, at: start))
+        try stage.send(stage.mouse(.leftMouseDragged, at: CGPoint(x: 360, y: start.y)))
+        let end = try #require(stage.view.controller.layout.wideContent(ofUnitAt: 1)).maximumOffset
+        // The mouse does not move anymore.
+        try await wait { offset(stage) == end }
+        try stage.send(stage.mouse(.leftMouseUp, at: CGPoint(x: 360, y: start.y)))
+        #expect(stage.view.selectedRange == stage.range(of: Self.wideLine))
+        #expect(stage.view.autoscrollTimer == nil)
+    }
+
+    @Test("The keyboard, the find command, VoiceOver and the app bring text into view that is cut off")
+    func bringingTextIntoView() throws {
+        let (stage, _) = stage()
+        let end = stage.range(of: "\"\nshort")
+        let word = NSRange(location: end.location - 5, length: 4)
+        func isVisible() -> Bool {
+            stage.view.controller.layout.textRects(for: word).contains { $0.width > 20 }
+        }
+        func reset() throws {
+            let content = try #require(stage.view.controller.layout.wideContent(ofUnitAt: 1))
+            stage.view.controller.scroll(content.id, to: 0)
+            #expect(!isVisible())
+        }
+        try reset()
+        FindClient(view: stage.view).scrollRangeToVisible(word)
+        #expect(isVisible())
+        try reset()
+        stage.view.setAccessibilitySelectedTextRange(word)
+        #expect(isVisible())
+        try reset()
+        stage.view.selectedRange = nil
+        stage.view.selectedRange = word
+        #expect(isVisible())
+        try reset()
+        try stage.click(at: stage.start(of: "let"))
+        try stage.press(.right, [.command, .shift])
+        #expect(isVisible())
+        #expect(stage.view.selectedRange == stage.range(of: Self.wideLine))
+    }
+
+    @Test("The arrow keys return to the same column, although the code scrolls for a short line in between")
+    func arrowKeysKeepTheirColumn() throws {
+        let (stage, _) = stage()
+        stage.view.document = MarkdownDocument(parsing: "```\n\(Self.wideLine)\nshort\n\(Self.wideLine)\n```")
+        stage.settle()
+        stage.view.window?.makeFirstResponder(stage.view)
+        stage.view.selectedRange = NSRange(location: 0, length: 100)
+        try stage.press(.right, .shift)
+        try stage.press(.downArrow, .shift)
+        #expect(stage.view.controller.layout.units[0].contentOffset < 50)
+        #expect(stage.view.selectedRange?.length == Self.wideLine.utf16.count + 6)
+        try stage.press(.downArrow, .shift)
+        #expect(stage.view.selectedRange?.length == Self.wideLine.utf16.count + 7 + 101)
+        #expect(stage.view.controller.layout.units[0].contentOffset > 100)
     }
 
     @Test("Resizing the window draws wide code only now and then")

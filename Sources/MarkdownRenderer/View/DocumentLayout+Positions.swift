@@ -13,6 +13,12 @@ extension DocumentLayout {
         return unit.segment.textRange.location + content.textOffset(closestTo: unit.contentPoint(for: point))
     }
 
+    /// Moves a point to the edge of wide content if it lies outside. A selection must not reach text that is cut off there.
+    func visiblePoint(closestTo point: CGPoint) -> CGPoint {
+        guard let unit = unitIndex(closestTo: point.y).map({ units[$0] }), unit.isClipped else { return point }
+        return CGPoint(x: min(max(unit.visibleFrame.minX, point.x), unit.visibleFrame.maxX), y: point.y)
+    }
+
     /// The position of the insertion point before a character. The width is always 0.
     func caretRect(at offset: Int) -> CGRect {
         guard let index = unitIndex(forTextOffset: offset) else { return .zero }

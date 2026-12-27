@@ -155,6 +155,30 @@ final class TestStage {
         }
     }
 
+    /// Sends an event of a trackpad, or of a mouse wheel if there is no phase.
+    func scroll(at point: CGPoint, x: Int32, y: Int32, phase: NSEvent.Phase = []) throws {
+        guard let event = CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0,
+        ) else { throw EventError() }
+        // The values are other ones than those of AppKit.
+        let phase: CGScrollPhase? =
+            switch phase {
+            case .began: .began
+            case .changed: .changed
+            case .ended: .ended
+            case .cancelled: .cancelled
+            case .mayBegin: .mayBegin
+            default: nil
+            }
+        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase?.rawValue ?? 0))
+        let position = window.convertPoint(toScreen: view.convert(point, to: nil))
+        event.location = CGPoint(x: position.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - position.y)
+        // The scroll views calculate the speed with it.
+        event.timestamp = DispatchTime.now().uptimeNanoseconds
+        guard let event = NSEvent(cgEvent: event) else { throw EventError() }
+        view.scrollWheel(with: event)
+    }
+
     func press(_ key: TestKey, _ flags: NSEvent.ModifierFlags = []) throws {
         guard let event = NSEvent.keyEvent(
             with: .keyDown,

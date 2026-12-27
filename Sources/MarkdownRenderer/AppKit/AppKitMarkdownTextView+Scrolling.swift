@@ -25,6 +25,7 @@ extension MarkdownTextView {
             (NSWindow.didResignKeyNotification, #selector(updateSelectionHighlight), window),
             (NSColor.systemColorsDidChangeNotification, #selector(systemColorsDidChange), nil),
             (NSApplication.didBecomeActiveNotification, #selector(applicationDidBecomeActive), nil),
+            (NSScroller.preferredScrollerStyleDidChangeNotification, #selector(preferredScrollerStyleDidChange), nil),
         ]
         for observer in observers {
             center.removeObserver(self, name: observer.name, object: nil)
@@ -159,6 +160,7 @@ extension MarkdownTextView {
             reveals: controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion),
         )
         updateSelectionHighlight()
+        updateWideContentScrollViews()
         scheduleToolTipUpdate()
     }
 
@@ -166,6 +168,7 @@ extension MarkdownTextView {
         // The second time, the text has its real position instead of an estimated one.
         for _ in 0 ..< 2 {
             guard let index = controller.layout.unitIndex(forTextOffset: range.location) else { return }
+            controller.scrollContent(toShow: range)
             let rects = controller.layout.textRects(for: range)
             let area = rects.isEmpty ? controller.layout.units[index].frame : rects.reduce(.null) { $0.union($1) }
             scrollToVisible(area.insetBy(dx: -10, dy: -20))

@@ -120,6 +120,7 @@ extension MarkdownTextView {
     func selectForAccessibility(_ range: NSRange) {
         guard isSelectable else { return }
         select(TextSelection(range), byUser: true)
+        controller.scrollContent(toShow: range)
     }
 
     func focusForAccessibility(_ link: UnitLink?) {
