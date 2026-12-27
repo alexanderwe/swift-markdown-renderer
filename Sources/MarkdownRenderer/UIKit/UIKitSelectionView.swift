@@ -1,0 +1,410 @@
+#if canImport(UIKit) && !os(tvOS) && !os(watchOS)
+import MarkdownCore
+import UIKit
+
+/// Lets the system select text with its handles, its loupe and its menu.
+///
+/// This is a view of its own because `UITextInput` would add dozens of members to the public API of the text view.
+final class UIKitSelectionView: UIView, UITextInput {
+    private weak var textView: MarkdownTextView?
+    private let controller: DocumentController
+    /// Shows the text, which belongs between the highlight and the handles of the system.
+    private let contents: CALayer
+    weak var inputDelegate: (any UITextInputDelegate)?
+    private(set) lazy var tokenizer: any UITextInputTokenizer = UITextInputStringTokenizer(textInput: self)
+    /// Where a pointer was pressed. Dragging it selects the text from there on, although nothing is selected yet.
+    private var insertionPoint: Int?
+    /// The end of the selection that stays in place when the other one is moved with the arrow keys.
+    private var anchor: Int?
+    private let displayLink = UIKitDisplayLink()
+    private lazy var menu = UIEditMenuInteraction(delegate: self)
+    private lazy var outsideRecognizer = UIKitPassiveTapRecognizer(target: self, action: #selector(handleTapInWindow))
+
+    init(textView: MarkdownTextView) {
+        self.textView = textView
+        self.controller = textView.controller
+        self.contents = textView.renderer.contents
+        super.init(frame: textView.bounds)
+        layer.addSublayer(contents)
+        isOpaque = false
+        // The elements of the text view describe the text.
+        accessibilityElementsHidden = true
+        let interaction = UITextInteraction(for: .nonEditable)
+        interaction.textInput = self
+        addInteraction(interaction)
+        addInteraction(menu)
+        displayLink.onFrame = { [weak self] in self?.scrollAtEdge() }
+        // The interaction for text that cannot be edited only knows two taps.
+        let recognizer = UIKitPassiveTapRecognizer(target: self, action: #selector(selectParagraph))
+        recognizer.numberOfTapsRequired = 3
+        addGestureRecognizer(recognizer)
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        nil
+    }
+
+    // MARK: Showing the selection
+    private var displayInteraction: UITextSelectionDisplayInteraction? {
+        interactions.lazy.compactMap { $0 as? UITextSelectionDisplayInteraction }.first
+    }
+
+    /// Shows a selection that was not made by the user. Needs a running event loop to have an effect.
+    func present() {
+        guard isFirstResponder || becomeFirstResponder() else { return }
+        inputDelegate?.selectionWillChange(self)
+        inputDelegate?.selectionDidChange(self)
+        // Without this, the system only shows the selection after a touch.
+        displayInteraction?.isActivated = true
+        update()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // The system adds the highlight in front of the text when it is needed for the first time.
+        guard let highlight = displayInteraction?.highlightView, highlight.superview === self else { return }
+        let sublayers = layer.sublayers ?? []
+        if let text = sublayers.firstIndex(of: contents), let below = sublayers.firstIndex(of: highlight.layer), text < below {
+            layer.insertSublayer(contents, above: highlight.layer)
+        }
+    }
+
+    /// Moves the highlight and the handles to the current position of the text.
+    func update() {
+        displayInteraction?.setNeedsSelectionUpdate()
+    }
+
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func becomeFirstResponder() -> Bool {
+        guard super.becomeFirstResponder() else { return false }
+        window?.addGestureRecognizer(outsideRecognizer)
+        textView?.updateHighlights()
+        return true
+    }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        outsideRecognizer.view?.removeGestureRecognizer(outsideRecognizer)
+        displayInteraction?.isActivated = false
+        textView?.didEndSelecting()
+        return true
+    }
+
+    /// Hides the handles and the menu after the selection was removed.
+    func deselect() {
+        insertionPoint = nil
+        if isFirstResponder { _ = resignFirstResponder() }
+        // Without knowing that nothing is selected, the interaction would not start another selection.
+        inputDelegate?.selectionWillChange(self)
+        inputDelegate?.selectionDidChange(self)
+    }
+
+    /// Removes the selection after a tap somewhere else.
+    @objc
+    private func handleTapInWindow(_ recognizer: UITapGestureRecognizer) {
+        guard !bounds.contains(recognizer.location(in: self)), let range = controller.selectedRange else { return }
+        // A button that was tapped can use the selection or change it, so its action comes first.
+        DispatchQueue.main.async { [self] in
+            if controller.selectedRange == range { textView?.selectedRange = nil }
+        }
+    }
+
+    /// The text cannot be changed, so there is no keyboard.
+    override var inputView: UIView? { noKeyboard }
+    private let noKeyboard = UIView()
+
+    // MARK: Actions
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        switch action {
+        case #selector(copy(_:)): controller.selectedRange != nil
+        case #selector(selectAll(_:)): hasText && controller.selectedRange != fullRange
+        case #selector(cut(_:)), #selector(paste(_:)), #selector(delete(_:)): false
+        default: super.canPerformAction(action, withSender: sender)
+        }
+    }
+
+    override func copy(_: Any?) {
+        guard let range = controller.selectedRange else { return }
+        UIPasteboard.general.string = controller.document.copyText(in: range)
+    }
+
+    override func selectAll(_: Any?) {
+        select(fullRange)
+        showMenu()
+    }
+
+    @objc
+    private func selectParagraph(_ recognizer: UITapGestureRecognizer) {
+        let text = controller.document.text as NSString
+        let offset = controller.layout.textOffset(closestTo: recognizer.location(in: self))
+        // Without the line break at the end.
+        var (start, end) = (0, 0)
+        text.getParagraphStart(&start, end: nil, contentsEnd: &end, for: NSRange(location: offset, length: 0))
+        let range = NSRange(location: start, length: end - start)
+        guard range.length > 0, isFirstResponder || becomeFirstResponder() else { return }
+        select(range)
+        showMenu()
+    }
+
+    private func select(_ range: NSRange) {
+        inputDelegate?.selectionWillChange(self)
+        selectedTextRange = UIKitTextRange(range)
+        inputDelegate?.selectionDidChange(self)
+        displayInteraction?.isActivated = true
+    }
+
+    /// Shows the actions for the selection above or below it, like the system does after a double tap.
+    private func showMenu() {
+        // The previous menu is still being dismissed.
+        DispatchQueue.main.async { [self] in
+            let area = selectedArea
+            let point = CGPoint(x: area.midX, y: area.minY)
+            menu.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: point))
+        }
+    }
+
+    /// The visible part of the selection.
+    private var selectedArea: CGRect {
+        let range = controller.selectedRange ?? NSRange(location: 0, length: 0)
+        let area = controller.layout.selectionRects(for: range, near: controller.visibleArea).reduce(CGRect.null) { $0.union($1) }
+        let visible = area.intersection(textView?.scrollObserver.visibleArea(of: self) ?? bounds)
+        return visible.isNull ? bounds : visible
+    }
+
+    func editMenu(for textRange: UITextRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
+        let linkActions = textView?.linkActions(for: nsRange(textRange)) ?? []
+        return linkActions.isEmpty ? nil : UIMenu(children: linkActions + suggestedActions)
+    }
+
+    // MARK: Keyboard
+    /// The arrow keys that change the selection by a character or a line. The system handles those with more modifiers.
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow, UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].map {
+            let command = UIKeyCommand(input: $0, modifierFlags: .shift, action: #selector(extendSelection))
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+    }
+
+    @objc
+    private func extendSelection(_ command: UIKeyCommand) {
+        guard let range = controller.selectedRange else { return }
+        let direction: UITextLayoutDirection =
+            switch command.input {
+            case UIKeyCommand.inputLeftArrow: .left
+            case UIKeyCommand.inputRightArrow: .right
+            case UIKeyCommand.inputUpArrow: .up
+            default: .down
+            }
+        let isEndFixed = anchor == NSMaxRange(range)
+        let fixed = UIKitTextPosition(isEndFixed ? NSMaxRange(range) : range.location)
+        let moving = UIKitTextPosition(isEndFixed ? range.location : NSMaxRange(range))
+        guard let moved = position(from: moving, in: direction, offset: 1),
+              let result = textRange(from: fixed, to: moved), !result.isEmpty
+        else { return }
+        anchor = fixed.offset
+        select(nsRange(result))
+    }
+
+    // MARK: Scrolling
+    /// The gesture that moves a handle or the loupe at the moment.
+    private var dragGesture: UIGestureRecognizer? {
+        gestureRecognizers?.first { $0.state == .began || $0.state == .changed }
+    }
+
+    /// Scrolls while the finger is at the edge of the visible area, which the system only does in its own text views.
+    private func scrollAtEdge() {
+        guard let dragGesture, let range = controller.selectedRange else { return displayLink.stop() }
+        guard let scrollView = textView?.scrollObserver.verticalScrollView else { return }
+        let visible = scrollView.bounds.inset(by: scrollView.adjustedContentInset)
+        let finger = dragGesture.location(in: scrollView).y
+        let margin: CGFloat = 50
+        let distance = max(0, finger - visible.maxY + margin) - max(0, visible.minY + margin - finger)
+        let maximum = max(visible.minY, scrollView.contentSize.height - visible.height)
+        let offset = min(max(min(0, visible.minY), visible.minY + distance / 4), maximum) - visible.minY
+        guard offset != 0 else { return }
+        scrollView.contentOffset.y += offset
+
+        // The system only looks for the new position of the handle when the finger moves.
+        let position = controller.layout.textOffset(closestTo: dragGesture.location(in: self))
+        let fixed = offset > 0 ? min(range.location, position) : max(NSMaxRange(range), position)
+        if position != fixed {
+            select(NSRange(location: min(position, fixed), length: abs(position - fixed)))
+        }
+    }
+
+    // MARK: Text
+    private var length: Int { controller.document.segments.last.map { NSMaxRange($0.textRange) } ?? 0 }
+    private var fullRange: NSRange { NSRange(location: 0, length: length) }
+
+    var hasText: Bool { length > 0 }
+
+    func text(in range: UITextRange) -> String? {
+        let range = NSIntersectionRange(nsRange(range), fullRange)
+        return (controller.document.text as NSString).substring(with: range)
+    }
+
+    var selectedTextRange: UITextRange? {
+        get {
+            let caret = insertionPoint.map { NSRange(location: min($0, length), length: 0) }
+            return (controller.selectedRange ?? caret).map(UIKitTextRange.init)
+        }
+        set {
+            let range = newValue.map(nsRange)
+            insertionPoint = range?.length == 0 ? range?.location : nil
+            controller.selectedRange = range
+            textView?.selectionDidChange()
+        }
+    }
+
+    // The text cannot be edited.
+    func insertText(_: String) {}
+    func deleteBackward() {}
+    func replace(_: UITextRange, withText _: String) {}
+    func setMarkedText(_: String?, selectedRange _: NSRange) {}
+    func unmarkText() {}
+    var markedTextRange: UITextRange? { nil }
+    var markedTextStyle: [NSAttributedString.Key: Any]?
+
+    // MARK: Positions
+    private func offset(_ position: UITextPosition) -> Int {
+        (position as? UIKitTextPosition)?.offset ?? 0
+    }
+
+    private func nsRange(_ range: UITextRange) -> NSRange {
+        (range as? UIKitTextRange)?.range ?? NSRange(location: 0, length: 0)
+    }
+
+    var beginningOfDocument: UITextPosition { UIKitTextPosition(0) }
+    var endOfDocument: UITextPosition { UIKitTextPosition(length) }
+
+    func textRange(from start: UITextPosition, to end: UITextPosition) -> UITextRange? {
+        let (start, end) = (offset(start), offset(end))
+        return UIKitTextRange(NSRange(location: min(start, end), length: abs(end - start)))
+    }
+
+    func position(from position: UITextPosition, offset distance: Int) -> UITextPosition? {
+        let result = offset(position) + distance
+        return (0 ... length).contains(result) ? UIKitTextPosition(result) : nil
+    }
+
+    func position(from position: UITextPosition, in direction: UITextLayoutDirection, offset distance: Int) -> UITextPosition? {
+        let start = offset(position)
+        switch direction {
+        case .up, .down:
+            let end = (0 ..< distance).reduce(start) { offset, _ in
+                controller.layout.textOffset(inLineNextTo: offset, isBelow: direction == .down)
+            }
+            return UIKitTextPosition(end)
+        default:
+            let isForward = (direction == .right) != controller.layout.isRightToLeft(at: start)
+            let text = controller.document.text as NSString
+            // An emoji consists of several code units.
+            let end = (0 ..< distance).reduce(start) { offset, _ in
+                if isForward {
+                    offset < length ? NSMaxRange(text.rangeOfComposedCharacterSequence(at: offset)) : length
+                } else {
+                    offset > 0 ? text.rangeOfComposedCharacterSequence(at: offset - 1).location : 0
+                }
+            }
+            return UIKitTextPosition(end)
+        }
+    }
+
+    func compare(_ position: UITextPosition, to other: UITextPosition) -> ComparisonResult {
+        let (first, second) = (offset(position), offset(other))
+        return first < second ? .orderedAscending : first > second ? .orderedDescending : .orderedSame
+    }
+
+    func offset(from: UITextPosition, to end: UITextPosition) -> Int {
+        offset(end) - offset(from)
+    }
+
+    func position(within range: UITextRange, farthestIn direction: UITextLayoutDirection) -> UITextPosition? {
+        isForward(direction, at: range.start) ? range.end : range.start
+    }
+
+    func characterRange(byExtending position: UITextPosition, in direction: UITextLayoutDirection) -> UITextRange? {
+        textRange(from: position, to: isForward(direction, at: position) ? endOfDocument : beginningOfDocument)
+    }
+
+    private func isForward(_ direction: UITextLayoutDirection, at position: UITextPosition) -> Bool {
+        switch direction {
+        case .up: false
+        case .down: true
+        default: (direction == .right) != controller.layout.isRightToLeft(at: offset(position))
+        }
+    }
+
+    func baseWritingDirection(for position: UITextPosition, in _: UITextStorageDirection) -> NSWritingDirection {
+        controller.layout.isRightToLeft(at: offset(position)) ? .rightToLeft : .leftToRight
+    }
+
+    func setBaseWritingDirection(_: NSWritingDirection, for _: UITextRange) {}
+
+    // MARK: Geometry
+    func firstRect(for range: UITextRange) -> CGRect {
+        selectionRects(for: range).first?.rect ?? .zero
+    }
+
+    func caretRect(for position: UITextPosition) -> CGRect {
+        controller.layout.caretRect(at: offset(position))
+    }
+
+    func selectionRects(for range: UITextRange) -> [UITextSelectionRect] {
+        let range = nsRange(range)
+        let frames = controller.layout.selectionRects(for: range, near: controller.visibleArea)
+        return frames.enumerated().map { index, frame in
+            UIKitSelectionRect(
+                frame,
+                isRightToLeft: controller.layout.isRightToLeft(at: range.location),
+                isFirst: index == 0,
+                isLast: index == frames.count - 1,
+            )
+        }
+    }
+
+    func closestPosition(to point: CGPoint) -> UITextPosition? {
+        if dragGesture != nil { displayLink.start(for: self) }
+        return UIKitTextPosition(controller.layout.textOffset(closestTo: point))
+    }
+
+    func closestPosition(to point: CGPoint, within range: UITextRange) -> UITextPosition? {
+        let range = nsRange(range)
+        let offset = controller.layout.textOffset(closestTo: point)
+        return UIKitTextPosition(min(max(offset, range.location), NSMaxRange(range)))
+    }
+
+    func characterRange(at point: CGPoint) -> UITextRange? {
+        guard hasText else { return nil }
+        let text = controller.document.text as NSString
+        var offset = min(controller.layout.textOffset(closestTo: point), text.length - 1)
+        // The closest position can be the one behind the character.
+        if offset > 0,
+           !controller.layout.selectionRects(for: NSRange(location: offset, length: 1)).contains(where: { $0.contains(point) })
+        {
+            let previous = text.rangeOfComposedCharacterSequence(at: offset - 1)
+            if controller.layout.selectionRects(for: previous).contains(where: { $0.contains(point) }) {
+                offset = previous.location
+            }
+        }
+        return UIKitTextRange(text.rangeOfComposedCharacterSequence(at: offset))
+    }
+}
+
+extension UIKitSelectionView: UIEditMenuInteractionDelegate {
+    func editMenuInteraction(_: UIEditMenuInteraction, targetRectFor _: UIEditMenuConfiguration) -> CGRect {
+        selectedArea
+    }
+
+    func editMenuInteraction(
+        _: UIEditMenuInteraction,
+        menuFor _: UIEditMenuConfiguration,
+        suggestedActions: [UIMenuElement],
+    ) -> UIMenu? {
+        controller.selectedRange.flatMap { editMenu(for: UIKitTextRange($0), suggestedActions: suggestedActions) }
+    }
+}
+#endif

@@ -221,9 +221,20 @@ struct AppKitSelectionTests {
         #expect(other.selectedRange != nil)
         try stage.click(at: stage.point(at: "graph"), clicks: 2)
         #expect(other.selectedRange == nil && stage.view.selectedRange != nil && distant.view.selectedRange != nil)
-        // The app can select as much as it wants.
+        // The same applies to a selection by the app.
         other.selectedRange = NSRange(location: 0, length: 3)
-        #expect(stage.view.selectedRange != nil)
+        #expect(stage.view.selectedRange == nil && distant.view.selectedRange != nil)
+    }
+
+    @Test("Views without a window do not remove the selection of each other")
+    func viewsWithoutAWindowKeepTheirSelection() {
+        let views = ["First", "Second"].map { source in
+            let view = MarkdownTextView(frame: CGRect(x: 0, y: 0, width: 300, height: 100))
+            view.document = MarkdownDocument(parsing: source)
+            view.selectedRange = NSRange(location: 0, length: 3)
+            return view
+        }
+        #expect(views.allSatisfy { $0.selectedRange != nil })
     }
 
     @Test("A programmatic selection is visible at once and leaves the focus where it is")

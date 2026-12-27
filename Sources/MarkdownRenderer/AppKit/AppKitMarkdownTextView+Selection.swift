@@ -25,7 +25,8 @@ extension MarkdownTextView {
     func select(_ selection: TextSelection?, byUser: Bool) {
         userSelection = byUser ? selection : nil
         controller.selectedRange = selection?.range
-        if byUser {
+        // The user can also start a selection with a click, which does not select anything yet.
+        if byUser || selectedRange != nil {
             clearSelectionInOtherViews()
         }
         updateSelectionHighlight()
@@ -47,6 +48,7 @@ extension MarkdownTextView {
 
     /// In a chat, every message is a view of its own, but the user expects a single selection.
     private func clearSelectionInOtherViews() {
+        guard let window else { return }
         for view in Self.selectedViews.allObjects where view !== self && view.window === window {
             view.select(nil, byUser: false)
         }

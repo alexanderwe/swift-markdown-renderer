@@ -1,0 +1,276 @@
+#if canImport(UIKit) && !os(watchOS)
+import MarkdownCore
+import UIKit
+
+/// The elements that describe the text to VoiceOver, one for every unit.
+///
+/// They are created when somebody asks for them, and look up their position at that moment. A long document therefore costs
+/// nothing while no assistive technology is used, and all of its parts can be reached although most are not laid out yet.
+@MainActor
+final class UIKitAccessibilityTree {
+    private weak var textView: MarkdownTextView?
+    /// Elements stay the same while a message grows, so VoiceOver does not lose its position.
+    private var elements: [MarkdownSegment.ID: UIKitUnitElement] = [:]
+
+    init(textView: MarkdownTextView) {
+        self.textView = textView
+    }
+
+    private var segments: [MarkdownSegment] { textView?.document.segments ?? [] }
+
+    var count: Int { segments.count }
+
+    func element(at index: Int) -> UIKitUnitElement? {
+        guard segments.indices.contains(index), let textView else { return nil }
+        let segment = segments[index]
+        let isQuoteStart = segment.isQuoted && !(index > 0 && segments[index - 1].isQuoted)
+        if let element = elements[segment.id] {
+            element.show(segment, isQuoteStart: isQuoteStart)
+            return element
+        }
+        let element = UIKitUnitElement(segment, isQuoteStart: isQuoteStart, textView: textView)
+        elements[segment.id] = element
+        return element
+    }
+
+    func index(of element: Any) -> Int {
+        let unit = element as? UIKitUnitElement ?? (element as? UIKitTextElement)?.accessibilityContainer as? UIKitUnitElement
+        guard let unit else { return NSNotFound }
+        return segments.partitioningIndex { $0.textRange.location >= unit.segment.textRange.location }
+    }
+
+    /// Removes the elements that do not belong to the document anymore.
+    func documentDidChange() {
+        guard !elements.isEmpty else { return }
+        let identifiers = Set(segments.map(\.id))
+        elements = elements.filter { identifiers.contains($0.key) }
+    }
+}
+
+/// Contains the text of a unit. Like on a web page, links are separate elements between the text before and after them.
+final class UIKitUnitElement: UIAccessibilityElement {
+    private weak var textView: MarkdownTextView?
+    private(set) var segment: MarkdownSegment
+    private var isQuoteStart: Bool
+    private var parts: [UIKitTextElement]?
+
+    init(_ segment: MarkdownSegment, isQuoteStart: Bool, textView: MarkdownTextView) {
+        self.segment = segment
+        self.isQuoteStart = isQuoteStart
+        self.textView = textView
+        super.init(accessibilityContainer: textView)
+        isAccessibilityElement = false
+    }
+
+    func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
+        guard segment != self.segment || isQuoteStart != self.isQuoteStart else { return }
+        self.segment = segment
+        self.isQuoteStart = isQuoteStart
+        parts = nil
+    }
+
+    override var accessibilityElements: [Any]? {
+        get {
+            if let parts { return parts }
+            let parts = segment.accessibilityTexts(isQuoteStart: isQuoteStart).map { text in
+                UIKitTextElement(text, container: self, textView: textView)
+            }
+            self.parts = parts
+            return parts
+        }
+        set {}
+    }
+
+    override var accessibilityFrame: CGRect {
+        get { textView?.screenFrame(for: segment.textRange) ?? .zero }
+        set {}
+    }
+}
+
+/// A piece of text or a link.
+final class UIKitTextElement: UIAccessibilityElement {
+    private weak var textView: MarkdownTextView?
+    private let text: AccessibilityText
+
+    init(_ text: AccessibilityText, container: UIKitUnitElement, textView: MarkdownTextView?) {
+        self.text = text
+        self.textView = textView
+        super.init(accessibilityContainer: container)
+        accessibilityAttributedLabel = text.label
+        accessibilityValue = text.value
+        accessibilityTraits = text.link == nil ? .staticText : .link
+        if text.isHeading { accessibilityTraits.insert(.header) }
+    }
+
+    override var accessibilityFrame: CGRect {
+        get { textView?.screenFrame(for: text.range) ?? .zero }
+        set {}
+    }
+
+    override var accessibilityActivationPoint: CGPoint {
+        get {
+            // The center of a link that wraps can lie outside of it.
+            guard text.link != nil, let textView, let rect = textView.controller.layout.textRects(for: text.range).first else {
+                return super.accessibilityActivationPoint
+            }
+            let frame = UIAccessibility.convertToScreenCoordinates(rect, in: textView)
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
+        set {}
+    }
+
+    override func accessibilityActivate() -> Bool {
+        guard let link = text.link, let textView else { return false }
+        textView.open(UnitLink(destination: link, range: text.range))
+        return true
+    }
+}
+
+/// What a ``UIKitTextElement`` says.
+struct AccessibilityText {
+    var label: NSAttributedString
+    var value: String?
+    /// The position in ``MarkdownDocument/text``.
+    var range: NSRange
+    var link: String?
+    var isHeading = false
+}
+
+extension MarkdownSegment {
+    fileprivate var isQuoted: Bool {
+        containers.contains { if case .blockQuote = $0 { true } else { false } }
+    }
+
+    func accessibilityTexts(isQuoteStart: Bool) -> [AccessibilityText] {
+        let item = accessibilityItem
+        if item.role == .separator { return [] }
+        var prefix = item.marker?.spokenPrefix ?? ""
+        if isQuoteStart {
+            prefix = String(localized: "Quote", bundle: .module) + ", " + prefix
+        }
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        switch item.role {
+        case let .heading(level):
+            attributes[.accessibilityTextHeadingLevel] = level
+        case let .code(language):
+            attributes[.UIAccessibilityTextAttributeContext] = UIAccessibilityTextualContext.sourceCode
+            attributes[.accessibilitySpeechPunctuation] = true
+            if case let .code(chunk) = content, chunk.isFirst {
+                prefix += [language, String(localized: "Code", bundle: .module)].compactMap(\.self).joined(separator: " ") + "\n"
+            }
+        case .text, .table, .math, .separator:
+            break
+        }
+
+        let isHeading = if case .heading = item.role { true } else { false }
+        var texts: [AccessibilityText] = if case let .paragraph(inlines) = content, inlines.containsLink {
+            inlines.accessibilityTexts(startingAt: textRange.location)
+        } else if case let .heading(_, inlines) = content, inlines.containsLink {
+            inlines.accessibilityTexts(startingAt: textRange.location)
+        } else {
+            [AccessibilityText(label: NSAttributedString(string: item.label), range: textRange)]
+        }
+        for index in texts.indices {
+            let label = NSMutableAttributedString(attributedString: texts[index].label)
+            if index == 0 { label.insert(NSAttributedString(string: prefix), at: 0) }
+            label.addAttributes(attributes, range: NSRange(location: 0, length: label.length))
+            texts[index].label = label
+            texts[index].isHeading = isHeading
+        }
+        if case let .checkbox(state) = item.marker, !texts.isEmpty {
+            texts[0].value = state == .checked
+                ? String(localized: "Checked", bundle: .module)
+                : String(localized: "Not checked", bundle: .module)
+        }
+        return texts.filter { $0.label.length > 0 || $0.value != nil }
+    }
+}
+
+extension MarkdownSegment.Marker {
+    fileprivate var spokenPrefix: String {
+        switch self {
+        case .bullet: "• "
+        case let .number(number): "\(number). "
+        case .checkbox: ""
+        }
+    }
+}
+
+extension [MarkdownInline] {
+    fileprivate var containsLink: Bool {
+        contains { inline in
+            switch inline {
+            case .link: true
+            case let .emphasis(children), let .strong(children), let .strikethrough(children): children.containsLink
+            default: false
+            }
+        }
+    }
+
+    /// Splits the text at its links.
+    fileprivate func accessibilityTexts(startingAt location: Int) -> [AccessibilityText] {
+        var texts: [AccessibilityText] = []
+        var position = location
+        collectTexts(into: &texts, position: &position)
+        return texts.filter { !$0.label.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    private func collectTexts(into texts: inout [AccessibilityText], position: inout Int) {
+        for inline in self {
+            switch inline {
+            case let .emphasis(children), let .strong(children), let .strikethrough(children):
+                children.collectTexts(into: &texts, position: &position)
+            default:
+                let length = inline.renderedText.utf16.count
+                let label = NSAttributedString(string: [inline].spokenText)
+                let link: String? = if case let .link(link) = inline { link.destination } else { nil }
+                if link == nil, let last = texts.last, last.link == nil {
+                    let joined = NSMutableAttributedString(attributedString: last.label)
+                    joined.append(label)
+                    texts[texts.count - 1].label = joined
+                    texts[texts.count - 1].range.length += length
+                } else {
+                    texts.append(AccessibilityText(
+                        label: label,
+                        range: NSRange(location: position, length: length),
+                        link: link,
+                    ))
+                }
+                position += length
+            }
+        }
+    }
+}
+
+extension MarkdownTextView {
+    /// The area a text covers on the screen.
+    func screenFrame(for range: NSRange) -> CGRect {
+        let layout = controller.layout
+        guard let index = layout.unitIndex(forTextOffset: range.location) else { return .zero }
+        let unit = layout.units[index]
+        // The frame of a unit is known before its text is laid out.
+        let isWhole = range.length == unit.segment.textRange.length
+        let rects = isWhole ? [] : layout.textRects(for: range)
+        let frame = rects.isEmpty ? unit.frame : rects.reduce(.null) { $0.union($1) }
+        return UIAccessibility.convertToScreenCoordinates(frame, in: self)
+    }
+
+    // MARK: Accessibility container
+    override public var isAccessibilityElement: Bool {
+        get { false }
+        set {}
+    }
+
+    override public func accessibilityElementCount() -> Int {
+        accessibilityTree.count
+    }
+
+    override public func accessibilityElement(at index: Int) -> Any? {
+        accessibilityTree.element(at: index)
+    }
+
+    override public func index(ofAccessibilityElement element: Any) -> Int {
+        accessibilityTree.index(of: element)
+    }
+}
+#endif

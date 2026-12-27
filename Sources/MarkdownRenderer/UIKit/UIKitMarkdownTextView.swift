@@ -1,34 +1,103 @@
 #if canImport(UIKit) && !os(watchOS)
+import MarkdownCore
+import SwiftUI
 public import UIKit
 
 /// Shows a Markdown document. Its text can be selected across all paragraphs, code blocks and tables.
+///
+/// The view is as high as its document and does not scroll by itself. Place it in a scroll view, a collection view cell or
+/// a SwiftUI hierarchy. It finds the scroll views around it, lays out the text close to the visible area first and only draws
+/// that part, so a very long document appears as fast as a short one.
+///
+/// With Auto Layout, the height follows from the width, like for a label. The text of a short document is not stretched, so
+/// a chat bubble that limits its width with `lessThanOrEqualTo` shrinks to fit.
 public final class MarkdownTextView: UIView {
     let controller = DocumentController()
+    private(set) lazy var renderer = UIKitLayoutRenderer(attachments: controller.attachments)
+    let scrollObserver = UIKitScrollObserver()
+    private let displayLink = UIKitDisplayLink()
+    private(set) lazy var accessibilityTree = UIKitAccessibilityTree(textView: self)
+    #if os(tvOS)
+    var focusItems: [UIKitFocusItem.Position: UIKitFocusItem] = [:]
+    var focusedItem: UIKitFocusItem? {
+        didSet { if focusedItem !== oldValue { updateHighlights() } }
+    }
+    #else
+    /// Recognizes selections, or `nil` as long as the view was not touched.
+    var selectionView: UIKitSelectionView?
+    var linkRecognizer: UIKitLinkRecognizer?
+    /// The link under the finger.
+    var pressedLink: UnitLink? {
+        didSet { if pressedLink != oldValue { updateHighlights() } }
+    }
+    #endif
 
     public weak var delegate: (any MarkdownTextViewDelegate)?
 
     /// The font of normal text, or `nil` for the body font that follows the preferred text size.
     public var font: UIFont? {
         didSet {
-            let font = font ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
-            updateStyle { $0.bodyFont = ResolvedFont(ctFont: font) }
+            automaticStyle = nil
+            applyTextTraits()
         }
     }
 
     /// Whether the user can select text. Selecting it with ``selectedRange`` is always possible.
-    public var isSelectable = true
+    public var isSelectable = true {
+        didSet {
+            #if !os(tvOS)
+            if isSelectable != oldValue { selectabilityDidChange() }
+            #endif
+        }
+    }
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
+    ///
+    /// Setting it selects the text as if the user had done it, but never takes the keyboard away from a text field.
+    /// A window has one selection, so selecting text in a view removes the selection from all others.
     public var selectedRange: NSRange? {
         get { controller.selectedRange }
-        set { controller.selectedRange = newValue }
+        set {
+            controller.selectedRange = newValue
+            selectionDidChange()
+            presentSelection()
+        }
     }
+
+    /// The range the delegate knows about.
+    var reportedRange: NSRange?
+    /// The style that was derived from the traits of this view.
+    private var automaticStyle: RenderStyle?
+    /// The size of the last layout the container was told about.
+    var requestedSize: CGSize?
+    /// The visible area the layers were last updated for.
+    private var shownArea = CGRect.null
+    private var scrollAnchor: ScrollAnchor?
+    private var isLayingOut = false
 
     override public init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
-        contentMode = .redraw
-        controller.didChangeLayout = { [weak self] _ in self?.setNeedsDisplay() }
+        layer.addSublayer(renderer.layer)
+        controller.didChangeLayout = { [weak self] previous in self?.layoutDidChange(from: previous) }
+        controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
+        scrollObserver.didScroll = { [weak self] in self?.visibleAreaDidChange() }
+        displayLink.onFrame = { [weak self] in self?.showVisibleArea() }
+
+        applyTextTraits()
+        applyColorTraits()
+        let textTraits: [any UITraitDefinition.Type] = [
+            UITraitPreferredContentSizeCategory.self,
+            UITraitLegibilityWeight.self,
+            UITraitLayoutDirection.self,
+        ]
+        registerForTraitChanges(textTraits) { (view: Self, _: UITraitCollection) in
+            view.applyTextTraits()
+        }
+        let colorTraits = UITraitCollection.systemTraitsAffectingColorAppearance + [UITraitDisplayScale.self]
+        registerForTraitChanges(colorTraits) { (view: Self, _: UITraitCollection) in
+            view.applyColorTraits()
+        }
     }
 
     @available(*, unavailable)
@@ -36,27 +105,241 @@ public final class MarkdownTextView: UIView {
         nil
     }
 
-    func documentOrStyleDidChange() {
-        invalidateIntrinsicContentSize()
+    // MARK: Traits
+    /// Adopts the text size and the writing direction, which need another layout.
+    private func applyTextTraits() {
+        // SwiftUI replaces the whole style, and does that again when its environment changes.
+        let isReplaced = automaticStyle.map { $0.adoptingAppearance(of: controller.style) != controller.style } ?? false
+        guard !isReplaced else { return }
+        var environment = EnvironmentValues()
+        environment.dynamicTypeSize = DynamicTypeSize(traitCollection.preferredContentSizeCategory) ?? .large
+        environment.legibilityWeight = LegibilityWeight(traitCollection.legibilityWeight)
+        var style = RenderStyle(fontContext: environment.fontResolutionContext)
+        style.bodyFont = ResolvedFont(ctFont: font ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection))
+        style.layoutDirection = effectiveUserInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
+        automaticStyle = style
+        updateStyle { $0 = style.adoptingAppearance(of: $0) }
+    }
+
+    /// Adopts the colors and the display scale, which only need another drawing.
+    private func applyColorTraits() {
+        renderer.setEnvironment(tint: tintColor, traits: traitCollection)
+        // Formulas are images that are created for a certain resolution.
+        controller.displayScale = renderer.environment.displayScale
         setNeedsLayout()
     }
 
-    override public func sizeThatFits(_ size: CGSize) -> CGSize {
-        controller.size(fitting: size.width)
+    override public func tintColorDidChange() {
+        super.tintColorDidChange()
+        // The color is already dimmed if the tint adjustment mode asks for it.
+        guard tintColor != renderer.environment.tint else { return }
+        applyColorTraits()
+    }
+
+    // MARK: Changes
+    func documentOrStyleDidChange() {
+        requestedSize = nil
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+        accessibilityTree.documentDidChange()
+        #if os(tvOS)
+        // The focused text keeps its item while more text arrives.
+        focusItems = focusItems.filter { $0.value === focusedItem }
+        #endif
+        if selectedRange != reportedRange {
+            // The selected text is not there anymore.
+            selectionDidChange()
+            presentSelection()
+        }
+    }
+
+    private func attachmentsDidLoad(_ sources: Set<UnitAttachment.Source>) {
+        if controller.needsLayout { documentOrStyleDidChange() }
+        // The pixels can change without another size.
+        renderer.redraw(sources)
+    }
+
+    /// Whether new text is still appearing.
+    var isAnimating: Bool { displayLink.isRunning }
+
+    private func layoutDidChange(from previous: DocumentLayout) {
+        let scrollView = scrollObserver.verticalScrollView
+        let anchor = scrollView.flatMap { keepVisibleTextInPlace(since: previous, in: $0) }
+        requestSizeIfNeeded()
+        shownArea = .null
+        setNeedsLayout()
+
+        // Collection views move their content on their own when they adopt the new height, which has to be undone.
+        guard let scrollView, let anchor else { return }
+        scrollAnchor = anchor
+        if isLayingOut {
+            RunLoop.main.performAfterLayout { [weak self] in self?.scrollAnchor = nil }
+        } else {
+            scrollView.layoutIfNeeded()
+            scrollAnchor = nil
+        }
+    }
+
+    /// Moves the scroll view along if text above the visible area got another height.
+    ///
+    /// Heights are estimated at first in long documents. Without this, the text on screen would jump as soon as the real ones
+    /// are known.
+    ///
+    /// - Returns: The unit that has to stay in place, or `nil` if the container decides what to show.
+    private func keepVisibleTextInPlace(since previous: DocumentLayout, in scrollView: UIScrollView) -> ScrollAnchor? {
+        let top = scrollObserver.visibleArea(of: self).minY
+        guard previous.width == controller.layout.width, top > 0, top < previous.size.height,
+              let index = previous.unitIndex(closestTo: top)
+        else { return nil }
+        let unit = previous.units[index]
+        let anchor = ScrollAnchor(unit: index, id: unit.id, distance: distance(ofTop: unit.frame.minY, in: scrollView))
+        let isSameText = previous.units.last?.segment.textRange == controller.layout.units.last?.segment.textRange
+        // Many chats turn their list upside down. A message that grows then moves its beginning and not its end.
+        let isUpsideDown = distance(ofTop: 1, in: scrollView) < distance(ofTop: 0, in: scrollView)
+        if isSameText || !isUpsideDown {
+            restore(anchor, in: scrollView)
+        }
+        return isSameText ? anchor : nil
+    }
+
+    private func restore(_ anchor: ScrollAnchor, in scrollView: UIScrollView) {
+        let units = controller.layout.units
+        guard units.indices.contains(anchor.unit), units[anchor.unit].id == anchor.id else { return }
+        let movement = distance(ofTop: units[anchor.unit].frame.minY, in: scrollView) - anchor.distance
+        // Setting the property keeps the scroll view moving, other than `setContentOffset(_:animated:)`.
+        if movement != 0 { scrollView.contentOffset.y += movement }
+    }
+
+    /// The distance between a position in this view and the top edge of a scroll view.
+    private func distance(ofTop y: CGFloat, in scrollView: UIScrollView) -> CGFloat {
+        convert(CGPoint(x: 0, y: y), to: scrollView).y - scrollView.bounds.minY
+    }
+
+    // MARK: Layout and drawing
+    override public func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil {
+            displayLink.stop()
+        } else {
+            setNeedsLayout()
+            presentSelection()
+        }
     }
 
     override public func layoutSubviews() {
         super.layoutSubviews()
+        guard bounds.width > 0 else { return }
+        scrollObserver.update(for: self)
+        if let scrollAnchor, let scrollView = scrollObserver.verticalScrollView {
+            restore(scrollAnchor, in: scrollView)
+        }
+        isLayingOut = true
+        controller.showArea(scrollObserver.areaToPrepare(of: self))
         controller.updateLayout(width: bounds.width)
+        isLayingOut = false
+        requestSizeIfNeeded()
+        shownArea = .null
+        showVisibleArea()
+        #if !os(tvOS)
+        selectionView?.frame = bounds
+        if isSystemShowingSelection { selectionView?.update() }
+        #endif
     }
 
-    override public func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext() else { return }
-        controller.layout.draw(
-            in: context,
-            dirtyRect: rect,
-            environment: DrawingEnvironment(tint: tintColor, displayScale: traitCollection.displayScale),
-        )
+    /// Called for every step of a scroll view, so this does as little as possible.
+    private func visibleAreaDidChange() {
+        let area = scrollObserver.areaToPrepare(of: self)
+        let layout = controller.layout
+        let indices = layout.unitIndices(in: area)
+        // Tall units consist of several layers.
+        let isSame = indices == layout.unitIndices(in: shownArea)
+            && abs(area.minY - shownArea.minY) < UIKitLayoutRenderer.tileHeight / 4
+        guard !isSame || layout.units[indices].contains(where: { $0.content == nil }) else { return }
+        setNeedsLayout()
+    }
+
+    /// Updates the layers. While text is appearing, this happens for every frame.
+    private func showVisibleArea() {
+        let time = CACurrentMediaTime()
+        let area = scrollObserver.areaToPrepare(of: self)
+        let layout = controller.layout
+        shownArea = area
+        let reveals = controller.reveals(at: time, reducesMotion: UIAccessibility.isReduceMotionEnabled)
+        renderer.show(layout, in: area, reveals: reveals)
+        renderer.showHighlights(highlights)
+
+        let isAnimating = controller.animatedUnits(at: time).intersects(integersIn: layout.unitIndices(in: area))
+        if isAnimating, window != nil {
+            displayLink.start(for: self)
+        } else {
+            displayLink.stop()
+        }
+    }
+
+    func open(_ link: UnitLink) {
+        guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? true else { return }
+        window?.windowScene?.open(url, options: nil)
+    }
+
+    func updateHighlights() {
+        renderer.showHighlights(highlights)
+    }
+
+    /// The areas behind the text: a selection that the system does not show, and the touched link.
+    private var highlights: [SolidArea] {
+        var areas: [SolidArea] = []
+        #if os(tvOS)
+        let showsSelection = true
+        areas += (focusedItem?.highlightedFrames ?? []).map {
+            SolidArea(frame: $0.insetBy(dx: -10, dy: -6), color: .label.withAlphaComponent(0.15), cornerRadius: 10)
+        }
+        #else
+        let showsSelection = !isSystemShowingSelection
+        if let pressedLink {
+            areas += controller.layout.textRects(for: pressedLink.range).map {
+                SolidArea(frame: $0.insetBy(dx: -3, dy: -1), color: .systemFill, cornerRadius: 5)
+            }
+        }
+        #endif
+        if showsSelection, let selectedRange {
+            areas += controller.layout.selectionRects(for: selectedRange, near: controller.visibleArea).map {
+                SolidArea(frame: $0, color: tintColor.withAlphaComponent(0.2))
+            }
+        }
+        return areas
+    }
+}
+
+extension RenderStyle {
+    /// Returns this style with everything that does not depend on the traits of a view taken from another one.
+    fileprivate func adoptingAppearance(of other: RenderStyle) -> RenderStyle {
+        var style = self
+        style.theme = other.theme
+        style.lineSpacing = other.lineSpacing
+        style.alignment = other.alignment
+        style.tableLayout = other.tableLayout
+        style.tableStyle = other.tableStyle
+        return style
+    }
+}
+
+/// A unit that has to stay where it is on screen.
+private struct ScrollAnchor {
+    let unit: Int
+    let id: MarkdownSegment.ID
+    /// The distance to the top edge of the scroll view.
+    let distance: CGFloat
+}
+
+extension RunLoop {
+    /// Calls a function once after Core Animation has laid out and committed all layers in this turn of the run loop.
+    fileprivate func performAfterLayout(_ body: @escaping @MainActor () -> Void) {
+        let activity = CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.exit.rawValue
+        let observer = CFRunLoopObserverCreateWithHandler(nil, activity, false, .max) { _, _ in
+            // The observer belongs to the main run loop.
+            MainActor.assumeIsolated(body)
+        }
+        CFRunLoopAddObserver(getCFRunLoop(), observer, .commonModes)
     }
 }
 #endif

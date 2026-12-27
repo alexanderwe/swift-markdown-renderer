@@ -42,6 +42,9 @@ final class DocumentController {
     /// Whether ``layout`` belongs to an older document, style or attachment.
     private(set) var needsLayout = true
 
+    /// Whether the last answer of ``size(fitting:)`` was an estimate, so not only the height but also the width can change.
+    private(set) var hasEstimatedSize = false
+
     /// Called with the previous layout after a new one is available, also when it was completed in the background.
     var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
 
@@ -99,7 +102,9 @@ final class DocumentController {
     // MARK: Layout
     /// The size the document needs if a certain width is available. Can be an estimate for long documents.
     func size(fitting width: CGFloat) -> CGSize {
-        measuredLayout(fitting: width).size
+        let measured = measuredLayout(fitting: width)
+        hasEstimatedSize = !measured.isComplete
+        return measured.size
     }
 
     private func measuredLayout(fitting width: CGFloat) -> DocumentLayout {
@@ -126,15 +131,25 @@ final class DocumentController {
         let measured = measurements.first { $0.width == width }
         needsLayout = false
         measurements = []
-        replaceLayout(with: engine.layout(request, reusing: measured ?? layout, budget: budget))
+        if let measured, isReady(measured) {
+            // Measuring has already used up the time for the main thread.
+            replaceLayout(with: measured)
+        } else {
+            replaceLayout(with: engine.layout(request, reusing: measured ?? layout, budget: budget))
+        }
         completeLayout(request)
+    }
+
+    /// Whether the visible part of a layout contains no estimates.
+    private func isReady(_ layout: DocumentLayout) -> Bool {
+        layout.units[layout.unitIndices(in: visibleArea)].allSatisfy { $0.content != nil }
     }
 
     /// Tells the controller which part is visible. Call this whenever the view was scrolled.
     func showArea(_ area: CGRect) {
         visibleArea = area
         loadAttachments()
-        guard !needsLayout, layout.units[layout.unitIndices(in: area)].contains(where: { $0.content == nil }) else { return }
+        guard !needsLayout, !isReady(layout) else { return }
         let request = request(width: layout.width)
         replaceLayout(with: engine.layout(request, reusing: layout, budget: Self.budget))
         // The background task has to continue with the units around the new position.

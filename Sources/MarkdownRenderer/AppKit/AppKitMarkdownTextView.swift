@@ -30,7 +30,8 @@ public final class MarkdownTextView: NSView {
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
-    /// Changing it neither scrolls nor moves the keyboard focus to the view.
+    /// Changing it neither scrolls nor moves the keyboard focus to the view. A window has one selection, so selecting text in
+    /// a view removes the selection from all others.
     public var selectedRange: NSRange? {
         get { controller.selectedRange }
         set { select(newValue.map { TextSelection($0) }, byUser: false) }
