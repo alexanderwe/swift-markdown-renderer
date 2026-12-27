@@ -23,7 +23,12 @@ struct TextLine {
 
     var baseline: CGFloat { frame.minY + fragment.glyphOrigin.y }
 
-    static func lines(in layoutManager: NSTextLayoutManager, storage: NSTextContentStorage) -> [TextLine] {
+    /// - Parameter equalHeight: The height of all lines if they are equally high, or `nil`.
+    static func lines(
+        in layoutManager: NSTextLayoutManager,
+        storage: NSTextContentStorage,
+        equalHeight: CGFloat?,
+    ) -> [TextLine] {
         var lines: [TextLine] = []
         let start = storage.documentRange.location
         layoutManager.enumerateTextLayoutFragments(from: nil, options: [.ensuresExtraLineFragment]) { layoutFragment in
@@ -31,9 +36,15 @@ struct TextLine {
             let paragraphStart = storage.offset(from: start, to: layoutFragment.rangeInElement.location)
             for fragment in layoutFragment.textLineFragments {
                 let range = fragment.characterRange
+                var frame = fragment.typographicBounds.offsetBy(dx: origin.x, dy: origin.y)
+                if range.length == 0, let equalHeight {
+                    // TextKit ignores the paragraph style for an empty line at the end and makes it too low.
+                    frame.origin.y = CGFloat(lines.count) * equalHeight
+                    frame.size.height = equalHeight
+                }
                 lines.append(TextLine(
                     fragment: fragment,
-                    frame: fragment.typographicBounds.offsetBy(dx: origin.x, dy: origin.y),
+                    frame: frame,
                     range: NSRange(location: paragraphStart + range.location, length: range.length),
                     paragraphStart: paragraphStart,
                 ))

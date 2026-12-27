@@ -25,7 +25,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
     /// The text with its attributes, for example to copy it.
     let text: ComposedText
     private let emptyLineRect: CGRect
-    private let codeBackgrounds: [CodeBackground]
+    let codeBackgrounds: [CodeBackground]
     private let boxes: [AttachmentBox]
     private let lines: [TextLine]
 
@@ -50,7 +50,11 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
         let usage = layoutManager.usageBoundsForTextContainer
         let isEmpty = string.length == 0
-        self.lines = TextLine.lines(in: layoutManager, storage: contentStorage)
+        self.lines = TextLine.lines(
+            in: layoutManager,
+            storage: contentStorage,
+            equalHeight: text.hasEqualLineHeights ? text.emptyLineHeight : nil,
+        )
         self.firstBaseline = lines.first?.baseline ?? text.emptyLineHeight * 0.8
 
         let height =

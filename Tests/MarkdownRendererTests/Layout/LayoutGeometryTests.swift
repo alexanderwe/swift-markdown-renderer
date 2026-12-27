@@ -37,6 +37,44 @@ struct LayoutGeometryTests {
         #expect(unit.frame.height == CGFloat(lineCount) * lineHeight)
     }
 
+    @Test("The insertion point is equally high in all lines of code", arguments: ["a\nb", "a\nb\n", "a\n\n\n", "\n\n"])
+    func theInsertionPointIsEquallyHighInAllLinesOfCode(code: String) throws {
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("```\n\(code)\n```"))
+        let content = try #require(layout.units.first?.content as? TextUnitContent)
+        let lineHeight = content.text.emptyLineHeight
+        let string = content.text.string.string as NSString
+        for offset in 0 ... string.length {
+            let line = string.substring(to: offset).utf8.count { $0 == UInt8(ascii: "\n") }
+            let caret = content.caretRect(at: offset)
+            #expect(caret.minY == CGFloat(line) * lineHeight, "line \(line)")
+            #expect(caret.height == lineHeight, "line \(line)")
+        }
+    }
+
+    @Test("The background of inline code does not touch the words around it", arguments: [
+        "Some words `code that wraps` and more words after the code",
+        "كلمات عربية طويلة `code that wraps` والمزيد من الكلمات",
+        "كلمات عربية طويلة `كلمات عربية طويلة` والمزيد من الكلمات",
+    ])
+    func theBackgroundOfInlineCodeDoesNotTouchTheWordsAroundIt(source: String) throws {
+        for width in stride(from: 90.0, through: 330, by: 8) {
+            let content = try content(of: source, width: width)
+            let span = try #require(content.text.codeSpans.first?.range)
+            let length = content.text.string.length
+            // The spaces next to the code are part of the gap.
+            let words = content.textRects(for: NSRange(location: 0, length: span.location - 1))
+                + content.textRects(for: NSRange(location: NSMaxRange(span) + 1, length: length - NSMaxRange(span) - 1))
+            #expect(!content.codeBackgrounds.isEmpty)
+            for background in content.codeBackgrounds {
+                for word in words where min(word.maxY, background.rect.maxY) - max(word.minY, background.rect.minY) > 3 {
+                    let gap = max(word.minX - background.rect.maxX, background.rect.minX - word.maxX)
+                    // Less looks as if the background touched the word.
+                    #expect(gap > 1.5, "\(width)")
+                }
+            }
+        }
+    }
+
     @Test("Positions survive the way to the screen and back", arguments: TestDocuments.all)
     func positionsSurviveTheWayToTheScreenAndBack(source: String) {
         let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: 240))
