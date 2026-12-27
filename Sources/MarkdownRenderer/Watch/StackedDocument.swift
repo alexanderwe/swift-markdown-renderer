@@ -1,0 +1,198 @@
+// Debug builds of all platforms contain these views, so that they can be tested on a Mac.
+#if os(watchOS) || DEBUG
+import MarkdownCore
+import SwiftUI
+
+/// Shows a document with the views of SwiftUI, because there is no TextKit on watchOS.
+struct StackedDocument: View {
+    /// Creating all rows at once takes too long from about this number on. A lazy stack only creates the visible ones, but it
+    /// always fills the available width.
+    static let lazyRowCount = 50
+
+    let document: MarkdownDocument
+
+    @Environment(\.markdownTheme) private var theme
+    @Environment(\.font) private var font
+    @Environment(\.fontResolutionContext) private var fontContext
+    @Environment(\.lineSpacing) private var lineSpacing
+    @Environment(\.multilineTextAlignment) private var alignment
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    var body: some View {
+        let bodyFont = RenderStyle(font: font, fontContext: fontContext).bodyFont
+        let rows = StackedRow.rows(
+            for: document.segments,
+            theme: theme,
+            fontSize: bodyFont.pointSize,
+            lineSpacing: lineSpacing,
+            isRightToLeft: layoutDirection == .rightToLeft,
+        )
+        let isRightToLeft = rows.first?.isRightToLeft ?? false
+        // Rows can only be aligned to different edges, or to the center, if they all fill the width.
+        let fillsWidth = alignment != .leading || rows.contains { $0.isRightToLeft != isRightToLeft }
+        Group {
+            if rows.count < Self.lazyRowCount {
+                VStack(alignment: .leading, spacing: 0) { rowViews(rows, fillsWidth: fillsWidth) }
+            } else {
+                LazyVStack(alignment: .leading, spacing: 0) { rowViews(rows, fillsWidth: fillsWidth) }
+            }
+        }
+        .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
+    }
+
+    private func rowViews(_ rows: [StackedRow], fillsWidth: Bool) -> some View {
+        ForEach(rows) { row in
+            StackedRowView(row: row)
+                .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: Alignment(horizontal: alignment.horizontal, vertical: .top))
+                .environment(\.layoutDirection, row.isRightToLeft ? .rightToLeft : .leftToRight)
+        }
+    }
+}
+
+/// A segment and its position. The space around it is part of the row, so that quote bars have no gaps.
+struct StackedRow: Identifiable {
+    struct QuoteBar: Hashable {
+        let leading: CGFloat
+        /// Whether the row above belongs to the same quote, so the bar also fills the space between them.
+        let isContinued: Bool
+    }
+
+    struct Marker: Hashable {
+        let marker: MarkdownSegment.Marker
+        /// The distance from the leading edge to the text the marker belongs to.
+        let trailing: CGFloat
+    }
+
+    let segment: MarkdownSegment
+    let isRightToLeft: Bool
+    let spacing: CGFloat
+    let indentation: CGFloat
+    let quoteBars: [QuoteBar]
+    let markers: [Marker]
+
+    var id: MarkdownSegment.ID { segment.id }
+    var isQuoted: Bool { !quoteBars.isEmpty }
+
+    static func rows(
+        for segments: [MarkdownSegment],
+        theme: MarkdownTheme,
+        fontSize: CGFloat,
+        lineSpacing: CGFloat = 0,
+        isRightToLeft: Bool = false,
+    ) -> [StackedRow] {
+        let directions = segments.areRightToLeft(default: isRightToLeft)
+        var previous: MarkdownSegment?
+        /// The other rows of a list item have to be indented like the first one, which contains the marker.
+        var indentations: [MarkdownBlock.ID: CGFloat] = [:]
+        return zip(segments, directions).map { segment, isRightToLeft in
+            var leading: CGFloat = 0
+            var quoteBars: [QuoteBar] = []
+            var markers: [Marker] = []
+            for (depth, container) in segment.containers.enumerated() {
+                switch container {
+                case let .blockQuote(id):
+                    let isContinued = previous.map { depth < $0.containers.count && $0.containers[depth].id == id } ?? false
+                    quoteBars.append(QuoteBar(leading: leading, isContinued: isContinued))
+                    leading += theme.blockQuote.indentation
+                case let .listItem(id, marker, _), let .footnote(id, marker):
+                    let indentation = indentations[id] ?? max(theme.list.indentation, marker?.width(fontSize: fontSize) ?? 0)
+                    indentations[id] = indentation
+                    leading += indentation
+                    if let marker {
+                        markers.append(Marker(marker: marker, trailing: leading))
+                    }
+                }
+            }
+            defer { previous = segment }
+            return StackedRow(
+                segment: segment,
+                isRightToLeft: isRightToLeft,
+                spacing: previous.map { theme.spacing(between: $0, and: segment, lineSpacing: lineSpacing) } ?? 0,
+                indentation: leading,
+                quoteBars: quoteBars,
+                markers: markers,
+            )
+        }
+    }
+}
+
+extension MarkdownSegment.Marker {
+    /// The approximate width of the marker and the gap behind it.
+    fileprivate func width(fontSize: CGFloat) -> CGFloat {
+        switch self {
+        case .bullet: fontSize
+        case .checkbox: 1.6 * fontSize
+        // Room for two digits from the start, so the text does not move when a list reaches its tenth item.
+        case let .number(number): (CGFloat(max(2, String(number).count)) * 0.65 + 0.7) * fontSize
+        }
+    }
+}
+
+struct StackedRowView: View {
+    let row: StackedRow
+
+    @Environment(\.markdownTheme) private var theme
+
+    var body: some View {
+        StackedSegment(segment: row.segment, isQuoted: row.isQuoted)
+            .padding(.leading, row.indentation)
+            .overlay(alignment: .leadingFirstTextBaseline) {
+                ForEach(row.markers, id: \.trailing) { marker in
+                    StackedMarker(marker: marker.marker)
+                        .padding(.trailing, 5)
+                        .frame(width: marker.trailing, alignment: .trailing)
+                }
+            }
+            .padding(.top, row.spacing)
+            .background(alignment: .leading) {
+                ZStack(alignment: .leading) {
+                    ForEach(row.quoteBars, id: \.leading) { bar in
+                        Rectangle()
+                            .fill(theme.blockQuote.barColor)
+                            .frame(width: theme.blockQuote.barWidth)
+                            .padding(.leading, bar.leading)
+                            .padding(.top, bar.isContinued ? 0 : row.spacing)
+                    }
+                }
+            }
+            .accessibilityElement(children: row.markers.isEmpty ? .contain : .combine)
+    }
+}
+
+private struct StackedMarker: View {
+    let marker: MarkdownSegment.Marker
+
+    @Environment(\.markdownTheme) private var theme
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    var body: some View {
+        Group {
+            switch marker {
+            case let .bullet(level):
+                Text(verbatim: level == 0 ? "•" : level == 1 ? "◦" : "▪︎")
+                    .accessibilityHidden(true)
+            case let .number(number):
+                // Digits and dots have no direction of their own. The invisible mark puts the dot on the side of the text.
+                Text(verbatim: layoutDirection == .rightToLeft ? "\(number).\u{200F}" : "\(number).").monospacedDigit()
+            case let .checkbox(checkbox):
+                // The symbols come with a description for VoiceOver in the language of the system.
+                Image(systemName: checkbox == .checked ? "checkmark.square.fill" : "square")
+                    .imageScale(.small)
+            }
+        }
+        .foregroundStyle(theme.list.markerColor ?? theme.text.color)
+        .lineLimit(1)
+        .fixedSize()
+    }
+}
+
+extension TextAlignment {
+    fileprivate var horizontal: HorizontalAlignment {
+        switch self {
+        case .leading: .leading
+        case .center: .center
+        case .trailing: .trailing
+        }
+    }
+}
+#endif

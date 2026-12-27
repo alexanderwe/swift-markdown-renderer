@@ -1,4 +1,3 @@
-#if !os(watchOS)
 import Foundation
 import MarkdownCore
 
@@ -92,4 +91,3 @@ extension MarkdownSegment.Content {
         statistics = result
     }
 }
-#endif

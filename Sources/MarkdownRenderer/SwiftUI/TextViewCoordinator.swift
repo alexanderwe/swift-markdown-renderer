@@ -1,0 +1,138 @@
+#if !os(watchOS)
+import MarkdownCore
+import SwiftUI
+
+/// Connects a ``MarkdownTextView`` with the environment and the bindings of SwiftUI.
+@MainActor
+final class TextViewCoordinator {
+    private var openURL: OpenURLAction?
+    private weak var contentObserver: (any MarkdownContentObserver)?
+
+    private var selection: Binding<NSRange?>?
+    /// The value of the binding that was applied to the view, which can only select the part that exists.
+    private var appliedSelection: NSRange?
+    /// Bindings must not be changed while SwiftUI updates its views.
+    private var isUpdating = false
+
+    func connect(to view: MarkdownTextView) {
+        view.delegate = self
+        view.controller.didFinishLayoutChange = { [weak self, weak view] in
+            guard let self, let view else { return }
+            layoutDidChange(in: view)
+        }
+    }
+
+    func disconnect(from view: MarkdownTextView) {
+        view.delegate = nil
+        view.controller.didFinishLayoutChange = nil
+    }
+
+    func update(_ view: MarkdownTextView, document: MarkdownDocument, isAnimated: Bool, environment: EnvironmentValues) {
+        isUpdating = true
+        defer { isUpdating = false }
+
+        openURL = environment.isEnabled ? environment.openURL : nil
+        contentObserver = environment.markdownContentObserver
+        view.streamingAnimation = environment.markdownStreamingAnimation
+        let isSelectable = environment.isEnabled && environment.markdownTextSelectability == .enabled
+        if view.isSelectable != isSelectable {
+            view.isSelectable = isSelectable
+        }
+
+        let style = RenderStyle(environment)
+        if view.controller.style != style {
+            // Without a font of its own, the view would go back to the standard one when its traits change.
+            view.font = style.bodyFont.platformFont
+            view.updateStyle { $0 = style }
+        }
+
+        let previousSelection = view.selectedRange
+        let isNewDocument = view.document != document
+        if isNewDocument {
+            view.setDocument(document, animated: isAnimated)
+        }
+        updateSelection(of: view, from: previousSelection, binding: environment.markdownSelection, isNewDocument: isNewDocument)
+    }
+
+    // MARK: Selection
+    private func updateSelection(
+        of view: MarkdownTextView,
+        from previous: NSRange?,
+        binding: Binding<NSRange?>?,
+        isNewDocument: Bool,
+    ) {
+        selection = binding
+        guard let binding else { return }
+        let range = binding.wrappedValue
+        if isNewDocument, range == previous, view.selectedRange != previous {
+            // The selected text does not exist anymore, so the app has to know that less or nothing is selected.
+            Task { [weak self, weak view] in
+                guard let self, let view, selection?.wrappedValue == range else { return }
+                markdownTextViewDidChangeSelection(view)
+            }
+        } else if range != appliedSelection || isNewDocument {
+            // A range can also point to text that has not been received or parsed yet.
+            appliedSelection = range
+            if view.selectedRange != range {
+                view.selectedRange = range
+            }
+        }
+    }
+
+    // MARK: Layout
+    private func layoutDidChange(in view: MarkdownTextView) {
+        let layout = view.controller.layout
+        // Real heights have replaced estimates, so SwiftUI has to ask for the size again. It rounds sizes to whole pixels.
+        if abs(layout.size.height - view.bounds.height) >= 1 {
+            view.invalidateIntrinsicContentSize()
+        }
+        if let contentObserver, !layout.units.isEmpty,
+           layout.units[layout.unitIndices(in: view.controller.visibleArea)].allSatisfy({ $0.content != nil })
+        {
+            contentObserver.markdownViewDidShowContent()
+        }
+    }
+}
+
+extension TextViewCoordinator: MarkdownTextViewDelegate {
+    func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool {
+        // The action opens the link itself if the app has not replaced it.
+        openURL?(url)
+        return false
+    }
+
+    func markdownTextViewDidChangeSelection(_ view: MarkdownTextView) {
+        guard !isUpdating, let selection, selection.wrappedValue != view.selectedRange else { return }
+        appliedSelection = view.selectedRange
+        selection.wrappedValue = view.selectedRange
+    }
+}
+
+extension MarkdownTextView {
+    /// The length from which a document is considered long. It takes a few milliseconds to lay out such a document.
+    private static let longTextLength = 10000
+
+    /// Returns the size for a proposal of SwiftUI, in the same way as a `Text`.
+    ///
+    /// Stacks and windows also ask for the smallest and the largest size to find out how flexible a view is. Long documents
+    /// answer that without a layout, and they always fill the available width, so that they are laid out only once.
+    func sizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
+        let isLong = document.textLength > Self.longTextLength
+        let bodyFont = controller.style.bodyFont
+        // About 75 characters per line. Unlike a single line, this is a useful ideal width for a long document.
+        let readableWidth = (bodyFont.pointSize * 40).rounded()
+        switch proposal.width {
+        case let width? where width <= 0:
+            return CGSize(width: 0, height: bodyFont.lineHeight.rounded(.up))
+        case .infinity? where isLong:
+            return CGSize(width: .infinity, height: bodyFont.lineHeight.rounded(.up))
+        case let width?:
+            let size = controller.size(fitting: width)
+            return CGSize(width: isLong ? width : size.width, height: size.height)
+        case nil:
+            let size = controller.size(fitting: isLong ? readableWidth : .infinity)
+            return CGSize(width: isLong ? readableWidth : size.width, height: size.height)
+        }
+    }
+}
+#endif
