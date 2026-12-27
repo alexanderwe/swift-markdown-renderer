@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownRenderer
+@_spi(Diagnostics) import MarkdownRenderer
 import Observation
 import os
 
@@ -33,7 +33,7 @@ final class PerformanceRunner {
 
     let showsLiveDisplay: Bool
 
-    @ObservationIgnored let probe = PreviewProbe()
+    @ObservationIgnored let probe = ContentProbe()
     @ObservationIgnored let mainThread = MainThreadMonitor()
 
     /// The refresh rate that was measured last.
@@ -74,7 +74,7 @@ final class PerformanceRunner {
             date: start,
             duration: Date.now.timeIntervalSince(start),
             environment: .current(
-                renderer: PreviewRenderer.kind.rawValue,
+                renderer: "real",
                 framesPerSecond: framesPerSecond,
                 showsLiveDisplay: showsLiveDisplay,
             ),
@@ -87,19 +87,18 @@ final class PerformanceRunner {
         let interval = signposter.beginInterval("Scenario", id: signposter.makeSignpostID(), "\(scenario.id)")
         defer { signposter.endInterval("Scenario", interval) }
 
-        let cache = PreviewRenderer.cacheStatistics
+        let cache = MarkdownDiagnostics.cacheStatistics
         var result = PerformanceReport.Scenario(id: scenario.id, title: scenario.title, metrics: [])
         do {
             result.metrics = try await measure(scenario)
         } catch {
             result.note = error.rawValue
         }
-        if let cache, let current = PreviewRenderer.cacheStatistics {
-            result.metrics += [
-                .informative("cache.hits", "Reused layouts", Double(current.hits - cache.hits), .count),
-                .informative("cache.misses", "New layouts", Double(current.misses - cache.misses), .count),
-            ]
-        }
+        let current = MarkdownDiagnostics.cacheStatistics
+        result.metrics += [
+            .informative("cache.hits", "Reused layouts", Double(current.hits - cache.hits), .count),
+            .informative("cache.misses", "New layouts", Double(current.misses - cache.misses), .count),
+        ]
         return result
     }
 }

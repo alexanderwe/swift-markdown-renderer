@@ -13,7 +13,8 @@ final class StreamingReply {
     /// The remaining pieces. A token of a language model has about four characters.
     @ObservationIgnored private var tokens: ArraySlice<Substring>
 
-    var isFinished: Bool { tokens.isEmpty }
+    /// Whether nothing is missing anymore, or nothing more is wanted.
+    private(set) var isFinished: Bool
 
     /// - Parameter initialShare: The share of the answer that is already there, between 0 and 1.
     init(answer: String, initialShare: Double = 0) {
@@ -26,11 +27,21 @@ final class StreamingReply {
         let initialCount = Int(Double(tokens.count) * initialShare)
         self.source = tokens.prefix(initialCount).joined()
         self.tokens = tokens.dropFirst(initialCount)
+        self.isFinished = initialCount == tokens.count
     }
 
     func receive(tokenCount: Int) {
         source += tokens.prefix(tokenCount).joined()
         tokens = tokens.dropFirst(tokenCount)
+        if tokens.isEmpty {
+            stop()
+        }
+    }
+
+    /// Keeps what has arrived so far.
+    func stop() {
+        tokens = []
+        isFinished = true
     }
 
     /// Receives the whole answer at a steady rate. Several tokens arrive at once if the rate is higher than 60 per second.

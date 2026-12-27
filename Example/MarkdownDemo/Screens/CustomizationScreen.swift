@@ -1,7 +1,7 @@
 import MarkdownRenderer
 import SwiftUI
 
-/// Changes the theme, the tables, the images and what happens when a link is opened.
+/// Changes how a document looks, how its text appears and what happens when a link is opened.
 struct CustomizationScreen: View {
     private static let source = """
     ## Customization
@@ -34,8 +34,11 @@ struct CustomizationScreen: View {
 
     @State private var theme = DemoTheme.standard
     @State private var fontDesign = DemoFontDesign.standard
+    @State private var animation = DemoStreamingAnimation.fade
+    @State private var reply: StreamingReply?
     @State private var tableStyle = DemoTableStyle.automatic
     @State private var tableLayout = MarkdownTableLayout.scrolls
+    @State private var isSelectable = true
     @State private var linkHandling = LinkHandling.askFirst
     @State private var imageSource = DemoImageSource.generated
     @State private var openedLink: URL?
@@ -53,11 +56,13 @@ struct CustomizationScreen: View {
             options
                 .frame(maxWidth: horizontalSizeClass == .compact ? .infinity : Self.optionsWidth)
         }
-        .rendererNotice(for: .theme)
         .navigationTitle("Customization")
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .task(id: reply.map(ObjectIdentifier.init)) {
+            await reply?.stream { 60 }
+        }
         .confirmationDialog("Open this link?", isPresented: $isAskingForLink, presenting: openedLink) { url in
             // The action from outside of the preview is the one of the system.
             Button("Open") { openURL(url) }
@@ -67,30 +72,27 @@ struct CustomizationScreen: View {
     }
 
     private var preview: some View {
-        styledTable
+        previewWithImages
             .markdownTheme(theme.value)
+            .markdownTableStyle(tableStyle.value)
             .markdownTableLayout(tableLayout)
+            .markdownStreamingAnimation(animation.value)
+            .markdownTextSelection(isSelectable ? .enabled : .disabled)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
     }
 
-    /// Every style is a type of its own, therefore the selected one cannot be stored in a property.
-    @ViewBuilder private var styledTable: some View {
-        switch tableStyle {
-        case .automatic: previewWithImages.markdownTableStyle(.automatic)
-        case .grid: previewWithImages.markdownTableStyle(.grid)
-        case .striped: previewWithImages.markdownTableStyle(.striped)
-        case .plain: previewWithImages.markdownTableStyle(.plain)
-        case .custom: previewWithImages.markdownTableStyle(HighlightedColumnTableStyle())
+    @ViewBuilder private var previewWithImages: some View {
+        if imageSource == .standard {
+            text
+        } else {
+            // Without a loader, images are not loaded at all.
+            text.markdownImageLoader(imageSource.loader)
         }
     }
 
-    @ViewBuilder private var previewWithImages: some View {
-        if let loader = imageSource.loader {
-            MarkdownPreview(Self.source).markdownImageLoader(loader)
-        } else {
-            MarkdownPreview(Self.source)
-        }
+    private var text: some View {
+        MarkdownView(reply?.source ?? Self.source, isComplete: reply?.isFinished ?? true)
     }
 
     private var options: some View {
@@ -101,26 +103,43 @@ struct CustomizationScreen: View {
             } header: {
                 Text("Text")
             } footer: {
-                Text("The font design is a standard modifier of SwiftUI, so it already works.")
+                Text("The font design is a standard modifier of SwiftUI.")
             }
-            Section("Tables") {
+            Section("Streaming") {
+                OptionPicker(title: "New text", selection: $animation)
+                Button("Receive the Text Again") { reply = StreamingReply(answer: Self.source) }
+            }
+            Section {
                 OptionPicker(title: "Style", selection: $tableStyle)
                 Picker("Wide tables", selection: $tableLayout) {
                     Text("Scroll").tag(MarkdownTableLayout.scrolls)
                     Text("Overflow").tag(MarkdownTableLayout.overflows)
                     Text("Wrap").tag(MarkdownTableLayout.wraps)
                 }
+            } header: {
+                Text("Tables")
+            } footer: {
+                [PlannedFeature.tables, .scrolling].notice.map { Text($0) }
             }
+            #if !os(tvOS)
+            Section("Selection") {
+                Toggle("Text can be selected", isOn: $isSelectable)
+            }
+            #endif
             Section("Links") {
                 OptionPicker(title: "Open links", selection: $linkHandling)
                 LabeledContent("Last link", value: openedLink?.absoluteString ?? "None")
             }
-            Section("Images") {
+            Section {
                 OptionPicker(title: "Loader", selection: $imageSource)
                 if let loader = imageSource.loader {
                     LoadedImageRow(loader: loader)
                         .id(imageSource)
                 }
+            } header: {
+                Text("Images")
+            } footer: {
+                [PlannedFeature.images].notice.map { Text($0) }
             }
         }
         #if os(macOS)

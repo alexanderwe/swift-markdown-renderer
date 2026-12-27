@@ -52,7 +52,7 @@ extension View {
     /// ```swift
     /// let style: any MarkdownTableStyle = showsGrid ? GridMarkdownTableStyle() : PlainMarkdownTableStyle()
     /// ```
-    nonisolated public func markdownTableStyle(_ style: any MarkdownTableStyle) -> some View {
+    public nonisolated func markdownTableStyle(_ style: any MarkdownTableStyle) -> some View {
         environment(\.markdownTableStyle, style)
     }
 
@@ -76,7 +76,7 @@ extension View {
     /// Sets how text appears that is appended to a ``MarkdownView`` within this view.
     ///
     /// Use this variant to choose between animations of different types, for example in the settings of an app.
-    nonisolated public func markdownStreamingAnimation(_ animation: any MarkdownStreamingAnimation) -> some View {
+    public nonisolated func markdownStreamingAnimation(_ animation: any MarkdownStreamingAnimation) -> some View {
         environment(\.markdownStreamingAnimation, animation)
     }
 

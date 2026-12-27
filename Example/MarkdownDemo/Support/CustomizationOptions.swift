@@ -59,6 +59,16 @@ enum DemoTableStyle: String, CaseIterable {
     case striped = "Striped"
     case plain = "Plain"
     case custom = "Custom"
+
+    var value: any MarkdownTableStyle {
+        switch self {
+        case .automatic: AutomaticMarkdownTableStyle()
+        case .grid: GridMarkdownTableStyle()
+        case .striped: StripedMarkdownTableStyle()
+        case .plain: PlainMarkdownTableStyle()
+        case .custom: HighlightedColumnTableStyle()
+        }
+    }
 }
 
 /// A custom style that emphasizes the first column instead of the header.
@@ -80,6 +90,33 @@ struct HighlightedColumnTableStyle: MarkdownTableStyle {
     }
 }
 
+enum DemoStreamingAnimation: String, CaseIterable {
+    case none = "At Once"
+    case fade = "Fade"
+    case rise = "Rise"
+    case custom = "Pop (Custom)"
+
+    var value: any MarkdownStreamingAnimation {
+        switch self {
+        case .none: IdentityMarkdownStreamingAnimation()
+        case .fade: FadeMarkdownStreamingAnimation()
+        case .rise: RiseMarkdownStreamingAnimation()
+        case .custom: PopStreamingAnimation()
+        }
+    }
+}
+
+/// A custom animation. New text starts smaller, becomes a little too large and then settles.
+struct PopStreamingAnimation: MarkdownStreamingAnimation {
+    let duration = 0.4
+
+    func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
+        let progress = configuration.progress
+        let overshoot = 0.15 * sin(progress * .pi)
+        return MarkdownStreamingAppearance(opacity: min(progress * 2, 1), scale: 0.6 + 0.4 * progress + overshoot)
+    }
+}
+
 enum LinkHandling: String, CaseIterable {
     case system = "In the browser"
     case askFirst = "Ask first"
@@ -87,15 +124,16 @@ enum LinkHandling: String, CaseIterable {
 }
 
 enum DemoImageSource: String, CaseIterable {
-    case network = "Standard"
+    case standard = "Standard"
+    case off = "Never load"
     case generated = "Generated pictures"
     case slow = "Slow"
     case failing = "Always fails"
 
-    /// The custom loader, or `nil` to use the one of the library.
+    /// The custom loader, if there is one.
     var loader: DemoImageLoader? {
         switch self {
-        case .network: nil
+        case .standard, .off: nil
         case .generated: DemoImageLoader()
         case .slow: DemoImageLoader(delay: .seconds(3))
         case .failing: DemoImageLoader(fails: true)
