@@ -49,7 +49,7 @@ final class TextViewCoordinator {
         }
 
         view.imageLoader = environment.markdownImageLoader.value(standard: nil)
-        view.mathRenderer = environment.markdownMathRenderer.value(standard: nil)
+        view.mathRenderer = environment.markdownMathRenderer.value(standard: StandardMathRenderer.shared)
 
         let previousSelection = view.selectedRange
         let isNewDocument = view.document != document

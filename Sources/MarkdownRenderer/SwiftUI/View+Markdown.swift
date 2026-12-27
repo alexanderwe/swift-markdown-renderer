@@ -152,6 +152,8 @@ extension View {
 
     /// Sets the object that draws the formulas for ``MarkdownView``s within this view.
     ///
+    /// By default, `SwiftMathRenderer` draws them if the package trait `Math` is turned on.
+    ///
     /// - Parameter renderer: The renderer, or `nil` to show the LaTeX source instead.
     public nonisolated func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View {
         environment(\.markdownMathRenderer, MarkdownExtension(renderer))

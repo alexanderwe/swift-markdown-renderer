@@ -201,6 +201,14 @@ struct EnvironmentTests {
         #expect(view.isSelectable == isEnabled)
     }
 
+    @Test("Formulas are drawn by default if the package can do it, and can be turned off")
+    func formulasAreDrawnByDefault() throws {
+        let host = HostedView(MarkdownView("$x$"))
+        #expect(try (#require(host.textView).mathRenderer == nil) == (StandardMathRenderer.shared == nil))
+        let source = HostedView(MarkdownView("$x$").markdownMathRenderer(nil))
+        #expect(try #require(source.textView).mathRenderer == nil)
+    }
+
     @Test("Links to files only reach the action if the app wants them", arguments: [true, false])
     func linksToFilesOnlyReachTheActionIfTheAppWantsThem(opensFileLinks: Bool) throws {
         var opened: [URL] = []

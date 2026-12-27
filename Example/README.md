@@ -3,7 +3,7 @@
 A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every feature of the library on its own screen and measures its performance.
 
 > [!NOTE]
-> The library is not finished. Screens that need something that does not work yet say so: images, formulas, real tables, copy buttons, and scrolling of wide code and tables.
+> The library is not finished. Screens that need something that does not work yet say so: images, real tables, copy buttons, and scrolling of wide code and tables.
 
 ## Screens
 

@@ -81,6 +81,8 @@ extension MarkdownTextView {
     }
 
     /// Draws the formulas, or `nil` to show the LaTeX source instead.
+    ///
+    /// By default, this is a `SwiftMathRenderer` if the package trait `Math` is turned on, and `nil` otherwise.
     public var mathRenderer: (any MarkdownMathRenderer)? {
         get { controller.mathRenderer }
         set {
