@@ -131,10 +131,16 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
     @MainActor
     func draw(in context: CGContext, dirtyRect: CGRect, environment: DrawingEnvironment) {
         if let color = text.codeBackground {
-            context.setFillColor(color.cgColor)
             for background in codeBackgrounds where background.rect.intersects(dirtyRect) {
+                context.saveGState()
+                // The code can consist of several parts. The background belongs to the first one, but keeps its size.
+                var appearance = environment.reveals.appearance(at: background.textOffset)
+                appearance.scale = 1
+                appearance.apply(to: context, center: .zero)
+                context.setFillColor(color.cgColor)
                 context.addPath(background.path)
                 context.fillPath()
+                context.restoreGState()
             }
         }
         applyTint(environment.tint)
@@ -143,12 +149,74 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         let visible = dirtyRect.insetBy(dx: 0, dy: -text.emptyLineHeight)
         for line in lines[lines.partitioningIndex { $0.frame.maxY >= visible.minY }...] {
             guard line.frame.minY <= visible.maxY else { break }
-            line.fragment.draw(at: line.frame.origin, in: context)
+            drawRevealed(line, in: context, reveals: environment.reveals, displayScale: environment.displayScale) {
+                line.fragment.draw(at: line.frame.origin, in: context)
+                for (attachment, box) in zip(attachments, boxes)
+                    where NSLocationInRange(attachment.offset, line.range) && attachment.frame.intersects(dirtyRect)
+                {
+                    draw(attachment, box: box, in: context, environment: environment)
+                }
+            }
+        }
+    }
+
+    /// Draws the parts of a line that are still appearing one by one.
+    ///
+    /// - Parameter draw: Draws the whole line.
+    @MainActor
+    private func drawRevealed(
+        _ line: TextLine,
+        in context: CGContext,
+        reveals: [Reveal],
+        displayScale: CGFloat,
+        draw: () -> Void,
+    ) {
+        guard let range = Range(line.range) else { return }
+        let reveals = reveals.filter { $0.range.overlaps(range) }
+        guard let first = reveals.first else { return draw() }
+
+        func drawPart(from minX: CGFloat, to maxX: CGFloat, appearance: MarkdownStreamingAppearance, center: CGFloat) {
+            guard appearance.opacity > 0, maxX > minX else { return }
+            context.saveGState()
+            appearance.apply(to: context, center: CGPoint(x: center, y: line.frame.midY))
+            // Accents can be higher than the line, so the height is not limited to it.
+            context.clip(to: CGRect(
+                x: minX,
+                y: line.frame.minY - text.emptyLineHeight,
+                width: maxX - minX,
+                height: line.frame.height + 2 * text.emptyLineHeight,
+            ))
+            draw()
+            context.restoreGState()
         }
 
-        for (attachment, box) in zip(attachments, boxes) where attachment.frame.intersects(dirtyRect) {
-            draw(attachment, box: box, in: context, environment: environment)
+        let (left, right) = (drawingBounds.minX - text.emptyLineHeight, drawingBounds.maxX + text.emptyLineHeight)
+        if first.range.lowerBound <= range.lowerBound, first.range.upperBound >= range.upperBound {
+            // This is common, and the positions of the characters are not needed.
+            return drawPart(from: left, to: right, appearance: first.appearance, center: line.frame.midX)
         }
+
+        let scale = max(1, displayScale)
+        let parts = reveals.flatMap { reveal in
+            textRects(for: NSRange(reveal.range.clamped(to: range))).filter { $0.width > 0 }.map { rect in
+                // Edges between pixels would leave a visible seam.
+                (minX: (rect.minX * scale).rounded() / scale, maxX: (rect.maxX * scale).rounded() / scale, reveal.appearance)
+            }
+        }.sorted { $0.minX < $1.minX }
+
+        // Slanted glyphs extend beyond the first and the last character.
+        let lineRects = textRects(for: line.range)
+        let lineMinX = lineRects.map(\.minX).min() ?? left
+        let lineMaxX = lineRects.map(\.maxX).max() ?? right
+        var x = left
+        for part in parts {
+            let minX = part.minX <= lineMinX + 0.5 ? left : max(x, part.minX)
+            let maxX = part.maxX >= lineMaxX - 0.5 ? right : part.maxX
+            drawPart(from: x, to: minX, appearance: .identity, center: line.frame.midX)
+            drawPart(from: minX, to: maxX, appearance: part.2, center: (part.minX + part.maxX) / 2)
+            x = max(x, maxX)
+        }
+        drawPart(from: x, to: right, appearance: .identity, center: line.frame.midX)
     }
 
     /// Colors the links without changing the text, so units can be shared by views with different tints.

@@ -184,7 +184,7 @@ struct DocumentArranger {
         units.reserveCapacity(slots.count)
         var decorations: [LayoutDecoration] = []
         var quotes: [(id: MarkdownBlock.ID, decoration: Int)] = []
-        var codeTop: CGFloat = 0
+        var codeStart: (y: CGFloat, textOffset: Int) = (0, 0)
         var usedWidth: CGFloat = 0
         var y: CGFloat = 0
 
@@ -207,10 +207,22 @@ struct DocumentArranger {
             let contentWidth = slot.content?.size.width ?? slot.estimate?.size.width ?? 0
             usedWidth = max(usedWidth, slot.leading + slot.padding.horizontal + min(contentWidth, slot.key.width))
 
-            func add(_ kind: LayoutDecoration.Kind, leading: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) {
+            let textOffset = slot.segment.textRange.location
+            func add(
+                _ kind: LayoutDecoration.Kind,
+                leading: CGFloat,
+                y: CGFloat,
+                width: CGFloat,
+                height: CGFloat,
+                textOffset: Int = textOffset,
+            ) {
                 let x = slot.isRightToLeft ? self.width - leading - width : leading
-                let frame = CGRect(x: x, y: y, width: width, height: height)
-                decorations.append(LayoutDecoration(kind: kind, frame: frame, isRightToLeft: slot.isRightToLeft))
+                decorations.append(LayoutDecoration(
+                    kind: kind,
+                    frame: CGRect(x: x, y: y, width: width, height: height),
+                    textOffset: textOffset,
+                    isRightToLeft: slot.isRightToLeft,
+                ))
             }
 
             var quoteCount = 0
@@ -245,9 +257,16 @@ struct DocumentArranger {
 
             switch slot.segment.content {
             case let .code(chunk):
-                codeTop = chunk.isFirst ? top : codeTop
+                codeStart = chunk.isFirst ? (top, textOffset) : codeStart
                 guard chunk.isLast else { break }
-                add(.codeBackground, leading: leading, y: codeTop, width: width - leading, height: y - codeTop)
+                add(
+                    .codeBackground,
+                    leading: leading,
+                    y: codeStart.y,
+                    width: width - leading,
+                    height: y - codeStart.y,
+                    textOffset: codeStart.textOffset,
+                )
             case .thematicBreak:
                 add(.thematicBreak, leading: leading, y: frame.minY, width: slot.key.width, height: frame.height)
             default:
@@ -269,7 +288,7 @@ extension LayoutDecoration {
     fileprivate mutating func extend(to maxY: CGFloat) {
         var frame = frame
         frame.size.height = maxY - frame.minY
-        self = LayoutDecoration(kind: kind, frame: frame, isRightToLeft: isRightToLeft)
+        self = LayoutDecoration(kind: kind, frame: frame, textOffset: textOffset, isRightToLeft: isRightToLeft)
     }
 }
 

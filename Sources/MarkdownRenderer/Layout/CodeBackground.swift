@@ -8,6 +8,8 @@ import Foundation
 struct CodeBackground {
     let rect: CGRect
     let path: CGPath
+    /// The first character on this line, which decides how the background appears while streaming.
+    let textOffset: Int
 
     static func backgrounds(
         for span: ComposedText.CodeSpan,
@@ -22,7 +24,8 @@ struct CodeBackground {
             let isLeftRounded = isRightToLeft ? endsHere : startsHere
             let isRightRounded = isRightToLeft ? startsHere : endsHere
 
-            let isAtLineStart = lines.contains { $0.frame.minY == segment.frame.minY && segment.frame.minX - $0.frame.minX < 0.5 }
+            let line = lines.first { $0.frame.minY == segment.frame.minY }
+            let isAtLineStart = line.map { segment.frame.minX - $0.frame.minX < 0.5 } ?? false
             let added = span.addedSpace(
                 in: segments.count == 1 ? segment.frame.width : nil,
                 isRightToLeft: isRightToLeft,
@@ -40,7 +43,11 @@ struct CodeBackground {
                 width: max(0, right - left),
                 height: span.ascent + span.descent,
             )
-            return CodeBackground(rect: rect, path: path(rect, radius: span.padding, left: isLeftRounded, right: isRightRounded))
+            return CodeBackground(
+                rect: rect,
+                path: path(rect, radius: span.padding, left: isLeftRounded, right: isRightRounded),
+                textOffset: max(span.range.location, line?.range.location ?? 0),
+            )
         }
     }
 

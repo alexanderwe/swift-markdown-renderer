@@ -14,6 +14,43 @@ import Testing
 struct LayoutMeasurements {
     private static let megabyte = TestDocuments.long(paragraphs: 5000)
 
+    @Test("Measures the frames of a streaming animation")
+    @MainActor
+    func measuresTheFramesOfAStreamingAnimation() throws {
+        var report: [String] = []
+        for (name, source) in [("paragraph", String(repeating: "Some words that arrive. ", count: 40)), (
+            "code",
+            "```\n\(String(repeating: "let value = compute(1)\n", count: 60))```",
+        )] {
+            let request = LayoutRequest(source)
+            let layout = LayoutEngine.isolated().finishedLayout(request)
+            let end = request.document.text.utf16.count
+            // 60 tokens per second with 4 characters each, of which those of the last 0.35 seconds are still fading.
+            let tokens = (0 ..< 21).map { index in
+                Reveal(range: end - 4 * (index + 1) ..< end - 4 * index, appearance: MarkdownStreamingAppearance(opacity: 0.5))
+            }
+            let everything = [Reveal(range: 0 ..< end, appearance: MarkdownStreamingAppearance(opacity: 0.5))]
+            for (kind, reveals) in [("no animation", []), ("21 tokens", tokens), ("everything at once", everything)] {
+                _ = TestImage(size: layout.size, scale: 3) { context in
+                    var environment = DrawingEnvironment.test
+                    environment.reveals = reveals
+                    let line = measure("one frame, \(name) of \(end) characters, \(kind)", repetitions: 100) {
+                        layout.draw(in: context, dirtyRect: CGRect(origin: .zero, size: layout.size), environment: environment)
+                    }
+                    report.append(line)
+                }
+            }
+        }
+        let long = MarkdownDocument(parsing: Self.megabyte)
+        let longer = MarkdownDocument(parsing: Self.megabyte + " more")
+        var timeline = RevealTimeline(showing: long, animation: .fade)
+        report.append(measure("comparing 1 MB without shared storage", repetitions: 20) {
+            timeline.update(to: longer, at: 0)
+            timeline.update(to: long, at: 0)
+        })
+        try write(report)
+    }
+
     @Test("Measures typical layouts")
     func measuresTypicalLayouts() async throws {
         var report: [String] = []

@@ -76,8 +76,22 @@ struct DrawingEnvironment {
     var tint: PlatformColor
     var displayScale: CGFloat
 
+    /// The parts of the text that are still appearing. They must not overlap.
+    ///
+    /// The ranges refer to the same text as those of the receiver: the whole document for ``DocumentLayout``, and a
+    /// single segment for ``UnitContent``. See ``relative(to:)``.
+    var reveals: [Reveal] = []
+
     /// Draws an image or a formula. Without it, or if it returns `false`, the placeholder is drawn.
     var drawAttachment: (@MainActor (AttachmentDrawing) -> Bool)?
+
+    /// The environment for drawing the content of a single segment.
+    func relative(to segment: MarkdownSegment) -> DrawingEnvironment {
+        guard !reveals.isEmpty else { return self }
+        var environment = self
+        environment.reveals = reveals.relative(to: segment)
+        return environment
+    }
 }
 
 /// A segment together with its position in the document.
@@ -115,6 +129,8 @@ struct LayoutDecoration: Sendable, Hashable {
 
     let kind: Kind
     let frame: CGRect
+    /// The beginning of the first segment it belongs to in ``MarkdownDocument/text``.
+    let textOffset: Int
     /// Whether the text next to a marker runs from right to left.
     var isRightToLeft = false
 }

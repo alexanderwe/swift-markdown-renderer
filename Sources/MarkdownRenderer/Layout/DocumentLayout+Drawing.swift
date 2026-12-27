@@ -8,18 +8,29 @@ import SwiftUI
 @MainActor
 extension DocumentLayout {
     /// Draws the decorations behind the units.
-    func drawDecorations(in context: CGContext, dirtyRect: CGRect) {
+    ///
+    /// - Parameter reveals: The parts of the document that are still appearing.
+    func drawDecorations(in context: CGContext, dirtyRect: CGRect, reveals: [Reveal] = []) {
         guard let style else { return }
         for decoration in decorations {
             guard decoration.frame.minY <= dirtyRect.maxY else { return }
             guard decoration.frame.intersects(dirtyRect) else { continue }
+            var appearance = reveals.appearance(ofSegmentAt: decoration.textOffset)
+            guard appearance.opacity > 0 else { continue }
+            context.saveGState()
+            if case .marker = decoration.kind {} else {
+                // Bars and backgrounds also belong to text that is already there or arrives later.
+                appearance = MarkdownStreamingAppearance(opacity: appearance.opacity)
+            }
+            appearance.apply(to: context, center: CGPoint(x: decoration.frame.midX, y: decoration.frame.midY))
             decoration.draw(in: context, style: style)
+            context.restoreGState()
         }
     }
 
     /// Draws everything inside a rectangle. Content that is wider than its unit is cut off.
     func draw(in context: CGContext, dirtyRect: CGRect, environment: DrawingEnvironment) {
-        drawDecorations(in: context, dirtyRect: dirtyRect)
+        drawDecorations(in: context, dirtyRect: dirtyRect, reveals: environment.reveals)
         for unit in units[unitIndices(in: dirtyRect)] {
             guard let content = unit.content else { continue }
             context.saveGState()
@@ -28,7 +39,7 @@ extension DocumentLayout {
             }
             context.translateBy(x: unit.frame.minX, y: unit.frame.minY)
             let visible = dirtyRect.offsetBy(dx: -unit.frame.minX, dy: -unit.frame.minY)
-            content.draw(in: context, dirtyRect: visible, environment: environment)
+            content.draw(in: context, dirtyRect: visible, environment: environment.relative(to: unit.segment))
             context.restoreGState()
         }
     }
