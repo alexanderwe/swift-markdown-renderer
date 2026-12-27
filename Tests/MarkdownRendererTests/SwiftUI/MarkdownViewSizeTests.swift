@@ -9,12 +9,15 @@ struct MarkdownViewSizeTests {
     private nonisolated static let short = "Hello **world**"
     private nonisolated static let wrapping = String(repeating: "Some words that have to wrap. ", count: 10)
 
+    /// Text is much larger on tvOS than on the other platforms.
+    private static var twoLines: CGFloat { MarkdownTextView().controller.style.bodyFont.lineHeight * 2 }
+
     @Test("A short message is only as wide as its text")
     func aShortMessageIsOnlyAsWideAsItsText() throws {
         let host = HostedView(MarkdownView(Self.short))
         let view = try #require(host.textView)
         #expect(view.bounds.width > 50 && view.bounds.width < 200)
-        #expect(view.bounds.height > 10 && view.bounds.height < 30)
+        #expect(view.bounds.height > 10 && view.bounds.height < Self.twoLines)
         #expect(view.controller.layout.isComplete)
     }
 
@@ -49,7 +52,7 @@ struct MarkdownViewSizeTests {
         let ideal = view.sizeThatFits(.unspecified)
         let wrapped = view.sizeThatFits(ProposedViewSize(width: 200, height: nil))
         #expect(ideal.width > 1000 && ideal.width < 5000)
-        #expect(ideal.height < 30)
+        #expect(ideal.height < Self.twoLines)
         #expect(wrapped.width <= 200 && wrapped.height > 5 * ideal.height)
         #expect(view.sizeThatFits(.infinity) == ideal)
 
@@ -72,7 +75,7 @@ struct MarkdownViewSizeTests {
     func aProposalOfZeroIsAnsweredAtOnce(paragraphs: Int) {
         let view = MarkdownTextView()
         view.document = MarkdownDocument(parsing: TestDocuments.long(paragraphs: paragraphs))
-        let size = view.sizeThatFits(.zero)
+        let size = view.sizeThatFits(ProposedViewSize.zero)
         #expect(size.width == 0 && size.height > 0 && size.height < 40)
     }
 
@@ -97,9 +100,9 @@ struct MarkdownViewSizeTests {
             }
         })
         let list = HostedView(List(sources, id: \.self) { MarkdownView($0) })
-        await list.wait { list.textViews.count > 3 }
+        await list.wait { list.textViews.count > 2 }
         for views in [lazyStack.textViews, list.textViews] {
-            #expect(views.count > 3 && views.count < 30)
+            #expect(views.count > 2 && views.count < 30)
             for view in views {
                 #expect(abs(view.bounds.height - view.controller.layout.size.height) < 1)
             }

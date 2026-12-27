@@ -17,7 +17,10 @@ final class HostedView<Content: View> {
         #if canImport(UIKit)
         controller = UIHostingController(rootView: content)
         controller.safeAreaRegions = []
-        window = UIWindow(frame: frame)
+        // Tests of a package run without a scene. The initializers for such windows are deprecated, but not the one of NSObject.
+        guard let window = (UIWindow.self as NSObject.Type).init() as? UIWindow else { fatalError("This is always a window.") }
+        self.window = window
+        window.frame = frame
         window.rootViewController = controller
         window.isHidden = false
         #else
