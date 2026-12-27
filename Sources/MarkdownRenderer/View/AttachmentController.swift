@@ -147,9 +147,9 @@ final class AttachmentController {
 
     private func load(_ source: UnitAttachment.Source, key: AttachmentStore.Key) {
         guard !failed.contains(key), !store.isInvalid(key) else { return }
-        store.load(key, for: self) { [weak self] result in
+        store.load(key, for: self) { [weak self] failure in
             guard let self else { return }
-            if case .failure = result {
+            if failure != nil {
                 failed.insert(key)
             }
             arrive([source])

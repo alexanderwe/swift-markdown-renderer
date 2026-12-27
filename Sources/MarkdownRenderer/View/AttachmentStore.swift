@@ -69,7 +69,7 @@ final class AttachmentStore {
 
     private struct Load {
         let task: Task<Void, Never>
-        var observers: [ObjectIdentifier: (Result<AttachmentMetrics, Failure>) -> Void]
+        var observers: [ObjectIdentifier: (Failure?) -> Void]
     }
 
     static let shared = AttachmentStore()
@@ -134,17 +134,24 @@ final class AttachmentStore {
 
     /// Loads an attachment, unless another view is already waiting for it.
     ///
-    /// - Parameter completion: Is not called after ``cancelLoads(of:where:)``.
-    func load(_ key: Key, for observer: AnyObject, completion: @escaping (Result<AttachmentMetrics, Failure>) -> Void) {
+    /// - Parameter completion: Receives `nil` if the attachment is available. Is not called after ``cancelLoads(of:where:)``.
+    func load(_ key: Key, for observer: AnyObject, completion: @escaping (Failure?) -> Void) {
         let id = ObjectIdentifier(observer)
         guard loads[key] == nil else {
             loads[key]?.observers[id] = completion
             return
         }
         let task = Task { [weak self] in
-            let result = await Self.attachment(for: key)
-            guard !Task.isCancelled else { return }
-            self?.finish(key, with: result)
+            do throws(Failure) {
+                let attachment = try await Self.attachment(for: key)
+                guard !Task.isCancelled else { return }
+                self?.insert(attachment, for: key)
+                self?.finish(key)
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.insert(error, for: key)
+                self?.finish(key, with: error)
+            }
         }
         loads[key] = Load(task: task, observers: [id: completion])
     }
@@ -161,37 +168,29 @@ final class AttachmentStore {
         }
     }
 
-    private func finish(_ key: Key, with result: Result<Attachment, Failure>) {
-        let observers = loads.removeValue(forKey: key)?.observers.values.map(\.self) ?? []
-        switch result {
-        case let .success(attachment): insert(attachment, for: key)
-        case let .failure(failure): insert(failure, for: key)
-        }
-        for observer in observers {
-            observer(result.map(\.metrics))
+    private func finish(_ key: Key, with failure: Failure? = nil) {
+        for observer in loads.removeValue(forKey: key)?.observers.values.map(\.self) ?? [] {
+            observer(failure)
         }
     }
 
     /// Calls the app on a background thread.
     @concurrent
-    private static func attachment(for key: Key) async -> Result<Attachment, Failure> {
+    private static func attachment(for key: Key) async throws(Failure) -> Attachment {
         if let formula = key.formula {
             do throws(MarkdownMathError) {
-                return try await .success(Attachment(formula.renderer.render(
-                    formula.latex,
-                    configuration: formula.configuration,
-                )))
+                return try await Attachment(formula.renderer.render(formula.latex, configuration: formula.configuration))
             } catch {
-                return .failure(Failure(error))
+                throw Failure(error)
             }
         }
         guard case let .images(loader) = key.provider, case let .image(source) = key.source, let url = URL(string: source) else {
-            return .failure(.invalid)
+            throw .invalid
         }
         do throws(MarkdownImageError) {
-            return try await .success(Attachment(loader.image(for: url)))
+            return try await Attachment(loader.image(for: url))
         } catch {
-            return .failure(.unavailable)
+            throw .unavailable
         }
     }
 
