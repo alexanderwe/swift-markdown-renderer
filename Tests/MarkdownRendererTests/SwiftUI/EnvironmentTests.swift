@@ -43,6 +43,20 @@ struct EnvironmentTests {
         }
     }
 
+    @Test("Code stays monospaced and headings keep the design of the theme", arguments: [Font.Design.default, .serif, .rounded])
+    func codeStaysMonospaced(design: Font.Design) throws {
+        var theme = MarkdownTheme()
+        theme.headings.design = .monospaced
+        let resolved = try ResolvedStyle(
+            style { $0.fontDesign(design).bold().markdownTheme(theme) },
+            id: ResolvedStyle.ID(text: 0, table: 0),
+        )
+        for traits in [TextTraits(role: .codeBlock), TextTraits(isCode: true), TextTraits(role: .heading(1))] {
+            let symbolicTraits = CTFontGetSymbolicTraits(resolved.font(for: traits).font.ctFont)
+            #expect(symbolicTraits.contains(.traitMonoSpace) && symbolicTraits.contains(.traitBold), "\(traits)")
+        }
+    }
+
     #if !os(macOS)
     @Test("The text size of the environment changes the font")
     func theTextSizeOfTheEnvironmentChangesTheFont() throws {
