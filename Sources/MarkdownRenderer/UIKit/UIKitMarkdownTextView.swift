@@ -26,6 +26,8 @@ public final class MarkdownTextView: UIView {
     /// Recognizes selections, or `nil` as long as the view was not touched.
     var selectionView: UIKitSelectionView?
     var linkRecognizer: UIKitLinkRecognizer?
+    /// The scroll views of wide content that was touched.
+    var wideContentScrollViews: [MarkdownSegment.ID: UIKitWideContentScrollView] = [:]
     /// The link under the finger.
     var pressedLink: UnitLink? {
         didSet { if pressedLink != oldValue { updateHighlights() } }
@@ -80,6 +82,7 @@ public final class MarkdownTextView: UIView {
         isOpaque = false
         layer.addSublayer(renderer.layer)
         controller.didChangeLayout = { [weak self] previous in self?.layoutDidChange(from: previous) }
+        controller.didScrollContent = { [weak self] _ in self?.wideContentDidScroll() }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
         scrollObserver.didScroll = { [weak self] in self?.visibleAreaDidChange() }
         displayLink.onFrame = { [weak self] in self?.showVisibleArea() }
@@ -259,7 +262,7 @@ public final class MarkdownTextView: UIView {
     }
 
     /// Updates the layers. While text is appearing, this happens for every frame.
-    private func showVisibleArea() {
+    func showVisibleArea() {
         let time = CACurrentMediaTime()
         let area = scrollObserver.areaToPrepare(of: self)
         let layout = controller.layout
@@ -267,6 +270,9 @@ public final class MarkdownTextView: UIView {
         let reveals = controller.reveals(at: time, reducesMotion: UIAccessibility.isReduceMotionEnabled)
         renderer.show(layout, in: area, reveals: reveals)
         renderer.showHighlights(highlights)
+        #if !os(tvOS)
+        updateWideContentScrollViews()
+        #endif
 
         let isAnimating = controller.animatedUnits(at: time).intersects(integersIn: layout.unitIndices(in: area))
         if isAnimating, window != nil {

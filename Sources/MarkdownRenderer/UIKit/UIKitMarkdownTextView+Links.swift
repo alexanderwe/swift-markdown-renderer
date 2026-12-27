@@ -7,7 +7,10 @@ extension MarkdownTextView {
     // MARK: Touches
     /// Adds the gestures as soon as the first touch arrives, which is early enough for them to see it.
     override public func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if bounds.contains(point) { prepareForTouches() }
+        if bounds.contains(point) {
+            prepareForTouches()
+            prepareForScrolling(at: point)
+        }
         return super.hitTest(point, with: event)
     }
 
