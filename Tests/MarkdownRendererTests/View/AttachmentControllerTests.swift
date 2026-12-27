@@ -198,8 +198,10 @@ struct AttachmentControllerTests {
         // The upper half of the test image is red, the lower one is blue.
         let red = image.bounds { red, _, blue, alpha in alpha > 200 && red > 200 && blue < 50 }
         let blue = image.bounds { red, _, blue, alpha in alpha > 200 && blue > 200 && red < 50 }
-        #expect(red == CGRect(x: 0, y: frames[0].minY, width: 40, height: 10))
-        #expect(blue == CGRect(x: 0, y: frames[0].minY + 10, width: 40, height: 10))
+        let expected = CGRect(x: 0, y: frames[0].minY, width: 40, height: 10)
+        // The position can lie between two pixels.
+        #expect(red.insetBy(dx: -0.5, dy: -0.5).contains(expected) && red.height <= 10.5)
+        #expect(blue.insetBy(dx: -0.5, dy: -0.5).contains(expected.offsetBy(dx: 0, dy: 10)) && blue.height <= 10.5)
         // The mask itself is green, but only its opacity counts.
         let green = image.bounds { red, green, _, alpha in alpha > 200 && green > 200 && red < 50 }
         #expect(green.isNull)

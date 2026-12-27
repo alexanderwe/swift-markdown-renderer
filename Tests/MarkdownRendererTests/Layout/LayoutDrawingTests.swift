@@ -18,7 +18,9 @@ struct LayoutDrawingTests {
         #expect(image(of: layout, appearance: .light).pixels == light.pixels)
 
         // The same pixels are covered, and the text is dark in one image and bright in the other.
-        #expect(light.inkBounds == dark.inkBounds)
+        // Soft edges can be a pixel wider in one of them.
+        #expect(light.inkBounds.insetBy(dx: -0.5, dy: -0.5).contains(dark.inkBounds))
+        #expect(dark.inkBounds.insetBy(dx: -0.5, dy: -0.5).contains(light.inkBounds))
         let isBlack = { (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) in alpha > 200 && max(red, green, blue) < 40 }
         let isWhite = { (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) in alpha > 200 && min(red, green, blue) > 190 }
         #expect(!light.bounds(where: isBlack).isNull && light.bounds(where: isWhite).isNull)

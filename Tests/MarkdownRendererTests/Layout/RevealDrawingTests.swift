@@ -82,10 +82,10 @@ struct RevealDrawingTests {
 
     @Test("The background of inline code moves with the text")
     func theBackgroundOfInlineCodeMovesWithTheText() {
-        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("`code`"))
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("Text\n\n`code`"))
         let whole = image(of: layout).bounds { $3 > 0 }
         let appearance = MarkdownStreamingAppearance(offset: CGSize(width: 0, height: 3))
-        #expect(image(of: layout, reveals: [Reveal(range: 0 ..< 4, appearance: appearance)]).bounds { $3 > 0 }
+        #expect(image(of: layout, reveals: [Reveal(range: 0 ..< 9, appearance: appearance)]).bounds { $3 > 0 }
             == whole.offsetBy(dx: 0, dy: 3))
     }
 

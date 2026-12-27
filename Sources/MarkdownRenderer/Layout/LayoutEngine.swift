@@ -38,12 +38,14 @@ struct LayoutEngine: Sendable {
 
     let cache: LayoutCache
 
-    /// Lays out the visible units, then as many others as possible, and estimates the rest.
+    /// Lays out the visible units, and also the others if the document can be completed within the budget.
+    ///
+    /// Otherwise the rest is estimated. Doing only a part of it would delay the first frame without making the size exact.
     ///
     /// - Parameter budget: The time to spend on laying out units. If it is too short even for the visible ones, some of
-    ///   them are estimates as well. At least one unit is laid out, so calling the function repeatedly always makes
-    ///   progress. A budget of zero only returns estimates and what is in the cache. Arranging the units comes on top
-    ///   and takes some milliseconds for documents with more than a million characters.
+    ///   them are estimates as well. At least one of them is laid out, so calling the function repeatedly always leads to
+    ///   a layout without visible estimates. A budget of zero only returns estimates and what is in the cache. Arranging
+    ///   the units comes on top and takes some milliseconds for documents with more than a million characters.
     func layout(
         _ request: LayoutRequest,
         reusing previous: DocumentLayout = .empty,
@@ -52,7 +54,7 @@ struct LayoutEngine: Sendable {
         var pass = LayoutPass(request, previous: previous, cache: cache)
         var layout = pass.arranger.arrange()
         let clock = ContinuousClock()
-        let deadline = clock.now + budget
+        let start = clock.now
         while !pass.missing.isEmpty {
             // Real heights replace estimates, so other units can become visible.
             let visible = layout.unitIndices(in: request.visibleRect).filter { pass.arranger.slots[$0].content == nil }
@@ -60,7 +62,7 @@ struct LayoutEngine: Sendable {
             guard budget > .zero else { return layout }
             for index in visible {
                 pass.layOut(index)
-                guard clock.now < deadline else { return pass.arranger.arrange() }
+                guard clock.now - start < budget else { return pass.arranger.arrange() }
             }
             layout = pass.arranger.arrange()
         }
@@ -68,7 +70,7 @@ struct LayoutEngine: Sendable {
         let remaining = pass.missingIndices(startingAt: layout.unitIndices(in: request.visibleRect))
         guard !remaining.isEmpty else { return layout }
         for index in remaining {
-            guard clock.now < deadline else { break }
+            guard pass.canFinish(within: budget, after: clock.now - start) else { break }
             pass.layOut(index)
         }
         return pass.arranger.arrange()
@@ -123,6 +125,8 @@ private struct LayoutPass {
     let factory: UnitContentFactory
     /// The indices of the units without a content.
     private(set) var missing: Set<Int> = []
+    private var missingEffort = 0
+    private var finishedEffort = 0
 
     init(_ request: LayoutRequest, previous: DocumentLayout, cache: LayoutCache) {
         let style = cache.resolvedStyle(for: request.style)
@@ -158,13 +162,23 @@ private struct LayoutPass {
                 let slot = arranger.slots[index]
                 arranger.setEstimate(estimator.estimate(slot.segment.content, width: slot.key.width), at: index)
                 missing.insert(index)
+                missingEffort += slot.effort
             }
         }
     }
 
     mutating func layOut(_ index: Int) {
         guard missing.remove(index) != nil else { return }
-        arranger.setContent(factory.makeContent(for: arranger.slots[index]), at: index)
+        let slot = arranger.slots[index]
+        arranger.setContent(factory.makeContent(for: slot), at: index)
+        missingEffort -= slot.effort
+        finishedEffort += slot.effort
+    }
+
+    /// Whether the missing units are probably done in time if they take as long as the previous ones.
+    func canFinish(within budget: Duration, after elapsed: Duration) -> Bool {
+        guard finishedEffort > 0 else { return elapsed < budget }
+        return elapsed + elapsed * (Double(missingEffort) / Double(finishedEffort)) < budget
     }
 
     /// The units to lay out: the visible ones, those below and finally those above.
@@ -173,6 +187,11 @@ private struct LayoutPass {
         let first = sorted.partitioningIndex { $0 >= visible.lowerBound }
         return Array(sorted[first...] + sorted[..<first])
     }
+}
+
+extension DocumentArranger.Slot {
+    /// The time a layout takes compared to others. Even a short unit takes as long as about 100 characters.
+    fileprivate var effort: Int { 100 + segment.textRange.length }
 }
 
 /// Lays out single units.

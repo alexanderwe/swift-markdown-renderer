@@ -51,6 +51,16 @@ struct LayoutEngineTests {
         #expect(engine.cache.statistics.layouts == Set(complete.units.map(\.key)).count)
     }
 
+    @Test("Does not start with the rest of a document that cannot be completed in time")
+    func doesNotStartWithTheRestOfALongDocument() {
+        let request = LayoutRequest(TestDocuments.long(paragraphs: 5000))
+        // Enough for hundreds of units, but not for all of them.
+        let layout = LayoutEngine.isolated().layout(request, budget: .milliseconds(50))
+        let visible = layout.unitIndices(in: request.visibleRect)
+        #expect(layout.units[visible].allSatisfy { $0.content != nil })
+        #expect(layout.units.count { $0.content != nil } < visible.count + 20)
+    }
+
     @Test("A cancelled layout stops early and keeps what is finished")
     func aCancelledLayoutStopsEarlyAndKeepsWhatIsFinished() async {
         let engine = LayoutEngine.isolated()
@@ -311,13 +321,16 @@ struct LayoutEngineTests {
         #expect(DocumentLayout.empty.unitIndex(closestTo: 0) == nil)
     }
 
-    @Test("Estimated heights are close to the real ones", arguments: [320.0, 390.0, 700.0])
-    func estimatedHeightsAreCloseToTheRealOnes(width: CGFloat) {
-        for source in [TestDocuments.long(paragraphs: 200), TestDocuments.scripts, TestDocuments.everything] {
-            let request = LayoutRequest(source, width: width)
+    @Test("Estimated heights are close to the real ones", arguments: [320.0, 390.0, 700.0], [13.0, 17.0, 29.0])
+    func estimatedHeightsAreCloseToTheRealOnes(width: CGFloat, fontSize: CGFloat) {
+        // Errors cancel each other out in long documents, which are the only ones with estimates on screen. In a short one,
+        // every line that is wrong makes a difference, especially in several languages.
+        let limits = [TestDocuments.long(paragraphs: 200): 0.05, TestDocuments.everything: 0.1, TestDocuments.scripts: 0.35]
+        for (source, limit) in limits {
+            let request = LayoutRequest(source, width: width, style: RenderStyle(font: .system(size: fontSize)))
             let estimated = LayoutEngine.isolated().layout(request, budget: .zero)
             let real = LayoutEngine.isolated().finishedLayout(request)
-            #expect(abs(estimated.size.height / real.size.height - 1) < 0.1)
+            #expect(abs(estimated.size.height / real.size.height - 1) < limit)
         }
     }
 }

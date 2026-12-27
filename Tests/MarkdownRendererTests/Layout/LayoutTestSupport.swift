@@ -104,7 +104,13 @@ struct TestImage {
 }
 
 extension LayoutRequest {
-    init(_ source: String, width: CGFloat = 360, style: RenderStyle = RenderStyle(), attachments: AttachmentSizes = [:]) {
+    /// - Parameter style: By default, all platforms use the same font size. The body font of tvOS is much larger.
+    init(
+        _ source: String,
+        width: CGFloat = 360,
+        style: RenderStyle = RenderStyle(font: .system(size: 17)),
+        attachments: AttachmentSizes = [:],
+    ) {
         self.init(
             document: MarkdownDocument(parsing: source),
             width: width,
