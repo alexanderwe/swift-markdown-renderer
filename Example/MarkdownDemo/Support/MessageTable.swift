@@ -1,0 +1,108 @@
+import SwiftUI
+
+#if canImport(UIKit)
+import UIKit
+
+/// A `UITableView` whose cells host the SwiftUI view.
+struct MessageTable: UIViewControllerRepresentable {
+    let messages: [ChatMessage]
+
+    func makeUIViewController(context _: Context) -> MessageTableViewController {
+        MessageTableViewController(messages: messages)
+    }
+
+    func updateUIViewController(_: MessageTableViewController, context _: Context) {}
+}
+
+final class MessageTableViewController: UITableViewController {
+    private static let cellIdentifier = "message"
+
+    private let messages: [ChatMessage]
+
+    init(messages: [ChatMessage]) {
+        self.messages = messages
+        super.init(style: .plain)
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("This view controller is only created in code.")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
+        #if !os(tvOS)
+        tableView.separatorStyle = .none
+        tableView.allowsSelection = false
+        #endif
+    }
+
+    override func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
+        messages.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: Self.cellIdentifier, for: indexPath)
+        let message = messages[indexPath.row]
+        cell.contentConfiguration = UIHostingConfiguration {
+            MessageRow(message)
+        }
+        return cell
+    }
+}
+#else
+import AppKit
+
+/// An `NSTableView` whose cells host the SwiftUI view.
+struct MessageTable: NSViewRepresentable {
+    let messages: [ChatMessage]
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(messages: messages)
+    }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let tableView = NSTableView()
+        tableView.addTableColumn(NSTableColumn(identifier: Coordinator.columnIdentifier))
+        tableView.headerView = nil
+        tableView.usesAutomaticRowHeights = true
+        tableView.selectionHighlightStyle = .none
+        tableView.dataSource = context.coordinator
+        tableView.delegate = context.coordinator
+
+        let scrollView = NSScrollView()
+        scrollView.documentView = tableView
+        scrollView.hasVerticalScroller = true
+        return scrollView
+    }
+
+    func updateNSView(_: NSScrollView, context _: Context) {}
+
+    @MainActor
+    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+        static let columnIdentifier = NSUserInterfaceItemIdentifier("message")
+
+        private let messages: [ChatMessage]
+
+        init(messages: [ChatMessage]) {
+            self.messages = messages
+        }
+
+        func numberOfRows(in _: NSTableView) -> Int {
+            messages.count
+        }
+
+        func tableView(_ tableView: NSTableView, viewFor _: NSTableColumn?, row: Int) -> NSView? {
+            let content = MessageRow(messages[row]).padding(.vertical, 8)
+            if let view = tableView.makeView(withIdentifier: Self.columnIdentifier, owner: nil) as? NSHostingView<AnyView> {
+                view.rootView = AnyView(content)
+                return view
+            }
+            let view = NSHostingView(rootView: AnyView(content))
+            view.identifier = Self.columnIdentifier
+            return view
+        }
+    }
+}
+#endif

@@ -1,0 +1,6 @@
+- [x] Write the text
+- [x] Check the spelling
+- [ ] Publish it
+  - [x] Choose a title
+  - [ ] Add a picture with a description that is long enough to need a second line on a phone
+- An item without a checkbox
