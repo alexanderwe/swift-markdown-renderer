@@ -38,6 +38,9 @@ struct StackedDocument: View {
             }
         }
         .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
+        // A design that was set with `fontDesign(_:)` would also replace the one of code. The resolved font contains it.
+        .font(Font(bodyFont.ctFont))
+        .fontDesign(nil)
     }
 
     private func rowViews(_ rows: [StackedRow], fillsWidth: Bool) -> some View {

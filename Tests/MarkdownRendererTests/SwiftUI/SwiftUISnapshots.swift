@@ -22,6 +22,10 @@ struct SwiftUISnapshots {
             StackedDocument(document: MarkdownDocument(parsing: "Hello מה שלומך?\n\n" + TestDocuments.rightToLeft)),
             name: "watch-mixed",
         )
+        let code =
+            MarkdownDocument(parsing: "# Heading `iii`\n\nText with `code iii` and **`iii`**\n\n```\niii = WWW\n```\n\n$x_iii$")
+        try write(StackedDocument(document: code).fontDesign(.serif), name: "watch-serif")
+        try write(StackedDocument(document: code).fontDesign(.default).bold(), name: "watch-bold")
         let table = """
         | Product | Price | A much longer description |
         |:--------|------:|:-------------------------:|
