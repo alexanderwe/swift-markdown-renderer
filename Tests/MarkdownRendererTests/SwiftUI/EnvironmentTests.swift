@@ -119,6 +119,19 @@ struct EnvironmentTests {
         #expect(changes > 0 && view.bounds.height > 30)
     }
 
+    @Test("Changing to a style or an animation of another type keeps the platform view as well")
+    func changingToAStyleOfAnotherTypeKeepsThePlatformView() throws {
+        func content(_ style: any MarkdownTableStyle, _ animation: any MarkdownStreamingAnimation) -> some View {
+            MarkdownView("Hello").markdownTableStyle(style).markdownStreamingAnimation(animation)
+        }
+        let host = HostedView(content(.grid, .fade))
+        let view = try #require(host.textView)
+        #expect(view.tableStyle is GridMarkdownTableStyle && view.streamingAnimation is FadeMarkdownStreamingAnimation)
+        host.content = content(.plain, .rise)
+        #expect(host.textView === view)
+        #expect(view.tableStyle is PlainMarkdownTableStyle && view.streamingAnimation is RiseMarkdownStreamingAnimation)
+    }
+
     @Test("The parsing options change what is recognized")
     func theParsingOptionsChangeWhatIsRecognized() throws {
         let host = HostedView(MarkdownView("Costs $1 or $2").markdownParsingOptions(MarkdownParsingOptions(parsesMath: false)))

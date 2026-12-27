@@ -45,6 +45,17 @@ extension View {
         environment(\.markdownTableStyle, style)
     }
 
+    /// Sets how the tables of ``MarkdownView``s within this view look.
+    ///
+    /// Use this variant to choose between styles of different types. An `if` statement around the view would create it again.
+    ///
+    /// ```swift
+    /// let style: any MarkdownTableStyle = showsGrid ? GridMarkdownTableStyle() : PlainMarkdownTableStyle()
+    /// ```
+    nonisolated public func markdownTableStyle(_ style: any MarkdownTableStyle) -> some View {
+        environment(\.markdownTableStyle, style)
+    }
+
     /// Sets what happens if a table is wider than the ``MarkdownView`` it belongs to.
     public nonisolated func markdownTableLayout(_ layout: MarkdownTableLayout) -> some View {
         environment(\.markdownTableLayout, layout)
@@ -59,6 +70,13 @@ extension View {
     ///     .markdownStreamingAnimation(.fade)
     /// ```
     public nonisolated func markdownStreamingAnimation(_ animation: some MarkdownStreamingAnimation) -> some View {
+        environment(\.markdownStreamingAnimation, animation)
+    }
+
+    /// Sets how text appears that is appended to a ``MarkdownView`` within this view.
+    ///
+    /// Use this variant to choose between animations of different types, for example in the settings of an app.
+    nonisolated public func markdownStreamingAnimation(_ animation: any MarkdownStreamingAnimation) -> some View {
         environment(\.markdownStreamingAnimation, animation)
     }
 
