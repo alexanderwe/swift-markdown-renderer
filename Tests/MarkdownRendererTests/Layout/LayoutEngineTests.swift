@@ -187,6 +187,15 @@ struct LayoutEngineTests {
         #expect(engine.cache.statistics == LayoutCache.Statistics(hits: 1, layouts: 101))
     }
 
+    @Test("Emptying the cache does not lay out visible text again")
+    func emptyingTheCacheDoesNotLayOutVisibleTextAgain() {
+        let engine = LayoutEngine.isolated()
+        let layout = engine.finishedLayout(LayoutRequest("One\n\nTwo"))
+        engine.cache.removeAll()
+        _ = engine.finishedLayout(LayoutRequest("One\n\nTwo\n\nThree"), reusing: layout)
+        #expect(engine.cache.statistics.layouts == 3)
+    }
+
     @Test("Many threads can use one cache")
     func manyThreadsCanUseOneCache() async throws {
         let engine = LayoutEngine(cache: LayoutCache(costLimit: 300_000))

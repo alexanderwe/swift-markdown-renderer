@@ -75,7 +75,9 @@ extension ComposedText.CodeSpan {
     ) -> (left: CGFloat, right: CGFloat) {
         let total = max(0, areaWidth.map { $0 - width } ?? kern / 2)
         if isRightToLeft {
-            let right = containsEnd ? min(kern, total) : 0
+            // The space is added after the last character. If that one is on another line, the padding has to be smaller,
+            // because it would cover the space to the previous word.
+            let right = containsEnd ? min(kern, total) : padding / 2
             return (containsEnd ? total - right : 0, right)
         }
         let left = isAtLineStart ? 0 : min(kern / 2, total)

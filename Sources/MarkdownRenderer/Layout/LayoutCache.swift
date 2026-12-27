@@ -109,6 +109,7 @@ final class LayoutCache: Sendable {
     }
 
     // MARK: Contents
+
     /// Looks up several contents at once, which is much faster than one by one.
     func contents(for keys: [UnitKey]) -> [(any UnitContent)?] {
         state.withLock { state in
@@ -153,13 +154,9 @@ final class LayoutCache: Sendable {
         }
     }
 
+    /// Removes all contents, but keeps the few styles. With new identifiers, everything on screen would be laid out again.
     func removeAll() {
-        let evicted = state.withLock { state in
-            state.styles = [:]
-            state.styleIDs = [:]
-            return state.trim(to: 0)
-        }
-        Self.release(evicted)
+        Self.release(state.withLock { $0.trim(to: 0) })
     }
 
     /// Destroys contents in the background, because thousands of TextKit objects would block the main thread noticeably.
