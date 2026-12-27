@@ -81,7 +81,7 @@ struct LayoutEngine: Sendable {
     func completeLayout(
         _ request: LayoutRequest,
         reusing previous: DocumentLayout = .empty,
-    ) async throws -> DocumentLayout {
+    ) async throws(CancellationError) -> DocumentLayout {
         var pass = LayoutPass(request, previous: previous, cache: cache)
         let visible = pass.arranger.arrange().unitIndices(in: request.visibleRect)
         let jobs = pass.missingIndices(startingAt: visible).map { ($0, pass.arranger.slots[$0]) }
@@ -89,28 +89,30 @@ struct LayoutEngine: Sendable {
         let next = Mutex(0)
 
         let taskCount = min(Self.maximumTaskCount, max(1, jobs.count / 8), ProcessInfo.processInfo.activeProcessorCount)
-        try await withThrowingTaskGroup(of: [(Int, any UnitContent)].self) { group in
+        await withTaskGroup(of: [(Int, any UnitContent)].self) { group in
             for _ in 0 ..< taskCount {
                 group.addTask {
                     var finished: [(Int, any UnitContent)] = []
-                    while true {
-                        try Task.checkCancellation()
+                    while !Task.isCancelled {
                         let position = next.withLock { next in
                             defer { next += 1 }
                             return next
                         }
-                        guard position < jobs.count else { return finished }
+                        guard position < jobs.count else { break }
                         let (index, slot) = jobs[position]
                         finished.append((index, factory.makeContent(for: slot)))
                     }
+                    return finished
                 }
             }
-            for try await finished in group {
+            for await finished in group {
                 for (index, content) in finished {
                     pass.arranger.setContent(content, at: index)
                 }
             }
         }
+        // A cancelled pass can have gaps, which would look like a layout that is still incomplete.
+        guard !Task.isCancelled else { throw CancellationError() }
         return pass.arranger.arrange()
     }
 }
