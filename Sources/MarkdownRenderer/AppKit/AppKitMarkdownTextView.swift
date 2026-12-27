@@ -110,7 +110,7 @@ public final class MarkdownTextView: NSView {
 
     private func layoutDidChange(from previous: DocumentLayout) {
         userSelection?.layoutDidChange()
-        if previous.size != controller.layout.size {
+        if controller.needsNewSize(insteadOf: bounds.size) {
             invalidateIntrinsicContentSize()
         }
         keepTextInPlace(since: previous)

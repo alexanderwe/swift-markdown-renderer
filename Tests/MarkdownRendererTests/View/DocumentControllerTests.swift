@@ -49,6 +49,32 @@ struct DocumentControllerTests {
         #expect(controller.layout.isComplete)
     }
 
+    @Test("A new size is only requested if the current one is wrong, and only once")
+    func aNewSizeIsOnlyRequestedIfTheCurrentOneIsWrong() async {
+        let controller = controller("Hello")
+        controller.updateLayout(width: 300)
+        let size = controller.size(fitting: 300)
+        // SwiftUI rounds to pixels and usually makes the view wider than its text.
+        #expect(!controller.needsNewSize(insteadOf: CGSize(width: 300, height: size.height + 0.4)))
+        #expect(!controller.needsNewSize(insteadOf: .zero))
+        #expect(controller.needsNewSize(insteadOf: CGSize(width: 300, height: 5)))
+        #expect(!controller.needsNewSize(insteadOf: CGSize(width: 300, height: 5)))
+        controller.show(MarkdownDocument(parsing: "Hello\n\nworld"), isAnimated: false)
+        controller.updateLayout(width: 300)
+        #expect(controller.needsNewSize(insteadOf: size))
+
+        // The width also matters if it was an estimate.
+        controller.show(MarkdownDocument(parsing: TestDocuments.long(paragraphs: 3000)), isAnimated: false)
+        _ = controller.size(fitting: 5000)
+        controller.updateLayout(width: 5000)
+        #expect(!controller.layout.isComplete)
+        while !controller.layout.isComplete {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        let isRequested = controller.needsNewSize(insteadOf: CGSize(width: 5000, height: controller.layout.size.height))
+        #expect(isRequested == (controller.layout.size.width != 5000))
+    }
+
     @Test("Showing another part lays it out at once and keeps the text on screen in place")
     func showingAnotherPartLaysItOutAtOnce() throws {
         let controller = controller(TestDocuments.long(paragraphs: 3000))

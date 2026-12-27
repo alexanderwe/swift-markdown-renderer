@@ -43,7 +43,7 @@ final class DocumentController {
     private(set) var needsLayout = true
 
     /// Whether the last answer of ``size(fitting:)`` was an estimate, so not only the height but also the width can change.
-    private(set) var hasEstimatedSize = false
+    private var hasEstimatedSize = false
 
     /// Called with the previous layout after a new one is available, also when it was completed in the background.
     var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
@@ -53,6 +53,8 @@ final class DocumentController {
 
     private let engine: LayoutEngine
     private var completion: Task<Void, Never>?
+    /// The size of the last layout the container of the view was told about.
+    private var requestedSize: CGSize?
     /// Layouts for widths the view only asked about. SwiftUI tries several ones before it decides.
     private var measurements: [DocumentLayout] = []
     private var scrollOffsets: [MarkdownBlock.ID: CGFloat] = [:]
@@ -118,6 +120,20 @@ final class DocumentController {
         return measured
     }
 
+    /// Whether a view of the given size has to ask its container for another one, because the layout has turned out different.
+    ///
+    /// Returns `true` only once per layout size. The container can decide for another size, and asking again would not change
+    /// its mind.
+    func needsNewSize(insteadOf size: CGSize) -> Bool {
+        // Containers round sizes to whole pixels.
+        let isWrongHeight = abs(layout.size.height - size.height) >= 1
+        // Many containers make the view wider than its text, which is only a reason to ask if they did not know better.
+        let isTooWide = hasEstimatedSize && layout.isComplete && abs(layout.size.width - size.width) >= 1
+        guard size.width > 0, isWrongHeight || isTooWide, layout.size != requestedSize else { return false }
+        requestedSize = layout.size
+        return true
+    }
+
     /// The distance from the top to the first line of text, or `nil` without text.
     func firstBaseline(fitting width: CGFloat) -> CGFloat? {
         guard let unit = measuredLayout(fitting: width).units.first, let content = unit.content else { return nil }
@@ -166,6 +182,7 @@ final class DocumentController {
     }
 
     private func invalidate() {
+        requestedSize = nil
         attachmentSizes = nil
         needsLayout = true
         measurements = []

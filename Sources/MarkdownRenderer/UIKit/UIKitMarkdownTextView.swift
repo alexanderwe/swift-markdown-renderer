@@ -68,8 +68,6 @@ public final class MarkdownTextView: UIView {
     var reportedRange: NSRange?
     /// The style that was derived from the traits of this view.
     private var automaticStyle: RenderStyle?
-    /// The size of the last layout the container was told about.
-    var requestedSize: CGSize?
     /// The visible area the layers were last updated for.
     private var shownArea = CGRect.null
     private var scrollAnchor: ScrollAnchor?
@@ -138,7 +136,6 @@ public final class MarkdownTextView: UIView {
 
     // MARK: Changes
     func documentOrStyleDidChange() {
-        requestedSize = nil
         invalidateIntrinsicContentSize()
         setNeedsLayout()
         accessibilityTree.documentDidChange()

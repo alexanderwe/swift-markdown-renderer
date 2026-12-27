@@ -25,12 +25,7 @@ extension MarkdownTextView {
 
     /// Asks the container for more or less space if the layout does not have the size of the view.
     func requestSizeIfNeeded() {
-        let size = controller.layout.size
-        // Many containers make the view wider than its text, which is only a reason to ask if they did not know better.
-        let isTooWide = controller.hasEstimatedSize && controller.layout.isComplete && size.width != bounds.width
-        // The container can decide for another size. Asking again would not change its mind.
-        guard bounds.width > 0, size.height != bounds.height || isTooWide, size != requestedSize else { return }
-        requestedSize = size
+        guard controller.needsNewSize(insteadOf: bounds.size) else { return }
         invalidateIntrinsicContentSize()
         // Table and collection views do not notice that something inside of a cell changed its size.
         let containers = sequence(first: self as UIView) { $0.superview }
