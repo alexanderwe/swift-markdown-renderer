@@ -103,7 +103,11 @@ struct SpokenText: Equatable {
                 append(children)
             case let .link(link):
                 let start = renderedLength
-                append(link.content)
+                if link.content.containsOnlyImages {
+                    append([inline].spokenText, insteadOf: inline.renderedText)
+                } else {
+                    append(link.content)
+                }
                 let range = NSRange(location: start, length: renderedLength - start)
                 links.append(UnitLink(destination: link.destination, range: range))
             case .image, .math, .displayMath, .lineBreak:

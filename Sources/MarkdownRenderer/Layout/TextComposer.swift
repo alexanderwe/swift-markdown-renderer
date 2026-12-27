@@ -161,8 +161,7 @@ struct InlineBuilder {
         case let .link(link):
             append(link)
         case let .image(image):
-            let label = image.alternativeText.isEmpty ? image.title ?? "" : image.alternativeText
-            append(.image(image.source), label: label)
+            append(.image(image.source), label: image.label)
         case let .math(latex), let .displayMath(latex):
             append(latex: latex, style: .inline)
         case let .footnoteReference(number, _):

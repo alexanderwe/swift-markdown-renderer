@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import MarkdownCore
 
 extension MarkdownTheme.Image {
@@ -17,6 +18,20 @@ extension MarkdownTheme.Image {
     /// The radius for an image that is shown in a certain size. A badge would otherwise become a pill.
     func cornerRadius(for size: CGSize) -> CGFloat {
         max(0, min(cornerRadius, size.width / 8, size.height / 8))
+    }
+}
+
+extension MarkdownImage {
+    /// What is shown and read instead of the image. Images without a text are only decoration.
+    var label: String {
+        alternativeText.isEmpty ? title ?? "" : alternativeText
+    }
+}
+
+extension MarkdownLink {
+    /// What is read for a link whose content is nothing but an image without a description.
+    var spokenDestination: String {
+        URL(string: destination)?.host() ?? destination
     }
 }
 

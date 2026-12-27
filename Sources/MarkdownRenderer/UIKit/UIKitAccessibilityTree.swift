@@ -100,6 +100,10 @@ final class UIKitTextElement: UIAccessibilityElement {
         accessibilityValue = text.value
         accessibilityTraits = text.link == nil ? .staticText : .link
         if text.isHeading { accessibilityTraits.insert(.header) }
+        if text.isImage {
+            accessibilityTraits.insert(.image)
+            accessibilityTraits.remove(.staticText)
+        }
     }
 
     override var accessibilityFrame: CGRect {
@@ -134,6 +138,8 @@ struct AccessibilityText {
     var range: NSRange
     var link: String?
     var isHeading = false
+    /// Whether there is nothing but an image, which can also be the content of the link.
+    var isImage = false
 }
 
 extension MarkdownSegment {
@@ -158,12 +164,12 @@ extension MarkdownSegment {
             if case let .code(chunk) = content, chunk.isFirst {
                 prefix += [language, String(localized: "Code", bundle: .module)].compactMap(\.self).joined(separator: " ") + "\n"
             }
-        case .text, .table, .math, .separator:
+        case .text, .image, .table, .math, .separator:
             break
         }
 
         let isHeading = if case .heading = item.role { true } else { false }
-        var texts: [AccessibilityText] = if case let .paragraph(inlines) = content, inlines.containsLink {
+        var texts: [AccessibilityText] = if case let .paragraph(inlines) = content, inlines.containsLink || item.role == .image {
             inlines.accessibilityTexts(startingAt: textRange.location)
         } else if case let .heading(_, inlines) = content, inlines.containsLink {
             inlines.accessibilityTexts(startingAt: textRange.location)
@@ -211,20 +217,26 @@ extension [MarkdownInline] {
     fileprivate func accessibilityTexts(startingAt location: Int) -> [AccessibilityText] {
         var texts: [AccessibilityText] = []
         var position = location
-        collectTexts(into: &texts, position: &position)
+        collectTexts(into: &texts, position: &position, hasOnlyImages: containsOnlyImages)
         return texts.filter { !$0.label.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
-    private func collectTexts(into texts: inout [AccessibilityText], position: inout Int) {
+    /// - Parameter hasOnlyImages: Whether every image is an element. Otherwise, their descriptions are a part of the text.
+    private func collectTexts(into texts: inout [AccessibilityText], position: inout Int, hasOnlyImages: Bool) {
         for inline in self {
             switch inline {
             case let .emphasis(children), let .strong(children), let .strikethrough(children):
-                children.collectTexts(into: &texts, position: &position)
+                children.collectTexts(into: &texts, position: &position, hasOnlyImages: hasOnlyImages)
             default:
                 let length = inline.renderedText.utf16.count
                 let label = NSAttributedString(string: [inline].spokenText)
                 let link: String? = if case let .link(link) = inline { link.destination } else { nil }
-                if link == nil, let last = texts.last, last.link == nil {
+                let isImage = switch inline {
+                case .image: hasOnlyImages
+                case let .link(link): link.content.containsOnlyImages
+                default: false
+                }
+                if link == nil, !isImage, let last = texts.last, last.link == nil, !last.isImage {
                     let joined = NSMutableAttributedString(attributedString: last.label)
                     joined.append(label)
                     texts[texts.count - 1].label = joined
@@ -234,6 +246,7 @@ extension [MarkdownInline] {
                         label: label,
                         range: NSRange(location: position, length: length),
                         link: link,
+                        isImage: isImage,
                     ))
                 }
                 position += length
@@ -248,8 +261,8 @@ extension MarkdownTextView {
         let layout = controller.layout
         guard let index = layout.unitIndex(forTextOffset: range.location) else { return .zero }
         let unit = layout.units[index]
-        // The frame of a unit is known before its text is laid out.
-        let isWhole = range.length == unit.segment.textRange.length
+        // The frame of a unit is known before its text is laid out. An image does not fill it.
+        let isWhole = range.length == unit.segment.textRange.length && range.length > 1
         let rects = isWhole ? [] : layout.textRects(for: range)
         let frame = rects.isEmpty ? unit.frame : rects.reduce(.null) { $0.union($1) }
         return UIAccessibility.convertToScreenCoordinates(frame, in: self)
