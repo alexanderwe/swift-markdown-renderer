@@ -234,7 +234,12 @@ struct InlineBuilder {
     }
 
     private mutating func append(_ source: UnitAttachment.Source, label: String) {
-        append(MarkdownInline.attachmentCharacter, extra: [.attachment: box(for: source, label: label)])
+        var attributes: [NSAttributedString.Key: Any] = [.attachment: box(for: source, label: label)]
+        if hasOnlyImages {
+            // The line would otherwise be higher than an image, because it also has room for letters.
+            attributes[.font] = composer.style.style.bodyFont.withSize(1).platformFont
+        }
+        append(MarkdownInline.attachmentCharacter, extra: attributes)
     }
 
     private func box(for source: UnitAttachment.Source, label: String) -> AttachmentBox {
@@ -247,8 +252,8 @@ struct InlineBuilder {
             width: composer.width,
             lineHeight: hasOnlyImages ? nil : font.lineHeight,
         )
-        // An image on its own covers the whole line, and one within a text is centered next to the capital letters.
-        metrics.descent = hasOnlyImages ? font.descent.rounded(.up) : (metrics.size.height - CTFontGetCapHeight(font.ctFont)) / 2
+        // An image within a text is centered next to the capital letters.
+        metrics.descent = hasOnlyImages ? 1 : (metrics.size.height - CTFontGetCapHeight(font.ctFont)) / 2
         let cornerRadius = theme.cornerRadius(for: metrics.size)
         return AttachmentBox(source: source, label: label, metrics: metrics, cornerRadius: cornerRadius)
     }
