@@ -109,9 +109,13 @@ struct LayoutMeasurements {
         try write(report)
     }
 
+    /// Has to run alone with `--filter measuresTheMemoryUse`, because memory that other tests released is used again and
+    /// makes the results far too low.
     @Test("Measures the memory use of a layout")
     func measuresTheMemoryUseOfALayout() throws {
         var report: [String] = []
+        // For the same reason, nothing is released before the end.
+        var layouts: [DocumentLayout] = []
         for (name, source) in [
             ("short paragraphs", (0 ..< 10000).map { "Item \($0)" }.joined(separator: "\n\n")),
             (
@@ -125,11 +129,13 @@ struct LayoutMeasurements {
             let before = Self.memoryFootprint
             let layout = engine.finishedLayout(request)
             let used = Self.memoryFootprint - before
+            layouts.append(layout)
             report.append("""
             \(name): \(layout.units.count) units, \(source.utf16.count) characters, \(used / layout.units.count) bytes per unit, \
             total \(used), estimated \(engine.cache.statistics.cost)
             """)
         }
+        #expect(layouts.allSatisfy { $0.isComplete })
         try write(report)
     }
 

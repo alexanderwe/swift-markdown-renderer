@@ -105,7 +105,7 @@ final class LayoutCache: Sendable {
             // TextKit treats every line as a paragraph with objects of its own.
             paragraphCount += chunk.code.utf8.count { $0 == UInt8(ascii: "\n") }
         }
-        return 2800 * paragraphCount + 40 * textLength
+        return 6000 + 2000 * paragraphCount + 50 * textLength
     }
 
     // MARK: Contents
