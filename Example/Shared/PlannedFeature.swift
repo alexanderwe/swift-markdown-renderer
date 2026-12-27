@@ -4,9 +4,9 @@ import Foundation
 ///
 /// Remove a case as soon as it works. The compiler then finds everything that has to change.
 enum PlannedFeature: String, CaseIterable {
-    case tables = "columns and lines of tables"
-    case scrolling = "scrolling wide code and tables"
-    case copying = "a button to copy code"
+    case tables = "real tables"
+    case scrolling = "scrolling of wide content"
+    case copying = "copy buttons"
     case images
     case formulas
 }

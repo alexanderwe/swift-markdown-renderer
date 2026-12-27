@@ -7,6 +7,8 @@ extension View {
             if let notice = features.notice {
                 Label(notice, systemImage: "hammer")
                     .font(.footnote)
+                    // The notice does not scroll, so it must leave space for the content.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
