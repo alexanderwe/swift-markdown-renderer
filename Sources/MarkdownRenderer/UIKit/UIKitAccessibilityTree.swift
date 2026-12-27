@@ -124,6 +124,18 @@ final class UIKitTextElement: UIAccessibilityElement {
         textView.open(UnitLink(destination: link, range: text.range))
         return true
     }
+
+    override func accessibilityElementDidBecomeFocused() {
+        super.accessibilityElementDidBecomeFocused()
+        // A whole block stays where it is, because only a part of it is visible anyway.
+        guard let textView, let unit = accessibilityContainer as? UIKitUnitElement,
+              unit.segment.textRange != text.range else { return }
+        textView.controller.scrollContent(toShow: text.range)
+    }
+
+    override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
+        textView?.scrollContent(at: text.range.location, direction: direction) ?? false
+    }
 }
 
 /// What a ``UIKitTextElement`` says.
@@ -253,6 +265,27 @@ extension MarkdownTextView {
         let rects = isWhole ? [] : layout.textRects(for: range)
         let frame = rects.isEmpty ? unit.frame : rects.reduce(.null) { $0.union($1) }
         return UIAccessibility.convertToScreenCoordinates(frame, in: self)
+    }
+
+    /// Scrolls wide content by a page.
+    ///
+    /// - Returns: `false` if there is nothing to scroll, so that the views around the text scroll instead.
+    fileprivate func scrollContent(at textOffset: Int, direction: UIAccessibilityScrollDirection) -> Bool {
+        let layout = controller.layout
+        guard let content = layout.unitIndex(forTextOffset: textOffset).flatMap(layout.wideContent(ofUnitAt:))
+        else { return false }
+        let page = content.frame.width * 0.8
+        let offset: CGFloat
+        // The direction is the one in which the fingers move.
+        switch direction {
+        case .left: offset = content.clamped(content.offset + page)
+        case .right: offset = content.clamped(content.offset - page)
+        default: return false
+        }
+        guard offset != content.offset else { return false }
+        controller.scroll(content.id, to: offset)
+        UIAccessibility.post(notification: .pageScrolled, argument: nil)
+        return true
     }
 
     // MARK: Accessibility container

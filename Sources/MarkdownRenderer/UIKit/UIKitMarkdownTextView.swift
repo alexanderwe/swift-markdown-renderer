@@ -60,7 +60,9 @@ public final class MarkdownTextView: UIView {
     public var selectedRange: NSRange? {
         get { controller.selectedRange }
         set {
+            let previous = selectedRange
             controller.selectedRange = newValue
+            if let range = selectedRange, range != previous { controller.scrollContent(toShow: range) }
             selectionDidChange()
             presentSelection()
         }

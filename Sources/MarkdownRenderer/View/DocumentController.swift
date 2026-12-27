@@ -60,6 +60,8 @@ final class DocumentController {
     private var measurements: [DocumentLayout] = []
     /// How far wide content was scrolled away from the edge at which it starts.
     private var scrollDistances: [MarkdownSegment.ID: CGFloat] = [:]
+    /// What has to become visible in wide content as soon as there is a layout.
+    private var rangeToShow: NSRange?
     private var timeline: RevealTimeline
 
     init(
@@ -199,6 +201,10 @@ final class DocumentController {
         self.layout = layout
         applyScrollDistances()
         didChangeLayout?(previous)
+        if let range = rangeToShow {
+            rangeToShow = nil
+            scrollContent(toShow: range)
+        }
         didFinishLayoutChange?()
         loadAttachments()
     }
@@ -284,6 +290,10 @@ final class DocumentController {
 
     /// Scrolls wide content horizontally until the beginning of a range is visible.
     func scrollContent(toShow range: NSRange) {
+        guard !needsLayout else {
+            rangeToShow = range
+            return
+        }
         guard let index = layout.unitIndex(forTextOffset: range.location) else { return }
         let unit = layout.units[index]
         guard unit.isClipped, let content = unit.content else { return }

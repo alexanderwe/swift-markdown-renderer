@@ -114,7 +114,9 @@ struct UIKitLayoutRendererTests {
         let layout = layout("```\n\(lines)\n```")
         _ = show(layout, in: CGRect(origin: .zero, size: layout.size))
         #expect(renderer.visibleLayers.count > 1)
-        #expect(renderer.visibleLayers.allSatisfy { $0.frame.width <= 361 && $0.frame.height <= UIKitLayoutRenderer.tileHeight })
+        // The columns are a bit wider than the visible part.
+        #expect(renderer.visibleLayers.allSatisfy { $0.frame.width <= 384 && $0.frame.height <= UIKitLayoutRenderer.tileHeight })
+        #expect(renderer.visibleLayers.allSatisfy { $0.superlayer?.masksToBounds == true && $0.superlayer?.frame.width == 360 })
         _ = show(layout, in: CGRect(x: 0, y: 0, width: 360, height: 100))
         #expect(renderer.visibleLayers.count == 1)
     }

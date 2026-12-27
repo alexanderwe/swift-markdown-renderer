@@ -175,15 +175,15 @@ struct WideContentTests {
 
     @Test("Scrolled text disappears at the edge of the background, and so does its highlight")
     func scrolledTextIsCutOffAtTheEdgeOfTheBackground() throws {
-        let controller = controller("```\n\(Self.wideLine)\nab\n```")
-        let range = NSRange(location: 0, length: Self.wideLine.utf16.count)
+        let controller = controller("```\n\(String(repeating: "m", count: 100))\nab\n```")
+        let range = NSRange(location: 0, length: 100)
         for offset in [CGFloat(0), 40] {
             controller.scroll(controller.document.segments[0].id, to: offset)
             let layout = controller.layout
             let image = TestImage(size: layout.size) { context in
                 layout.draw(in: context, dirtyRect: CGRect(origin: .zero, size: layout.size), environment: .test)
             }
-            // Characters can have some space around them.
+            // Characters have some space around them.
             #expect(offset == 0 ? image.inkBounds.minX > 11 : image.inkBounds.minX < 6)
             #expect(image.inkBounds.maxX > 294)
             let rect = try #require(layout.selectionRects(for: range).first)

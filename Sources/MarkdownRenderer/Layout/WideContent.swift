@@ -34,6 +34,12 @@ struct WideContent: Identifiable, Equatable {
             }
         return clamped(offset + movement)
     }
+
+    /// Returns the next offset while a selection is dragged to one of the edges. The further the drag goes, the faster it moves.
+    func offset(selectingAt x: CGFloat, margin: CGFloat) -> CGFloat {
+        let distance = max(0, x - frame.maxX + margin) - max(0, frame.minX + margin - x)
+        return clamped(offset + distance / 4)
+    }
 }
 
 extension LayoutUnit {
