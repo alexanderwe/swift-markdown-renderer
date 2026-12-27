@@ -267,6 +267,41 @@ struct LayoutEngineTests {
         #expect(layout.decorations.allSatisfy { $0.frame.minX >= 0 })
     }
 
+    @Test("Survives extreme widths", arguments: [0, -10, 5, CGFloat.infinity, .greatestFiniteMagnitude])
+    func survivesExtremeWidths(width: CGFloat) {
+        for source in TestDocuments.all {
+            let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: width))
+            #expect(layout.isComplete)
+            #expect(layout.size.width.isFinite && layout.size.height.isFinite)
+            #expect(layout.units.allSatisfy { !$0.frame.isInfinite && !$0.frame.isNull })
+        }
+        let text = LayoutEngine.isolated().finishedLayout(LayoutRequest("One line of text", width: .infinity))
+        #expect(text.size.width > 50 && text.size.width < 200)
+    }
+
+    @Test("Deeply nested text keeps enough room")
+    func deeplyNestedTextKeepsEnoughRoom() {
+        let source = (0 ..< 30).map { String(repeating: "  ", count: $0) + "- Level \($0)" }.joined(separator: "\n")
+        let layout = LayoutEngine.isolated()
+            .finishedLayout(LayoutRequest(source + "\n\n" + String(repeating: "> ", count: 30) + "Quote"))
+        #expect(layout.units.allSatisfy { $0.frame.width >= 0.4 * 360 && $0.frame.maxX <= 360 })
+        #expect(layout.decorations.allSatisfy { $0.frame.minX >= 0 && $0.frame.maxX <= 360 })
+    }
+
+    @Test("Finds units by position and by text offset")
+    func findsUnitsByPositionAndByTextOffset() {
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("One\n\nTwo\n\nThree"))
+        for (index, unit) in layout.units.enumerated() {
+            #expect(layout.unitIndices(in: unit.frame.insetBy(dx: 0, dy: 1)) == index ..< index + 1)
+            #expect(layout.unitIndex(closestTo: unit.frame.midY) == index)
+            #expect(layout.unitIndex(forTextOffset: unit.segment.textRange.location) == index)
+            #expect(layout.unitIndex(forTextOffset: NSMaxRange(unit.segment.textRange)) == index)
+        }
+        #expect(layout.unitIndex(closestTo: -100) == 0)
+        #expect(layout.unitIndex(closestTo: 10000) == 2)
+        #expect(DocumentLayout.empty.unitIndex(closestTo: 0) == nil)
+    }
+
     @Test("Estimated heights are close to the real ones", arguments: [320.0, 390.0, 700.0])
     func estimatedHeightsAreCloseToTheRealOnes(width: CGFloat) {
         for source in [TestDocuments.long(paragraphs: 200), TestDocuments.scripts, TestDocuments.everything] {

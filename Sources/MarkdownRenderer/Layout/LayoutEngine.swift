@@ -8,6 +8,7 @@ import Synchronization
 /// What to lay out.
 struct LayoutRequest: Sendable {
     var document: MarkdownDocument
+    /// The available width. An infinite width gives the size without any line breaks.
     var width: CGFloat
     var style: RenderStyle
     /// The sizes of all images and formulas that are known so far.
@@ -126,7 +127,8 @@ private struct LayoutPass {
         self.factory = UnitContentFactory(style: style, attachmentSizes: request.attachments, cache: cache)
         self.arranger = DocumentArranger(
             document: request.document,
-            width: request.width,
+            // Positions cannot be calculated with an infinite width.
+            width: min(max(0, request.width), 1_000_000),
             style: style,
             attachmentSizes: request.attachments,
         )

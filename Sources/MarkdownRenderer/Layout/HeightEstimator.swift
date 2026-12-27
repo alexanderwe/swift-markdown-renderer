@@ -10,8 +10,10 @@ struct HeightEstimator {
         var firstBaseline: CGFloat
     }
 
-    /// The space left at the end of a wrapped line, in average characters. The next word did not fit there.
-    private static let charactersLostPerLine: CGFloat = 2.5
+    /// The space left at the end of a wrapped line, in average characters, because the next word did not fit there.
+    ///
+    /// Found by comparing estimates with the layouts of real documents, see `LayoutMeasurements`.
+    private static let charactersLostPerLine: CGFloat = 4
 
     let style: ResolvedStyle
     let attachmentSizes: AttachmentSizes

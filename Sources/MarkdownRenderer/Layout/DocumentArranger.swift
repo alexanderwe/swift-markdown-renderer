@@ -33,6 +33,9 @@ struct DocumentArranger {
         var bottom: CGFloat = 0
     }
 
+    /// The part of the width that containers can use, so there is room for text even in deeply nested lists.
+    private static let maximumIndentation: CGFloat = 0.6
+
     let width: CGFloat
     let style: ResolvedStyle
     private(set) var slots: [Slot] = []
@@ -46,8 +49,11 @@ struct DocumentArranger {
 
         let directions = Self.directions(of: document.segments, default: style.style.layoutDirection == .rightToLeft)
         let markers = MarkerMetrics(style: style, segments: document.segments)
+        // SwiftUI sometimes asks for the size at a width of zero, and a line for every letter would be very slow.
+        let minimumWidth = 2 * style.bodyMetrics.pointSize
         for (index, segment) in document.segments.enumerated() {
             let previous = slots.last
+            var remainingIndentation = width * Self.maximumIndentation
             let indentations = segment.containers.enumerated().map { depth, container in
                 // Only the first unit of a list item has the marker, and the others are indented like that one.
                 if let previous, depth < previous.segment.containers.count,
@@ -56,6 +62,10 @@ struct DocumentArranger {
                     return previous.indentations[depth]
                 }
                 return indentation(of: container, markers: markers)
+            }.map { indentation in
+                let allowed = min(indentation, remainingIndentation)
+                remainingIndentation -= allowed
+                return allowed
             }
             let leading = indentations.reduce(0, +)
             let padding = padding(of: segment)
@@ -70,7 +80,7 @@ struct DocumentArranger {
                         attachments: Self.knownSizes(of: segment.content, style: style, in: attachmentSizes),
                         style: isTable ? style.id.table : style.id.text,
                     ),
-                    width: max(1, width - leading - 2 * padding.horizontal),
+                    width: max(minimumWidth, width - leading - 2 * padding.horizontal),
                 ),
                 leading: leading + padding.horizontal,
                 indentations: indentations,
@@ -152,7 +162,7 @@ struct DocumentArranger {
                 }
                 end += 1
             }
-            directions.append(contentsOf: repeatElement(statistics.isRightToLeft ?? isRightToLeft, count: end - start))
+            directions.append(contentsOf: repeatElement(statistics.isRightToLeft(default: isRightToLeft), count: end - start))
             start = end
         }
         return directions

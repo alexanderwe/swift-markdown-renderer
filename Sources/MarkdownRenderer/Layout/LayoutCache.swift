@@ -23,7 +23,8 @@ struct UnitKey: Sendable, Hashable {
 
 /// Keeps contents that were laid out, so scrolling back or receiving more text does not lay them out again.
 ///
-/// The cache can be used from any thread. Contents that are still in use stay alive when the cache drops them.
+/// The cache can be used from any thread. Contents that are still in use stay alive when the cache drops them. Although
+/// several views can share a content, it is only drawn on the main actor and thus never by two threads at once.
 final class LayoutCache: Sendable {
     /// Counts what happened in the cache, for tests and performance measurements.
     struct Statistics: Sendable, Hashable {
@@ -57,25 +58,21 @@ final class LayoutCache: Sendable {
             return nextStyleID
         }
 
-        /// Removes the entries that were not used for the longest time.
-        mutating func trim(to cost: Int) {
-            let byAge = entries.values.joined().sorted { $0.lastUse < $1.lastUse }
-            var remaining = statistics.cost
-            guard let oldestKept = byAge.first(where: { entry in
-                defer { remaining -= entry.cost }
-                return remaining <= cost
-            })?.lastUse else {
-                entries = [:]
-                statistics.cost = 0
-                statistics.count = 0
-                return
+        /// Removes and returns the entries that were not used for the longest time.
+        mutating func trim(to limit: Int) -> [Entry] {
+            var removed: [Entry] = []
+            for entry in entries.values.joined().sorted(by: { $0.lastUse < $1.lastUse }) {
+                guard statistics.cost > limit else { break }
+                statistics.cost -= entry.cost
+                statistics.count -= 1
+                removed.append(entry)
             }
+            guard let newest = removed.last?.lastUse else { return [] }
             entries = entries.compactMapValues { entries in
-                let kept = entries.filter { $0.lastUse >= oldestKept }
+                let kept = entries.filter { $0.lastUse > newest }
                 return kept.isEmpty ? nil : kept
             }
-            statistics.cost = entries.values.joined().reduce(0) { $0 + $1.cost }
-            statistics.count = entries.values.reduce(0) { $0 + $1.count }
+            return removed
         }
     }
 
@@ -130,22 +127,21 @@ final class LayoutCache: Sendable {
 
     /// - Parameter textLength: The number of UTF-16 code units in the content.
     func insert(_ content: any UnitContent, for key: UnitKey, textLength: Int) {
-        state.withLock { state in
+        let evicted: [Entry] = state.withLock { state in
             state.statistics.layouts += 1
             var entries = state.entries[key.identity] ?? []
             // Another thread can have finished the same unit in the meantime.
-            guard !entries.contains(where: { $0.content.reusableWidths.contains(key.width) }) else { return }
+            guard !entries.contains(where: { $0.content.reusableWidths.contains(key.width) }) else { return [] }
             state.clock += 1
             let cost = Self.cost(of: key.identity.content, textLength: textLength)
             entries.append(Entry(content: content, cost: cost, lastUse: state.clock))
             state.entries[key.identity] = entries
             state.statistics.cost += cost
             state.statistics.count += 1
-            if state.statistics.cost > costLimit {
-                // Making more room than necessary avoids sorting again for every new entry.
-                state.trim(to: costLimit / 4 * 3)
-            }
+            // Making more room than necessary avoids sorting again for every new entry.
+            return state.statistics.cost > costLimit ? state.trim(to: costLimit / 4 * 3) : []
         }
+        Self.release(evicted)
     }
 
     /// Removes a content that will not be needed again, such as the previous version of a paragraph that is still growing.
@@ -158,10 +154,19 @@ final class LayoutCache: Sendable {
     }
 
     func removeAll() {
-        state.withLock { state in
-            state.trim(to: 0)
+        let evicted = state.withLock { state in
             state.styles = [:]
             state.styleIDs = [:]
+            return state.trim(to: 0)
+        }
+        Self.release(evicted)
+    }
+
+    /// Destroys contents in the background, because thousands of TextKit objects would block the main thread noticeably.
+    private static func release(_ entries: [Entry]) {
+        guard !entries.isEmpty else { return }
+        DispatchQueue.global(qos: .utility).async {
+            withExtendedLifetime(entries) {}
         }
     }
 

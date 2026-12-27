@@ -83,11 +83,15 @@ struct LayoutMeasurements {
     @Test("Measures the error of estimated heights")
     func measuresTheErrorOfEstimatedHeights() throws {
         var report: [String] = []
-        for (name, source) in [
-            ("Western", TestDocuments.long(paragraphs: 1000)),
-            ("scripts", TestDocuments.scripts),
-            ("mix", TestDocuments.everything),
-        ] {
+        var documents = [("generated", TestDocuments.long(paragraphs: 1000)), ("scripts", TestDocuments.scripts)]
+        // Real documents are more telling, so a directory with Markdown files can be given.
+        if let directory = ProcessInfo.processInfo.environment["MARKDOWN_CORPUS"] {
+            let files = try FileManager.default.contentsOfDirectory(at: URL(filePath: directory), includingPropertiesForKeys: nil)
+            for file in files.sorted(by: { $0.path < $1.path }) where file.pathExtension == "md" {
+                try documents.append((file.lastPathComponent, String(contentsOf: file, encoding: .utf8)))
+            }
+        }
+        for (name, source) in documents {
             for width in [320.0, 390, 700] {
                 let request = LayoutRequest(source, width: width)
                 let estimated = LayoutEngine.isolated().layout(request, budget: .zero)

@@ -11,11 +11,11 @@ struct TextStatistics {
     var letterCount = 0
     var rightToLeftLetterCount = 0
 
-    /// Whether most letters belong to a right-to-left script, or `nil` if there are no letters.
+    /// Whether most letters belong to a right-to-left script. Without any letters, the default decides.
     ///
     /// Counting is better than looking at the first letter, because many Arabic sentences start with an English name.
-    var isRightToLeft: Bool? {
-        letterCount > 0 ? 2 * rightToLeftLetterCount > letterCount : nil
+    func isRightToLeft(default isRightToLeft: Bool) -> Bool {
+        letterCount > 0 ? 2 * rightToLeftLetterCount > letterCount : isRightToLeft
     }
 
     /// - Parameter limit: The number of UTF-8 bytes after which the rest of the text is ignored.

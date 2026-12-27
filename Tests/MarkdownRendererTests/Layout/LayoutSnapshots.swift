@@ -20,6 +20,8 @@ struct LayoutSnapshots {
         write(TestDocuments.everything, style: large, name: "everything-light")
         write(TestDocuments.everything, style: large, appearance: .dark, name: "everything-dark")
         write(TestDocuments.everything, style: RenderStyle(font: .system(size: 34)), name: "everything-xxl")
+        write(TestDocuments.everything, style: RenderStyle(dynamicTypeSize: .accessibility3), name: "everything-accessibility3")
+        write(TestDocuments.rightToLeft, style: RenderStyle(dynamicTypeSize: .accessibility3), name: "rtl-accessibility3")
         write(TestDocuments.rightToLeft, style: large, name: "rtl")
         write(TestDocuments.scripts, style: large, name: "scripts")
         write(TestDocuments.oddities, style: large, name: "oddities")
