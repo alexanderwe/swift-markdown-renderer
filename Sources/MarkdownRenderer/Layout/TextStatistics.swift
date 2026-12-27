@@ -18,12 +18,14 @@ struct TextStatistics {
         letterCount > 0 ? 2 * rightToLeftLetterCount > letterCount : nil
     }
 
-    mutating func add(_ string: String) {
+    /// - Parameter limit: The number of UTF-8 bytes after which the rest of the text is ignored.
+    mutating func add(_ string: String, limit: Int = .max) {
         var string = string
         // Reading the bytes directly keeps this fast enough for documents with a million characters.
         string.withUTF8 { bytes in
+            let end = min(bytes.count, limit)
             var index = 0
-            while index < bytes.count {
+            while index < end {
                 let byte = bytes[index]
                 switch byte {
                 case 0 ..< 0x80:
@@ -79,7 +81,8 @@ extension MarkdownSegment.Content {
     func addProse(to statistics: inout TextStatistics) {
         var result = statistics
         let add = { (text: String?, isCode: Bool) in
-            if let text, !isCode { result.add(text) }
+            // The first words are enough to recognize the language.
+            if let text, !isCode { result.add(text, limit: 100) }
         }
         switch self {
         case let .paragraph(inlines), let .heading(_, inlines): inlines.forEachText(add)

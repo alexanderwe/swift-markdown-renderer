@@ -51,13 +51,23 @@ struct TextLine {
 
     /// The insertion point that is closest to a horizontal position.
     func textOffset(closestTo x: CGFloat) -> Int {
+        // The reported character is only nearly correct. Where the writing direction changes, the closest insertion point
+        // can be many characters away from it. The limit matters for lines of code with thousands of characters.
         let index = fragment.characterIndex(for: CGPoint(x: x - frame.minX, y: frame.height / 2)) + paragraphStart
-        let current = boundary(before: min(max(index, range.location), NSMaxRange(range)))
-        // The reported character is next to the position, but not always on the correct side of it.
-        let candidates = [current, boundary(before: current - 1), boundary(after: current), range.location, lastOffset]
-        return candidates
-            .filter { $0 >= range.location && $0 <= lastOffset }
-            .min { abs(position(of: $0) - x) < abs(position(of: $1) - x) } ?? range.location
+        let end = min(index + 500, lastOffset)
+        var offset = boundary(before: max(index - 500, range.location))
+        var closest = offset
+        var distance = CGFloat.infinity
+        while offset <= end {
+            let candidate = abs(position(of: offset) - x)
+            if candidate < distance {
+                (closest, distance) = (offset, candidate)
+            }
+            let next = boundary(after: offset)
+            guard next > offset else { break }
+            offset = next
+        }
+        return closest
     }
 
     /// The last insertion point in this line. The one after a line break is in the next line.

@@ -39,25 +39,27 @@ struct LayoutEngine: Sendable {
 
     /// Lays out the visible units, then as many others as possible, and estimates the rest.
     ///
-    /// - Parameter budget: The time after which no further unit is started. If it is too short even for the visible
-    ///   units, some of them are estimates as well.
+    /// - Parameter budget: The time to spend on laying out units. If it is too short even for the visible ones, some of
+    ///   them are estimates as well. At least one unit is laid out, so calling the function repeatedly always makes
+    ///   progress. A budget of zero only returns estimates and what is in the cache. Arranging the units comes on top
+    ///   and takes some milliseconds for documents with more than a million characters.
     func layout(
         _ request: LayoutRequest,
         reusing previous: DocumentLayout = .empty,
         budget: Duration,
     ) -> DocumentLayout {
+        var pass = LayoutPass(request, previous: previous, cache: cache)
+        var layout = pass.arranger.arrange()
         let clock = ContinuousClock()
         let deadline = clock.now + budget
-        var pass = LayoutPass(request, previous: previous, cache: cache)
-
-        var layout = pass.arranger.arrange()
         while !pass.missing.isEmpty {
             // Real heights replace estimates, so other units can become visible.
             let visible = layout.unitIndices(in: request.visibleRect).filter { pass.arranger.slots[$0].content == nil }
             guard !visible.isEmpty else { break }
+            guard budget > .zero else { return layout }
             for index in visible {
-                guard clock.now < deadline else { return pass.arranger.arrange() }
                 pass.layOut(index)
+                guard clock.now < deadline else { return pass.arranger.arrange() }
             }
             layout = pass.arranger.arrange()
         }

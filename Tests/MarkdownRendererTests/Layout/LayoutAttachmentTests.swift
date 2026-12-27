@@ -77,12 +77,12 @@ struct LayoutAttachmentTests {
         let latex = #"\frac{a}{b} = \sum_{i=0}^{n} x_i + \sum_{i=0}^{n} y_i + \sum_{i=0}^{n} z_i"#
         let document = MarkdownDocument(source: "", blocks: [
             MarkdownBlock(
-                id: .init(path: [0]),
+                id: MarkdownBlock.ID(path: [0]),
                 kind: .paragraph([.text("Let "), .math("x^2"), .text(" be")]),
                 sourceRange: 0 ..< 0,
             ),
-            MarkdownBlock(id: .init(path: [1]), kind: .heading(level: 1, [.math("x^2")]), sourceRange: 0 ..< 0),
-            MarkdownBlock(id: .init(path: [2]), kind: .math(latex), sourceRange: 0 ..< 0),
+            MarkdownBlock(id: MarkdownBlock.ID(path: [1]), kind: .heading(level: 1, [.math("x^2")]), sourceRange: 0 ..< 0),
+            MarkdownBlock(id: MarkdownBlock.ID(path: [2]), kind: .math(latex), sourceRange: 0 ..< 0),
         ])
         #expect(document.text == "Let \u{FFFC} be\n\u{FFFC}\n\u{FFFC}")
 

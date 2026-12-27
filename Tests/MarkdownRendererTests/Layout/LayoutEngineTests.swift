@@ -40,12 +40,10 @@ struct LayoutEngineTests {
 
         request.visibleRect = CGRect(x: 0, y: estimated.size.height / 2, width: 360, height: 800)
         var layout = estimated
-        // A test machine can be slow, so the budget grows until the visible part is ready.
-        for milliseconds in [5, 50, 500, 5000] {
-            layout = engine.layout(request, reusing: layout, budget: .milliseconds(milliseconds))
-            if layout.units[layout.unitIndices(in: request.visibleRect)].allSatisfy({ $0.content != nil }) { break }
+        // A single call can be too short on a slow machine, but every one of them continues with the visible units.
+        while layout.units[layout.unitIndices(in: request.visibleRect)].contains(where: { $0.content == nil }) {
+            layout = engine.layout(request, reusing: layout, budget: .milliseconds(1))
         }
-        #expect(layout.units[layout.unitIndices(in: request.visibleRect)].allSatisfy { $0.content != nil })
         #expect(layout.units[0].content == nil)
 
         let complete = try await engine.completeLayout(request, reusing: layout)
@@ -186,8 +184,7 @@ struct LayoutEngineTests {
         #expect(engine.cache.statistics.layouts == 101)
 
         engine.cache.removeAll()
-        #expect(engine.cache.statistics.count == 0)
-        #expect(engine.cache.statistics.cost == 0)
+        #expect(engine.cache.statistics == LayoutCache.Statistics(hits: 1, layouts: 101))
     }
 
     @Test("Many threads can use one cache")

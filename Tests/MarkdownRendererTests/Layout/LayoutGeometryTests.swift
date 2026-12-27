@@ -91,6 +91,13 @@ struct LayoutGeometryTests {
         #expect(plain.selectionRects(for: NSRange(location: 3, length: 0)).isEmpty)
         #expect(plain.selectionRects(for: NSRange(location: 0, length: 9999)) == all)
 
+        // The space added around the code at the end of a line does not leave a gap.
+        for width in stride(from: 100.0, through: 300, by: 10) {
+            let content = try content(of: "Some **bold** text and `code` that is long enough", width: width)
+            let rects = content.selectionRects(for: NSRange(location: 0, length: content.text.string.length))
+            #expect(Set(rects.map(\.minY)).count == rects.count)
+        }
+
         // "bc" and the first letters of the Hebrew word are not next to each other.
         let mixed = try content(of: "abc שלום def")
         #expect(mixed.selectionRects(for: NSRange(location: 1, length: 5)).count == 2)

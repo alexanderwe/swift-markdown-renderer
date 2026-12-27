@@ -50,10 +50,20 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
         let usage = layoutManager.usageBoundsForTextContainer
         let isEmpty = string.length == 0
+        self.lines = TextLine.lines(in: layoutManager, storage: contentStorage)
+        self.firstBaseline = lines.first?.baseline ?? text.emptyLineHeight * 0.8
+
+        let height =
+            if text.hasEqualLineHeights {
+                // TextKit makes empty lines at the end too low.
+                CGFloat(max(1, lines.count)) * text.emptyLineHeight
+            } else {
+                isEmpty ? text.emptyLineHeight : usage.height
+            }
         // Whole numbers keep the units below on pixel boundaries at every display scale.
         self.size = CGSize(
             width: isEmpty ? 0 : usage.width.rounded(.up),
-            height: (isEmpty ? text.emptyLineHeight : usage.height).rounded(.up),
+            height: height.rounded(.up),
         )
         self.emptyLineRect = CGRect(
             x: text.isRightToLeft ? width ?? 0 : 0,
@@ -61,9 +71,6 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             width: 0,
             height: text.emptyLineHeight,
         )
-
-        self.lines = TextLine.lines(in: layoutManager, storage: contentStorage)
-        self.firstBaseline = lines.first?.baseline ?? text.emptyLineHeight * 0.8
 
         let geometry = TextGeometry(contentStorage: contentStorage, layoutManager: layoutManager)
         (self.attachments, self.boxes) = Self.attachments(in: string, geometry: geometry)
@@ -183,7 +190,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
     @MainActor
     func selectionRects(for range: NSRange) -> [CGRect] {
-        geometry.rects(for: clamped(range), type: .selection)
+        // TextKit leaves out space that was added at the end of a line, which would show as a gap in the highlight.
+        geometry.rects(for: clamped(range), type: .selection, joiningGapsUpTo: text.codeSpans.first?.kern ?? 0)
     }
 
     @MainActor
@@ -242,12 +250,16 @@ struct TextGeometry {
     }
 
     /// The connected areas of a range, one or more for every line.
-    func segments(for range: NSRange, type: NSTextLayoutManager.SegmentType = .standard) -> [Segment] {
+    func segments(
+        for range: NSRange,
+        type: NSTextLayoutManager.SegmentType = .standard,
+        joiningGapsUpTo gap: CGFloat = 0,
+    ) -> [Segment] {
         guard let textRange = textRange(range) else { return [] }
         var segments: [Segment] = []
         layoutManager.enumerateTextSegments(in: textRange, type: type, options: .rangeNotRequired) { _, frame, baseline, _ in
             // Text in several fonts or directions produces adjacent areas, and the last one can be reported twice.
-            if let last = segments.last, last.frame.isAdjacent(to: frame) {
+            if let last = segments.last, last.frame.isAdjacent(to: frame, gap: gap + 0.5) {
                 segments[segments.count - 1].frame = last.frame.union(frame)
             } else {
                 segments.append(Segment(frame: frame, baseline: baseline))
@@ -257,9 +269,9 @@ struct TextGeometry {
         return segments
     }
 
-    func rects(for range: NSRange, type: NSTextLayoutManager.SegmentType) -> [CGRect] {
+    func rects(for range: NSRange, type: NSTextLayoutManager.SegmentType, joiningGapsUpTo gap: CGFloat = 0) -> [CGRect] {
         guard range.length > 0 else { return [] }
-        return segments(for: range, type: type).map { segment in
+        return segments(for: range, type: type, joiningGapsUpTo: gap).map { segment in
             // The space at the end of a wrapped line can extend beyond the edge.
             guard let width, segment.frame.maxX > width, segment.frame.minX < width else { return segment.frame }
             var frame = segment.frame
@@ -278,10 +290,10 @@ struct TextGeometry {
 }
 
 extension CGRect {
-    /// Whether both rectangles belong to the same line and touch each other.
-    fileprivate func isAdjacent(to other: CGRect) -> Bool {
+    /// Whether both rectangles belong to the same line with at most a small gap between them.
+    fileprivate func isAdjacent(to other: CGRect, gap: CGFloat) -> Bool {
         abs(minY - other.minY) < 0.5 && abs(maxY - other.maxY) < 0.5
-            && other.minX <= maxX + 0.5 && other.maxX >= minX - 0.5
+            && other.minX <= maxX + gap && other.maxX >= minX - gap
     }
 }
 #endif

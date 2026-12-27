@@ -86,7 +86,7 @@ final class LayoutCache: Sendable {
     private let memoryPressure: any DispatchSourceMemoryPressure
 
     /// - Parameter costLimit: The approximate number of bytes to keep.
-    init(costLimit: Int = 64 << 20) {
+    init(costLimit: Int = 32 << 20) {
         self.costLimit = costLimit
         self.memoryPressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .global())
         memoryPressure.setEventHandler { [weak self] in self?.removeAll() }
@@ -102,8 +102,13 @@ final class LayoutCache: Sendable {
     }
 
     /// The approximate memory use of a content, measured with TextKit on macOS.
-    private static func cost(textLength: Int) -> Int {
-        6000 + 40 * textLength
+    private static func cost(of content: MarkdownSegment.Content, textLength: Int) -> Int {
+        var paragraphCount = 1
+        if case let .code(chunk) = content {
+            // TextKit treats every line as a paragraph with objects of its own.
+            paragraphCount += chunk.code.utf8.count { $0 == UInt8(ascii: "\n") }
+        }
+        return 2800 * paragraphCount + 40 * textLength
     }
 
     // MARK: Contents
@@ -131,7 +136,7 @@ final class LayoutCache: Sendable {
             // Another thread can have finished the same unit in the meantime.
             guard !entries.contains(where: { $0.content.reusableWidths.contains(key.width) }) else { return }
             state.clock += 1
-            let cost = Self.cost(textLength: textLength)
+            let cost = Self.cost(of: key.identity.content, textLength: textLength)
             entries.append(Entry(content: content, cost: cost, lastUse: state.clock))
             state.entries[key.identity] = entries
             state.statistics.cost += cost

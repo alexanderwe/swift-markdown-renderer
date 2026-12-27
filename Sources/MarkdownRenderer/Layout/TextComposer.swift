@@ -26,6 +26,8 @@ struct ComposedText {
     var string: NSAttributedString
     /// The height of a line without content.
     var emptyLineHeight: CGFloat
+    /// Whether all lines are as high as an empty one.
+    var hasEqualLineHeights = false
     var isRightToLeft = false
     /// Whether the text starts at the left edge and wraps at the given width only.
     var isLeftAligned = true
@@ -74,7 +76,7 @@ struct TextComposer {
             .foregroundColor: style.codeColor,
             .paragraphStyle: paragraph,
         ])
-        return ComposedText(string: string, emptyLineHeight: style.codeLineHeight)
+        return ComposedText(string: string, emptyLineHeight: style.codeLineHeight, hasEqualLineHeights: true)
     }
 
     func html(_ html: String) -> ComposedText {

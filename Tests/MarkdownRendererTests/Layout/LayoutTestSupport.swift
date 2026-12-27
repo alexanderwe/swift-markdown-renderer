@@ -242,24 +242,52 @@ enum TestDocuments {
 
     static let all = [everything, rightToLeft, scripts, oddities, ""]
 
-    /// Text with the usual mix of short and long paragraphs, headings, lists and code.
+    /// Text with the usual mix of short and long paragraphs, headings, lists and code. The same for every call.
     static func long(paragraphs: Int) -> String {
-        let sentences = [
-            "The renderer splits a document into many small layouts.",
-            "Each of them is measured **exactly** and cached, so scrolling never has to wait.",
-            "When more text arrives, only the last paragraph changes.",
-            "You can use `LayoutEngine` from any thread, see [the documentation](https://example.com).",
-            "It took *a while* to find out which values are needed for a layout and which only for drawing.",
-        ]
+        var words = WordGenerator()
         return (0 ..< paragraphs).map { index in
-            let text = (0 ... index % 5).map { sentences[($0 * 3 + index) % sentences.count] }.joined(separator: " ")
-            return switch index % 10 {
-            case 0: "## Section \(index)"
-            case 4: "- \(text)\n- Item \(index)\n- Another item"
+            switch index % 10 {
+            case 0: "## \(words.sentence(length: 2 ... 6))"
+            case 4: (0 ..< 3).map { _ in "- \(words.sentence(length: 3 ... 25))" }.joined(separator: "\n")
             case 7: "```swift\nlet value\(index) = compute(\(index))\nprint(value\(index))\n```"
-            default: "\(index) \(text)"
+            default: (0 ... index % 4).map { _ in words.sentence(length: 5 ... 30) }.joined(separator: " ")
             }
         }.joined(separator: "\n\n")
+    }
+}
+
+/// Produces sentences without meaning whose words are as long as in real English text.
+private struct WordGenerator {
+    private static let words = """
+    the of and to a in is that for it as was with be by on not he this are or his from at which but have an they you were \
+    their one all we can has there been if more when will would who so no value request response each because different \
+    document layout engine example function between however implementation through performance several another without \
+    important information available configuration while during application text small large quickly understanding
+    """.split(whereSeparator: \.isWhitespace)
+
+    private var state: UInt64 = 42
+
+    mutating func sentence(length: ClosedRange<Int>) -> String {
+        let count = length.lowerBound + next(length.count)
+        var result = (0 ..< count).map { _ in
+            let word = Self.words[next(Self.words.count)]
+            return switch next(40) {
+            case 0: "**\(word)**"
+            case 1: "*\(word)*"
+            case 2: "`\(word)`"
+            case 3: "[\(word)](https://example.com)"
+            case 4: "\(word),"
+            default: String(word)
+            }
+        }.joined(separator: " ")
+        result = result.prefix(1).uppercased() + result.dropFirst()
+        return result + "."
+    }
+
+    /// A linear congruential generator, because the documents must not change between test runs.
+    private mutating func next(_ limit: Int) -> Int {
+        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return Int((state >> 33) % UInt64(limit))
     }
 }
 #endif
