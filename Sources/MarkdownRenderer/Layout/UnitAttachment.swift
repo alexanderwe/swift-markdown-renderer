@@ -67,9 +67,12 @@ extension MarkdownSegment.Content {
             inlines.collectAttachments(into: &sources, fontSize: style.bodyMetrics.pointSize)
         case let .heading(level, inlines):
             inlines.collectAttachments(into: &sources, fontSize: style.headingMetrics(level: level).pointSize)
-        case let .table(table):
-            for cell in ([table.header] + table.rows).joined() {
-                cell.collectAttachments(into: &sources, fontSize: style.bodyMetrics.pointSize)
+        case let .table(chunk):
+            for (row, cells) in chunk.rows.enumerated() {
+                for (column, cell) in cells.enumerated() where cell.containsAttachment {
+                    let fontSize = chunk.fontSize(row: row, column: column, style: style)
+                    cell.collectAttachments(into: &sources, fontSize: fontSize)
+                }
             }
         case let .math(latex):
             sources.append(.math(latex, .display, fontSize: style.bodyMetrics.pointSize))
@@ -81,6 +84,17 @@ extension MarkdownSegment.Content {
 }
 
 extension [MarkdownInline] {
+    fileprivate var containsAttachment: Bool {
+        contains { inline in
+            switch inline {
+            case .image, .math, .displayMath: true
+            case let .emphasis(children), let .strong(children), let .strikethrough(children): children.containsAttachment
+            case let .link(link): link.content.containsAttachment
+            case .text, .code, .html, .footnoteReference, .softBreak, .lineBreak: false
+            }
+        }
+    }
+
     fileprivate func collectAttachments(into sources: inout [UnitAttachment.Source], fontSize: CGFloat) {
         for inline in self {
             switch inline {

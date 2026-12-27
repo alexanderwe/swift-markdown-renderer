@@ -35,6 +35,12 @@ protocol UnitContent: AnyObject, Sendable {
     @MainActor
     func draw(in context: CGContext, dirtyRect: CGRect, environment: DrawingEnvironment)
 
+    /// The areas behind the text from back to front, in the same coordinate system.
+    ///
+    /// They are separate, because the highlight of a selection belongs in between. An opaque background would hide it.
+    @MainActor
+    func background(reveals: [Reveal], displayScale: CGFloat) -> [BackgroundShape]
+
     // Offsets and ranges count UTF-16 code units and start at 0 for the beginning of the segment.
 
     @MainActor
@@ -75,6 +81,8 @@ struct DrawingEnvironment {
     /// The color of links that have no color in the theme.
     var tint: PlatformColor
     var displayScale: CGFloat
+    /// Replaces the color of text without a color of its own, as chosen by the style of a table.
+    var textColor: PlatformColor?
 
     /// The parts of the text that are still appearing. They must not overlap.
     ///
@@ -112,11 +120,29 @@ struct LayoutUnit: Sendable, Identifiable {
     var state: State
     /// How far wide content is scrolled to the left inside of ``frame``.
     var contentOffset: CGFloat = 0
+    /// Whether content that is wider than ``frame`` is drawn beyond it, instead of being cut off.
+    var isOverflowing = false
 
     var id: MarkdownSegment.ID { segment.id }
 
     var content: (any UnitContent)? {
         if case let .ready(content) = state { content } else { nil }
+    }
+
+    /// Whether a part of the content is cut off and has to be scrolled into view.
+    var isClipped: Bool {
+        !isOverflowing && (content?.size.width ?? 0) > frame.width
+    }
+
+    /// The area in which the content is visible.
+    var visibleFrame: CGRect {
+        guard isOverflowing, let content else { return frame }
+        return frame.union(CGRect(
+            x: frame.minX - contentOffset,
+            y: frame.minY,
+            width: content.size.width,
+            height: frame.height,
+        ))
     }
 }
 
@@ -161,7 +187,7 @@ struct DocumentLayout: Sendable {
 
     /// Scrolls wide content. All chunks of a code block move together, although they differ in width.
     mutating func setContentOffset(_ offset: CGFloat, of block: MarkdownBlock.ID) {
-        let indices = units.indices.filter { units[$0].segment.id.block == block }
+        let indices = units.indices.filter { units[$0].segment.id.block == block && !units[$0].isOverflowing }
         let maximum = indices.map { (units[$0].content?.size.width ?? 0) - units[$0].frame.width }.max() ?? 0
         for index in indices {
             units[index].contentOffset = min(max(0, offset), max(0, maximum))

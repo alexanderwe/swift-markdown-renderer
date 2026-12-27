@@ -26,7 +26,9 @@ struct DocumentControllerTests {
         controller.updateLayout(width: 300)
         #expect(changes == 1 && controller.layout.width == 300)
         // What the budget did not allow before is laid out now, but nothing twice.
-        #expect(cache.statistics.layouts >= layouts && cache.statistics.layouts <= controller.document.segments.count)
+        let engine = LayoutEngine.isolated()
+        _ = engine.finishedLayout(LayoutRequest(TestDocuments.everything, width: 300))
+        #expect(cache.statistics.layouts >= layouts && cache.statistics.layouts == engine.cache.statistics.layouts)
         controller.updateLayout(width: 300)
         #expect(changes == 1)
     }

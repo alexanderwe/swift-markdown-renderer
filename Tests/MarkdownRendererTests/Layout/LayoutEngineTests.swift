@@ -161,12 +161,13 @@ struct LayoutEngineTests {
         style.theme.blockSpacing = 40
         style.tableStyle = .grid
         let second = engine.finishedLayout(LayoutRequest(source, style: style), reusing: first)
-        #expect(engine.cache.statistics.layouts == 4)
+        // The cells keep their text as well, but have to be arranged again.
+        #expect(engine.cache.statistics.layouts == 5 + 1)
         #expect(second.size.height > first.size.height)
 
         style.bodyFont = RenderStyle(font: .title).bodyFont
         _ = engine.finishedLayout(LayoutRequest(source, style: style), reusing: second)
-        #expect(engine.cache.statistics.layouts == 7)
+        #expect(engine.cache.statistics.layouts == 6 + 5)
     }
 
     @Test("The cache stays below its limit and forgets the oldest entries first")

@@ -19,6 +19,13 @@ struct LayoutTextTests {
         #expect(layout.units.count == request.document.segments.count)
         for unit in layout.units {
             let expected = text.substring(with: unit.segment.textRange)
+            if let table = unit.content as? TableUnitContent {
+                #expect(table.cells.map(\.text.text.string.string) == expected.components(separatedBy: ["\t", "\n"]))
+                for cell in table.cells {
+                    #expect((expected as NSString).substring(with: cell.range) == cell.text.text.string.string)
+                }
+                continue
+            }
             guard let content = unit.content as? TextUnitContent else {
                 #expect(expected.isEmpty)
                 continue

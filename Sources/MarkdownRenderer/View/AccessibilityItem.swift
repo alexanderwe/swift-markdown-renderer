@@ -28,11 +28,8 @@ extension MarkdownSegment {
             case let .paragraph(inlines): (.text, inlines.spokenText)
             case let .heading(level, inlines): (.heading(level: level), inlines.spokenText)
             case let .code(chunk): (.code(language: chunk.language), chunk.code)
-            case let .table(table):
-                (
-                    .table,
-                    ([table.header] + table.rows).map { $0.map(\.spokenText).joined(separator: ", ") }.joined(separator: "\n"),
-                )
+            case let .table(chunk):
+                (.table, chunk.rows.map { $0.map(\.spokenText).joined(separator: ", ") }.joined(separator: "\n"))
             case let .math(latex): (.math, latex)
             case let .html(html): (.text, html)
             case .thematicBreak: (.separator, "")

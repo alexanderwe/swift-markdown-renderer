@@ -153,7 +153,7 @@ extension MarkdownSegment.Content {
         switch self {
         case let .paragraph(inlines), let .heading(_, inlines): inlines.renderedText
         case let .code(chunk): chunk.code
-        case let .table(table): table.renderedText
+        case let .table(chunk): chunk.renderedText
         case .math: MarkdownInline.attachmentCharacter
         case let .html(html): html
         case .thematicBreak: ""
@@ -164,7 +164,12 @@ extension MarkdownSegment.Content {
 extension [Reveal] {
     /// The parts inside of a segment, relative to its beginning.
     func relative(to segment: MarkdownSegment) -> [Reveal] {
-        guard !isEmpty, let bounds = Range(segment.textRange) else { return [] }
+        relative(to: segment.textRange)
+    }
+
+    /// The parts inside of a range, relative to its beginning.
+    func relative(to range: NSRange) -> [Reveal] {
+        guard !isEmpty, let bounds = Range(range) else { return [] }
         return compactMap { reveal in
             let range = reveal.range.clamped(to: bounds)
             guard !range.isEmpty else { return nil }

@@ -28,18 +28,20 @@ extension DocumentLayout {
         }
     }
 
-    /// Draws everything inside a rectangle. Content that is wider than its unit is cut off.
+    /// Draws everything inside a rectangle. Content that is wider than its unit is cut off, unless it may overflow.
     func draw(in context: CGContext, dirtyRect: CGRect, environment: DrawingEnvironment) {
         drawDecorations(in: context, dirtyRect: dirtyRect, reveals: environment.reveals)
         for unit in units[unitIndices(in: dirtyRect)] {
             guard let content = unit.content else { continue }
             context.saveGState()
-            if content.size.width > unit.frame.width {
+            if unit.isClipped {
                 context.clip(to: unit.frame)
             }
             context.translateBy(x: unit.frame.minX - unit.contentOffset, y: unit.frame.minY)
             let visible = dirtyRect.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)
-            content.draw(in: context, dirtyRect: visible, environment: environment.relative(to: unit.segment))
+            let environment = environment.relative(to: unit.segment)
+            content.background(reveals: environment.reveals, displayScale: environment.displayScale).draw(in: context)
+            content.draw(in: context, dirtyRect: visible, environment: environment)
             context.restoreGState()
         }
     }

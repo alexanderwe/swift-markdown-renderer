@@ -15,7 +15,12 @@ extension MarkdownDocument {
         let start = min(max(0, range.location), length)
         let selection = start ..< start + min(max(0, range.length), length - start)
         var result = ""
-        for segment in segments {
+        var block = segments[..<0]
+        for (index, segment) in segments.enumerated() {
+            if segment.id.block != block.first?.id.block {
+                // Long code blocks and tables consist of several segments, but count as one element of a list.
+                block = segments[index...].prefix { $0.id.block == segment.id.block }
+            }
             let start = segment.textRange.location
             guard start <= selection.upperBound else { break }
             guard NSMaxRange(segment.textRange) >= selection.lowerBound else { continue }
@@ -25,8 +30,10 @@ extension MarkdownDocument {
 
             var builder = CopyTextBuilder(selection: selection, position: start)
             builder.append(segment.content)
-            let reachesBeyond = selection.lowerBound < start || selection.upperBound > NSMaxRange(segment.textRange)
-            if selection.lowerBound <= start, reachesBeyond || selection == 0 ..< length,
+            let blockStart = block.first?.textRange.location ?? start
+            let blockEnd = block.last.map { NSMaxRange($0.textRange) } ?? start
+            let reachesBeyond = selection.lowerBound < blockStart || selection.upperBound > blockEnd
+            if selection.lowerBound <= blockStart, reachesBeyond || selection == 0 ..< length,
                selection.upperBound > start || segment.textRange.length == 0
             {
                 result += segment.containers.map(\.copyPrefix).joined()
@@ -58,8 +65,8 @@ private struct CopyTextBuilder {
         }
     }
 
-    private mutating func append(_ table: MarkdownTable) {
-        for (rowIndex, row) in ([table.header] + table.rows).enumerated() {
+    private mutating func append(_ table: MarkdownSegment.TableChunk) {
+        for (rowIndex, row) in table.rows.enumerated() {
             if rowIndex > 0 {
                 append("\n")
             }

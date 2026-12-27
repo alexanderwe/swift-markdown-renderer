@@ -4,7 +4,11 @@ import SwiftUI
 
 /// Shows a table as a grid. It scrolls horizontally if it is too wide, unless the ``MarkdownTableLayout`` says otherwise.
 struct StackedTable: View {
-    let table: MarkdownTable
+    let chunk: MarkdownSegment.TableChunk
+
+    private var table: MarkdownTable {
+        MarkdownTable(alignments: chunk.alignments, header: chunk.rows.first ?? [], rows: Array(chunk.rows.dropFirst()))
+    }
 
     @Environment(\.markdownTableStyle) private var style
     @Environment(\.markdownTableLayout) private var layout

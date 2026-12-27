@@ -2,6 +2,7 @@
 import CoreGraphics
 import Foundation
 import MarkdownCore
+import SwiftUI
 
 /// Predicts the size of units that are not laid out yet, so scroll bars and positions are close to the final ones.
 struct HeightEstimator {
@@ -18,7 +19,8 @@ struct HeightEstimator {
     let style: ResolvedStyle
     let attachmentSizes: AttachmentSizes
 
-    func estimate(_ content: MarkdownSegment.Content, width: CGFloat) -> Estimate {
+    func estimate(_ key: UnitKey) -> Estimate {
+        let (content, width) = (key.identity.content, key.width)
         switch content {
         case let .paragraph(inlines):
             return text(inlines, metrics: style.bodyMetrics, width: width, attachments: content.attachmentSources(style: style))
@@ -39,16 +41,8 @@ struct HeightEstimator {
                 lines.endLine()
             }
             return estimate(lines, metrics: style.codeMetrics)
-        case let .table(table):
-            var lines = LineCounter(width: width, metrics: style.bodyMetrics)
-            for row in [table.header] + table.rows {
-                for cell in row {
-                    cell.forEachText { text, _ in lines.add(text ?? " ") }
-                    lines.add("    ")
-                }
-                lines.endLine()
-            }
-            return estimate(lines, metrics: style.bodyMetrics)
+        case let .table(chunk):
+            return key.identity.table.map { table(chunk, format: $0) } ?? Estimate(size: .zero, firstBaseline: 0)
         case let .math(latex):
             return text(
                 [.math(latex)],
@@ -59,6 +53,29 @@ struct HeightEstimator {
         case .thematicBreak:
             return Estimate(size: CGSize(width: 0, height: RuleUnitContent.height), firstBaseline: 0)
         }
+    }
+
+    private func table(_ chunk: MarkdownSegment.TableChunk, format: TableFormat) -> Estimate {
+        var measurer = TableTextMeasurer(attachmentSizes: attachmentSizes)
+        var height = (format.isFirst ? format.borderSpace : 0) + (format.isLast ? format.borderSpace : 0)
+        for (row, cells) in chunk.rows.enumerated() {
+            let heights = cells.enumerated().map { column, cell in
+                let cellFormat = format.cell(row: row, column: column)
+                let metrics = cellFormat.textStyle.bodyMetrics
+                let width = format.columnWidths[column] - cellFormat.horizontalPadding
+                let needed = measurer.measure(cell, format: cellFormat).width
+                let usable = max(metrics.pointSize, width - Self.charactersLostPerLine * metrics.averageAdvance)
+                let lineCount = needed <= width ? 1 : (needed / usable).rounded(.up)
+                let spacing = (lineCount - 1) * style.style.lineSpacing
+                return (lineCount * metrics.lineHeight + spacing).rounded(.up) + cellFormat.verticalPadding
+            }
+            height += format.separator(aboveRow: row).space + (heights.max() ?? 0).rounded(.up)
+        }
+        let first = format.cells.first
+        return Estimate(
+            size: CGSize(width: format.width, height: height),
+            firstBaseline: format.borderSpace + (first.map { $0.padding.top + $0.textStyle.bodyMetrics.ascent } ?? 0),
+        )
     }
 
     private func text(

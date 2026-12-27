@@ -85,7 +85,7 @@ extension MarkdownSegment.Content {
         }
         switch self {
         case let .paragraph(inlines), let .heading(_, inlines): inlines.forEachText(add)
-        case let .table(table): ([table.header] + table.rows.prefix(3)).joined().forEach { $0.forEachText(add) }
+        case let .table(chunk): chunk.rows.prefix(4).joined().forEach { $0.forEachText(add) }
         case .code, .math, .html, .thematicBreak: break
         }
         statistics = result

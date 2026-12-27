@@ -80,7 +80,7 @@ struct LayoutMeasurements {
         report.append(measure("1 MB, estimating", repetitions: 10) {
             let estimator = HeightEstimator(style: style, attachmentSizes: [:])
             for slot in arranger.slots {
-                _ = estimator.estimate(slot.segment.content, width: slot.key.width)
+                _ = estimator.estimate(slot.key)
             }
         })
         report.append(measure("1 MB, looking up", repetitions: 10) {
