@@ -112,6 +112,22 @@ struct ProvisionalClosingTests {
         }
     }
 
+    @Test("Never shows a list item as a heading that vanishes again", arguments: [
+        "- one\n- two\n- three", "- one\n  - nested\n  - more\n- two", "1. one\n   - nested\n2. two", "Text\n- one\n- two",
+        "> - one\n> - two", "- [ ] one\n- [x] two", "- a\n    - b\n        - c\n        - d\n    - e", "a = b\n= c",
+        "Text\n---- a",
+    ])
+    func neverShowsAListItemAsAHeading(source: String) {
+        var parser = MarkdownIncrementalParser()
+        for character in source {
+            parser.append(String(character))
+            let hasHeading = parser.provisionalDocument.segments
+                .contains { if case .heading = $0.content { true } else { false } }
+            // The line below a paragraph makes it a heading according to the specification.
+            #expect(!hasHeading, "after \(parser.source.debugDescription)")
+        }
+    }
+
     @Test("Source ranges stay within the source")
     func sourceRangesStayWithinTheSource() {
         for source in TestDocuments.mixed + TestDocuments.short {
