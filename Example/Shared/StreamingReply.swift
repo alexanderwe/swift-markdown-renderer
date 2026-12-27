@@ -1,14 +1,13 @@
 import Foundation
+import MarkdownRenderer
 import Observation
 
-/// An answer that arrives piece by piece, like the output of a language model.
-///
-/// It is separate from the list of messages, so that a new piece only updates a single row.
+/// An answer that arrives piece by piece, like the output of a language model. An app would receive the pieces from a server.
 @MainActor
 @Observable
 final class StreamingReply {
-    /// The part of the answer that has arrived so far.
-    private(set) var source: String
+    /// The part of the answer that has arrived so far. Only the view that shows it is updated when it grows.
+    let text: MarkdownStream
 
     /// The remaining pieces. A token of a language model has about four characters.
     @ObservationIgnored private var tokens: ArraySlice<Substring>
@@ -25,13 +24,16 @@ final class StreamingReply {
             rest = rest.dropFirst(4)
         }
         let initialCount = Int(Double(tokens.count) * initialShare)
-        self.source = tokens.prefix(initialCount).joined()
+        self.text = MarkdownStream(tokens.prefix(initialCount).joined())
         self.tokens = tokens.dropFirst(initialCount)
         self.isFinished = initialCount == tokens.count
+        if isFinished {
+            text.finish()
+        }
     }
 
     func receive(tokenCount: Int) {
-        source += tokens.prefix(tokenCount).joined()
+        text.append(tokens.prefix(tokenCount).joined())
         tokens = tokens.dropFirst(tokenCount)
         if tokens.isEmpty {
             stop()
@@ -42,6 +44,7 @@ final class StreamingReply {
     func stop() {
         tokens = []
         isFinished = true
+        text.finish()
     }
 
     /// Receives the whole answer at a steady rate. Several tokens arrive at once if the rate is higher than 60 per second.

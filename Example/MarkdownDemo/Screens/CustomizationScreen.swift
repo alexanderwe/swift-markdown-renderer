@@ -91,8 +91,8 @@ struct CustomizationScreen: View {
         }
     }
 
-    private var text: some View {
-        MarkdownView(reply?.source ?? Self.source, isComplete: reply?.isFinished ?? true)
+    private var text: MarkdownView {
+        if let reply { MarkdownView(reply.text) } else { MarkdownView(Self.source) }
     }
 
     private var options: some View {

@@ -78,7 +78,7 @@ private struct WatchChatScreen: View {
             LazyVStack(spacing: 12) {
                 ForEach(messages) { MessageRow($0) }
                 if let reply {
-                    MessageRow(role: .assistant) { MarkdownView(reply.source, isComplete: reply.isFinished) }
+                    MessageRow(role: .assistant) { MarkdownView(reply.text) }
                 } else {
                     Button("Stream Reply") {
                         reply = StreamingReply(answer: TestDocument.chatReplies.joined(separator: "\n\n"))

@@ -25,7 +25,7 @@ struct PerformanceStageView: View {
             case let .document(document):
                 ScrollView { DocumentContent { MarkdownView(document) } }
             case let .streaming(reply):
-                ScrollView { DocumentContent { StreamedText(reply: reply) } }
+                ScrollView { DocumentContent { MarkdownView(reply.text) } }
                     .defaultScrollAnchor(.bottom)
             case let .messages(messages, driver):
                 DrivenScrollView(driver: driver) { MessageRows(messages: messages) }
@@ -80,13 +80,5 @@ private struct MessageRows: View {
             ForEach(messages) { MessageRow($0) }
         }
         .padding()
-    }
-}
-
-private struct StreamedText: View {
-    let reply: StreamingReply
-
-    var body: some View {
-        MarkdownView(reply.source, isComplete: reply.isFinished)
     }
 }

@@ -33,8 +33,9 @@ struct ChatScreen: View {
                         #endif
                 }
                 if let reply {
-                    StreamingRow(reply: reply)
+                    MessageRow(role: .assistant) { MarkdownView(reply.text) }
                         .markdownStreamingAnimation(animation.value)
+                        .accessibilityIdentifier("streaming-reply")
                 }
             }
             .padding()
@@ -93,16 +94,6 @@ struct ChatScreen: View {
                 }
             }
         }
-    }
-}
-
-/// The only view that reads the text of the answer, so nothing else is updated while it arrives.
-private struct StreamingRow: View {
-    let reply: StreamingReply
-
-    var body: some View {
-        MessageRow(role: .assistant) { MarkdownView(reply.source, isComplete: reply.isFinished) }
-            .accessibilityIdentifier("streaming-reply")
     }
 }
 
