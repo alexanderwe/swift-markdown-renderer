@@ -34,12 +34,15 @@ final class StreamingReply {
     }
 
     /// Receives the whole answer at a steady rate. Several tokens arrive at once if the rate is higher than 60 per second.
-    func stream(tokensPerSecond: () -> Double) async throws {
+    ///
+    /// The answer stays incomplete if the task is cancelled.
+    func stream(tokensPerSecond: () -> Double) async {
         let clock = ContinuousClock()
         var last = clock.now
         var due = 0.0
         while !isFinished {
-            try await clock.sleep(for: .milliseconds(16))
+            try? await clock.sleep(for: .milliseconds(16))
+            guard !Task.isCancelled else { return }
             let now = clock.now
             due += (now - last) / .seconds(1) * tokensPerSecond()
             last = now

@@ -36,7 +36,7 @@ struct PerformanceResultsScreen: View {
             try store.saveBaseline(report)
             baseline = report
         } catch {
-            Signpost.logger.error("The baseline could not be saved: \(error)")
+            Signpost.logger.error("\(error)")
         }
     }
 }

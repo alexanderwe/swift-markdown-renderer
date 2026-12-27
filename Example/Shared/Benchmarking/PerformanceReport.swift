@@ -100,17 +100,66 @@ extension PerformanceReport {
 }
 
 extension PerformanceReport {
-    static func decoded(from data: Data) throws -> PerformanceReport {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(PerformanceReport.self, from: data)
+    enum StorageError: Error, CustomStringConvertible {
+        case readingFailed(any Error)
+        case writingFailed(any Error)
+
+        var description: String {
+            // Errors of the system only have a readable text in their localized description.
+            switch self {
+            case let .readingFailed(error): "The report could not be read: \(error.localizedDescription)"
+            case let .writingFailed(error): "The report could not be written: \(error.localizedDescription)"
+            }
+        }
     }
 
-    func encoded() throws -> Data {
+    static func decoded(from data: Data) throws(StorageError) -> PerformanceReport {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        do {
+            return try decoder.decode(PerformanceReport.self, from: data)
+        } catch {
+            throw .readingFailed(error)
+        }
+    }
+
+    static func read(from url: URL) throws(StorageError) -> PerformanceReport {
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            throw .readingFailed(error)
+        }
+        return try decoded(from: data)
+    }
+
+    func encoded() throws(StorageError) -> Data {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        return try encoder.encode(self) + Data("\n".utf8)
+        do {
+            return try encoder.encode(self) + Data("\n".utf8)
+        } catch {
+            throw .writingFailed(error)
+        }
+    }
+
+    func write(to url: URL) throws(StorageError) {
+        let data = try encoded()
+        do {
+            try data.write(to: url)
+        } catch {
+            throw .writingFailed(error)
+        }
+    }
+
+    func write(to handle: FileHandle) throws(StorageError) {
+        let data = try encoded()
+        do {
+            try handle.write(contentsOf: data)
+        } catch {
+            throw .writingFailed(error)
+        }
     }
 }
 

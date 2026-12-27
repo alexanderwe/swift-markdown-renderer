@@ -14,6 +14,7 @@ final class PerformanceRunner {
         case timeout = "Nothing was displayed within 30 seconds."
         case blankScreen = "Most of the screen was empty, so the measured times mean nothing."
         case notScrollable = "The content did not become scrollable."
+        case cancelled = "The run was cancelled."
     }
 
     /// Values for people who watch a run.
@@ -91,7 +92,7 @@ final class PerformanceRunner {
         do {
             result.metrics = try await measure(scenario)
         } catch {
-            result.note = (error as? Failure)?.rawValue ?? "The run was cancelled."
+            result.note = error.rawValue
         }
         if let cache, let current = PreviewRenderer.cacheStatistics {
             result.metrics += [
@@ -113,25 +114,30 @@ extension PerformanceRunner {
         with recorder: FrameRecorder,
         seconds: Double,
         onFrame: @escaping (Double) -> Void,
-    ) async throws -> Double {
+    ) async throws(Failure) -> Double {
         let frameCount = recorder.recording.frameTimes.count
         let isRunning = recorder.resume { [weak self] elapsed in
             onFrame(elapsed)
             self?.updateLiveValues(with: recorder)
         }
         defer { recorder.pause() }
-        guard isRunning else { throw Failure.noFrames }
-        try await Task.sleep(for: .seconds(seconds))
+        guard isRunning else { throw .noFrames }
+        do {
+            try await Task.sleep(for: .seconds(seconds))
+        } catch {
+            throw .cancelled
+        }
         recorder.pause()
-        guard recorder.recording.frameTimes.count > frameCount else { throw Failure.noFrames }
+        guard recorder.recording.frameTimes.count > frameCount else { throw .noFrames }
         return try checkedScreenContent()
     }
 
     /// Returns the largest empty area and fails if it covers most of the screen.
     @discardableResult
-    func checkedScreenContent() throws -> Double {
+    func checkedScreenContent() throws(Failure) -> Double {
+        guard ScreenContent.isWindowVisible else { throw .noFrames }
         let gap = ScreenContent.largestGap() ?? 1
-        guard gap < 0.6 else { throw Failure.blankScreen }
+        guard gap < 0.6 else { throw .blankScreen }
         return gap
     }
 

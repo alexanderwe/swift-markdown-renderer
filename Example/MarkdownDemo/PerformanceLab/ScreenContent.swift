@@ -6,6 +6,15 @@ import SwiftUI
 /// have the best results of all without this check.
 @MainActor
 enum ScreenContent {
+    /// Whether the system shows the window at all. A Mac draws nothing while its screen is locked or the window is covered.
+    static var isWindowVisible: Bool {
+        #if os(macOS)
+        NSApp.windows.contains { $0.isVisible && $0.occlusionState.contains(.visible) }
+        #else
+        true
+        #endif
+    }
+
     /// Returns the height of the largest empty area as a share of the window height, or `nil` without a window.
     ///
     /// This needs many milliseconds, so it must not happen during a measurement.

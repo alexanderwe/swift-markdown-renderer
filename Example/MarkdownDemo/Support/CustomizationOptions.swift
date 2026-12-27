@@ -105,16 +105,28 @@ enum DemoImageSource: String, CaseIterable {
 
 /// Draws a picture instead of downloading one, so the app works without a network connection.
 struct DemoImageLoader: MarkdownImageLoader {
-    struct Failure: LocalizedError {
-        var errorDescription: String? { "This loader always fails." }
+    enum Failure: LocalizedError {
+        case cancelled
+        case noImage
+
+        var errorDescription: String? {
+            switch self {
+            case .cancelled: "The loader was cancelled."
+            case .noImage: "This loader always fails."
+            }
+        }
     }
 
     var delay = Duration.zero
     var fails = false
 
-    func image(for _: URL) async throws -> MarkdownLoadedImage {
-        try await Task.sleep(for: delay)
-        guard !fails, let image = Self.gradient(width: 600, height: 300) else { throw Failure() }
+    func image(for _: URL) async throws(Failure) -> MarkdownLoadedImage {
+        do {
+            try await Task.sleep(for: delay)
+        } catch {
+            throw .cancelled
+        }
+        guard !fails, let image = Self.gradient(width: 600, height: 300) else { throw .noImage }
         return MarkdownLoadedImage(cgImage: image, scale: 2)
     }
 

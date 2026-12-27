@@ -61,7 +61,7 @@ private struct WatchChatScreen: View {
         .defaultScrollAnchor(.bottom)
         .navigationTitle("Chat")
         .task(id: reply.map(ObjectIdentifier.init)) {
-            try? await reply?.stream { 30 }
+            await reply?.stream { 30 }
         }
     }
 }

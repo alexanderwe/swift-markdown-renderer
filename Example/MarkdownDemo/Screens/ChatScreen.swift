@@ -56,7 +56,7 @@ struct ChatScreen: View {
         }
         .task(id: reply.map(ObjectIdentifier.init)) {
             // The task is cancelled if the answer is stopped or the screen disappears.
-            try? await reply?.stream { tokensPerSecond }
+            await reply?.stream { tokensPerSecond }
         }
     }
 

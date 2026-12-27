@@ -3,7 +3,7 @@ import MarkdownRenderer
 import os
 
 extension PerformanceRunner {
-    func measure(_ scenario: PerformanceScenario) async throws -> [PerformanceReport.Metric] {
+    func measure(_ scenario: PerformanceScenario) async throws(Failure) -> [PerformanceReport.Metric] {
         switch scenario {
         case .control:
             let driver = ScrollDriver()
@@ -29,7 +29,7 @@ extension PerformanceRunner {
         }
     }
 
-    private func measureFirstDisplay() async throws -> [PerformanceReport.Metric] {
+    private func measureFirstDisplay() async throws(Failure) -> [PerformanceReport.Metric] {
         var mainThreadTimes = Samples()
         var visibleTimes = Samples()
         for index in 0 ..< 13 {
@@ -50,7 +50,7 @@ extension PerformanceRunner {
         ]
     }
 
-    private func measureLargeDocument() async throws -> [PerformanceReport.Metric] {
+    private func measureLargeDocument() async throws(Failure) -> [PerformanceReport.Metric] {
         var parsingTimes = Samples()
         var mainThreadTimes = Samples()
         var visibleTimes = Samples()
@@ -77,7 +77,7 @@ extension PerformanceRunner {
         ] + memoryMetrics(start: startMemory, peak: peakMemory)
     }
 
-    private func measureStreaming(tokensPerSecond: Double) async throws -> [PerformanceReport.Metric] {
+    private func measureStreaming(tokensPerSecond: Double) async throws(Failure) -> [PerformanceReport.Metric] {
         let reply = StreamingReply(answer: TestDocument.longAnswer.source, initialShare: 0.5)
         stage = .streaming(reply)
         await settle(for: .milliseconds(700))
@@ -121,7 +121,7 @@ extension PerformanceRunner {
     /// Measures the time from the moment `document` is requested until its first screen has been sent to the display.
     private func measureDisplay(
         of document: () async -> MarkdownDocument,
-    ) async throws -> (mainThread: Double, visible: Double) {
+    ) async throws(Failure) -> (mainThread: Double, visible: Double) {
         let signposter = Signpost.signposter
         let interval = signposter.beginInterval("Display")
         probe.reset()
@@ -129,7 +129,7 @@ extension PerformanceRunner {
         stage = await .document(document())
         let end = await mainThread.idle(timeout: .seconds(30)) { [probe] in probe.hasContent }
         signposter.endInterval("Display", interval)
-        guard let end else { throw Failure.timeout }
+        guard let end else { throw .timeout }
 
         await settle(for: .milliseconds(100))
         try checkedScreenContent()
@@ -137,9 +137,9 @@ extension PerformanceRunner {
     }
 
     /// Scrolls down from the start, down from the middle and up from the end.
-    private func measureScrolling(with driver: ScrollDriver) async throws -> [PerformanceReport.Metric] {
+    private func measureScrolling(with driver: ScrollDriver) async throws(Failure) -> [PerformanceReport.Metric] {
         await settle(for: .seconds(1))
-        guard driver.isReady else { throw Failure.notScrollable }
+        guard driver.isReady else { throw .notScrollable }
 
         let startMemory = memoryFootprint()
         let recorder = FrameRecorder(mainThread: mainThread)

@@ -17,19 +17,18 @@ struct UnattendedRunView: View {
                 do {
                     try write(report)
                 } catch {
-                    Signpost.logger.error("The report could not be written: \(error)")
-                    FileHandle.standardError.write(Data("The report could not be written: \(error)\n".utf8))
+                    Signpost.logger.error("\(error)")
+                    FileHandle.standardError.write(Data("\(error)\n".utf8))
                     exit(1)
                 }
                 exit(report.scenarios.contains { $0.note != nil } ? 2 : 0)
             }
     }
 
-    private func write(_ report: PerformanceReport) throws {
-        let data = try report.encoded()
+    private func write(_ report: PerformanceReport) throws(PerformanceReport.StorageError) {
         switch output {
         case .standardOutput:
-            try FileHandle.standardOutput.write(contentsOf: data)
+            try report.write(to: .standardOutput)
         case let .file(path):
             #if os(macOS)
             let directory = URL.currentDirectory()
@@ -37,7 +36,7 @@ struct UnattendedRunView: View {
             // A path without a leading slash ends up in a folder that can be copied from a device.
             let directory = URL.documentsDirectory
             #endif
-            try data.write(to: URL(filePath: path, relativeTo: directory))
+            try report.write(to: URL(filePath: path, relativeTo: directory))
         }
     }
 

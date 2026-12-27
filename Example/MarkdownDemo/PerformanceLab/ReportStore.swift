@@ -11,7 +11,7 @@ struct ReportStore {
         return try? PerformanceReport.decoded(from: data)
     }
 
-    func saveBaseline(_ report: PerformanceReport) throws {
+    func saveBaseline(_ report: PerformanceReport) throws(PerformanceReport.StorageError) {
         try UserDefaults.standard.set(report.encoded(), forKey: Self.baselineKey)
     }
 
@@ -19,10 +19,10 @@ struct ReportStore {
     func exportedFile(for report: PerformanceReport) -> URL? {
         let url = URL.temporaryDirectory.appending(path: "markdown-performance.json")
         do {
-            try report.encoded().write(to: url)
+            try report.write(to: url)
             return url
         } catch {
-            Signpost.logger.error("The report could not be exported: \(error)")
+            Signpost.logger.error("\(error)")
             return nil
         }
     }
