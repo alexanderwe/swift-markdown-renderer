@@ -41,9 +41,9 @@ extension DocumentLayout {
             let isCode = if case .code = unit.segment.content { true } else { false }
             // Like in a system text view, a selected line ending is highlighted up to the edge.
             for index in rects.indices where index == rects.count - 1 ? continues : isCode {
-                rects[index] = rects[index].extended(to: unit.frame, isRightToLeft: unit.key.identity.isRightToLeft)
+                rects[index] = rects[index].extended(to: unit.visibleFrame, isRightToLeft: unit.key.identity.isRightToLeft)
             }
-            result += rects.map { $0.intersection(unit.frame) }.filter { !$0.isNull && $0.width > 0 }
+            result += rects.map { $0.intersection(unit.visibleFrame) }.filter { !$0.isNull && $0.width > 0 }
         }
         return result
     }
@@ -56,7 +56,7 @@ extension DocumentLayout {
             guard selected.length > 0, let content = unit.content else { return [CGRect]() }
             let relative = NSRange(location: selected.location - unit.segment.textRange.location, length: selected.length)
             return content.textRects(for: relative)
-                .map { unit.documentRect(for: $0).intersection(unit.frame) }
+                .map { unit.documentRect(for: $0).intersection(unit.visibleFrame) }
                 .filter { !$0.isNull }
         }
     }

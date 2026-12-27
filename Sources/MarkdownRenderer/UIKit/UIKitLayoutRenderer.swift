@@ -19,6 +19,8 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     let contents = CALayer()
     /// The layers with text and markers. Those with an equal appearance are interchangeable.
     private var contentLayers: [LayerContent.Appearance: [ContentLayer]] = [:]
+    /// The layers that cut off wide units and contain their content.
+    private var clipLayers: [MarkdownSegment.ID: CALayer] = [:]
 
     private(set) var environment = DrawingEnvironment(tint: .tintColor, displayScale: 2)
     private var traits = UITraitCollection.current
@@ -41,7 +43,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         layer.addSublayer(contents)
     }
 
-    var visibleLayers: [CALayer] { contents.sublayers ?? [] }
+    var visibleLayers: [CALayer] { contentLayers.values.joined().map(\.self) }
 
     /// Changes the values that only influence drawing, and draws everything again.
     func setEnvironment(tint: UIColor, traits: UITraitCollection) {
@@ -60,6 +62,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     ///   last time are drawn again.
     func show(_ layout: DocumentLayout, in area: CGRect, reveals: [Reveal]) {
         environment.reveals = reveals
+        showClipLayers(of: layout, in: area)
         var unused = contentLayers
         contentLayers = [:]
         var missing: [LayerContent] = []
@@ -78,6 +81,10 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             show(content, in: layer)
         }
         recycled.forEach { $0.removeFromSuperlayer() }
+        for (id, layer) in clipLayers where layer.sublayers?.isEmpty != false {
+            layer.removeFromSuperlayer()
+            clipLayers[id] = nil
+        }
         fill(backgrounds, with: solidAreas(of: layout, in: area))
     }
 
@@ -92,8 +99,28 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     }
 
     private func show(_ content: LayerContent, in layer: ContentLayer) {
+        let container = content.clip.flatMap { clipLayers[$0] } ?? contents
+        if layer.superlayer !== container { container.addSublayer(layer) }
         layer.show(content)
         contentLayers[content.appearance, default: []].append(layer)
+    }
+
+    /// Scrolls wide content by moving the layers in it, which is free.
+    private func showClipLayers(of layout: DocumentLayout, in area: CGRect) {
+        for unit in layout.units[layout.unitIndices(in: area)] {
+            guard let content = unit.content,
+                  let clip = ClipArea(unit, drawingBounds: content.drawingBounds, displayScale: environment.displayScale)
+            else { continue }
+            let layer = clipLayers[unit.id] ?? CALayer()
+            if layer.superlayer == nil {
+                layer.delegate = self
+                layer.masksToBounds = true
+                contents.addSublayer(layer)
+                clipLayers[unit.id] = layer
+            }
+            layer.frame = clip.frame
+            layer.bounds = clip.bounds
+        }
     }
 
     private func makeContentLayer() -> ContentLayer {
@@ -105,7 +132,6 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         #if os(visionOS)
         layer.wantsDynamicContentScaling = true
         #endif
-        contents.addSublayer(layer)
         return layer
     }
 
@@ -113,22 +139,23 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     private func units(of layout: DocumentLayout, in area: CGRect) -> [LayerContent] {
         layout.units[layout.unitIndices(in: area)].flatMap { unit in
             guard let content = unit.content, unit.segment.textRange.length > 0 else { return [LayerContent]() }
-            var bounds = content.drawingBounds
-            if content.size.width > unit.frame.width {
-                // Wide content is cut off at the edges of its unit and scrolls inside of them.
-                bounds.origin.x = unit.contentOffset
-                bounds.size.width = unit.frame.width
-            }
             let isRevealing = environment.reveals.contains { reveal in
                 Range(unit.segment.textRange).map(reveal.range.overlaps) ?? false
             }
-            return tiles(of: unit.documentRect(for: bounds).aligned(to: environment.displayScale))
+            let clip = ClipArea(unit, drawingBounds: content.drawingBounds, displayScale: environment.displayScale)
+            let origin = clip.map { _ in CGPoint.zero } ?? unit.documentRect(for: .zero).origin
+            let parts = clip?.columns(of: content.drawingBounds).map(\.rect) ?? [content.drawingBounds]
+            // Units and layers inside of a clip layer have the coordinate system of the content.
+            let area = clip.map { area.offsetBy(dx: 0, dy: $0.bounds.minY - $0.frame.minY) } ?? area
+            return parts
+                .flatMap { tiles(of: $0.offsetBy(dx: origin.x, dy: origin.y).aligned(to: environment.displayScale)) }
                 .filter { $0.minY <= area.maxY && $0.maxY >= area.minY }
                 .map { frame in
                     LayerContent(
                         source: .unit(unit.segment, content),
-                        origin: unit.documentRect(for: .zero).origin,
+                        origin: origin,
                         frame: frame,
+                        clip: clip.map { _ in unit.id },
                         isRevealing: isRevealing,
                     )
                 }
@@ -262,10 +289,12 @@ private struct LayerContent {
     }
 
     let source: Source
-    /// The position of the unit or the marker in the document.
+    /// The position of the unit or the marker in the document, or 0 in a clip layer.
     let origin: CGPoint
     /// The frame of the layer in the document. Its edges lie between two pixels, otherwise the text would be blurred.
     let frame: CGRect
+    /// The unit whose clip layer contains the layer, if there is one.
+    let clip: MarkdownSegment.ID?
     /// Whether a part of the text does not have its final appearance yet.
     var isRevealing = false
     /// The appearance of a marker, which is applied to the whole layer.
@@ -276,12 +305,14 @@ private struct LayerContent {
         source: Source,
         origin: CGPoint,
         frame: CGRect,
+        clip: MarkdownSegment.ID? = nil,
         isRevealing: Bool = false,
         streamingAppearance: MarkdownStreamingAppearance = .identity,
     ) {
         self.source = source
         self.origin = origin
         self.frame = frame
+        self.clip = clip
         self.isRevealing = isRevealing
         self.streamingAppearance = streamingAppearance
         let (marker, object, isRightToLeft): (MarkdownSegment.Marker?, ObjectIdentifier, Bool) =

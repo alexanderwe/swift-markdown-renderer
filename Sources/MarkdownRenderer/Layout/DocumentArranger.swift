@@ -18,19 +18,13 @@ struct DocumentArranger {
         let indentations: [CGFloat]
         let spacingBefore: CGFloat
         /// The distance between the content and the background around it.
-        let padding: Padding
+        let padding: LayoutUnit.Padding
         var content: (any UnitContent)?
         var estimate: HeightEstimator.Estimate?
 
         var height: CGFloat { content?.size.height ?? estimate?.size.height ?? 0 }
         var firstBaseline: CGFloat { content?.firstBaseline ?? estimate?.firstBaseline ?? 0 }
         var isRightToLeft: Bool { key.identity.isRightToLeft }
-    }
-
-    struct Padding {
-        var horizontal: CGFloat = 0
-        var top: CGFloat = 0
-        var bottom: CGFloat = 0
     }
 
     /// The part of the width that containers can use, so there is room for text even in deeply nested lists.
@@ -109,10 +103,10 @@ struct DocumentArranger {
         }
     }
 
-    private func padding(of segment: MarkdownSegment) -> Padding {
-        guard case let .code(chunk) = segment.content else { return Padding() }
+    private func padding(of segment: MarkdownSegment) -> LayoutUnit.Padding {
+        guard case let .code(chunk) = segment.content else { return LayoutUnit.Padding() }
         let padding = theme.codeBlock.padding
-        return Padding(horizontal: padding, top: chunk.isFirst ? padding : 0, bottom: chunk.isLast ? padding : 0)
+        return LayoutUnit.Padding(horizontal: padding, top: chunk.isFirst ? padding : 0, bottom: chunk.isLast ? padding : 0)
     }
 
     private static func knownSizes(
@@ -145,12 +139,15 @@ struct DocumentArranger {
                 height: slot.height,
             )
             y = frame.maxY + slot.padding.bottom
-            units.append(LayoutUnit(
+            var unit = LayoutUnit(
                 segment: slot.segment,
                 key: slot.key,
                 frame: frame,
+                padding: slot.padding,
                 state: slot.content.map { .ready($0) } ?? .estimated,
-            ))
+            )
+            unit.contentOffset = unit.startsAtRightEdge ? unit.hiddenWidth : 0
+            units.append(unit)
             let contentWidth = slot.content?.size.width ?? slot.estimate?.size.width ?? 0
             usedWidth = max(usedWidth, slot.leading + slot.padding.horizontal + min(contentWidth, slot.key.width))
 

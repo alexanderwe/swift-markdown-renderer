@@ -17,6 +17,8 @@ struct UnitTile {
     struct ID: Hashable {
         let unit: MarkdownSegment.ID
         let index: Int
+        /// The part of wide content.
+        var column = 0
     }
 
     /// Higher units are split, because a layer keeps all of its pixels in memory and the size of a texture is limited.
@@ -27,27 +29,25 @@ struct UnitTile {
     let rect: CGRect
 
     /// The tiles of a unit that touch an area of the document.
-    static func tiles(of unit: LayoutUnit, content: any UnitContent, in area: CGRect) -> [UnitTile] {
-        var bounds = content.drawingBounds
+    static func tiles(of unit: LayoutUnit, content: any UnitContent, clip: ClipArea?, in area: CGRect) -> [UnitTile] {
+        let bounds = content.drawingBounds
         guard !bounds.isEmpty else { return [] }
-        if content.size.width > unit.frame.width {
-            // Wide content is cut off. Its layer does not grow with the length of the longest line.
-            bounds.origin.x = unit.contentOffset
-            bounds.size.width = unit.frame.width
-        }
+        let columns = clip?.columns(of: bounds) ?? [(0, bounds)]
         guard bounds.height > maximumHeight else {
-            return [UnitTile(id: ID(unit: unit.id, index: 0), rect: bounds)]
+            return columns.map { UnitTile(id: ID(unit: unit.id, index: 0, column: $0.index), rect: $0.rect) }
         }
         let first = max(0, ((area.minY - unit.frame.minY - bounds.minY) / maximumHeight).rounded(.down))
         let last = ((min(area.maxY - unit.frame.minY, bounds.maxY - 1) - bounds.minY) / maximumHeight).rounded(.down)
         guard first <= last else { return [] }
-        return (Int(first) ... Int(last)).map { index in
+        return (Int(first) ... Int(last)).flatMap { index in
             let minY = bounds.minY + CGFloat(index) * maximumHeight
             let height = min(maximumHeight, bounds.maxY - minY)
-            return UnitTile(
-                id: ID(unit: unit.id, index: index),
-                rect: CGRect(x: bounds.minX, y: minY, width: bounds.width, height: height),
-            )
+            return columns.map { column, rect in
+                UnitTile(
+                    id: ID(unit: unit.id, index: index, column: column),
+                    rect: CGRect(x: rect.minX, y: minY, width: rect.width, height: height),
+                )
+            }
         }
     }
 }
@@ -76,7 +76,15 @@ final class UnitLayer: NSObject {
         content?.attachments.contains { sources.contains($0.source) } ?? false
     }
 
-    func show(_ tile: UnitTile, of unit: LayoutUnit, content: any UnitContent, environment: LayerEnvironment, reveals: [Reveal]) {
+    /// - Parameter origin: The position of the unit in the layer around it.
+    func show(
+        _ tile: UnitTile,
+        of unit: LayoutUnit,
+        at origin: CGPoint,
+        content: any UnitContent,
+        environment: LayerEnvironment,
+        reveals: [Reveal],
+    ) {
         let isUnchanged = self.environment == environment && layer.bounds == tile.rect
             // Most units share their content with the previous layout, which is much faster to compare than the keys.
             && (self.content === content || key == unit.key)
@@ -85,8 +93,8 @@ final class UnitLayer: NSObject {
         let scale = environment.displayScale
         // Text is only sharp if its layer starts at a pixel.
         layer.position = CGPoint(
-            x: ((unit.frame.minX - unit.contentOffset + tile.rect.minX) * scale).rounded() / scale,
-            y: ((unit.frame.minY + tile.rect.minY) * scale).rounded() / scale,
+            x: ((origin.x + tile.rect.minX) * scale).rounded() / scale,
+            y: ((origin.y + tile.rect.minY) * scale).rounded() / scale,
         )
         show(reveals.relative(to: unit.segment))
         guard !isUnchanged else { return }

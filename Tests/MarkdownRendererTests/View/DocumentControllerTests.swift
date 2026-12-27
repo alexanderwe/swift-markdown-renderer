@@ -135,7 +135,7 @@ struct DocumentControllerTests {
         controller.updateLayout(width: 300)
         while !controller.layout.isComplete { controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 5000)) }
         #expect(controller.layout.units.count == 2)
-        let block = try #require(controller.layout.units.first?.segment.id.block)
+        let block = try #require(controller.layout.units.first?.id)
         let caret = controller.layout.caretRect(at: 0)
         controller.scroll(block, to: 50)
         #expect(controller.layout.units.map(\.contentOffset) == [50, 50])
