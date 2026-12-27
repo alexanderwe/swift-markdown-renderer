@@ -10,7 +10,7 @@ extension MarkdownTextView {
     }
 
     func open(_ link: UnitLink) {
-        guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? true else { return }
+        guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? url.isOpenedByDefault else { return }
         // Only the app knows what a relative link refers to.
         guard url.scheme?.isEmpty == false else { return }
         openURL(url)

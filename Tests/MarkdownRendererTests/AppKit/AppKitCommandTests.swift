@@ -62,6 +62,23 @@ struct AppKitCommandTests {
         #expect(delegate.urls.allSatisfy { $0.scheme?.isEmpty != false })
     }
 
+    @Test("Links to files are only opened if the delegate agrees")
+    func linksToFilesAreOnlyOpenedIfTheDelegateAgrees() throws {
+        final class SilentDelegate: MarkdownTextViewDelegate {}
+        let stage = stage("Some [link text](file:///Applications/Calculator.app) here")
+        var opened: [URL] = []
+        stage.view.openURL = { opened.append($0) }
+        try stage.click(at: stage.point(at: "text"))
+        let silentDelegate = SilentDelegate()
+        stage.view.delegate = silentDelegate
+        try stage.click(at: stage.point(at: "text"))
+        #expect(opened.isEmpty)
+        let delegate = TestDelegate()
+        stage.view.delegate = delegate
+        try stage.click(at: stage.point(at: "text"))
+        #expect(opened == delegate.urls && opened.count == 1)
+    }
+
     @Test("The mouse pointer and the tooltip show links")
     func thePointerShowsLinks() {
         let stage = stage()

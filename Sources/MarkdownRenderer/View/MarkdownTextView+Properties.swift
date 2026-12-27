@@ -8,7 +8,8 @@ public import MarkdownCore
 public protocol MarkdownTextViewDelegate: AnyObject {
     /// Asks whether the system should open a link. Return `false` to handle or to ignore the link.
     ///
-    /// Without an implementation, all links are opened. Documents from untrusted sources can contain links to any app.
+    /// Without an implementation, all links are opened except those to files, which could start any app on a Mac. Documents
+    /// from untrusted sources can still contain links to any app that has registered a URL scheme.
     func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool
 
     /// Called after the user or the app changed ``MarkdownTextView/selectedRange``.
@@ -16,8 +17,15 @@ public protocol MarkdownTextViewDelegate: AnyObject {
 }
 
 extension MarkdownTextViewDelegate {
-    public func markdownTextView(_: MarkdownTextView, shouldOpen _: URL) -> Bool { true }
+    public func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool { url.isOpenedByDefault }
     public func markdownTextViewDidChangeSelection(_: MarkdownTextView) {}
+}
+
+extension URL {
+    /// Whether the system opens a link if the app does not decide about it.
+    ///
+    /// A click on a link to a file starts an app or connects to a file server, and its text can claim to be something else.
+    var isOpenedByDefault: Bool { !isFileURL }
 }
 
 /// The properties that are the same on all platforms.

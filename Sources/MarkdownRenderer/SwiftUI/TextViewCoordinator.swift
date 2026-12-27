@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 final class TextViewCoordinator {
     private var openURL: OpenURLAction?
+    private var opensFileLinks = false
     private weak var contentObserver: (any MarkdownContentObserver)?
 
     private var selection: Binding<NSRange?>?
@@ -32,6 +33,7 @@ final class TextViewCoordinator {
         defer { isUpdating = false }
 
         openURL = environment.isEnabled ? environment.openURL : nil
+        opensFileLinks = environment.markdownOpensFileLinks
         contentObserver = environment.markdownContentObserver
         view.streamingAnimation = environment.markdownStreamingAnimation
         let isSelectable = environment.isEnabled && environment.markdownTextSelectability == .enabled
@@ -94,8 +96,10 @@ final class TextViewCoordinator {
 
 extension TextViewCoordinator: MarkdownTextViewDelegate {
     func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool {
-        // The action opens the link itself if the app has not replaced it.
-        openURL?(url)
+        // The action opens the link itself if the app has not replaced it, and there is no way to find out whether it has.
+        if url.isOpenedByDefault || opensFileLinks {
+            openURL?(url)
+        }
         return false
     }
 

@@ -277,7 +277,7 @@ public final class MarkdownTextView: UIView {
     }
 
     func open(_ link: UnitLink) {
-        guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? true else { return }
+        guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? url.isOpenedByDefault else { return }
         window?.windowScene?.open(url, options: nil)
     }
 

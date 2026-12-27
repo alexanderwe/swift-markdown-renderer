@@ -201,6 +201,23 @@ struct EnvironmentTests {
         #expect(view.isSelectable == isEnabled)
     }
 
+    @Test("Links to files only reach the action if the app wants them", arguments: [true, false])
+    func linksToFilesOnlyReachTheActionIfTheAppWantsThem(opensFileLinks: Bool) throws {
+        var opened: [URL] = []
+        let url = try #require(URL(string: "FILE:///Applications/Calculator.app"))
+        let host = HostedView(
+            MarkdownView("Text")
+                .markdownOpensFileLinks(opensFileLinks)
+                .environment(\.openURL, OpenURLAction { url in
+                    opened.append(url)
+                    return .handled
+                }),
+        )
+        let view = try #require(host.textView)
+        #expect(try !#require(view.delegate).markdownTextView(view, shouldOpen: url))
+        #expect(opened == (opensFileLinks ? [url] : []))
+    }
+
     @Test("A redacted view keeps its size, but hides the text")
     func aRedactedViewKeepsItsSize() {
         let host = HostedView(MarkdownView("Hello **world**"))

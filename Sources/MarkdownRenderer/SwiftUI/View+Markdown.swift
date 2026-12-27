@@ -8,6 +8,7 @@ extension EnvironmentValues {
     @Entry var markdownStreamingAnimation: any MarkdownStreamingAnimation = IdentityMarkdownStreamingAnimation()
     @Entry var markdownTextSelectability = MarkdownTextSelectability.enabled
     @Entry var markdownSelection: Binding<NSRange?>?
+    @Entry var markdownOpensFileLinks = false
     @Entry var markdownParsingOptions = MarkdownParsingOptions()
     @Entry var markdownImageLoader = MarkdownExtension<any MarkdownImageLoader>.standard
     @Entry var markdownMathRenderer = MarkdownExtension<any MarkdownMathRenderer>.standard
@@ -113,6 +114,24 @@ extension View {
     /// ```
     public nonisolated func markdownSelection(_ range: Binding<NSRange?>) -> some View {
         environment(\.markdownSelection, range)
+    }
+
+    /// Controls whether links to files are passed to the `openURL` action of the environment.
+    ///
+    /// By default they do nothing, because the standard action would start any app on a Mac that the text links to. Turn them on
+    /// if you trust the text or handle these links in the app:
+    ///
+    /// ```swift
+    /// MarkdownView(answer)
+    ///     .markdownOpensFileLinks()
+    ///     .environment(\.openURL, OpenURLAction { url in
+    ///         guard url.isFileURL else { return .systemAction }
+    ///         editor.show(url)
+    ///         return .handled
+    ///     })
+    /// ```
+    public nonisolated func markdownOpensFileLinks(_ opensFileLinks: Bool = true) -> some View {
+        environment(\.markdownOpensFileLinks, opensFileLinks)
     }
 
     /// Sets the syntax extensions for ``MarkdownView``s within this view that show a source.
