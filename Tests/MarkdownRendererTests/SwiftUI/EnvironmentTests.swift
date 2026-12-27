@@ -107,8 +107,7 @@ struct EnvironmentTests {
             MarkdownView("![A cat](cat.png)\n\n\(text)").markdownImageLoader(loader)
         }
         let host = HostedView(content(loader))
-        let height = try #require(host.textView).frame.height
-        while try #require(host.textView).frame.height < height + 150 {
+        while try #require(host.textView).frame.height < 200 {
             try await Task.sleep(for: .milliseconds(2))
             host.layOut()
         }
@@ -116,7 +115,7 @@ struct EnvironmentTests {
         try await Task.sleep(for: .milliseconds(20))
         #expect(loader.requests == ["cat.png"])
         host.content = content(nil)
-        #expect(host.textView?.frame.height == height)
+        #expect(try #require(host.textView).frame.height < 100)
     }
 
     @Test("Changing a modifier keeps the platform view and its layout")

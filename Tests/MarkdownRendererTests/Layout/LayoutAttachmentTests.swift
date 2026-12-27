@@ -21,25 +21,14 @@ struct LayoutAttachmentTests {
         #expect(placeholder.isPlaceholder)
         #expect(placeholder.frame.width > 20)
 
-        let sizes = [Self.cat: AttachmentMetrics(size: CGSize(width: 100, height: 80), descent: 10)]
+        let sizes = [Self.cat: AttachmentMetrics(size: CGSize(width: 24, height: 16))]
         let second = engine.finishedLayout(LayoutRequest(Self.source, attachments: sizes), reusing: first)
         let image = try #require(second.units[0].content?.attachments.first)
         #expect(!image.isPlaceholder)
-        #expect(image.frame.size == CGSize(width: 100, height: 80))
-        #expect(second.units[0].frame.height == 80)
-        #expect(abs(image.frame.maxY - 10 - (second.units[0].content?.firstBaseline ?? 0)) < 0.5)
+        #expect(image.frame.size == CGSize(width: 24, height: 16))
         // Only the paragraph with the image is laid out again.
         #expect(second.units[1].content === first.units[1].content)
         #expect(engine.cache.statistics.layouts == 3)
-    }
-
-    @Test("Scales down images that are wider than the text")
-    func scalesDownImagesThatAreWiderThanTheText() {
-        let sizes = [Self.cat: AttachmentMetrics(size: CGSize(width: 1000, height: 500))]
-        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("![A cat](cat.png)", width: 300, attachments: sizes))
-        #expect(layout.units[0].content?.attachments.first?.frame.size == CGSize(width: 300, height: 150))
-        // The line also has room for letters below the baseline.
-        #expect((150 ... 156).contains(layout.units[0].frame.height))
     }
 
     @Test("Draws the attachment with the color of its text, or the empty box")

@@ -84,6 +84,11 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
     private func allows(_ url: URL) -> Bool {
         url.scheme.map { allowedSchemes.contains($0.lowercased()) } ?? false
     }
+
+    /// Whether an address has one of the allowed schemes. Does not create a URL, because an address can contain a whole image.
+    func allows(_ address: String) -> Bool {
+        address.firstIndex(of: ":").map { allowedSchemes.contains(address[..<$0].lowercased()) } ?? false
+    }
 }
 
 extension URLSession {

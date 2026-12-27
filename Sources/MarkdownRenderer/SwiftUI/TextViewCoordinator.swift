@@ -48,7 +48,7 @@ final class TextViewCoordinator {
             view.updateStyle { $0 = style }
         }
 
-        view.imageLoader = environment.markdownImageLoader.value(standard: nil)
+        view.imageLoader = environment.markdownImageLoader.value(standard: MarkdownRemoteImageLoader())
         view.mathRenderer = environment.markdownMathRenderer.value(standard: nil)
 
         let previousSelection = view.selectedRange

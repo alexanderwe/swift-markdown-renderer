@@ -51,7 +51,10 @@ struct TextComposer {
     let attachmentSizes: AttachmentSizes
 
     func paragraph(_ inlines: [MarkdownInline]) -> ComposedText {
-        compose(TextTraits(), color: baseColor) { $0.append(inlines) }
+        compose(TextTraits(), color: baseColor) { builder in
+            builder.hasOnlyImages = inlines.containsOnlyImages
+            builder.append(inlines)
+        }
     }
 
     func heading(level: Int, _ inlines: [MarkdownInline]) -> ComposedText {
@@ -118,6 +121,8 @@ struct InlineBuilder {
     private var traits: TextTraits
     private var color: PlatformColor
     private var isStruckThrough = false
+    /// Whether there is no text next to the images, so that they can be as large as the theme permits.
+    var hasOnlyImages = false
 
     private var text = ""
     private var length = 0
@@ -233,12 +238,18 @@ struct InlineBuilder {
 
     private func box(for source: UnitAttachment.Source, label: String) -> AttachmentBox {
         guard var metrics = composer.attachmentSizes[source] else { return placeholder(for: source, label: label) }
-        if case .image = source, metrics.size.width > composer.width {
-            let scale = composer.width / metrics.size.width
-            metrics.size = CGSize(width: composer.width, height: metrics.size.height * scale)
-            metrics.descent *= scale
-        }
-        return AttachmentBox(source: source, label: label, metrics: metrics)
+        guard case .image = source else { return AttachmentBox(source: source, label: label, metrics: metrics) }
+        let theme = composer.style.style.theme.image
+        let font = composer.style.font(for: traits).font
+        metrics.size = theme.size(
+            for: metrics.isLoading ? theme.placeholderSize : metrics.size,
+            width: composer.width,
+            lineHeight: hasOnlyImages ? nil : font.lineHeight,
+        )
+        // An image on its own covers the whole line, and one within a text is centered next to the capital letters.
+        metrics.descent = hasOnlyImages ? font.descent.rounded(.up) : (metrics.size.height - CTFontGetCapHeight(font.ctFont)) / 2
+        let cornerRadius = theme.cornerRadius(for: metrics.size)
+        return AttachmentBox(source: source, label: label, metrics: metrics, cornerRadius: cornerRadius)
     }
 
     /// Shows the alternative text or the LaTeX source, with line breaks if necessary.

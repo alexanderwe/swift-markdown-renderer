@@ -20,6 +20,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     /// The layers with text and markers. Those with an equal appearance are interchangeable.
     private var contentLayers: [LayerContent.Appearance: [ContentLayer]] = [:]
 
+    private let attachments: AttachmentController
     private(set) var environment = DrawingEnvironment(tint: .tintColor, displayScale: 2)
     private var traits = UITraitCollection.current
 
@@ -27,6 +28,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     private(set) var drawCount = 0
 
     init(attachments: AttachmentController) {
+        self.attachments = attachments
         super.init()
         environment.drawAttachment = attachments.draw
         layer.delegate = self
@@ -76,6 +78,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             let layer = recycled.popLast() ?? makeContentLayer()
             layer.setNeedsDisplay()
             show(content, in: layer)
+            fadeInIfAppearing(layer)
         }
         recycled.forEach { $0.removeFromSuperlayer() }
         fill(backgrounds, with: solidAreas(of: layout, in: area))
@@ -88,7 +91,16 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
                   content.attachments.contains(where: { sources.contains($0.source) })
             else { continue }
             layer.setNeedsDisplay()
+            fadeInIfAppearing(layer)
         }
+    }
+
+    private func fadeInIfAppearing(_ layer: ContentLayer) {
+        // The layer can have shown another image before.
+        layer.removeAllAnimations()
+        guard case let .unit(segment, content) = layer.content?.source, attachments.isAppearing(segment, content: content)
+        else { return }
+        layer.fadeIn()
     }
 
     private func show(_ content: LayerContent, in layer: ContentLayer) {

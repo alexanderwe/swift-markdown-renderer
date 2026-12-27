@@ -12,6 +12,7 @@ public struct MarkdownTheme: Sendable, Hashable {
     public var codeBlock = CodeBlock()
     public var blockQuote = BlockQuote()
     public var list = List()
+    public var image = Image()
 
     /// The distance between two blocks.
     public var blockSpacing: CGFloat = 12
@@ -73,6 +74,24 @@ extension MarkdownTheme {
         public var barColor = Color.secondary.opacity(0.4)
         public var barWidth: CGFloat = 3
         public var indentation: CGFloat = 14
+
+        public init() {}
+    }
+
+    public struct Image: Sendable, Hashable {
+        /// The largest height of an image that is not part of a line of text. The width is limited by the text.
+        public var maximumHeight: CGFloat = 400
+
+        /// The largest height of an image within a line of text, such as an icon, relative to the height of the line.
+        public var inlineScale: CGFloat = 1.5
+
+        /// The radius of the corners, which is smaller for small images.
+        public var cornerRadius: CGFloat = 10
+
+        /// The space for an image that is still loading.
+        ///
+        /// The text moves when the image arrives and has another size, so choose the usual one if you know it.
+        public var placeholderSize = CGSize(width: 240, height: 160)
 
         public init() {}
     }
