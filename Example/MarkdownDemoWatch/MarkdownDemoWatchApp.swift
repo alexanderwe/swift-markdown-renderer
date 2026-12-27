@@ -7,6 +7,8 @@ struct MarkdownDemoWatchApp: App {
     var body: some Scene {
         WindowGroup {
             WatchContentView()
+                // Links have the tint of the app, which is gray on watchOS if nothing else is set.
+                .tint(.blue)
         }
     }
 }
