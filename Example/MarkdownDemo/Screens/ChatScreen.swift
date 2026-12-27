@@ -16,7 +16,9 @@ struct ChatScreen: View {
     }
 
     @State private var history = History.short
-    @State private var messages: [ChatMessage] = []
+    /// The messages exist before the first frame. If they are added later, SwiftUI sometimes leaves rows at the end of the lazy
+    /// stack hidden on tvOS 27.3. That happens with every UIKit view in the rows, also with a `UILabel`.
+    @State private var messages = ChatMessage.samples()
     @State private var reply: StreamingReply?
     @State private var tokensPerSecond = 60.0
     @State private var animation = DemoStreamingAnimation.fade
@@ -50,12 +52,14 @@ struct ChatScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar { toolbar }
-        .task(id: history) {
-            messages = []
+        .onChange(of: history) {
             reply = nil
-            messages = history == .short
-                ? ChatMessage.samples()
-                : await ChatMessage.generatedHistory(count: history.rawValue)
+            messages = history == .short ? ChatMessage.samples() : []
+        }
+        .task(id: history) {
+            guard history == .long else { return }
+            let generated = await ChatMessage.generatedHistory(count: history.rawValue)
+            if !Task.isCancelled { messages = generated }
         }
         .task(id: reply.map(ObjectIdentifier.init)) {
             // The task is cancelled if there is a new answer or the screen disappears.

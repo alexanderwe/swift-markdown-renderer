@@ -10,7 +10,7 @@ struct DocumentView: View {
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
-        // An overlay that is only empty most of the time made SwiftUI leave out rows of a `LazyVStack` on tvOS.
+        // Most views are never redacted, so they should not pay for an overlay.
         if redactionReasons.contains(.placeholder) {
             // Hiding the view keeps its size. It also turns off its links, its selection and its accessibility elements.
             textView
