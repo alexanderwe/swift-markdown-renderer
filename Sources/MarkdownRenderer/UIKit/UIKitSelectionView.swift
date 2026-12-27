@@ -1,6 +1,7 @@
 #if canImport(UIKit) && !os(tvOS) && !os(watchOS)
 import MarkdownCore
 import UIKit
+import UniformTypeIdentifiers
 
 /// Lets the system select text with its handles, its loupe and its menu.
 ///
@@ -10,6 +11,7 @@ final class UIKitSelectionView: UIView, UITextInput {
     private let controller: DocumentController
     /// Shows the text, which belongs between the highlight and the handles of the system.
     private let contents: CALayer
+    var pasteboard = UIPasteboard.general
     weak var inputDelegate: (any UITextInputDelegate)?
     private(set) lazy var tokenizer: any UITextInputTokenizer = UITextInputStringTokenizer(textInput: self)
     /// Where a pointer was pressed. Dragging it selects the text from there on, although nothing is selected yet.
@@ -127,7 +129,11 @@ final class UIKitSelectionView: UIView, UITextInput {
 
     override func copy(_: Any?) {
         guard let range = controller.selectedRange else { return }
-        UIPasteboard.general.string = controller.document.copyText(in: range)
+        // Other apps choose the type they can handle.
+        pasteboard.setItems([[
+            UTType.utf8PlainText.identifier: controller.document.copyText(in: range),
+            UTType.html.identifier: Data(controller.document.copyHTML(in: range).utf8),
+        ]])
     }
 
     override func selectAll(_: Any?) {

@@ -11,9 +11,8 @@ extension MarkdownDocument {
     ///
     /// - Parameter range: A range in ``text``, in UTF-16 code units. Parts outside of the text are ignored.
     public func copyText(in range: NSRange) -> String {
-        guard range.location != NSNotFound, let length = segments.last.map({ NSMaxRange($0.textRange) }) else { return "" }
-        let start = min(max(0, range.location), length)
-        let selection = start ..< start + min(max(0, range.length), length - start)
+        guard let selection = selection(for: range),
+              let length = segments.last.map({ NSMaxRange($0.textRange) }) else { return "" }
         var result = ""
         for segment in segments {
             let start = segment.textRange.location

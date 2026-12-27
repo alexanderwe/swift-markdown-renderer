@@ -62,6 +62,26 @@ struct AppKitCommandTests {
         #expect(delegate.urls.allSatisfy { $0.scheme?.isEmpty != false })
     }
 
+    @Test("Other apps can read the structure of copied text")
+    func otherAppsCanReadTheStructureOfCopiedText() throws {
+        let stage = stage("# Über 👍\n\n- One **two**\n- [Three](https://example.com)\n\n| a | b |\n|---|---|\n| c | d |")
+        stage.view.selectAll(nil)
+        stage.view.copy(nil)
+        #expect(stage.view.pasteboard.pasteboardItems?.count == 1)
+        #expect(stage.view.pasteboard.string(forType: .string)?.hasPrefix("Über 👍\n- One two") == true)
+        let html = try #require(stage.view.pasteboard.data(forType: .html))
+        // This is what the text system does when it pastes.
+        let text = try #require(NSAttributedString(html: html, documentAttributes: nil))
+        func attributes(of word: String) -> [NSAttributedString.Key: Any] {
+            text.attributes(at: (text.string as NSString).range(of: word).location, effectiveRange: nil)
+        }
+        #expect(text.string.hasPrefix("Über 👍\n"))
+        #expect((attributes(of: "two")[.font] as? NSFont)?.fontDescriptor.symbolicTraits.contains(.bold) == true)
+        #expect((attributes(of: "One")[.paragraphStyle] as? NSParagraphStyle)?.textLists.count == 1)
+        #expect((attributes(of: "d\n")[.paragraphStyle] as? NSParagraphStyle)?.textBlocks.first is NSTextTableBlock)
+        #expect((attributes(of: "Three")[.link] as? URL)?.host() == "example.com")
+    }
+
     @Test("Links to files are only opened if the delegate agrees")
     func linksToFilesAreOnlyOpenedIfTheDelegateAgrees() throws {
         final class SilentDelegate: MarkdownTextViewDelegate {}
@@ -163,7 +183,7 @@ struct AppKitCommandTests {
         #expect(stage.view.selectedTextDraggingItem() == nil)
         stage.view.selectedRange = stage.range(of: "First")
         let item = try #require(stage.view.selectedTextDraggingItem())
-        #expect(item.item as? String == "First")
+        #expect((item.item as? NSPasteboardItem)?.string(forType: .string) == "First")
         let rect = try #require(stage.view.controller.layout.textRects(for: stage.range(of: "First")).first)
         #expect(item.draggingFrame.contains(CGPoint(x: rect.midX, y: rect.midY)) && item.draggingFrame.width < 60)
     }

@@ -116,6 +116,19 @@ struct UIKitSelectionTests {
     }
 
     // MARK: Positions
+    @Test("Copying offers plain and formatted text as a single item")
+    func copyingOffersPlainAndFormattedText() throws {
+        let (host, selection) = try selectionView("Hello **world**")
+        host.textView.selectedRange = NSRange(location: 0, length: 11)
+        // Tests of a package are not allowed to read the general one.
+        let pasteboard = UIPasteboard.withUniqueName()
+        selection.pasteboard = pasteboard
+        selection.copy(nil)
+        #expect(pasteboard.numberOfItems == 1 && pasteboard.string == "Hello world")
+        let html = try #require(pasteboard.data(forPasteboardType: "public.html"))
+        #expect(String(decoding: html, as: UTF8.self).hasSuffix("<p>Hello <strong>world</strong></p>"))
+    }
+
     @Test("Offsets stay inside of the text")
     func offsetsStayInsideOfTheText() throws {
         let (_, selection) = try selectionView("Hello\n\nworld")

@@ -9,11 +9,20 @@ extension MarkdownTextView {
         selectedRange.map(controller.document.copyText(in:)).flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// The selected text as plain and as formatted text. Other apps choose the type they can handle.
+    private func pasteboardItem(types: [NSPasteboard.PasteboardType] = [.string, .html]) -> NSPasteboardItem? {
+        guard let selectedText, let selectedRange else { return nil }
+        let item = NSPasteboardItem()
+        if types.contains(.string) { item.setString(selectedText, forType: .string) }
+        if types.contains(.html) { item.setString(controller.document.copyHTML(in: selectedRange), forType: .html) }
+        return item.types.isEmpty ? nil : item
+    }
+
     // MARK: Edit menu
     /// Copies the selected text.
     @objc
     public func copy(_: Any?) {
-        _ = writeSelection(to: pasteboard, types: [.string])
+        _ = writeSelection(to: pasteboard, types: [.string, .html])
     }
 
     // MARK: Context menu
@@ -59,7 +68,7 @@ extension MarkdownTextView {
     // MARK: Services
     /// Registers the type of the text for the Services menu when it is read for the first time.
     static let registersServices: Bool = {
-        NSApplication.shared.registerServicesMenuSendTypes([.string], returnTypes: [])
+        NSApplication.shared.registerServicesMenuSendTypes([.string, .html], returnTypes: [])
         return true
     }()
 
@@ -67,16 +76,16 @@ extension MarkdownTextView {
         forSendType sendType: NSPasteboard.PasteboardType?,
         returnType: NSPasteboard.PasteboardType?,
     ) -> Any? {
-        if sendType == .string, returnType == nil, selectedRange != nil { return self }
+        if sendType == .string || sendType == .html, returnType == nil, selectedRange != nil { return self }
         return super.validRequestor(forSendType: sendType, returnType: returnType)
     }
 
     /// The method of `NSServicesMenuRequestor`, which would otherwise be a part of the public API.
     @objc(writeSelectionToPasteboard:types:)
     func writeSelection(to pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
-        guard types.contains(.string), let selectedText else { return false }
+        guard let item = pasteboardItem(types: types) else { return false }
         pasteboard.clearContents()
-        return pasteboard.setString(selectedText, forType: .string)
+        return pasteboard.writeObjects([item])
     }
 
     // MARK: Dictionary
@@ -127,7 +136,7 @@ extension MarkdownTextView {
 
     /// The selected text with a picture of the part that is visible.
     func selectedTextDraggingItem() -> NSDraggingItem? {
-        guard let selectedText, let selectedRange else { return nil }
+        guard let selectedRange, let content = pasteboardItem() else { return nil }
         let layout = controller.layout
         let rects = layout.selectionRects(for: layout.visiblePart(of: selectedRange, in: shownArea))
         let frame = rects.reduce(CGRect.null) { $0.union($1) }.intersection(shownArea)
@@ -140,7 +149,7 @@ extension MarkdownTextView {
             layout.draw(in: context, dirtyRect: frame, environment: environment)
             return true
         }
-        let item = NSDraggingItem(pasteboardWriter: selectedText as NSString)
+        let item = NSDraggingItem(pasteboardWriter: content)
         item.setDraggingFrame(frame, contents: image)
         return item
     }

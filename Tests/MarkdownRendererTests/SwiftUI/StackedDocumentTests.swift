@@ -1,3 +1,5 @@
+// The views for watchOS are only part of other platforms in debug builds.
+#if os(watchOS) || DEBUG
 import MarkdownCore
 import SwiftUI
 import Testing
@@ -142,3 +144,4 @@ struct StackedDocumentTests {
         #expect(size.width > 20 && size.width < 80)
     }
 }
+#endif
