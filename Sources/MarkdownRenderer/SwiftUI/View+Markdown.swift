@@ -1,0 +1,140 @@
+public import MarkdownCore
+public import SwiftUI
+
+extension EnvironmentValues {
+    @Entry var markdownTheme = MarkdownTheme.default
+    @Entry var markdownTableStyle: any MarkdownTableStyle = AutomaticMarkdownTableStyle()
+    @Entry var markdownTableLayout = MarkdownTableLayout.scrolls
+    @Entry var markdownStreamingAnimation: any MarkdownStreamingAnimation = IdentityMarkdownStreamingAnimation()
+    @Entry var markdownTextSelectability = MarkdownTextSelectability.enabled
+    @Entry var markdownSelection: Binding<NSRange?>?
+    @Entry var markdownParsingOptions = MarkdownParsingOptions()
+    @Entry var markdownImageLoader = MarkdownExtension<any MarkdownImageLoader>.standard
+    @Entry var markdownMathRenderer = MarkdownExtension<any MarkdownMathRenderer>.standard
+}
+
+/// How a view gets something the app can replace or turn off.
+enum MarkdownExtension<Value: Sendable>: Sendable {
+    /// The one of the library.
+    case standard
+    case custom(Value)
+    case none
+
+    init(_ value: Value?) {
+        self = value.map(Self.custom) ?? .none
+    }
+
+    func value(standard: Value?) -> Value? {
+        switch self {
+        case .standard: standard
+        case let .custom(value): value
+        case .none: nil
+        }
+    }
+}
+
+/// Whether people can select text.
+public enum MarkdownTextSelectability: Sendable, Hashable {
+    case enabled
+    case disabled
+}
+
+/// All modifiers can be applied to a whole screen and change the ``MarkdownView``s in it without creating them again.
+extension View {
+    /// Sets the colors, fonts and distances for ``MarkdownView``s within this view.
+    ///
+    /// Use ``MarkdownTheme/text`` instead of `foregroundStyle(_:)`, which has no effect on a ``MarkdownView``.
+    public nonisolated func markdownTheme(_ theme: MarkdownTheme) -> some View {
+        environment(\.markdownTheme, theme)
+    }
+
+    /// Sets how the tables of ``MarkdownView``s within this view look.
+    public nonisolated func markdownTableStyle(_ style: some MarkdownTableStyle) -> some View {
+        environment(\.markdownTableStyle, style)
+    }
+
+    /// Sets how the tables of ``MarkdownView``s within this view look.
+    ///
+    /// Use this variant to choose between styles of different types. An `if` statement around the view would create it again.
+    ///
+    /// ```swift
+    /// let style: any MarkdownTableStyle = showsGrid ? GridMarkdownTableStyle() : PlainMarkdownTableStyle()
+    /// ```
+    public nonisolated func markdownTableStyle(_ style: any MarkdownTableStyle) -> some View {
+        environment(\.markdownTableStyle, style)
+    }
+
+    /// Sets what happens if a table is wider than the ``MarkdownView`` it belongs to.
+    public nonisolated func markdownTableLayout(_ layout: MarkdownTableLayout) -> some View {
+        environment(\.markdownTableLayout, layout)
+    }
+
+    /// Sets how text appears that is appended to a ``MarkdownView`` within this view.
+    ///
+    /// By default, new text is there at once. On watchOS this is always the case.
+    ///
+    /// ```swift
+    /// MarkdownView(message.text, isComplete: message.isComplete)
+    ///     .markdownStreamingAnimation(.fade)
+    /// ```
+    public nonisolated func markdownStreamingAnimation(_ animation: some MarkdownStreamingAnimation) -> some View {
+        environment(\.markdownStreamingAnimation, animation)
+    }
+
+    /// Sets how text appears that is appended to a ``MarkdownView`` within this view.
+    ///
+    /// Use this variant to choose between animations of different types, for example in the settings of an app.
+    public nonisolated func markdownStreamingAnimation(_ animation: any MarkdownStreamingAnimation) -> some View {
+        environment(\.markdownStreamingAnimation, animation)
+    }
+
+    /// Controls whether people can select the text of ``MarkdownView``s within this view.
+    ///
+    /// The text can be selected by default. `textSelection(_:)` has no effect on a ``MarkdownView``. There is no text
+    /// selection on tvOS and watchOS.
+    public nonisolated func markdownTextSelection(_ selectability: MarkdownTextSelectability) -> some View {
+        environment(\.markdownTextSelectability, selectability)
+    }
+
+    /// Reads and changes the selection of the ``MarkdownView`` within this view.
+    ///
+    /// The range counts UTF-16 code units in ``MarkdownDocument/text``, which is the text on screen and not its source. It is
+    /// `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
+    ///
+    /// Apply this modifier to a single ``MarkdownView``, because a range means something different in every document.
+    ///
+    /// ```swift
+    /// @State private var selection: NSRange?
+    ///
+    /// var body: some View {
+    ///     MarkdownView(document)
+    ///         .markdownSelection($selection)
+    /// }
+    /// ```
+    public nonisolated func markdownSelection(_ range: Binding<NSRange?>) -> some View {
+        environment(\.markdownSelection, range)
+    }
+
+    /// Sets the syntax extensions for ``MarkdownView``s within this view that show a source.
+    ///
+    /// A ``MarkdownDocument`` is already parsed and keeps its options.
+    public nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> some View {
+        environment(\.markdownParsingOptions, options)
+    }
+
+    /// Sets the object that provides the images for ``MarkdownView``s within this view.
+    ///
+    /// - Parameter loader: The loader, or `nil` to show the alternative text instead of images. Turn images off for text you
+    ///   do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a
+    ///   server as part of its URL.
+    public nonisolated func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> some View {
+        environment(\.markdownImageLoader, MarkdownExtension(loader))
+    }
+
+    /// Sets the object that draws the formulas for ``MarkdownView``s within this view.
+    ///
+    /// - Parameter renderer: The renderer, or `nil` to show the LaTeX source instead.
+    public nonisolated func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View {
+        environment(\.markdownMathRenderer, MarkdownExtension(renderer))
+    }
+}

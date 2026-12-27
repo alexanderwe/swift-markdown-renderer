@@ -1,3 +1,4 @@
+import MarkdownRenderer
 import SwiftUI
 
 /// A question in a bubble or an answer over the full width, as usual in chats with a language model.
@@ -22,8 +23,8 @@ struct MessageRow<Content: View>: View {
     }
 }
 
-extension MessageRow where Content == MarkdownPreview {
+extension MessageRow where Content == MarkdownView {
     init(_ message: ChatMessage) {
-        self.init(role: message.role) { MarkdownPreview(document: message.document) }
+        self.init(role: message.role) { MarkdownView(message.document) }
     }
 }

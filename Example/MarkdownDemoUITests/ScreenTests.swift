@@ -55,6 +55,28 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "chat-streaming")
         app.buttons["Stop"].tap()
         XCTAssertTrue(stream.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["streaming-reply"].firstMatch.exists, "The part that arrived is gone")
+    }
+
+    func testCustomizationReceivesTheTextAgain() {
+        open("customization", title: "Customization")
+        let button = app.buttons["Receive the Text Again"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+        takeScreenshot(named: "customization-streaming")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Theme'")).firstMatch.tap()
+        app.buttons["Colorful"].tap()
+        takeScreenshot(named: "customization-colorful")
+    }
+
+    func testPlatformViewAppendsText() {
+        open("platform-views", title: "UIKit")
+        app.buttons["MarkdownTextView"].tap()
+        let button = app.buttons["Append a Paragraph"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+        button.tap()
+        takeScreenshot(named: "platform-view")
     }
 
     func testSelectionButtonsChangeTheRange() {
@@ -63,7 +85,7 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(text(containing: "0 ..< 14").waitForExistence(timeout: 5))
         takeScreenshot(named: "selection-heading")
         app.buttons["Nothing"].tap()
-        XCTAssertTrue(text(containing: "Requested range, None").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(containing: "Selected range, None").waitForExistence(timeout: 5))
     }
 
     func testPerformanceLabRunsOneScenario() {

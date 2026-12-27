@@ -66,8 +66,9 @@ extension MarkdownTextView {
     public var imageLoader: (any MarkdownImageLoader)? {
         get { controller.imageLoader }
         set {
+            guard newValue.map({ AnyHashable($0) }) != imageLoader.map({ AnyHashable($0) }) else { return }
             controller.imageLoader = newValue
-            if controller.needsLayout { documentOrStyleDidChange() }
+            documentOrStyleDidChange()
         }
     }
 
@@ -75,8 +76,9 @@ extension MarkdownTextView {
     public var mathRenderer: (any MarkdownMathRenderer)? {
         get { controller.mathRenderer }
         set {
+            guard newValue.map({ AnyHashable($0) }) != mathRenderer.map({ AnyHashable($0) }) else { return }
             controller.mathRenderer = newValue
-            if controller.needsLayout { documentOrStyleDidChange() }
+            documentOrStyleDidChange()
         }
     }
 

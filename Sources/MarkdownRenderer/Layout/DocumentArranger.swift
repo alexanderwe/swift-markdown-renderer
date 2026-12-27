@@ -47,7 +47,7 @@ struct DocumentArranger {
         self.style = style
         slots.reserveCapacity(document.segments.count)
 
-        let directions = Self.directions(of: document.segments, default: style.style.layoutDirection == .rightToLeft)
+        let directions = document.segments.areRightToLeft(default: style.style.layoutDirection == .rightToLeft)
         let markers = MarkerMetrics(style: style, segments: document.segments)
         // SwiftUI sometimes asks for the size at a width of zero, and a line for every letter would be very slow.
         let minimumWidth = 2 * style.bodyMetrics.pointSize
@@ -84,7 +84,9 @@ struct DocumentArranger {
                 ),
                 leading: leading + padding.horizontal,
                 indentations: indentations,
-                spacingBefore: previous.map { spacing(between: $0.segment, and: segment) } ?? 0,
+                spacingBefore: previous.map {
+                    theme.spacing(between: $0.segment, and: segment, lineSpacing: style.style.lineSpacing)
+                } ?? 0,
                 padding: padding,
             ))
         }
@@ -111,61 +113,6 @@ struct DocumentArranger {
         guard case let .code(chunk) = segment.content else { return Padding() }
         let padding = theme.codeBlock.padding
         return Padding(horizontal: padding, top: chunk.isFirst ? padding : 0, bottom: chunk.isLast ? padding : 0)
-    }
-
-    private func spacing(between previous: MarkdownSegment, and segment: MarkdownSegment) -> CGFloat {
-        // The chunks of a code block have to look like one block.
-        if previous.id.block == segment.id.block, case .code = segment.content { return 0 }
-        let isTight = isInTightList(previous, segment) && !previous.content.isBox && !segment.content.isBox
-        // Items must not be closer to each other than the lines of one item.
-        var spacing = isTight ? theme.list.itemSpacing + style.style.lineSpacing : theme.blockSpacing
-        if case .heading = segment.content {
-            spacing += theme.headings.spacingBefore
-        }
-        return spacing
-    }
-
-    /// Whether the innermost list that contains both segments has no blank lines between its items.
-    private func isInTightList(_ first: MarkdownSegment, _ second: MarkdownSegment) -> Bool {
-        var innermost: MarkdownSegment.Container?
-        for (lhs, rhs) in zip(first.containers, second.containers) {
-            guard lhs.id == rhs.id else {
-                // Two items of the same list, or unrelated containers.
-                if case .listItem = lhs, case .listItem = rhs, lhs.id.path.dropLast() == rhs.id.path.dropLast() {
-                    innermost = rhs
-                }
-                break
-            }
-            innermost = rhs
-        }
-        if case let .listItem(_, _, isLoose) = innermost { return !isLoose }
-        return false
-    }
-
-    // MARK: Writing direction
-    /// Returns for every segment whether it is laid out from right to left.
-    ///
-    /// The text decides, not only the language of the app: an Arabic answer in an English app is mirrored, including its
-    /// list markers and quote bars. All parts of a top-level block share one direction, so a list never looks mixed.
-    private static func directions(of segments: [MarkdownSegment], default isRightToLeft: Bool) -> [Bool] {
-        var directions: [Bool] = []
-        directions.reserveCapacity(segments.count)
-        var start = 0
-        while start < segments.count {
-            let block = segments[start].id.block.path.first
-            var end = start
-            var statistics = TextStatistics()
-            while end < segments.count, segments[end].id.block.path.first == block {
-                // The beginning of a long list is enough to recognize the language.
-                if end - start < 8 {
-                    segments[end].content.addProse(to: &statistics)
-                }
-                end += 1
-            }
-            directions.append(contentsOf: repeatElement(statistics.isRightToLeft(default: isRightToLeft), count: end - start))
-            start = end
-        }
-        return directions
     }
 
     private static func knownSizes(
@@ -292,31 +239,11 @@ extension LayoutDecoration {
     }
 }
 
-extension MarkdownSegment.Container {
-    var id: MarkdownBlock.ID {
-        switch self {
-        case let .blockQuote(id), let .listItem(id, _, _), let .footnote(id, _): id
-        }
-    }
-
-    fileprivate var isBlockQuote: Bool {
-        if case .blockQuote = self { true } else { false }
-    }
-}
-
 extension MarkdownSegment.Content {
     /// The content without properties that do not influence its layout, so a growing code block keeps its finished chunks.
     fileprivate var normalized: Self {
         guard case let .code(chunk) = self else { return self }
         return .code(MarkdownSegment.CodeChunk(language: nil, code: chunk.code, isFirst: false, isLast: false))
-    }
-
-    /// Whether the content has edges of its own and therefore needs more space around it than text.
-    fileprivate var isBox: Bool {
-        switch self {
-        case .code, .table, .math, .thematicBreak: true
-        case .paragraph, .heading, .html: false
-        }
     }
 }
 #endif

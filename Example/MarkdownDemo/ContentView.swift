@@ -18,7 +18,7 @@ struct ContentView: View {
         TabView(selection: $selection) {
             ForEach(Screen.features + [.performance]) { screen in
                 Tab(screen.title, systemImage: screen.systemImage, value: screen) {
-                    NavigationStack { screen.content }
+                    ScreenStack(screen: screen)
                 }
             }
         }
@@ -42,7 +42,7 @@ struct ContentView: View {
         } detail: {
             // Larger devices show the detail next to the list, even if nothing is selected yet.
             let screen = selection ?? .gallery
-            NavigationStack { screen.content }
+            ScreenStack(screen: screen)
                 // Every screen starts with its own navigation path.
                 .id(screen)
         }
@@ -55,6 +55,21 @@ struct ContentView: View {
         .accessibilityIdentifier("screen-\(screen.rawValue)")
     }
     #endif
+}
+
+private struct ScreenStack: View {
+    let screen: Screen
+
+    @State private var path: NavigationPath
+
+    init(screen: Screen) {
+        self.screen = screen
+        _path = State(initialValue: screen == .gallery ? LaunchArguments.page : NavigationPath())
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) { screen.content }
+    }
 }
 
 #Preview {

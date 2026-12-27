@@ -41,7 +41,7 @@ struct SelectionScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                MarkdownPreview(document: Self.document)
+                MarkdownView(Self.document)
                     .markdownSelection($selection)
                 Divider()
                 controls
@@ -50,7 +50,6 @@ struct SelectionScreen: View {
             .padding()
             .readableWidth()
         }
-        .rendererNotice(for: .selection)
         .navigationTitle("Selection")
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -69,18 +68,13 @@ struct SelectionScreen: View {
 
     private var status: some View {
         VStack(alignment: .leading, spacing: 8) {
-            LabeledContent("Requested range", value: selection.map { "\($0.location) ..< \($0.upperBound)" } ?? "None")
+            LabeledContent("Selected range", value: selection.map { "\($0.location) ..< \($0.upperBound)" } ?? "None")
                 .accessibilityIdentifier("selected-range")
             if let selection {
                 Text((Self.document.text as NSString).substring(with: selection))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
                     .background(.quaternary, in: .rect(cornerRadius: 8))
-            }
-            if !PreviewFeature.selection.isAvailable {
-                Text("The range is calculated from the document. The placeholder cannot highlight it.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
         }
     }

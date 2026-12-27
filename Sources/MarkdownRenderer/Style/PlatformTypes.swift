@@ -6,12 +6,14 @@ import UIKit
 
 typealias PlatformColor = UIColor
 typealias PlatformFont = UIFont
+typealias PlatformFontDescriptor = UIFontDescriptor
 typealias PlatformImage = UIImage
 #else
 import AppKit
 
 typealias PlatformColor = NSColor
 typealias PlatformFont = NSFont
+typealias PlatformFontDescriptor = NSFontDescriptor
 typealias PlatformImage = NSImage
 #endif
 

@@ -16,16 +16,10 @@ struct PlatformViewsScreen: View {
                 MessageTable(messages: ChatMessage.samples())
                     .ignoresSafeArea(edges: .bottom)
             case .native:
-                ContentUnavailableView(
-                    "Not Available Yet",
-                    systemImage: "hammer",
-                    description: Text(
-                        "MarkdownTextView, the \(Screen.platformViews.title) view of the library, does not exist yet.",
-                    ),
-                )
+                TextViewExample()
+                    .ignoresSafeArea(edges: .bottom)
             }
         }
-        .rendererNotice(for: example == .hosted ? .formatting : .platformView)
         .navigationTitle(Screen.platformViews.title)
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

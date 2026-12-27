@@ -48,6 +48,9 @@ final class DocumentController {
     /// Called with the previous layout after a new one is available, also when it was completed in the background.
     var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
 
+    /// Called after ``didChangeLayout``, which belongs to the view itself. This one is for whoever embeds the view.
+    var didFinishLayoutChange: (() -> Void)?
+
     private let engine: LayoutEngine
     private var completion: Task<Void, Never>?
     /// Layouts for widths the view only asked about. SwiftUI tries several ones before it decides.
@@ -187,6 +190,7 @@ final class DocumentController {
         self.layout = layout
         applyScrollOffsets()
         didChangeLayout?(previous)
+        didFinishLayoutChange?()
         loadAttachments()
     }
 
@@ -205,7 +209,6 @@ final class DocumentController {
     var imageLoader: (any MarkdownImageLoader)? {
         get { attachments.imageLoader }
         set {
-            guard newValue.map({ AnyHashable($0) }) != imageLoader.map({ AnyHashable($0) }) else { return }
             attachments.imageLoader = newValue
             invalidate()
         }
@@ -215,7 +218,6 @@ final class DocumentController {
     var mathRenderer: (any MarkdownMathRenderer)? {
         get { attachments.mathRenderer }
         set {
-            guard newValue.map({ AnyHashable($0) }) != mathRenderer.map({ AnyHashable($0) }) else { return }
             attachments.mathRenderer = newValue
             invalidate()
         }

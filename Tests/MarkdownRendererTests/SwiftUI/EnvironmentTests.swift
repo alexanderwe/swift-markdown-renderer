@@ -1,0 +1,230 @@
+#if !os(watchOS)
+import CoreText
+import MarkdownCore
+import SwiftUI
+import Testing
+@testable @_spi(Diagnostics) import MarkdownRenderer
+
+@MainActor
+struct EnvironmentTests {
+    private struct CountingLoader: MarkdownImageLoader {
+        func image(for _: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
+            throw .unsupportedURL
+        }
+    }
+
+    /// Returns the style a ``MarkdownView`` gets from the modifiers around it.
+    private func style(_ modify: (MarkdownView) -> some View) throws -> RenderStyle {
+        try #require(HostedView(modify(MarkdownView("Hello"))).textView).controller.style
+    }
+
+    private func name(of font: ResolvedFont) -> String {
+        CTFontCopyPostScriptName(font.ctFont) as String
+    }
+
+    @Test("Without any modifier, the standard style is used")
+    func withoutAnyModifierTheStandardStyleIsUsed() throws {
+        #expect(RenderStyle(EnvironmentValues()) == RenderStyle())
+        #expect(try style { $0 } == RenderStyle(font: .body))
+    }
+
+    @Test("Font modifiers of SwiftUI change the font")
+    func fontModifiersOfSwiftUIChangeTheFont() throws {
+        let standard = try style { $0 }.bodyFont
+        #expect(try style { $0.font(.system(size: 31)) }.bodyFont.pointSize == 31)
+        #expect(try name(of: style { $0.font(.custom("Georgia", size: 20)) }.bodyFont) == "Georgia")
+        #expect(try name(of: style { $0.font(.custom("Georgia", size: 20)).bold() }.bodyFont) == "Georgia-Bold")
+        #expect(try name(of: style { $0.font(.custom("Georgia", size: 20)).italic() }.bodyFont) == "Georgia-Italic")
+        for changed in try [
+            style { $0.bold() }, style { $0.italic() }, style { $0.fontWeight(.light) }, style { $0.fontDesign(.serif) },
+            style { $0.monospaced() }, style { $0.fontWidth(.condensed) },
+        ] {
+            #expect(changed.bodyFont != standard && changed.bodyFont.pointSize == standard.pointSize)
+        }
+    }
+
+    @Test("Code stays monospaced and headings keep the design of the theme", arguments: [Font.Design.default, .serif, .rounded])
+    func codeStaysMonospaced(design: Font.Design) throws {
+        var theme = MarkdownTheme()
+        theme.headings.design = .monospaced
+        let resolved = try ResolvedStyle(
+            style { $0.fontDesign(design).bold().markdownTheme(theme) },
+            id: ResolvedStyle.ID(text: 0, table: 0),
+        )
+        for traits in [TextTraits(role: .codeBlock), TextTraits(isCode: true), TextTraits(role: .heading(1))] {
+            let symbolicTraits = CTFontGetSymbolicTraits(resolved.font(for: traits).font.ctFont)
+            #expect(symbolicTraits.contains(.traitMonoSpace) && symbolicTraits.contains(.traitBold), "\(traits)")
+        }
+    }
+
+    #if !os(macOS)
+    @Test("The text size of the environment changes the font")
+    func theTextSizeOfTheEnvironmentChangesTheFont() throws {
+        let small = try style { $0.dynamicTypeSize(.small) }.bodyFont.pointSize
+        let large = try style { $0.dynamicTypeSize(.accessibility3) }.bodyFont.pointSize
+        #expect(small < large)
+        #expect(try style { $0.dynamicTypeSize(...DynamicTypeSize.small).dynamicTypeSize(.accessibility3) }.bodyFont
+            .pointSize == small)
+    }
+    #endif
+
+    @Test("Paragraph modifiers and the writing direction reach the layout")
+    func paragraphModifiersReachTheLayout() throws {
+        let style = try style {
+            $0.lineSpacing(7).multilineTextAlignment(.trailing).environment(\.layoutDirection, .rightToLeft)
+        }
+        #expect(style.lineSpacing == 7 && style.alignment == .trailing && style.layoutDirection == .rightToLeft)
+    }
+
+    @Test("The modifiers of the library work for everything within a view")
+    func theModifiersWorkForEverythingWithinAView() {
+        var theme = MarkdownTheme()
+        theme.text.color = .red
+        let host = HostedView(
+            VStack {
+                MarkdownView("One")
+                MarkdownView("Two").markdownTableStyle(.plain)
+            }
+            .markdownTheme(theme)
+            .markdownTableStyle(.grid)
+            .markdownTableLayout(.wraps)
+            .markdownTextSelection(.disabled)
+            .markdownStreamingAnimation(.fade(duration: 3)),
+        )
+        let views = host.textViews
+        #expect(views.count == 2)
+        #expect(views.map { $0.theme.text.color } == [.red, .red])
+        #expect(views.map(\.tableLayout) == [.wraps, .wraps])
+        #expect(views.map(\.isSelectable) == [false, false])
+        #expect(views.map(\.streamingAnimation.duration) == [3, 3])
+        #expect(views[0].tableStyle is GridMarkdownTableStyle && views[1].tableStyle is PlainMarkdownTableStyle)
+    }
+
+    @Test("Images come from the loader of the environment, which an update does not start again", .timeLimit(.minutes(1)))
+    func imagesComeFromTheLoaderOfTheEnvironment() async throws {
+        let loader = StubImageLoader(size: CGSize(width: 100, height: 200))
+        func content(_ loader: StubImageLoader?, text: String = "Text") -> some View {
+            MarkdownView("![A cat](cat.png)\n\n\(text)").markdownImageLoader(loader)
+        }
+        let host = HostedView(content(loader))
+        let height = try #require(host.textView).frame.height
+        while try #require(host.textView).frame.height < height + 150 {
+            try await Task.sleep(for: .milliseconds(2))
+            host.layOut()
+        }
+        host.content = content(loader, text: "Other text")
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(loader.requests == ["cat.png"])
+        host.content = content(nil)
+        #expect(host.textView?.frame.height == height)
+    }
+
+    @Test("Changing a modifier keeps the platform view and its layout")
+    func changingAModifierKeepsThePlatformView() throws {
+        struct Settings {
+            var theme = MarkdownTheme()
+            var font = Font.body
+            var animation = FadeMarkdownStreamingAnimation()
+            var isSelectable = true
+        }
+        func content(_ settings: Settings) -> some View {
+            MarkdownView("Hello")
+                .markdownTheme(settings.theme)
+                .markdownStreamingAnimation(settings.animation)
+                .markdownTextSelection(settings.isSelectable ? .enabled : .disabled)
+                .font(settings.font)
+        }
+        var settings = Settings()
+        let host = HostedView(content(settings))
+        let view = try #require(host.textView)
+        var changes = 0
+        view.controller.didFinishLayoutChange = { changes += 1 }
+
+        settings.animation = .fade(duration: 2)
+        settings.isSelectable = false
+        host.content = content(settings)
+        #expect(host.textView === view && !view.isSelectable && view.streamingAnimation.duration == 2 && changes == 0)
+
+        settings.theme.text.color = .green
+        settings.font = .system(size: 40)
+        host.content = content(settings)
+        #expect(host.textView === view && view.theme.text.color == .green && view.controller.style.bodyFont.pointSize == 40)
+        #expect(changes > 0 && view.bounds.height > 30)
+    }
+
+    @Test("Changing to a style or an animation of another type keeps the platform view as well")
+    func changingToAStyleOfAnotherTypeKeepsThePlatformView() throws {
+        func content(_ style: any MarkdownTableStyle, _ animation: any MarkdownStreamingAnimation) -> some View {
+            MarkdownView("Hello").markdownTableStyle(style).markdownStreamingAnimation(animation)
+        }
+        let host = HostedView(content(.grid, .fade))
+        let view = try #require(host.textView)
+        #expect(view.tableStyle is GridMarkdownTableStyle && view.streamingAnimation is FadeMarkdownStreamingAnimation)
+        host.content = content(.plain, .rise)
+        #expect(host.textView === view)
+        #expect(view.tableStyle is PlainMarkdownTableStyle && view.streamingAnimation is RiseMarkdownStreamingAnimation)
+    }
+
+    @Test("The parsing options change what is recognized")
+    func theParsingOptionsChangeWhatIsRecognized() throws {
+        let host = HostedView(MarkdownView("Costs $1 or $2").markdownParsingOptions(MarkdownParsingOptions(parsesMath: false)))
+        #expect(try #require(host.textView).document.text == "Costs $1 or $2")
+    }
+
+    @Test("Loaders and renderers can be replaced and turned off")
+    func loadersAndRenderersCanBeReplacedAndTurnedOff() {
+        var environment = EnvironmentValues()
+        guard case .standard = environment.markdownImageLoader else { return #expect(Bool(false), "Not the standard loader") }
+        environment.markdownImageLoader = MarkdownExtension(CountingLoader())
+        guard case .custom = environment.markdownImageLoader else { return #expect(Bool(false), "Not the custom loader") }
+        environment.markdownImageLoader = MarkdownExtension(nil)
+        guard case .none = environment.markdownImageLoader else { return #expect(Bool(false), "Not turned off") }
+    }
+
+    @Test("Links are opened with the action of the environment", arguments: [true, false])
+    func linksAreOpenedWithTheActionOfTheEnvironment(isEnabled: Bool) throws {
+        var opened: [URL] = []
+        let url = try #require(URL(string: "https://example.com"))
+        let host = HostedView(
+            MarkdownView("[Link](https://example.com)")
+                .environment(\.openURL, OpenURLAction { url in
+                    opened.append(url)
+                    return .handled
+                })
+                .disabled(!isEnabled),
+        )
+        let view = try #require(host.textView)
+        let delegate = try #require(view.delegate)
+        // The view must not open the link in addition to the action.
+        #expect(!delegate.markdownTextView(view, shouldOpen: url))
+        #expect(opened == (isEnabled ? [url] : []))
+        #expect(view.isSelectable == isEnabled)
+    }
+
+    @Test("A redacted view keeps its size, but hides the text")
+    func aRedactedViewKeepsItsSize() {
+        let host = HostedView(MarkdownView("Hello **world**"))
+        let redacted = HostedView(MarkdownView("Hello **world**").redacted(reason: .placeholder))
+        let size = CGSize(width: 300, height: 300)
+        #expect(redacted.size(fitting: size) == host.size(fitting: size))
+        #expect(redacted.size(fitting: size).width > 20)
+        // The text cannot be selected, tapped or read by VoiceOver either.
+        #expect(host.textView != nil && redacted.textView == nil)
+    }
+
+    @Test("Tells the observer when there is something to see")
+    func tellsTheObserverWhenThereIsSomethingToSee() {
+        final class Observer: MarkdownContentObserver {
+            var wasCalled = false
+            func markdownViewDidShowContent() { wasCalled = true }
+        }
+        let observer = Observer()
+        let empty = HostedView(MarkdownView("").markdownContentObserver(observer))
+        #expect(!observer.wasCalled)
+        withExtendedLifetime(empty) {}
+        let host = HostedView(MarkdownView("Hello").markdownContentObserver(observer))
+        #expect(observer.wasCalled)
+        withExtendedLifetime(host) {}
+    }
+}
+#endif

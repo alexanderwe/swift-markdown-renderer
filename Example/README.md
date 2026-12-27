@@ -2,8 +2,22 @@
 
 A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every feature of the library on its own screen and measures its performance.
 
-> [!IMPORTANT]
-> The renderer is not connected yet. All screens show plain text from `Shared/MarkdownPreview.swift`, and all results of the Performance Lab describe this placeholder. The app and every report say so.
+> [!NOTE]
+> The library is not finished. Screens that need something that does not work yet say so: images, formulas, real tables, copy buttons, and scrolling of wide code and tables.
+
+## Screens
+
+| Screen | What it shows | Where to look |
+|---|---|---|
+| Gallery | Every Markdown feature on its own page, and long test documents. Each page can also show its source | `GalleryScreen` |
+| Chat | An answer that arrives piece by piece, with several animations for new text. The history can have 10,000 messages | `ChatScreen`, `StreamingReply` |
+| Long List | One document with up to 10,000 list items | `LongListScreen` |
+| Selection | Selecting text from code, and reading what the user has selected. Not on tvOS | `SelectionScreen` |
+| Customization | Themes, table styles, a streaming animation of its own, links and images | `CustomizationScreen`, `CustomizationOptions` |
+| UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout and a delegate | `MessageTable`, `TextViewExample` |
+| Performance Lab | See below | `PerformanceRunner` |
+
+The watchOS app shows the pages of the gallery, the test documents and a streaming answer.
 
 ## Run the app
 
@@ -17,7 +31,10 @@ Open `MarkdownDemo.xcodeproj` and choose a scheme:
 
 For a real device, select your team under *Signing & Capabilities*. The project contains none.
 
-The launch argument `-screen <name>` opens a screen directly: `gallery`, `chat`, `long-list`, `selection`, `customization`, `platform-views` or `performance`.
+Launch arguments open a certain place directly, for example to take screenshots with a script:
+
+- `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `customization`, `platform-views` or `performance`.
+- `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
 
 ## Performance Lab
 
@@ -64,7 +81,7 @@ Every document has a different text, so a layout cache cannot make the first dis
 | Hitch time per second | How much later than expected frames came, per second of scrolling. Apple considers less than 5 ms/s good and more than 10 ms/s critical | Only delays caused by the app. For delays in the render server, use the template *Animation Hitches* in Instruments |
 | Memory | The physical footprint, as in Xcode | It is read every 30 frames, so short peaks can be missed. The system may still hold memory of the previous scenario |
 | Largest empty area | The largest part of the screen height without any content, right after the last frame | On macOS the views are drawn again for this, so it finds missing but not late content |
-| Reused and new layouts | Counted by the renderer, and missing as long as it does not provide them | |
+| Reused and new layouts | How often the renderer found the layout of a block in its cache, and how often it had to create one | One block can be counted several times, for example if a stack asks for its size more than once |
 
 Drawing nothing is very fast. The lab therefore looks at the screen after every step, outside of the measured time, and rejects a scenario if more than 60 % of the screen is empty.
 
@@ -98,6 +115,6 @@ swift test
 
 A baseline only works on the same model of Mac. `Baselines` contains one for the parser as it was when the benchmarks were added. Replace it on purpose, and not because a comparison failed.
 
-## Connect the renderer
+## When a planned feature works
 
-`Shared/MarkdownPreview.swift` is the only file to change. The comment at its top lists the steps.
+Remove its case from `PlannedFeature` in `Shared/PlannedFeature.swift`. The compiler then finds every screen that says it is missing.

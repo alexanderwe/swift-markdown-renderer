@@ -4,11 +4,11 @@ import SwiftUI
 ///
 /// A good place to start reading:
 /// - ``Screen`` lists the screens.
-/// - ``MarkdownPreview`` is the view all of them use to show Markdown.
+/// - ``ChatScreen`` shows a streaming answer, which is what the library is made for.
 /// - ``PerformanceRunner`` contains the scenarios of the Performance Lab.
 @main
 struct MarkdownDemoApp: App {
-    private let launchOptions = LaunchOptions(arguments: CommandLine.arguments)
+    private let launchOptions = LaunchOptions()
 
     var body: some Scene {
         WindowGroup {

@@ -91,11 +91,12 @@ final class ResolvedStyle: Sendable {
             size *= TextTraits.superscriptScale
         }
 
+        // The design is not part of the resolved font, because the modifier `fontDesign(_:)` of a view would replace it.
         let base: ResolvedFont =
             if isCode {
-                style.resolve(.system(size: size, weight: weight ?? .regular, design: .monospaced))
+                style.resolve(.system(size: size, weight: weight ?? .regular)).withDesign(.monospaced)
             } else if let weight, let design = theme.headings.design {
-                style.resolve(.system(size: size, weight: weight, design: design))
+                style.resolve(.system(size: size, weight: weight)).withDesign(design)
             } else if let weight {
                 style.bodyFont.withWeight(weight.coreTextValue, size: size)
             } else {

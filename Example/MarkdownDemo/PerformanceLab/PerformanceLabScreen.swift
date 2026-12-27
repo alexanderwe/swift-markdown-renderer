@@ -76,9 +76,6 @@ struct PerformanceLabScreen: View {
 
     private var notes: some View {
         Group {
-            if PreviewRenderer.kind == .placeholder {
-                Label("All results are for the placeholder, not for the renderer.", systemImage: "hammer")
-            }
             if PerformanceReport.Environment.current().configuration == .debug {
                 Label("This is a Debug build. Its results are slower and cannot be compared.", systemImage: "ladybug")
             }

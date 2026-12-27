@@ -1,4 +1,4 @@
-import MarkdownRenderer
+@_spi(Diagnostics) import MarkdownRenderer
 import SwiftUI
 
 /// The content a scenario shows.
@@ -23,17 +23,17 @@ struct PerformanceStageView: View {
             case let .control(driver):
                 DrivenScrollView(driver: driver) { ControlRows() }
             case let .document(document):
-                ScrollView { DocumentContent { MarkdownPreview(document: document) } }
+                ScrollView { DocumentContent { MarkdownView(document) } }
             case let .streaming(reply):
                 ScrollView { DocumentContent { StreamedText(reply: reply) } }
                     .defaultScrollAnchor(.bottom)
             case let .messages(messages, driver):
                 DrivenScrollView(driver: driver) { MessageRows(messages: messages) }
             case let .list(document, driver):
-                DrivenScrollView(driver: driver) { DocumentContent { MarkdownPreview(document: document) } }
+                DrivenScrollView(driver: driver) { DocumentContent { MarkdownView(document) } }
             }
         }
-        .environment(\.previewProbe, runner.probe)
+        .markdownContentObserver(runner.probe)
         .accessibilityHidden(true)
     }
 }
@@ -87,6 +87,6 @@ private struct StreamedText: View {
     let reply: StreamingReply
 
     var body: some View {
-        MarkdownPreview(reply.source)
+        MarkdownView(reply.source, isComplete: reply.isFinished)
     }
 }

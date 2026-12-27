@@ -32,6 +32,9 @@ final class MessageTableViewController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
+        // Rows have a fixed height on tvOS if nothing else is set.
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 80
         #if !os(tvOS)
         tableView.separatorStyle = .none
         tableView.allowsSelection = false
@@ -48,6 +51,11 @@ final class MessageTableViewController: UITableViewController {
         cell.contentConfiguration = UIHostingConfiguration {
             MessageRow(message)
         }
+        #if os(tvOS)
+        // The standard focus effect is a white background, on which white text cannot be read.
+        cell.focusStyle = .custom
+        cell.backgroundConfiguration = .clear()
+        #endif
         return cell
     }
 }

@@ -27,6 +27,19 @@ extension ResolvedFont {
         return abs(member.weight - weight) < abs(candidate.weight - weight) ? member : candidate
     }
 
+    /// Returns the same face of the system font in another design.
+    func withDesign(_ design: Font.Design) -> ResolvedFont {
+        let systemDesign: PlatformFontDescriptor.SystemDesign =
+            switch design {
+            case .serif: .serif
+            case .rounded: .rounded
+            case .monospaced: .monospaced
+            default: .default
+            }
+        guard let descriptor = platformFont.fontDescriptor.withDesign(systemDesign) else { return self }
+        return ResolvedFont(ctFont: CTFontCreateWithFontDescriptor(descriptor as CTFontDescriptor, pointSize, nil))
+    }
+
     func withSize(_ size: CGFloat) -> ResolvedFont {
         ResolvedFont(ctFont: CTFontCreateCopyWithAttributes(ctFont, size, nil, nil))
     }

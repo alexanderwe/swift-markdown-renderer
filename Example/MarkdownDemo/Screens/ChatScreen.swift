@@ -1,3 +1,4 @@
+import MarkdownRenderer
 import SwiftUI
 
 /// A conversation with a simulated answer that arrives piece by piece.
@@ -15,9 +16,12 @@ struct ChatScreen: View {
     }
 
     @State private var history = History.short
-    @State private var messages: [ChatMessage] = []
+    /// The messages exist before the first frame. If they are added later, SwiftUI sometimes leaves rows at the end of the lazy
+    /// stack hidden on tvOS 27.3. That happens with every UIKit view in the rows, also with a `UILabel`.
+    @State private var messages = ChatMessage.samples()
     @State private var reply: StreamingReply?
     @State private var tokensPerSecond = 60.0
+    @State private var animation = DemoStreamingAnimation.fade
 
     var body: some View {
         ScrollView {
@@ -30,6 +34,7 @@ struct ChatScreen: View {
                 }
                 if let reply {
                     StreamingRow(reply: reply)
+                        .markdownStreamingAnimation(animation.value)
                 }
             }
             .padding()
@@ -41,21 +46,23 @@ struct ChatScreen: View {
                 ProgressView("Preparing messages…")
             }
         }
-        .rendererNotice()
+        .notice(for: PlannedFeature.allCases)
         .navigationTitle("Chat")
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar { toolbar }
-        .task(id: history) {
-            messages = []
+        .onChange(of: history) {
             reply = nil
-            messages = history == .short
-                ? ChatMessage.samples()
-                : await ChatMessage.generatedHistory(count: history.rawValue)
+            messages = history == .short ? ChatMessage.samples() : []
+        }
+        .task(id: history) {
+            guard history == .long else { return }
+            let generated = await ChatMessage.generatedHistory(count: history.rawValue)
+            if !Task.isCancelled { messages = generated }
         }
         .task(id: reply.map(ObjectIdentifier.init)) {
-            // The task is cancelled if the answer is stopped or the screen disappears.
+            // The task is cancelled if there is a new answer or the screen disappears.
             await reply?.stream { tokensPerSecond }
         }
     }
@@ -63,7 +70,7 @@ struct ChatScreen: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             if let reply, !reply.isFinished {
-                Button("Stop", systemImage: "stop.fill") { self.reply = nil }
+                Button("Stop", systemImage: "stop.fill") { reply.stop() }
             } else {
                 Button("Stream Reply", systemImage: "play.fill") {
                     reply = StreamingReply(answer: TestDocument.longAnswer.source)
@@ -78,6 +85,9 @@ struct ChatScreen: View {
                         Text("\(Int(rate)) tokens per second").tag(rate)
                     }
                 }
+                Picker("New Text", selection: $animation) {
+                    ForEach(DemoStreamingAnimation.allCases, id: \.self) { Text($0.rawValue) }
+                }
                 Picker("History", selection: $history) {
                     ForEach(History.allCases, id: \.self) { Text($0.title) }
                 }
@@ -91,7 +101,7 @@ private struct StreamingRow: View {
     let reply: StreamingReply
 
     var body: some View {
-        MessageRow(role: .assistant) { MarkdownPreview(reply.source) }
+        MessageRow(role: .assistant) { MarkdownView(reply.source, isComplete: reply.isFinished) }
             .accessibilityIdentifier("streaming-reply")
     }
 }

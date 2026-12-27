@@ -1,0 +1,144 @@
+import MarkdownCore
+import SwiftUI
+import Testing
+@testable import MarkdownRenderer
+
+/// Tests what the view for watchOS shows. Debug builds of the other platforms contain it as well.
+@MainActor
+struct StackedDocumentTests {
+    private func rows(_ source: String, isRightToLeft: Bool = false) -> [StackedRow] {
+        StackedRow.rows(
+            for: MarkdownDocument(parsing: source).segments,
+            theme: .default,
+            fontSize: 16,
+            isRightToLeft: isRightToLeft,
+        )
+    }
+
+    /// Returns the text of the first paragraph.
+    private func text(_ source: String, theme: MarkdownTheme = .default) throws -> AttributedString {
+        let content = MarkdownDocument(parsing: source).segments.first?.content
+        let inlines: [MarkdownInline]? = if case let .paragraph(inlines) = content { inlines } else { nil }
+        return try AttributedString(#require(inlines), font: .body, theme: theme)
+    }
+
+    private func run(_ text: String, in string: AttributedString) throws -> AttributedString.Runs.Run {
+        let range = try #require(string.range(of: text))
+        return try #require(string[range].runs.first.flatMap { slice in
+            string.runs.first { $0.range.contains(slice.range.lowerBound) }
+        })
+    }
+
+    // MARK: Arrangement
+    @Test("The parts of a list item have the same indentation, but only the first one has the marker")
+    func thePartsOfAListItemHaveTheSameIndentation() {
+        let rows = rows("Text\n\n1. One\n\n   More\n\n   - Nested\n2. Two")
+        #expect(rows.map(\.indentation) == [
+            0,
+            rows[1].indentation,
+            rows[1].indentation,
+            rows[3].indentation,
+            rows[1].indentation,
+        ])
+        #expect(rows[1].indentation > 0 && rows[3].indentation > rows[1].indentation)
+        #expect(rows.map(\.markers.count) == [0, 1, 0, 1, 1])
+        #expect(rows[4].markers.first?.marker == .number(2))
+        #expect(rows[4].markers.first?.trailing == rows[4].indentation)
+    }
+
+    @Test("Large numbers get more space than small ones")
+    func largeNumbersGetMoreSpace() {
+        #expect(rows("10000. Item")[0].indentation > rows("1. Item")[0].indentation)
+        #expect(rows("9. Item\n10. Item").map(\.indentation) == rows("1. Item\n2. Item").map(\.indentation))
+    }
+
+    @Test("The bar of a quote has no gaps, and two quotes have two bars")
+    func theBarOfAQuoteHasNoGaps() {
+        let rows = rows("> One\n>\n> > Two\n\nText\n\n> Three")
+        #expect(rows.map { $0.quoteBars.map(\.isContinued) } == [[false], [true, false], [], [false]])
+        #expect(rows.map(\.isQuoted) == [true, true, false, true])
+        #expect(rows[1].quoteBars[1].leading == MarkdownTheme.default.blockQuote.indentation)
+    }
+
+    @Test("Items of a tight list are closer to each other than paragraphs, and nothing is above the first row")
+    func itemsOfATightListAreCloser() {
+        let rows = rows("- One\n- Two\n\nText\n\n# Heading")
+        let theme = MarkdownTheme.default
+        #expect(rows.map(\.spacing) == [
+            0, theme.list.itemSpacing, theme.blockSpacing, theme.blockSpacing + theme.headings.spacingBefore,
+        ])
+    }
+
+    @Test("The text decides about the direction, and the environment if there is no text")
+    func theTextDecidesAboutTheDirection() {
+        #expect(rows("مرحبا بالعالم\n\nHello world").map(\.isRightToLeft) == [true, false])
+        #expect(rows("مرحبا بالعالم\n\nHello world", isRightToLeft: true).map(\.isRightToLeft) == [true, false])
+        #expect(rows("123", isRightToLeft: true).map(\.isRightToLeft) == [true])
+    }
+
+    // MARK: Text
+    @Test("Emphasis can be combined")
+    func emphasisCanBeCombined() throws {
+        let text = try text("One **two *three*** ~~four~~")
+        #expect(String(text.characters) == "One two three four")
+        #expect(try run("One", in: text).inlinePresentationIntent == nil)
+        #expect(try run("two", in: text).inlinePresentationIntent == .stronglyEmphasized)
+        #expect(try run("three", in: text).inlinePresentationIntent == [.stronglyEmphasized, .emphasized])
+        #expect(try run("four", in: text).swiftUI.strikethroughStyle == .single)
+    }
+
+    @Test("Links keep their destination and only have a color if the theme has one")
+    func linksKeepTheirDestination() throws {
+        let link = try run("link", in: text("A [**link**](https://example.com/a?b=c)"))
+        #expect(link.link == URL(string: "https://example.com/a?b=c"))
+        #expect(link.swiftUI.foregroundColor == nil)
+        var theme = MarkdownTheme()
+        theme.text.linkColor = .pink
+        #expect(try run("link", in: text("A [link](https://example.com)", theme: theme)).swiftUI.foregroundColor == .pink)
+    }
+
+    @Test("Code has the colors of the theme, also within a link")
+    func codeHasTheColorsOfTheTheme() throws {
+        var theme = MarkdownTheme()
+        theme.inlineCode.color = .purple
+        theme.inlineCode.background = .yellow
+        for source in ["Use `code`", "Use [`code`](https://example.com)"] {
+            let code = try run("code", in: text(source, theme: theme))
+            #expect(code.swiftUI.foregroundColor == .purple && code.swiftUI.backgroundColor == .yellow)
+            #expect(code.swiftUI.font != nil)
+        }
+    }
+
+    @Test("Images and formulas are shown as text", arguments: [
+        ("![A cat](https://example.com/cat.png)", "A cat"),
+        ("![](https://example.com/cat.png \"Title\")", "Title"),
+        ("![](https://example.com/cat.png)", "cat.png"),
+        ("Sum $x^2$", "Sum x^2"),
+        ("One  \ntwo\nthree", "One\ntwo three"),
+        ("A<br>B", "A<br>B"),
+    ])
+    func imagesAndFormulasAreShownAsText(source: String, expected: String) throws {
+        #expect(try String(text(source).characters) == expected)
+    }
+
+    // MARK: Size
+    @Test("Every document fits the width of a watch", arguments: TestDocuments.all)
+    func everyDocumentFitsTheWidthOfAWatch(source: String) {
+        let document = MarkdownDocument(parsing: source)
+        let renderer = ImageRenderer(content: StackedDocument(document: document))
+        renderer.proposedSize = ProposedViewSize(width: 180, height: nil)
+        var size = CGSize.zero
+        renderer.render { renderedSize, _ in size = renderedSize }
+        #expect(size.width <= 180)
+        #expect(size.height > 0 || document.blocks.isEmpty)
+    }
+
+    @Test("A short message is only as wide as its text")
+    func aShortMessageIsOnlyAsWideAsItsText() {
+        let renderer = ImageRenderer(content: StackedDocument(document: MarkdownDocument(parsing: "Hello")))
+        renderer.proposedSize = ProposedViewSize(width: 180, height: nil)
+        var size = CGSize.zero
+        renderer.render { renderedSize, _ in size = renderedSize }
+        #expect(size.width > 20 && size.width < 80)
+    }
+}

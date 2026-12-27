@@ -10,7 +10,7 @@ struct LongListScreen: View {
     var body: some View {
         ScrollView {
             if let document {
-                MarkdownPreview(document: document)
+                MarkdownView(document)
                     .padding()
                     .readableWidth()
             }
@@ -21,7 +21,6 @@ struct LongListScreen: View {
                 ProgressView("Preparing \(itemCount) items…")
             }
         }
-        .rendererNotice()
         .navigationTitle("Long List")
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

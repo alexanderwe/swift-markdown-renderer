@@ -1,3 +1,4 @@
+import MarkdownRenderer
 import SwiftUI
 
 /// Shows every Markdown feature on its own page, and the longer test documents.
@@ -21,12 +22,15 @@ struct GalleryScreen: View {
                 }
             }
         }
+        #if os(tvOS)
+        .labelReservedIconWidth(60) // Otherwise wide symbols touch the title.
+        #endif
         .navigationTitle("Gallery")
         .navigationDestination(for: GalleryPage.self) { page in
-            DocumentPage(title: page.title, source: page.source)
+            DocumentPage(title: page.title, source: page.source, plannedFeatures: page.plannedFeatures)
         }
         .navigationDestination(for: TestDocument.self) { document in
-            DocumentPage(title: document.title, source: document.source)
+            DocumentPage(title: document.title, source: document.source, plannedFeatures: PlannedFeature.allCases)
         }
     }
 }
@@ -40,6 +44,7 @@ struct DocumentPage: View {
 
     let title: String
     let source: String
+    let plannedFeatures: [PlannedFeature]
 
     @State private var mode = Mode.rendered
 
@@ -48,7 +53,7 @@ struct DocumentPage: View {
             Group {
                 switch mode {
                 case .rendered:
-                    MarkdownPreview(source)
+                    MarkdownView(source)
                 case .source:
                     Text(source)
                         .font(.callout.monospaced())
@@ -61,7 +66,7 @@ struct DocumentPage: View {
             .padding()
             .readableWidth()
         }
-        .rendererNotice()
+        .notice(for: plannedFeatures)
         .navigationTitle(title)
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
