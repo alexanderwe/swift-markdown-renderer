@@ -17,7 +17,7 @@ struct FormulaLayoutTests {
         #expect((MarkdownTextView(frame: .zero).mathRenderer == nil) == (StandardMathRenderer.shared == nil))
     }
 
-    // The renderer makes a formula 10 points wide for every character.
+    /// The renderer makes a formula 10 points wide for every character.
     @Test("Scales down inline formulas that are wider than the line, but only as long as they are readable", arguments: [
         (length: 20, scale: 1), (length: 40, scale: 0.75), (length: 100, scale: 0.6),
     ])

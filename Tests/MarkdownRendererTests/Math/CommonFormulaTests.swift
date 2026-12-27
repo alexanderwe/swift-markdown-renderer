@@ -83,8 +83,10 @@ struct CommonFormulaTests {
 
     /// If one of these fails after an update of SwiftMath, it can move to the list above.
     @Test("Shows the source of formulas that SwiftMath does not support", arguments: [
-        #"\SI{9.81}{\metre\per\second}"#, #"\newcommand{\R}{\mathbb{R}} \R"#, #"\DeclareMathOperator{\E}{E} \E"#, #"\def\R{x} \R"#,
-        #"\genfrac{(}{)}{0pt}{}{n}{k}"#, #"\sideset{_a}{_c}\sum"#, #"a \kern 1em b"#, #"\pdv{f}{x}"#, #"\verb|x|"#, #"\xlongequal{x}"#,
+        #"\SI{9.81}{\metre\per\second}"#, #"\newcommand{\R}{\mathbb{R}} \R"#, #"\DeclareMathOperator{\E}{E} \E"#,
+        #"\def\R{x} \R"#,
+        #"\genfrac{(}{)}{0pt}{}{n}{k}"#, #"\sideset{_a}{_c}\sum"#, #"a \kern 1em b"#, #"\pdv{f}{x}"#, #"\verb|x|"#,
+        #"\xlongequal{x}"#,
         #"\begin{tabular}{cc} a & b \end{tabular}"#, #"\begin{CD} A @>>> B \end{CD}"#,
     ])
     func rejectsUnsupportedFormulas(latex: String) async {

@@ -15,6 +15,8 @@ struct LaTeXTranslatorTests {
         (#"\braket{a}{b}"#, #"\left\langle a|b\right\rangle "#),
         (#"\sqrt[3]{x}"#, #"\sqrt[\scriptscriptstyle 3]{x}"#),
         (#"\operatorname*{arg\,max}_x"#, #"\operatorname*{arg\ max}_x"#),
+        (#"\operatorname{E}[X]"#, #"\mathrm{E}[X]"#),
+        (#"\tfrac12"#, #"\mathord{\textstyle\frac{1}{2}}"#),
         (#"\hspace{1cm}"#, #"\rule{1cm}{0pt}"#),
         (#"f'' + f^\prime"#, #"f′′ + f′"#),
         (#"a + {}_2F"#, #"a + {\mathord{}}_2F"#),

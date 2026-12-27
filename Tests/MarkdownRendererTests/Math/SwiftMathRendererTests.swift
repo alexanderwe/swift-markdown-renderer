@@ -21,7 +21,10 @@ struct SwiftMathRendererTests {
         #expect(abs(image.descent) <= 1 / scale)
     }
 
-    @Test("The baseline is where the text around the formula has it", arguments: [MarkdownMathConfiguration.Style.inline, .display])
+    @Test(
+        "The baseline is where the text around the formula has it",
+        arguments: [MarkdownMathConfiguration.Style.inline, .display],
+    )
     func hasTheRightBaseline(style: MarkdownMathConfiguration.Style) async throws {
         func descent(of latex: String) async throws -> CGFloat {
             try await renderer.render(latex, configuration: .test(style, fontSize: 100)).descent
@@ -43,7 +46,10 @@ struct SwiftMathRendererTests {
         #expect(inline.size.height < 24)
     }
 
-    @Test("Nothing is cut off at the left and right edge", arguments: ["f", "j", #"\hat{f}"#, #"\int"#, #"\sqrt[n]{x}"#, #"\vec{F}"#, #"\Huge f"#])
+    @Test(
+        "Nothing is cut off at the left and right edge",
+        arguments: ["f", "j", #"\hat{f}"#, #"\int"#, #"\sqrt[n]{x}"#, #"\vec{F}"#, #"\Huge f"#],
+    )
     func cutsNothingOff(latex: String) async throws {
         let mask = try await renderer.render(latex, configuration: .test(scale: 3)).mask
         let opacity = try #require(mask.dataProvider?.data as Data?)
@@ -56,7 +62,10 @@ struct SwiftMathRendererTests {
 
     @Test("Every font has the symbols of a simple formula", arguments: SwiftMathRenderer.Font.allCases)
     func offersFonts(font: SwiftMathRenderer.Font) async throws {
-        let image = try await SwiftMathRenderer(font: font).render(#"\int_0^1 \frac{\sqrt{x}}{\alpha}\,dx"#, configuration: .test(.display))
+        let image = try await SwiftMathRenderer(font: font).render(
+            #"\int_0^1 \frac{\sqrt{x}}{\alpha}\,dx"#,
+            configuration: .test(.display),
+        )
         #expect((30 ... 60).contains(image.size.height))
     }
 
@@ -91,7 +100,7 @@ struct SwiftMathRendererTests {
                 break
             } catch {
                 guard case .renderingFailed = error else { throw error }
-                await Task.yield()
+                try await Task.sleep(for: .milliseconds(1))
             }
         }
         // Can take too long for the main thread. This error leads to another attempt in the background.

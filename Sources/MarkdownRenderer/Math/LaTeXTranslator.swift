@@ -126,9 +126,14 @@ struct LaTeXTranslator {
         case "operatorname", "operatorname*":
             // SwiftMath ignores all other spaces in names: `arg\,max`
             let operatorName = try argument(of: name).replacing(#"\,"#, with: #"\ "#)
-            result += #"\\#(name){"#
+            // It centers an operator with a single letter vertically, like a sum.
+            let isLetter = operatorName.count == 1 && name == "operatorname"
+            result += isLetter ? #"\mathrm{"# : #"\\#(name){"#
             try translate(latex: operatorName)
             result += "}"
+        case "tfrac":
+            // SwiftMath draws both parts as large as the text.
+            try translate(latex: #"\mathord{\textstyle\frac{\#(argument(of: name))}{\#(argument(of: name))}}"#)
         case "sqrt":
             result += #"\sqrt"#
             if let degree = reader.optionalArgument() {

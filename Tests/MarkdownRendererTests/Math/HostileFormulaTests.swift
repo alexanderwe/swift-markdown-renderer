@@ -16,7 +16,7 @@ struct HostileFormulaTests {
         #"\left("#, #"\hat "#, #"\vec{@}"#, #"\widehat{@}"#, #"\bm "#, #"\text{@}"#, #"\boxed{@}"#, #"\cancel{@}"#,
         #"\begin{pmatrix}@\end{pmatrix}"#, #"\begin{array}{c|c}@&@\end{array}"#, #"\begin{cases}@\end{cases}"#, #"1\over "#,
         #"\binom1"#, #"\overbrace{@}"#, #"\substack{@}"#, #"\ce{@}"#, #"\braket{@}"#, #"\abs{@}"#, #"\operatorname{@}"#,
-        #"\tag{@}"#, #"\color{@}"#, #"\phantom{@}"#, #"\xrightarrow[@]{@}"#, #"\begin{math}@\end{math}"#, "'^{@}",
+        #"\tag{@}"#, #"\tfrac{@}1"#, #"\color{@}"#, #"\phantom{@}"#, #"\xrightarrow[@]{@}"#, #"\begin{math}@\end{math}"#, "'^{@}",
     ]
 
     @Test("Survives formulas that are nested as deeply as possible", arguments: nestedPatterns)
@@ -32,7 +32,11 @@ struct HostileFormulaTests {
         #"\Big("#, #"\Huge W"#, #"\underbrace{x}"#, #"\begin{matrix}a\end{matrix}"#, #"\ce{->[a][b]}"#, "$", #"\"#, "~", "[", "]",
     ]
 
-    @Test("Survives long formulas", arguments: repeatedPatterns, ["@", #"\begin{pmatrix}@\end{pmatrix}"#, #"\overbrace{@}"#, #"\sqrt{@}"#])
+    @Test(
+        "Survives long formulas",
+        arguments: repeatedPatterns,
+        ["@", #"\begin{pmatrix}@\end{pmatrix}"#, #"\overbrace{@}"#, #"\sqrt{@}"#],
+    )
     func survivesLongFormulas(pattern: String, surrounding: String) async {
         let count = (Self.maximumLength - surrounding.utf8.count) / pattern.utf8.count
         await render(surrounding.replacing("@", with: String(repeating: pattern, count: count)))
