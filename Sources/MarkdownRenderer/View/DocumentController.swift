@@ -57,12 +57,14 @@ final class DocumentController {
         style: RenderStyle = RenderStyle(),
         engine: LayoutEngine = .shared,
         attachmentStore: AttachmentStore = .shared,
+        mathRenderer: (any MarkdownMathRenderer)? = StandardMathRenderer.shared,
     ) {
         self.document = document
         self.style = style
         self.engine = engine
         self.attachments = AttachmentController(store: attachmentStore)
         self.timeline = RevealTimeline(showing: document, animation: .identity)
+        attachments.mathRenderer = mathRenderer
         attachments.didLoad = { [weak self] in self?.attachmentsDidLoad($0) }
     }
 

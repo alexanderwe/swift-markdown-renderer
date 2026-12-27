@@ -190,6 +190,10 @@ final class AttachmentController {
         switch pixels {
         case let .image(image):
             context.draw(image, in: bounds)
+        case let .formula(mask) where mask.isMask:
+            // Much faster than a transparency layer.
+            context.setFillColor(drawing.textColor.cgColor)
+            context.draw(mask, in: bounds)
         case let .formula(mask):
             context.clip(to: bounds)
             context.beginTransparencyLayer(in: bounds, auxiliaryInfo: nil)
