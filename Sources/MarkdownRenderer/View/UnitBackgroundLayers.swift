@@ -17,6 +17,12 @@ final class UnitBackgroundLayers {
     /// Contains all other layers in the coordinate system of the layout.
     let root = CALayer()
     private(set) var layers: [MarkdownSegment.ID: UnitBackgroundLayer] = [:]
+    private let kinds: Set<BackgroundShape.Kind>
+
+    /// - Parameter kinds: The shapes to show. The highlight of a selection can be between the areas and the lines.
+    init(_ kinds: Set<BackgroundShape.Kind> = [.area, .line]) {
+        self.kinds = kinds
+    }
 
     /// Shows the backgrounds of the units that touch an area.
     ///
@@ -31,7 +37,7 @@ final class UnitBackgroundLayers {
         for unit in layout.units[layout.unitIndices(in: area)] {
             guard let content = unit.content else { continue }
             let reveals = reveals.relative(to: unit.segment)
-            let shapes = content.background(reveals: reveals, displayScale: displayScale)
+            let shapes = content.background(reveals: reveals, displayScale: displayScale).filter { kinds.contains($0.kind) }
             guard !shapes.isEmpty else { continue }
             let layer = unused.removeValue(forKey: unit.id) ?? UnitBackgroundLayer()
             layer.show(shapes, of: unit, content: content, isRevealing: !reveals.isEmpty, displayScale: displayScale)

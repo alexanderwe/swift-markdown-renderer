@@ -298,7 +298,7 @@ struct TableLayoutTests {
 
             func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
                 let isRed = (configuration.row + configuration.column).isMultiple(of: 2)
-                return .init(
+                return MarkdownTableCellAppearance(
                     background: isRed ? Color(red: 1, green: 0, blue: 0) : Color(red: 0, green: 1, blue: 0),
                     foreground: .clear,
                 )
@@ -319,6 +319,26 @@ struct TableLayoutTests {
         #expect(color(1, table.size.height / 2) == blue && color(table.size.width - 1, table.size.height / 2) == blue)
         #expect(color(0, 0)[3] == 0 && color(table.size.width - 1, table.size.height - 1)[3] == 0)
         #expect(image.bounds { $3 > 0 } == table.frame)
+    }
+
+    @Test("Cells with the color of their table have no holes")
+    func cellsWithTheColorOfTheTable() throws {
+        struct OpaqueStyle: MarkdownTableStyle {
+            func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
+                MarkdownTableAppearance(background: .black, border: MarkdownTableLine(color: .black), cornerRadius: 60)
+            }
+
+            func cellAppearance(configuration _: CellConfiguration) -> MarkdownTableCellAppearance {
+                MarkdownTableCellAppearance(background: .black)
+            }
+        }
+        let layout = layout(TestTables.small, style: RenderStyle(table: OpaqueStyle()))
+        let table = try #require(layout.tables.first)
+        let image = image(of: layout)
+        for y in stride(from: 1, to: table.size.height, by: 7) {
+            let offset = (Int(y * 2) * image.width + Int(table.frame.midX * 2)) * 4
+            #expect(image.pixels[offset + 3] == 255)
+        }
     }
 
     @Test("A table that is split looks the same as in one piece")

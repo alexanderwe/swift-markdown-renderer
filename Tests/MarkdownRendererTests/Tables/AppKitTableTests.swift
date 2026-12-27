@@ -87,10 +87,11 @@ struct AppKitTableTests {
     @Test("The backgrounds of tables lie below the highlight, and only visible ones have layers")
     func backgroundLayers() async throws {
         let stage = stage(TestTables.generated(rows: 200))
+        stage.view.tableStyle = InvoiceTableStyle()
         try await stage.settleCompletely()
         let backgrounds = stage.view.layers.unitBackgrounds
         let order = try #require(stage.view.layers.root.sublayers)
-        #expect(order.firstIndex(of: backgrounds.root) == 1)
+        #expect(order.firstIndex(of: backgrounds.root) == 1 && order.firstIndex(of: stage.view.layers.unitLines.root) == 3)
         for y in [0, 2000, stage.view.frame.height - 400] {
             stage.scroll(to: y)
             #expect((1 ... 5).contains(backgrounds.layers.count))
@@ -104,7 +105,7 @@ struct AppKitTableTests {
     func backgroundsFollowTheAppearance() throws {
         let stage = stage(source)
         func color() throws -> CGColor? {
-            let layer = try #require(stage.view.layers.unitBackgrounds.layers.values.first)
+            let layer = try #require(stage.view.layers.unitLines.layers.values.first)
             return (layer.sublayers?.last as? CAShapeLayer)?.fillColor
         }
         let light = try color()

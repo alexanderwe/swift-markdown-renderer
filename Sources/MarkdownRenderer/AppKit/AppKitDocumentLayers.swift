@@ -10,8 +10,10 @@ final class DocumentLayers {
     /// Contains all other layers in the coordinate system of the layout.
     let root = CALayer()
     private let decorationContainer = CALayer()
-    let unitBackgrounds = UnitBackgroundLayers()
+    let unitBackgrounds = UnitBackgroundLayers([.area])
     private let selectionLayer = CAShapeLayer()
+    /// The color of a selection is opaque, and without its lines a selected table would be hard to read.
+    let unitLines = UnitBackgroundLayers([.line])
     private let unitContainer = CALayer()
 
     private(set) var units: [UnitTile.ID: UnitLayer] = [:]
@@ -22,7 +24,7 @@ final class DocumentLayers {
 
     init(attachments: AttachmentController) {
         self.attachments = attachments
-        for layer in [decorationContainer, unitBackgrounds.root, selectionLayer, unitContainer] {
+        for layer in [decorationContainer, unitBackgrounds.root, selectionLayer, unitLines.root, unitContainer] {
             root.addSublayer(layer)
         }
     }
@@ -34,11 +36,13 @@ final class DocumentLayers {
         withoutAnimations {
             showUnits(of: layout, in: area, environment: environment, reveals: reveals)
             showDecorations(of: layout, in: area, environment: environment, reveals: reveals)
-            if environment != self.environment { unitBackgrounds.setNeedsUpdate() }
-            self.environment = environment
-            environment.appearance.performAsCurrentDrawingAppearance {
-                unitBackgrounds.show(layout, in: area, reveals: reveals, displayScale: environment.displayScale)
+            for backgrounds in [unitBackgrounds, unitLines] {
+                if environment != self.environment { backgrounds.setNeedsUpdate() }
+                environment.appearance.performAsCurrentDrawingAppearance {
+                    backgrounds.show(layout, in: area, reveals: reveals, displayScale: environment.displayScale)
+                }
             }
+            self.environment = environment
         }
     }
 

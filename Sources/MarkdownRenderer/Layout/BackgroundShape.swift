@@ -10,6 +10,12 @@ import AppKit
 
 /// An area with a single color behind the text of a unit, such as the cells of a table and the lines between them.
 struct BackgroundShape {
+    enum Kind {
+        case area
+        case line
+    }
+
+    var kind = Kind.area
     var color: PlatformColor
     var path: CGPath
     var opacity: Double = 1
