@@ -117,6 +117,7 @@ extension MarkdownTextView {
     /// Stacks and windows also ask for the smallest and the largest size to find out how flexible a view is. Long documents
     /// answer that without a layout, and they always fill the available width, so that they are laid out only once.
     func sizeThatFits(_ proposal: ProposedViewSize) -> CGSize {
+        guard !document.blocks.isEmpty else { return .zero }
         let isLong = document.textLength > Self.longTextLength
         let bodyFont = controller.style.bodyFont
         // About 75 characters per line. Unlike a single line, this is a useful ideal width for a long document.
