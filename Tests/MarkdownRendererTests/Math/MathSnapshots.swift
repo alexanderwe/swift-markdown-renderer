@@ -40,6 +40,21 @@ struct MathSnapshots {
     $$
     """#
 
+    private static let wide: String = {
+        func sum(_ count: Int) -> String {
+            (1 ... count).map { "x_{\($0)}" }.joined(separator: " + ")
+        }
+        return """
+        A formula that is a bit too wide is scaled down: $\(sum(11))$, but it stays readable: $\(sum(30))$.
+
+        $$
+        \(sum(30))
+        $$
+
+        The formula above keeps its size, so that it can scroll.
+        """
+    }()
+
     @Test("Writes snapshots of formulas", .enabled(if: LayoutSnapshots.directory != nil))
     func writesSnapshotsOfFormulas() async throws {
         try await write(Self.mixed, name: "mixed-light")
@@ -48,6 +63,7 @@ struct MathSnapshots {
             try await write(Self.mixed, scale: scale, name: "mixed-\(Int(scale))x")
         }
         try await write(Self.mixed, style: RenderStyle(dynamicTypeSize: .accessibility3), name: "mixed-accessibility3")
+        try await write(Self.wide, width: 320, name: "wide")
     }
 
     func write(
