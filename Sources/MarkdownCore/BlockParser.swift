@@ -1,270 +1,242 @@
 internal import cmark_gfm
 internal import cmark_gfm_extensions
-import Foundation
 
-/// Converts a Markdown source into ``MarkdownBlock`` values.
+/// The blocks of a source, or of the last part of a source whose beginning was parsed before.
+struct ParsedFragment: Sendable {
+    /// What has to be known about the source in front of a block to continue parsing there.
+    struct Mark: Sendable {
+        /// The offset of the line in which the block begins.
+        let lineStart: Int
+        /// Whether parsing the source from `lineStart` on gives the same block.
+        let isSelfContained: Bool
+        /// The number of different footnotes that are referenced before the block.
+        let footnoteCount: Int
+        /// The ``ParsedFragment/linkSize`` before the block.
+        let linkSize: Int
+    }
+
+    /// The blocks without the footnotes.
+    var blocks: [MarkdownBlock] = []
+    /// One mark for every block.
+    var marks: [Mark] = []
+    var footnotes: [FootnoteDefinition] = []
+    /// The numbers of all footnotes that are referenced up to the end of this fragment.
+    var footnoteNumbers: [String: Int] = [:]
+    /// The combined length of all link destinations and titles.
+    var linkSize = 0
+}
+
+/// A footnote whose number depends on the references to it.
+struct FootnoteDefinition: Sendable, Hashable {
+    let id: MarkdownBlock.ID
+    let label: String
+    let blocks: [MarkdownBlock]
+    let sourceRange: Range<Int>
+}
+
+/// A definition such as `[label]: destination "title"`.
+struct LinkDefinition: Sendable, Hashable {
+    let label: [UInt8]
+    let destination: [UInt8]
+    let title: [UInt8]
+
+    var size: Int { destination.count + title.count }
+}
+
+/// What the finished part of a source contributes to the parts behind it.
+struct FinishedContext: Sendable {
+    /// The UTF-8 offset at which the finished part ends.
+    var offset = 0
+    var blockCount = 0
+    var footnotes: [FootnoteDefinition] = []
+    var footnoteNumbers: [String: Int] = [:]
+    var linkDefinitions: [LinkDefinition] = []
+    var linkSize = 0
+}
+
+/// Converts a Markdown source into ``MarkdownBlock`` values with cmark.
 enum BlockParser {
     /// Nesting beyond this depth is shown as plain text.
     ///
     /// The source is often untrusted, and walking a deeper tree could overflow the small stack of a background thread.
     static let maximumDepth = 48
 
-    static func parse(_ source: String, options: MarkdownParsingOptions) -> [MarkdownBlock] {
-        cmark_gfm_core_extensions_ensure_registered()
+    /// - Parameters:
+    ///   - bytes: The source behind the finished part, as returned by ``SourceMask``.
+    ///   - documentLength: The length of the whole source. cmark limits the expansion of link definitions to this size.
+    static func parse(
+        _ bytes: UnsafeBufferPointer<UInt8>,
+        after context: FinishedContext = FinishedContext(),
+        documentLength: Int,
+        options: MarkdownParsingOptions,
+        textRunRecorder: TextRunRecorder? = nil,
+    ) -> ParsedFragment {
+        let flags = textRunRecorder == nil ? 0 : CMARK_OPT_SOURCEPOS
+        guard let parser = makeParser(options: options, flags: flags) else { return ParsedFragment() }
+        defer { cmark_parser_free(parser) }
+        insert(context.linkDefinitions, into: parser)
 
-        var flags = CMARK_OPT_UNSAFE | CMARK_OPT_STRIKETHROUGH_DOUBLE_TILDE
+        let preamble = preamble(for: bytes, after: context, options: options)
+        feed(preamble, to: parser)
+        feed(bytes, to: parser)
+        parser.pointee.total_size = documentLength
+        guard let root = cmark_parser_finish(parser) else { return ParsedFragment() }
+        defer { cmark_node_free(root) }
+
+        var converter = TreeConverter(
+            source: bytes,
+            offset: context.offset,
+            documentLength: documentLength,
+            preambleLineCount: preamble.count { $0 == UInt8(ascii: "\n") },
+            context: context,
+            textRunRecorder: textRunRecorder,
+        )
+        return converter.convert(root)
+    }
+
+    private static func makeParser(options: MarkdownParsingOptions, flags: Int32) -> UnsafeMutablePointer<cmark_parser>? {
+        cmark_gfm_core_extensions_ensure_registered()
+        var flags = flags | CMARK_OPT_UNSAFE | CMARK_OPT_STRIKETHROUGH_DOUBLE_TILDE
         if options.parsesFootnotes {
             flags |= CMARK_OPT_FOOTNOTES
         }
-        guard let parser = cmark_parser_new(flags) else { return [] }
-        defer { cmark_parser_free(parser) }
-
+        guard let parser = cmark_parser_new(flags) else { return nil }
         for name in ["table", "strikethrough", "autolink", "tasklist"] {
             if let syntaxExtension = cmark_find_syntax_extension(name) {
                 cmark_parser_attach_syntax_extension(parser, syntaxExtension)
             }
         }
-
-        var source = source
-        return source.withUTF8 { utf8 in
-            utf8.withMemoryRebound(to: CChar.self) { buffer in
-                cmark_parser_feed(parser, buffer.baseAddress, buffer.count)
-            }
-            guard let root = cmark_parser_finish(parser) else { return [] }
-            defer { cmark_node_free(root) }
-            return TreeConverter(source: utf8).blocks(in: root)
-        }
-    }
-}
-
-private struct TreeConverter {
-    typealias Node = UnsafeMutablePointer<cmark_node>
-
-    let source: UnsafeBufferPointer<UInt8>
-    /// The UTF-8 offset at which every line starts.
-    let lineStarts: [Int]
-
-    init(source: UnsafeBufferPointer<UInt8>) {
-        self.source = source
-        var starts = [0]
-        for (offset, byte) in source.enumerated() where byte == UInt8(ascii: "\n") {
-            starts.append(offset + 1)
-        }
-        self.lineStarts = starts
+        return parser
     }
 
-    func blocks(in root: Node) -> [MarkdownBlock] {
-        var footnoteCount = 0
-        return children(of: root).enumerated().compactMap { index, node in
-            if type(of: node) == CMARK_NODE_FOOTNOTE_DEFINITION {
-                footnoteCount += 1
-            }
-            return block(node, id: MarkdownBlock.ID(path: [index]), depth: 0, footnoteNumber: footnoteCount)
+    private static func feed(_ bytes: some Collection<UInt8>, to parser: UnsafeMutablePointer<cmark_parser>) {
+        _ = bytes.withContiguousStorageIfAvailable { buffer in
+            buffer.withMemoryRebound(to: CChar.self) { cmark_parser_feed(parser, $0.baseAddress, $0.count) }
         }
     }
 
-    // MARK: Blocks
-    private func block(_ node: Node, id: MarkdownBlock.ID, depth: Int, footnoteNumber: Int = 0) -> MarkdownBlock? {
-        let range = sourceRange(of: node)
-        guard depth < BlockParser.maximumDepth else {
-            return MarkdownBlock(id: id, kind: .paragraph([.text(text(in: range))]), sourceRange: range)
-        }
-        guard let kind = kind(of: node, id: id, depth: depth, footnoteNumber: footnoteNumber) else { return nil }
-        return MarkdownBlock(id: id, kind: kind, sourceRange: range)
-    }
+    /// Precedes every source, because cmark ignores a byte order mark in the first line. That is wrong for a source from the
+    /// middle of a document.
+    private static let firstLine = [UInt8(ascii: "\n")]
 
-    private func kind(of node: Node, id: MarkdownBlock.ID, depth: Int, footnoteNumber: Int) -> MarkdownBlock.Kind? {
-        switch type(of: node) {
-        case CMARK_NODE_PARAGRAPH:
-            return .paragraph(inlines(in: node, depth: depth))
-        case CMARK_NODE_HEADING:
-            return .heading(level: Int(cmark_node_get_heading_level(node)), inlines(in: node, depth: depth))
-        case CMARK_NODE_BLOCK_QUOTE:
-            return .blockQuote(blocks(in: node, parent: id, depth: depth))
-        case CMARK_NODE_LIST:
-            return .list(list(node, id: id, depth: depth))
-        case CMARK_NODE_CODE_BLOCK:
-            return .codeBlock(codeBlock(node))
-        case CMARK_NODE_HTML_BLOCK:
-            return .html(literal(of: node).trimmingSuffix("\n"))
-        case CMARK_NODE_THEMATIC_BREAK:
-            return .thematicBreak
-        case CMARK_NODE_FOOTNOTE_DEFINITION:
-            return .footnote(MarkdownFootnote(
-                number: footnoteNumber,
-                label: literal(of: node),
-                blocks: blocks(in: node, parent: id, depth: depth),
-            ))
-        default:
-            return extensionType(of: node) == "table" ? .table(table(node, depth: depth)) : nil
-        }
-    }
-
-    private func blocks(in node: Node, parent: MarkdownBlock.ID, depth: Int) -> [MarkdownBlock] {
-        children(of: node).enumerated().compactMap { index, child in
-            block(child, id: parent.appending(index), depth: depth + 1)
-        }
-    }
-
-    private func list(_ node: Node, id: MarkdownBlock.ID, depth: Int) -> MarkdownList {
-        let items = children(of: node).enumerated().map { index, item in
-            let checkbox: MarkdownList.Checkbox? =
-                if extensionType(of: item) == "tasklist" {
-                    cmark_gfm_extensions_get_tasklist_item_checked(item) ? .checked : .unchecked
-                } else {
-                    nil
-                }
-            return MarkdownList.Item(
-                checkbox: checkbox,
-                blocks: blocks(in: item, parent: id.appending(index), depth: depth),
-            )
-        }
-        return MarkdownList(
-            start: cmark_node_get_list_type(node) == CMARK_ORDERED_LIST ? Int(cmark_node_get_list_start(node)) : nil,
-            isLoose: cmark_node_get_list_tight(node) == 0,
-            items: items,
-        )
-    }
-
-    private func codeBlock(_ node: Node) -> MarkdownCodeBlock {
-        let info = string(cmark_node_get_fence_info(node))
-        let language = info.split(whereSeparator: \.isWhitespace).first.map(String.init)
-        return MarkdownCodeBlock(language: language, code: literal(of: node).trimmingSuffix("\n"))
-    }
-
-    private func table(_ node: Node, depth: Int) -> MarkdownTable {
-        let columnCount = Int(cmark_gfm_extensions_get_table_columns(node))
-        let rawAlignments = cmark_gfm_extensions_get_table_alignments(node)
-        let alignments: [MarkdownTable.Alignment?] = (0 ..< columnCount).map { column in
-            switch rawAlignments?[column] {
-            case UInt8(ascii: "l"): .leading
-            case UInt8(ascii: "c"): .center
-            case UInt8(ascii: "r"): .trailing
-            default: nil
-            }
-        }
-        var rows = children(of: node).map { row in
-            var cells = children(of: row).prefix(columnCount).map { inlines(in: $0, depth: depth) }
-            cells.append(contentsOf: Array(repeating: [], count: columnCount - cells.count))
-            return cells
-        }
-        let header = rows.isEmpty ? [] : rows.removeFirst()
-        return MarkdownTable(alignments: alignments, header: header, rows: rows)
-    }
-
-    // MARK: Inlines
-    private func inlines(in node: Node, depth: Int) -> [MarkdownInline] {
-        var result: [MarkdownInline] = []
-        for child in children(of: node) {
-            guard let inline = inline(child, depth: depth + 1) else { continue }
-            // cmark splits text at every special character. Merging keeps the tree small.
-            if case let .text(text) = inline, case let .text(previous) = result.last {
-                result[result.count - 1] = .text(previous + text)
-            } else {
-                result.append(inline)
-            }
-        }
-        return result
-    }
-
-    private func inline(_ node: Node, depth: Int) -> MarkdownInline? {
-        guard depth < BlockParser.maximumDepth else {
-            return .text(plainText(of: node))
-        }
-        switch type(of: node) {
-        case CMARK_NODE_TEXT: return .text(literal(of: node))
-        case CMARK_NODE_CODE: return .code(literal(of: node))
-        case CMARK_NODE_HTML_INLINE: return .html(literal(of: node))
-        case CMARK_NODE_SOFTBREAK: return .softBreak
-        case CMARK_NODE_LINEBREAK: return .lineBreak
-        case CMARK_NODE_EMPH: return .emphasis(inlines(in: node, depth: depth))
-        case CMARK_NODE_STRONG: return .strong(inlines(in: node, depth: depth))
-        case CMARK_NODE_LINK:
-            return .link(MarkdownLink(
-                destination: string(cmark_node_get_url(node)),
-                title: title(of: node),
-                content: inlines(in: node, depth: depth),
-            ))
-        case CMARK_NODE_IMAGE:
-            return .image(MarkdownImage(
-                source: string(cmark_node_get_url(node)),
-                title: title(of: node),
-                alternativeText: plainText(of: node),
-            ))
-        case CMARK_NODE_FOOTNOTE_REFERENCE:
-            let label = cmark_node_parent_footnote_def(node).map { literal(of: $0) } ?? ""
-            return .footnoteReference(number: Int(literal(of: node)) ?? 0, label: label)
-        default:
-            return extensionType(of: node) == "strikethrough" ? .strikethrough(inlines(in: node, depth: depth)) : nil
-        }
-    }
-
-    /// Collects the text below a node without recursion, so it is safe at any depth.
-    private func plainText(of node: Node) -> String {
-        guard let iterator = cmark_iter_new(node) else { return "" }
-        defer { cmark_iter_free(iterator) }
-        var result = ""
-        while true {
-            let event = cmark_iter_next(iterator)
-            if event == CMARK_EVENT_DONE { return result }
-            guard event == CMARK_EVENT_ENTER, let current = cmark_iter_get_node(iterator) else { continue }
-            switch type(of: current) {
-            case CMARK_NODE_TEXT, CMARK_NODE_CODE, CMARK_NODE_HTML_INLINE: result += literal(of: current)
-            case CMARK_NODE_SOFTBREAK, CMARK_NODE_LINEBREAK: result += " "
-            default: break
-            }
-        }
-    }
-
-    // MARK: Node access
-    private func children(of node: Node) -> [Node] {
-        Array(sequence(first: cmark_node_first_child(node)) { cmark_node_next($0) }.prefix { $0 != nil }.compactMap(\.self))
-    }
-
-    private func type(of node: Node) -> cmark_node_type {
-        cmark_node_get_type(node)
-    }
-
-    /// The name of a node that belongs to a syntax extension.
+    // MARK: Footnotes
+    /// Creates the lines that are parsed in front of the source.
     ///
-    /// The type constants of the extensions are mutable C globals, which Swift 6 cannot access safely.
-    private func extensionType(of node: Node) -> String {
-        string(cmark_node_get_type_string(node))
+    /// cmark drops footnotes nobody refers to. Referring to all of them in the preamble reveals which definitions exist, which
+    /// is important because a reference may follow later. Footnotes that were defined before get an empty definition.
+    private static func preamble(
+        for bytes: UnsafeBufferPointer<UInt8>,
+        after context: FinishedContext,
+        options: MarkdownParsingOptions,
+    ) -> [UInt8] {
+        guard options.parsesFootnotes else { return firstLine }
+        var preamble = ""
+        for footnote in context.footnotes {
+            preamble += "[^\(footnote.label)]: -\n\n"
+        }
+        var labels = Set<String>()
+        for label in context.footnotes.map(\.label) + footnoteLabels(in: bytes) where labels.insert(label).inserted {
+            preamble += "[^\(label)]\n\n"
+        }
+        return firstLine + preamble.utf8
     }
 
-    private func literal(of node: Node) -> String {
-        string(cmark_node_get_literal(node))
+    /// Finds everything that looks like the beginning of a footnote. Whether it really is one is up to cmark.
+    private static func footnoteLabels(in bytes: UnsafeBufferPointer<UInt8>) -> [String] {
+        guard mayContainDefinitions(bytes) else { return [] }
+        var labels: [String] = []
+        var index = 0
+        while index + 1 < bytes.count {
+            guard bytes[index] == UInt8(ascii: "["), bytes[index + 1] == UInt8(ascii: "^") else {
+                index += 1
+                continue
+            }
+            let start = index + 2
+            index = bytes[start...].firstIndex { $0 == UInt8(ascii: "]") || $0 <= UInt8(ascii: " ") } ?? bytes.count
+            if index > start, index + 1 < bytes.count, bytes[index] == UInt8(ascii: "]"), bytes[index + 1] == UInt8(ascii: ":") {
+                labels.append(String(decoding: bytes[start ..< index], as: UTF8.self))
+            }
+        }
+        return labels
     }
 
-    private func title(of node: Node) -> String? {
-        let title = string(cmark_node_get_title(node))
-        return title.isEmpty ? nil : title
+    // MARK: Link definitions
+    /// Whether there may be definitions of links or footnotes. This is a quick check that is true for some code, too.
+    static func mayContainDefinitions(_ bytes: UnsafeBufferPointer<UInt8>) -> Bool {
+        var previous: UInt8 = 0
+        for byte in bytes {
+            if byte == UInt8(ascii: ":"), previous == UInt8(ascii: "]") { return true }
+            previous = byte
+        }
+        return false
     }
 
-    private func string(_ pointer: UnsafePointer<CChar>?) -> String {
-        pointer.map { String(cString: $0) } ?? ""
+    /// Returns the link definitions in a source.
+    static func linkDefinitions(
+        in bytes: UnsafeBufferPointer<UInt8>,
+        options: MarkdownParsingOptions,
+    ) -> [LinkDefinition] {
+        guard mayContainDefinitions(bytes), let parser = makeParser(options: options, flags: 0) else { return [] }
+        defer { cmark_parser_free(parser) }
+        feed(firstLine, to: parser)
+        feed(bytes, to: parser)
+        // Definitions are recognized at the end of a paragraph, and blank lines end every paragraph.
+        feed("\n\n\n".utf8, to: parser)
+
+        var definitions: [LinkDefinition] = []
+        var next = parser.pointee.refmap.pointee.refs
+        while let entry = next {
+            entry.withMemoryRebound(to: cmark_reference.self, capacity: 1) { reference in
+                definitions.append(LinkDefinition(
+                    label: Array(UnsafeBufferPointer(start: entry.pointee.label, count: strlen(entry.pointee.label))),
+                    destination: Array(reference.pointee.url.bytes),
+                    title: Array(reference.pointee.title.bytes),
+                ))
+            }
+            next = entry.pointee.next
+        }
+        return definitions.reversed()
     }
 
-    // MARK: Source positions
-    private func sourceRange(of node: Node) -> Range<Int> {
-        let lower = offset(line: Int(cmark_node_get_start_line(node)), column: Int(cmark_node_get_start_column(node)) - 1)
-        let upper = offset(line: Int(cmark_node_get_end_line(node)), column: Int(cmark_node_get_end_column(node)))
-        return lower ..< max(lower, upper)
-    }
+    /// Makes definitions known to a parser without parsing them again.
+    private static func insert(_ definitions: [LinkDefinition], into parser: UnsafeMutablePointer<cmark_parser>) {
+        guard let map = parser.pointee.refmap, let memory = map.pointee.mem else { return }
 
-    /// Converts a position into a UTF-8 offset. `line` starts at 1 and `column` at 0.
-    private func offset(line: Int, column: Int) -> Int {
-        guard line >= 1, line <= lineStarts.count else { return line < 1 ? 0 : source.count }
-        return min(source.count, lineStarts[line - 1] + max(0, column))
-    }
+        // The map frees its content with the allocator of the parser, so everything has to be allocated by it.
+        func copy(_ bytes: [UInt8]) -> UnsafeMutablePointer<UInt8>? {
+            let result = memory.pointee.calloc(bytes.count + 1, 1)?.assumingMemoryBound(to: UInt8.self)
+            result?.update(from: bytes, count: bytes.count)
+            return result
+        }
 
-    private func text(in range: Range<Int>) -> String {
-        String(decoding: source[range], as: UTF8.self)
+        for definition in definitions {
+            guard let reference = memory.pointee.calloc(1, MemoryLayout<cmark_reference>.stride)?
+                .bindMemory(to: cmark_reference.self, capacity: 1)
+            else { return }
+            reference.pointee.url = cmark_chunk(
+                data: copy(definition.destination),
+                len: bufsize_t(definition.destination.count),
+                alloc: 1,
+            )
+            reference.pointee.title = cmark_chunk(
+                data: copy(definition.title),
+                len: bufsize_t(definition.title.count),
+                alloc: 1,
+            )
+            reference.pointee.entry = cmark_map_entry(
+                next: map.pointee.refs,
+                label: copy(definition.label),
+                age: map.pointee.size,
+                size: definition.size,
+            )
+            map.pointee.refs = UnsafeMutableRawPointer(reference).assumingMemoryBound(to: cmark_map_entry.self)
+            map.pointee.size += 1
+        }
     }
 }
 
-extension String {
-    fileprivate func trimmingSuffix(_ suffix: String) -> String {
-        hasSuffix(suffix) ? String(dropLast(suffix.count)) : self
+extension cmark_chunk {
+    var bytes: UnsafeBufferPointer<UInt8> {
+        UnsafeBufferPointer(start: data, count: Int(len))
     }
 }

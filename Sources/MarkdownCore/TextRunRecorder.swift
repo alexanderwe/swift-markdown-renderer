@@ -1,0 +1,344 @@
+internal import cmark_gfm
+
+/// Records which part of the source every piece of the rendered text comes from.
+///
+/// Most documents never need this, so it only happens when a source is parsed again to convert a range.
+final class TextRunRecorder {
+    struct Run: Equatable {
+        /// The UTF-16 range relative to the beginning of the block.
+        var text: Range<Int>
+        /// The UTF-8 range in the whole source.
+        var source: Range<Int>
+        /// Whether the text appears in the source exactly as it is rendered. Otherwise it is only known as a whole.
+        var isVerbatim: Bool
+    }
+
+    private(set) var runs: [MarkdownBlock.ID: [Run]] = [:]
+
+    func record(_ runs: [Run], for block: MarkdownBlock.ID) {
+        self.runs[block, default: []] += runs
+    }
+}
+
+/// Finds the source of the lines in a block of code or HTML.
+struct LineRunBuilder {
+    private(set) var runs: [TextRunRecorder.Run] = []
+    private var textLength = 0
+    private var previousEnd: Int?
+
+    /// - Parameters:
+    ///   - text: The rendered line.
+    ///   - line: The offset at which the line starts in the source, and its content.
+    mutating func append(_ text: Substring, line: (start: Int, bytes: Slice<UnsafeBufferPointer<UInt8>>)) {
+        let isVerbatim = line.bytes.count >= text.utf8.count && line.bytes.suffix(text.utf8.count).elementsEqual(text.utf8)
+        let end = line.start + line.bytes.count
+        let start = isVerbatim ? end - text.utf8.count : line.start
+        if let previousEnd {
+            runs.append(TextRunRecorder.Run(
+                text: textLength ..< textLength + 1,
+                source: previousEnd ..< start,
+                isVerbatim: false,
+            ))
+            textLength += 1
+        }
+        let length = text.utf16.count
+        if length > 0 {
+            runs.append(TextRunRecorder.Run(
+                text: textLength ..< textLength + length,
+                source: start ..< end,
+                isVerbatim: isVerbatim,
+            ))
+        }
+        textLength += length
+        previousEnd = end
+    }
+}
+
+/// Finds the source of the inlines in a paragraph, heading or table cell.
+///
+/// cmark reports positions for most inlines, but some of them are wrong. Every position is therefore checked by comparing the
+/// text, and otherwise searched behind the previous inline.
+struct InlineRunBuilder {
+    typealias Node = UnsafeMutablePointer<cmark_node>
+
+    /// The text cmark has parsed, without the prefixes of lists and quotes.
+    private let content: UnsafeBufferPointer<UInt8>
+    /// The offset in the source for every byte of `content`.
+    private let sourceOffsets: [Int]
+    private let lineStarts: [Int]
+    private let startLine: Int
+    private let startColumn: Int
+
+    private(set) var runs: [TextRunRecorder.Run] = []
+    /// Whether the source of all inlines was found.
+    private(set) var isComplete = true
+    private var textLength: Int
+    private var position = 0
+    /// Whether backslashes and entities have a meaning, which is not the case in code and HTML.
+    private var hasEscapes = true
+
+    init(block: Node, content: UnsafeBufferPointer<UInt8>, sourceOffsets: [Int], textStart: Int) {
+        self.content = content
+        self.sourceOffsets = sourceOffsets
+        self.textLength = textStart
+        self.lineStarts = [0] + content.indices.filter { content[$0] == UInt8(ascii: "\n") }.map { $0 + 1 }
+        self.startLine = Int(block.pointee.start_line)
+        self.startColumn = Int(block.pointee.start_column + block.pointee.internal_offset)
+    }
+
+    /// Records an inline without children.
+    mutating func append(_ node: Node, renderedLength: Int) {
+        switch cmark_node_get_type(node) {
+        case CMARK_NODE_TEXT, CMARK_NODE_CODE, CMARK_NODE_HTML_INLINE:
+            hasEscapes = cmark_node_get_type(node) == CMARK_NODE_TEXT
+            appendText(node.pointee.as.literal.bytes, at: start(of: node))
+        case CMARK_NODE_SOFTBREAK, CMARK_NODE_LINEBREAK:
+            guard let newline = content[position...].firstIndex(of: UInt8(ascii: "\n")) else { return fail(renderedLength) }
+            appendWhole(position ..< newline + 1, length: renderedLength)
+        default:
+            // Images and footnote references are shown as something else than their source.
+            guard let start = start(of: node), let end = offset(line: node.pointee.end_line, column: node.pointee.end_column),
+                  start < end, "![".utf8.contains(content[start])
+            else { return fail(renderedLength) }
+            appendWhole(start ..< end, length: renderedLength)
+        }
+    }
+
+    private mutating func fail(_ length: Int) {
+        isComplete = false
+        textLength += length
+    }
+
+    private mutating func appendWhole(_ range: Range<Int>, length: Int, isVerbatim: Bool = false) {
+        let source = sourceOffsets[range.lowerBound] ..< sourceOffsets[range.upperBound - 1] + 1
+        let text = textLength ..< textLength + length
+        textLength += length
+        position = range.upperBound
+        if isVerbatim, let last = runs.last, last.isVerbatim, last.text.upperBound == text.lowerBound,
+           last.source.upperBound == source.lowerBound
+        {
+            runs[runs.count - 1].text = last.text.lowerBound ..< text.upperBound
+            runs[runs.count - 1].source = last.source.lowerBound ..< source.upperBound
+        } else {
+            runs.append(TextRunRecorder.Run(text: text, source: source, isVerbatim: isVerbatim))
+        }
+    }
+
+    // MARK: Text
+    private mutating func appendText(_ text: UnsafeBufferPointer<UInt8>, at start: Int?) {
+        let candidates = [start, position].compactMap(\.self).filter { $0 >= position }
+        for candidate in candidates where matches(text, at: candidate) {
+            return appendMatchingText(text, at: candidate)
+        }
+        for candidate in position ..< max(position, content.count) where matches(text, at: candidate) {
+            return appendMatchingText(text, at: candidate)
+        }
+        fail(SourceMask.pieces(text).reduce(0) { $0 + $1.renderedLength })
+    }
+
+    private func matches(_ text: UnsafeBufferPointer<UInt8>, at start: Int) -> Bool {
+        var textIndex = 0
+        var contentIndex = start
+        while textIndex < text.count {
+            guard let match = nextMatch(text, textIndex, contentIndex) else { return false }
+            textIndex += match.textCount
+            contentIndex += match.contentCount
+        }
+        return true
+    }
+
+    /// Compares the next character. Escaped characters and entities are longer in the source than in the text.
+    private func nextMatch(
+        _ text: UnsafeBufferPointer<UInt8>,
+        _ textIndex: Int,
+        _ contentIndex: Int,
+    ) -> (textCount: Int, contentCount: Int)? {
+        guard contentIndex < content.count else { return nil }
+        let byte = content[contentIndex]
+        if hasEscapes, byte == UInt8(ascii: "\\"), contentIndex + 1 < content.count, content[contentIndex + 1] == text[textIndex],
+           cmark_ispunct(CChar(bitPattern: text[textIndex])) != 0
+        {
+            return (1, 2)
+        }
+        if hasEscapes, byte == UInt8(ascii: "&"), let match = matchEntity(text, textIndex, contentIndex) {
+            return match
+        }
+        return byte == text[textIndex] || (byte == UInt8(ascii: "\n") && text[textIndex] == UInt8(ascii: " ")) ? (1, 1) : nil
+    }
+
+    private func matchEntity(
+        _ text: UnsafeBufferPointer<UInt8>,
+        _ textIndex: Int,
+        _ contentIndex: Int,
+    ) -> (textCount: Int, contentCount: Int)? {
+        var entity = cmark_strbuf()
+        cmark_strbuf_init(cmark_get_default_mem_allocator(), &entity, 0)
+        defer { cmark_strbuf_free(&entity) }
+        let rest = UnsafeBufferPointer(rebasing: content[(contentIndex + 1)...])
+        let length = houdini_unescape_ent(&entity, rest.baseAddress, bufsize_t(rest.count))
+        let characters = UnsafeBufferPointer(start: entity.ptr, count: Int(entity.size))
+        guard length > 0, text[textIndex...].starts(with: characters) else { return nil }
+        return (characters.count, Int(length) + 1)
+    }
+
+    private mutating func appendMatchingText(_ text: UnsafeBufferPointer<UInt8>, at start: Int) {
+        position = start
+        var textIndex = 0
+        var formula = SourceMask.nextFormula(in: text, from: 0)?.range
+        while textIndex < text.count {
+            if let range = formula, range.lowerBound == textIndex {
+                appendWhole(position ..< position + range.count, length: 1)
+                textIndex = range.upperBound
+                formula = SourceMask.nextFormula(in: text, from: textIndex)?.range
+                continue
+            }
+            guard let match = nextMatch(text, textIndex, position) else { return }
+            let isVerbatim = match == (1, 1) && content[position] == text[textIndex] && text[textIndex] >= UInt8(ascii: " ")
+            // Whole characters are easier to count than bytes.
+            let characterCount = isVerbatim ? utf8Length(of: text[textIndex]) : match.textCount
+            let characters = text[textIndex ..< min(textIndex + characterCount, text.count)]
+            appendWhole(
+                position ..< min(position + (isVerbatim ? characterCount : match.contentCount), content.count),
+                length: SourceMask.unmask(UnsafeBufferPointer(rebasing: characters)).utf16.count,
+                isVerbatim: isVerbatim,
+            )
+            textIndex += characterCount
+        }
+    }
+
+    private func utf8Length(of byte: UInt8) -> Int {
+        byte < 0xC0 ? 1 : byte < 0xE0 ? 2 : byte < 0xF0 ? 3 : 4
+    }
+
+    // MARK: Positions
+    private func start(of node: Node) -> Int? {
+        offset(line: node.pointee.start_line, column: node.pointee.start_column - 1)
+    }
+
+    private func offset(line: Int32, column: Int32) -> Int? {
+        let index = Int(line) - startLine
+        guard lineStarts.indices.contains(index) else { return nil }
+        let offset = lineStarts[index] + Int(column) - startColumn + 1
+        return (0 ... content.count).contains(offset) ? offset : nil
+    }
+}
+
+extension SourceMask.Piece {
+    fileprivate var renderedLength: Int {
+        switch self {
+        case let .text(text): text.utf16.count
+        case .formula: MarkdownInline.attachmentCharacter.utf16.count
+        }
+    }
+}
+
+extension TreeConverter {
+    /// Records the source of a paragraph, heading or table cell.
+    ///
+    /// - Parameters:
+    ///   - block: The block that contains the text, which starts at `textStart`.
+    ///   - lines: The source of every line, or of a larger part around it.
+    func recordInlines(
+        _ inlines: [MarkdownInline],
+        of node: Node,
+        in block: MarkdownBlock.ID,
+        lines: [Range<Int>],
+        fallback: Range<Int>,
+        textStart: Int = 0,
+    ) {
+        guard let textRunRecorder else { return }
+        let length = inlines.renderedText.utf16.count
+        let content = UnsafeBufferPointer(start: node.pointee.content.ptr, count: Int(node.pointee.content.size))
+        if let sourceOffsets = sourceOffsets(of: content, in: lines) {
+            var builder = InlineRunBuilder(block: node, content: content, sourceOffsets: sourceOffsets, textStart: textStart)
+            append(node, to: &builder)
+            if builder.isComplete, builder.runs.last?.text.upperBound ?? textStart == textStart + length {
+                return textRunRecorder.record(builder.runs, for: block)
+            }
+        }
+        let run = TextRunRecorder.Run(text: textStart ..< textStart + length, source: fallback, isVerbatim: false)
+        textRunRecorder.record([run], for: block)
+    }
+
+    private func append(_ node: Node, to builder: inout InlineRunBuilder) {
+        for child in children(of: node) {
+            let isLeaf = [
+                CMARK_NODE_TEXT, CMARK_NODE_CODE, CMARK_NODE_HTML_INLINE, CMARK_NODE_SOFTBREAK, CMARK_NODE_LINEBREAK,
+                CMARK_NODE_IMAGE,
+            ].contains(type(of: child))
+            if type(of: child) == CMARK_NODE_FOOTNOTE_REFERENCE {
+                let label = cmark_node_parent_footnote_def(child).map { string($0.pointee.as.literal) } ?? ""
+                builder.append(child, renderedLength: String(footnoteNumbers[label] ?? 0).utf16.count)
+            } else if isLeaf {
+                builder.append(child, renderedLength: 1)
+            } else {
+                append(child, to: &builder)
+            }
+        }
+    }
+
+    /// Finds the offset in the document for every byte of a text, or returns `nil` if it differs from the source.
+    private func sourceOffsets(of content: UnsafeBufferPointer<UInt8>, in lines: [Range<Int>]) -> [Int]? {
+        var offsets: [Int] = []
+        // The text can end with a line ending, behind which nothing follows.
+        let contentLines = content.split(separator: UInt8(ascii: "\n"), omittingEmptySubsequences: false).prefix(lines.count)
+        for (contentLine, line) in zip(contentLines, lines) {
+            guard let positions = positions(of: contentLine, in: line) else { return nil }
+            offsets += positions.map { offset + $0 }
+            offsets.append(offset + line.upperBound)
+        }
+        return offsets.count >= content.count ? offsets : nil
+    }
+
+    private func positions(of text: Slice<UnsafeBufferPointer<UInt8>>, in range: Range<Int>) -> [Int]? {
+        if range.count >= text.count, source[range].suffix(text.count).elementsEqual(text) {
+            return Array(range.suffix(text.count))
+        }
+        for start in range {
+            var positions: [Int] = []
+            var position = start
+            for byte in text {
+                // Pipes in table cells are written as `\|`, but cmark removes the backslash before it parses the cell.
+                if byte == UInt8(ascii: "|"), position + 1 < range.upperBound, source[position] == UInt8(ascii: "\\") {
+                    position += 1
+                }
+                guard position < range.upperBound, source[position] == byte else { break }
+                positions.append(position)
+                position += 1
+            }
+            if positions.count == text.count { return positions }
+        }
+        return nil
+    }
+
+    /// Records the source of code or HTML, which is rendered line by line.
+    func recordLines(_ text: String, in block: MarkdownBlock.ID, firstLine: Int) {
+        guard let textRunRecorder else { return }
+        var builder = LineRunBuilder()
+        for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+            let range = lineStart(firstLine + index) ..< lineEnd(firstLine + index)
+            builder.append(line, line: (offset + range.lowerBound, source[range]))
+        }
+        textRunRecorder.record(builder.runs, for: block)
+    }
+
+    /// Splits a line of a table into the source of its cells.
+    ///
+    /// The first element is empty or consists of the characters in front of the table if the line starts with a separator.
+    func cellRanges(inLine line: Int) -> [Range<Int>] {
+        var ranges: [Range<Int>] = []
+        var start = lineStart(line)
+        var position = start
+        while position < lineEnd(line) {
+            if source[position] == UInt8(ascii: "\\") {
+                position += 1
+            } else if source[position] == UInt8(ascii: "|") {
+                ranges.append(start ..< position)
+                start = position + 1
+            }
+            position += 1
+        }
+        ranges.append(start ..< max(start, lineEnd(line)))
+        return ranges
+    }
+}

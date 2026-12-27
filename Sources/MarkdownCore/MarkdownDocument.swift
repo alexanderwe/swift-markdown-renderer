@@ -22,18 +22,31 @@ public struct MarkdownDocument: Sendable, Hashable {
     /// The blocks flattened into the units that are laid out one by one.
     package let segments: [MarkdownSegment]
 
+    /// The options the source was parsed with, which are needed to relate the text to the source.
+    let options: MarkdownParsingOptions
+
     /// Creates a document from already parsed blocks.
     package init(source: String, blocks: [MarkdownBlock]) {
+        var builder = SegmentBuilder()
+        builder.append(blocks)
+        self.init(source: source, options: MarkdownParsingOptions(), blocks: blocks, flattened: builder)
+    }
+
+    init(source: String, options: MarkdownParsingOptions, blocks: [MarkdownBlock], flattened: SegmentBuilder) {
         self.source = source
+        self.options = options
         self.blocks = blocks
-        let flattened = SegmentBuilder.build(blocks)
         self.segments = flattened.segments
         self.text = flattened.text
     }
 
     /// Parses a Markdown source on the current thread.
     public init(parsing source: String, options: MarkdownParsingOptions = MarkdownParsingOptions()) {
-        self.init(source: source, blocks: BlockParser.parse(source, options: options))
+        self = FinishedPart().document(
+            source: source,
+            options: options,
+            appending: BlockParser.parseDocument(source, options: options),
+        )
     }
 
     /// Parses a Markdown source without blocking the calling actor.
