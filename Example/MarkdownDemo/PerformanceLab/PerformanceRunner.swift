@@ -10,7 +10,7 @@ import os
 @Observable
 final class PerformanceRunner {
     enum Failure: String, Error {
-        case noFrames = "The screen did not deliver any frames. The window has to be visible during the whole run."
+        case noFrames = "There were no frames. The window has to be visible and the screen unlocked during the whole run."
         case timeout = "Nothing was displayed within 30 seconds."
         case blankScreen = "Most of the screen was empty, so the measured times mean nothing."
         case notScrollable = "The content did not become scrollable."
@@ -64,7 +64,7 @@ final class PerformanceRunner {
         for scenario in scenarios where !Task.isCancelled {
             currentScenario = scenario
             liveValues = nil
-            await releaseMemory()
+            await settle(for: .milliseconds(500))
             await results.append(run(scenario))
             stage = .empty
         }
@@ -169,17 +169,6 @@ extension PerformanceRunner {
     /// Waits until work left over from the previous step has finished. A cancelled run does not wait.
     func settle(for duration: Duration) async {
         try? await Task.sleep(for: duration)
-    }
-
-    /// Waits until the memory of the previous scenario has been released, because it would count for the next one.
-    private func releaseMemory() async {
-        var previous = Double.infinity
-        for _ in 0 ..< 6 where !Task.isCancelled {
-            await settle(for: .milliseconds(500))
-            let current = memoryFootprint()
-            guard current < previous - 1 else { return }
-            previous = current
-        }
     }
 
     /// Updates the numbers on the screen twice per second. More often, they would show up in the results.

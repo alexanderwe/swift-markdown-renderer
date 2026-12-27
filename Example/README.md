@@ -24,7 +24,7 @@ The launch argument `-screen <name>` opens a screen directly: `gallery`, `chat`,
 Start it on the screen *Performance Lab*, or let it run unattended. It then runs all scenarios, writes a JSON report and quits. A run takes about a minute.
 
 ```sh
-# macOS. The window stays in front, because a covered window gets no frames.
+# macOS. The window stays in front and the screen must be unlocked, because a hidden window gets no frames.
 MarkdownDemo.app/Contents/MacOS/MarkdownDemo -perf-run report.json
 
 # Simulator
@@ -36,7 +36,9 @@ xcrun devicectl device process launch --console --device <device> com.test.Markd
 
 The exit code is 0 for a complete report, 1 if it could not be written and 2 if a scenario failed. A failed scenario has a `note` instead of metrics.
 
-**For numbers that count:** use a Release build on a real device, without a debugger, with a charged battery and Low Power Mode turned off. Do not touch the device, and do not take screenshots during a run. A simulator uses the processor of the Mac and is only good for finding out whether something got slower.
+**For numbers that count:** use a Release build on a real device, without a debugger, with a charged battery and Low Power Mode turned off. Do not touch the device, and do not take screenshots during a run. A simulator uses the processor of the Mac, so its numbers say nothing about a device.
+
+**Look at the control first.** It contains no Markdown, so if it changed between two runs, the device was busy and the other differences mean nothing either. On a simulator, two runs of the same build differed by up to 40 % while other work was going on.
 
 ### Scenarios
 
@@ -60,7 +62,7 @@ Every document has a different text, so a layout cache cannot make the first dis
 | Until visible | From the request until the content has been sent to the render server | The screen shows it one or two frames later |
 | Frame time | Time between two calls of a display link that asks for the highest frame rate | |
 | Hitch time per second | How much later than expected frames came, per second of scrolling. Apple considers less than 5 ms/s good and more than 10 ms/s critical | Only delays caused by the app. For delays in the render server, use the template *Animation Hitches* in Instruments |
-| Memory | The physical footprint, as in Xcode | It is read every 30 frames, so short peaks can be missed |
+| Memory | The physical footprint, as in Xcode | It is read every 30 frames, so short peaks can be missed. The system may still hold memory of the previous scenario |
 | Largest empty area | The largest part of the screen height without any content, right after the last frame | On macOS the views are drawn again for this, so it finds missing but not late content |
 | Reused and new layouts | Counted by the renderer, and missing as long as it does not provide them | |
 
@@ -94,7 +96,7 @@ swift test
 
 `compare` also accepts reports of the Performance Lab. It exits with 1 if a tracked value is more than the tolerance above the baseline or is missing, and with 2 if the reports cannot be compared: Debug builds, different devices, renderers or refresh rates. Without a second report it measures the current code.
 
-Close other apps before you measure. On a busy Mac, results differ by more than 15 %.
+A baseline only works on the same model of Mac. `Baselines` contains one for the parser as it was when the benchmarks were added. Replace it on purpose, and not because a comparison failed.
 
 ## Connect the renderer
 
