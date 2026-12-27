@@ -4,36 +4,39 @@ import ImageIO
 import Synchronization
 import UniformTypeIdentifiers
 
+// The values are constants, so there is nothing to handle if one of them is missing.
+// swiftlint:disable force_unwrapping
+
+struct StubAnswer {
+    var status = 200
+    var headers: [String: String] = [:]
+    var data = Data()
+    /// Sends the data again and again.
+    var isEndless = false
+    /// Never sends anything after the headers.
+    var isStuck = false
+    var redirect: URL?
+    var error: URLError?
+}
+
 /// Answers requests without a network. Every test uses addresses of its own, because all tests share the answers.
 final class StubServer: URLProtocol {
-    struct Answer {
-        var status = 200
-        var headers: [String: String] = [:]
-        var data = Data()
-        /// Sends the data again and again.
-        var isEndless = false
-        /// Never sends anything after the headers.
-        var isStuck = false
-        var redirect: URL?
-        var error: URLError?
-    }
-
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubServer.self]
         return URLSession(configuration: configuration)
     }()
 
-    private static let answers = Mutex<[URL: Answer]>([:])
+    private static let answers = Mutex<[URL: StubAnswer]>([:])
     private static let requests = Mutex<[URL: Int]>([:])
     private static let stopped = Mutex<Set<URL>>([])
 
-    private var answer = Answer()
+    private var answer = StubAnswer()
     /// Changes on another thread than the one that sends the data.
     private let isStopped = Mutex(false)
 
     /// Returns a new address with an answer.
-    static func url(_ name: String = "image", scheme: String = "https", answer: Answer) -> URL {
+    static func url(_ answer: StubAnswer, name: String = "image", scheme: String = "https") -> URL {
         let url = URL(string: "\(scheme)://\(UUID().uuidString.lowercased()).test/\(name)")!
         answers.withLock { $0[url] = answer }
         return url
