@@ -16,8 +16,10 @@ final class DocumentLayers {
     private(set) var units: [UnitTile.ID: UnitLayer] = [:]
     private(set) var decorations: [DecorationLayer] = []
     private var reusableUnits: [UnitLayer] = []
+    private let attachments: AttachmentController
 
-    init() {
+    init(attachments: AttachmentController) {
+        self.attachments = attachments
         for layer in [decorationContainer, selectionLayer, unitContainer] {
             root.addSublayer(layer)
         }
@@ -53,12 +55,19 @@ final class DocumentLayers {
             reusableUnits.append(layer)
         }
         for (unit, content, tile) in added {
-            let layer = reusableUnits.popLast() ?? UnitLayer()
+            let layer = reusableUnits.popLast() ?? UnitLayer(attachments: attachments)
             layer.show(tile, of: unit, content: content, environment: environment, reveals: reveals)
             units[tile.id] = layer
             unitContainer.addSublayer(layer.layer)
         }
         reusableUnits.removeLast(max(0, reusableUnits.count - 8))
+    }
+
+    /// Draws the units again that contain certain images or formulas.
+    func redraw(_ sources: Set<UnitAttachment.Source>) {
+        for unit in units.values where unit.contains(sources) {
+            unit.layer.setNeedsDisplay()
+        }
     }
 
     private func showDecorations(

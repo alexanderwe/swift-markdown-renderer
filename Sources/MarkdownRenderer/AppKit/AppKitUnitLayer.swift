@@ -59,15 +59,21 @@ final class UnitLayer: NSObject {
     /// How often the content was drawn, for tests.
     private(set) var drawingCount = 0
 
+    private let attachments: AttachmentController
     private var content: (any UnitContent)?
     private var key: UnitKey?
     private var environment: LayerEnvironment?
     private var reveals: [Reveal] = []
 
-    override init() {
+    init(attachments: AttachmentController) {
+        self.attachments = attachments
         super.init()
         layer.anchorPoint = .zero
         layer.delegate = self
+    }
+
+    func contains(_ sources: Set<UnitAttachment.Source>) -> Bool {
+        content?.attachments.contains { sources.contains($0.source) } ?? false
     }
 
     func show(_ tile: UnitTile, of unit: LayoutUnit, content: any UnitContent, environment: LayerEnvironment, reveals: [Reveal]) {
@@ -113,7 +119,12 @@ extension UnitLayer: CALayerDelegate {
     func draw(_ layer: CALayer, in context: CGContext) {
         guard let content, let environment else { return }
         drawingCount += 1
-        let drawing = DrawingEnvironment(tint: environment.tint, displayScale: environment.displayScale, reveals: reveals)
+        let drawing = DrawingEnvironment(
+            tint: environment.tint,
+            displayScale: environment.displayScale,
+            reveals: reveals,
+            drawAttachment: attachments.draw,
+        )
         context.draw(with: environment.appearance) {
             content.draw(in: context, dirtyRect: layer.bounds, environment: drawing)
         }

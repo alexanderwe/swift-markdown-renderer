@@ -59,6 +59,27 @@ extension MarkdownTextView {
         set { updateStyle { $0.lineSpacing = newValue } }
     }
 
+    /// Provides the images, or `nil` to show the alternative text instead.
+    ///
+    /// Turn images off for text you do not trust, such as the output of a language model. An image can otherwise send data
+    /// from the conversation to a server as part of its URL.
+    public var imageLoader: (any MarkdownImageLoader)? {
+        get { controller.imageLoader }
+        set {
+            controller.imageLoader = newValue
+            if controller.needsLayout { documentOrStyleDidChange() }
+        }
+    }
+
+    /// Draws the formulas, or `nil` to show the LaTeX source instead.
+    public var mathRenderer: (any MarkdownMathRenderer)? {
+        get { controller.mathRenderer }
+        set {
+            controller.mathRenderer = newValue
+            if controller.needsLayout { documentOrStyleDidChange() }
+        }
+    }
+
     /// How new text appears if the document is replaced with an animation.
     public var streamingAnimation: any MarkdownStreamingAnimation {
         get { controller.streamingAnimation }

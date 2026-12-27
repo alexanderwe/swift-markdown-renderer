@@ -25,10 +25,14 @@ final class DocumentController {
         didSet { if style != oldValue { invalidate() } }
     }
 
-    /// The sizes of the images and formulas that are known so far.
-    var attachments: AttachmentSizes = [:] {
-        didSet { if attachments != oldValue { invalidate() } }
-    }
+    /// The images and formulas of the document.
+    let attachments: AttachmentController
+    /// The sizes that ``layout`` was created with, or `nil` if the document or the style has changed since then.
+    private var attachmentSizes: AttachmentSizes?
+
+    /// Called after images or formulas have arrived. The view has to draw them, and to lay out again if
+    /// ``needsLayout`` is `true`.
+    var didLoadAttachments: ((Set<UnitAttachment.Source>) -> Void)?
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     var selectedRange: NSRange? {
@@ -52,11 +56,14 @@ final class DocumentController {
         document: MarkdownDocument = MarkdownDocument(parsing: ""),
         style: RenderStyle = RenderStyle(),
         engine: LayoutEngine = .shared,
+        attachmentStore: AttachmentStore = .shared,
     ) {
         self.document = document
         self.style = style
         self.engine = engine
+        self.attachments = AttachmentController(store: attachmentStore)
         self.timeline = RevealTimeline(showing: document, animation: .identity)
+        attachments.didLoad = { [weak self] in self?.attachmentsDidLoad($0) }
     }
 
     deinit {
@@ -126,6 +133,7 @@ final class DocumentController {
     /// Tells the controller which part is visible. Call this whenever the view was scrolled.
     func showArea(_ area: CGRect) {
         visibleArea = area
+        loadAttachments()
         guard !needsLayout, layout.units[layout.unitIndices(in: area)].contains(where: { $0.content == nil }) else { return }
         let request = request(width: layout.width)
         replaceLayout(with: engine.layout(request, reusing: layout, budget: Self.budget))
@@ -134,10 +142,13 @@ final class DocumentController {
     }
 
     private func request(width: CGFloat) -> LayoutRequest {
-        LayoutRequest(document: document, width: width, style: style, attachments: attachments, visibleRect: visibleArea)
+        let sizes = attachmentSizes ?? attachments.sizes(in: document, style: engine.cache.resolvedStyle(for: style))
+        attachmentSizes = sizes
+        return LayoutRequest(document: document, width: width, style: style, attachments: sizes, visibleRect: visibleArea)
     }
 
     private func invalidate() {
+        attachmentSizes = nil
         needsLayout = true
         measurements = []
         completion?.cancel()
@@ -161,6 +172,7 @@ final class DocumentController {
         self.layout = layout
         applyScrollOffsets()
         didChangeLayout?(previous)
+        loadAttachments()
     }
 
     /// How far content has moved down because estimates above it were replaced by real heights.
@@ -171,6 +183,54 @@ final class DocumentController {
               previous.units[index].id == layout.units[index].id
         else { return 0 }
         return layout.units[index].frame.minY - previous.units[index].frame.minY
+    }
+
+    // MARK: Images and formulas
+    /// Provides the images, or `nil` to show the alternative text instead.
+    var imageLoader: (any MarkdownImageLoader)? {
+        get { attachments.imageLoader }
+        set {
+            guard newValue.map({ AnyHashable($0) }) != imageLoader.map({ AnyHashable($0) }) else { return }
+            attachments.imageLoader = newValue
+            invalidate()
+        }
+    }
+
+    /// Draws the formulas, or `nil` to show the LaTeX source instead.
+    var mathRenderer: (any MarkdownMathRenderer)? {
+        get { attachments.mathRenderer }
+        set {
+            guard newValue.map({ AnyHashable($0) }) != mathRenderer.map({ AnyHashable($0) }) else { return }
+            attachments.mathRenderer = newValue
+            invalidate()
+        }
+    }
+
+    /// The resolution for formulas.
+    var displayScale: CGFloat {
+        get { attachments.displayScale }
+        set {
+            guard newValue != displayScale else { return }
+            attachments.displayScale = newValue
+            if mathRenderer != nil { invalidate() }
+        }
+    }
+
+    /// Loads what is visible, and what will be visible after scrolling by one screen.
+    private func loadAttachments() {
+        guard !needsLayout else { return }
+        let area = visibleArea.insetBy(dx: 0, dy: -visibleArea.height)
+        attachments.load(layout.units[layout.unitIndices(in: area)])
+    }
+
+    private func attachmentsDidLoad(_ sources: Set<UnitAttachment.Source>) {
+        let previous = attachmentSizes
+        let sizes = attachments.sizes(in: document, style: engine.cache.resolvedStyle(for: style))
+        if sizes != previous {
+            invalidate()
+            attachmentSizes = sizes
+        }
+        didLoadAttachments?(sources)
     }
 
     // MARK: Wide content

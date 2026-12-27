@@ -1,0 +1,259 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+
+/// Loads images and formulas, and keeps them for all views.
+///
+/// A message that scrolls back into view therefore has its final height at once. Sizes stay known when the pixels are
+/// released, so loading those again never changes a layout.
+@MainActor
+final class AttachmentStore {
+    /// What provides the pixels. Two providers that are equal share their results.
+    enum Provider: Sendable, Hashable {
+        case images(any MarkdownImageLoader)
+        case formulas(any MarkdownMathRenderer, displayScale: CGFloat)
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            switch (lhs, rhs) {
+            case let (.images(lhs), .images(rhs)): AnyHashable(lhs) == AnyHashable(rhs)
+            case let (.formulas(lhs, lhsScale), .formulas(rhs, rhsScale)):
+                lhsScale == rhsScale && AnyHashable(lhs) == AnyHashable(rhs)
+            default: false
+            }
+        }
+
+        func hash(into hasher: inout Hasher) {
+            switch self {
+            case let .images(loader): hasher.combine(AnyHashable(loader))
+            case let .formulas(renderer, displayScale):
+                hasher.combine(AnyHashable(renderer))
+                hasher.combine(displayScale)
+            }
+        }
+    }
+
+    struct Key: Sendable, Hashable {
+        let source: UnitAttachment.Source
+        let provider: Provider
+    }
+
+    enum Pixels: Sendable {
+        case image(CGImage)
+        /// Only the opacity of the pixels matters.
+        case formula(CGImage)
+
+        fileprivate var cost: Int {
+            switch self {
+            case let .image(image), let .formula(image): image.bytesPerRow * image.height
+            }
+        }
+    }
+
+    struct Attachment: Sendable {
+        let metrics: AttachmentMetrics
+        let pixels: Pixels
+    }
+
+    enum Failure: Error {
+        /// The source will never lead to a result, such as a formula with a mistake.
+        case invalid
+        /// Another attempt can be successful.
+        case unavailable
+    }
+
+    private struct Entry {
+        let metrics: AttachmentMetrics
+        var pixels: Pixels?
+        var lastUse: Int
+    }
+
+    private struct Load {
+        let task: Task<Void, Never>
+        var observers: [ObjectIdentifier: (Result<AttachmentMetrics, Failure>) -> Void]
+    }
+
+    static let shared = AttachmentStore()
+
+    private let costLimit: Int
+    private let countLimit: Int
+    private var entries: [Key: Entry] = [:]
+    private var invalidKeys: Set<Key> = []
+    private var loads: [Key: Load] = [:]
+    private var clock = 0
+    /// The memory use of all pixels in bytes.
+    private(set) var cost = 0
+    private let memoryPressure: any DispatchSourceMemoryPressure
+
+    /// - Parameters:
+    ///   - costLimit: The number of bytes to keep. What is on screen does not need them, because layers have their own copy.
+    ///   - countLimit: The number of sizes to keep.
+    init(costLimit: Int = 48 << 20, countLimit: Int = 10000) {
+        self.costLimit = costLimit
+        self.countLimit = countLimit
+        self.memoryPressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        memoryPressure.setEventHandler { [weak self] in
+            Task { @MainActor in self?.removePixels(downTo: 0) }
+        }
+        memoryPressure.activate()
+    }
+
+    isolated deinit {
+        memoryPressure.cancel()
+    }
+
+    // MARK: Results
+    func metrics(for key: Key) -> AttachmentMetrics? {
+        entries[key]?.metrics
+    }
+
+    func pixels(for key: Key) -> Pixels? {
+        guard let pixels = entries[key]?.pixels else { return nil }
+        clock += 1
+        entries[key]?.lastUse = clock
+        return pixels
+    }
+
+    /// Whether another attempt would fail as well.
+    func isInvalid(_ key: Key) -> Bool {
+        invalidKeys.contains(key)
+    }
+
+    // MARK: Loading
+    /// Renders a formula without waiting for another thread, if the renderer is fast enough for that.
+    ///
+    /// - Returns: `false` if the formula has to be loaded.
+    func renderImmediately(_ key: Key) -> Bool {
+        guard let formula = key.formula, let renderer = formula.renderer as? any ImmediateMathRenderer else { return false }
+        do throws(MarkdownMathError) {
+            try insert(Attachment(renderer.renderImmediately(formula.latex, configuration: formula.configuration)), for: key)
+        } catch {
+            insert(Failure(error), for: key)
+        }
+        return true
+    }
+
+    /// Loads an attachment, unless another view is already waiting for it.
+    ///
+    /// - Parameter completion: Is not called after ``cancelLoads(of:where:)``.
+    func load(_ key: Key, for observer: AnyObject, completion: @escaping (Result<AttachmentMetrics, Failure>) -> Void) {
+        let id = ObjectIdentifier(observer)
+        guard loads[key] == nil else {
+            loads[key]?.observers[id] = completion
+            return
+        }
+        let task = Task { [weak self] in
+            let result = await Self.attachment(for: key)
+            guard !Task.isCancelled else { return }
+            self?.finish(key, with: result)
+        }
+        loads[key] = Load(task: task, observers: [id: completion])
+    }
+
+    /// Stops everything that no other view is waiting for.
+    func cancelLoads(of observer: AnyObject, where predicate: (Key) -> Bool = { _ in true }) {
+        let id = ObjectIdentifier(observer)
+        for (key, load) in loads where load.observers[id] != nil && predicate(key) {
+            loads[key]?.observers[id] = nil
+            if load.observers.count == 1 {
+                load.task.cancel()
+                loads[key] = nil
+            }
+        }
+    }
+
+    private func finish(_ key: Key, with result: Result<Attachment, Failure>) {
+        let observers = loads.removeValue(forKey: key)?.observers.values.map(\.self) ?? []
+        switch result {
+        case let .success(attachment): insert(attachment, for: key)
+        case let .failure(failure): insert(failure, for: key)
+        }
+        for observer in observers {
+            observer(result.map(\.metrics))
+        }
+    }
+
+    /// Calls the app on a background thread.
+    @concurrent
+    private static func attachment(for key: Key) async -> Result<Attachment, Failure> {
+        if let formula = key.formula {
+            do throws(MarkdownMathError) {
+                return try await .success(Attachment(formula.renderer.render(
+                    formula.latex,
+                    configuration: formula.configuration,
+                )))
+            } catch {
+                return .failure(Failure(error))
+            }
+        }
+        guard case let .images(loader) = key.provider, case let .image(source) = key.source, let url = URL(string: source) else {
+            return .failure(.invalid)
+        }
+        do throws(MarkdownImageError) {
+            return try await .success(Attachment(loader.image(for: url)))
+        } catch {
+            return .failure(.unavailable)
+        }
+    }
+
+    // MARK: Memory
+    private func insert(_ attachment: Attachment, for key: Key) {
+        clock += 1
+        cost += attachment.pixels.cost - (entries[key]?.pixels?.cost ?? 0)
+        entries[key] = Entry(metrics: attachment.metrics, pixels: attachment.pixels, lastUse: clock)
+        if cost > costLimit {
+            // Making more room than necessary avoids sorting again for every new image.
+            removePixels(downTo: costLimit / 4 * 3)
+        }
+        if entries.count > countLimit {
+            removeEntries(downTo: countLimit / 4 * 3)
+        }
+    }
+
+    private func insert(_ failure: Failure, for key: Key) {
+        guard failure == .invalid else { return }
+        if invalidKeys.count >= countLimit { invalidKeys = [] }
+        invalidKeys.insert(key)
+    }
+
+    private func removePixels(downTo limit: Int) {
+        for (key, entry) in entries.sorted(by: { $0.value.lastUse < $1.value.lastUse }) {
+            guard cost > limit else { return }
+            cost -= entry.pixels?.cost ?? 0
+            entries[key]?.pixels = nil
+        }
+    }
+
+    private func removeEntries(downTo limit: Int) {
+        for (key, entry) in entries.sorted(by: { $0.value.lastUse < $1.value.lastUse }).prefix(entries.count - limit) {
+            cost -= entry.pixels?.cost ?? 0
+            entries[key] = nil
+        }
+    }
+}
+
+extension AttachmentStore.Key {
+    fileprivate var formula: (renderer: any MarkdownMathRenderer, latex: String, configuration: MarkdownMathConfiguration)? {
+        guard case let .formulas(renderer, scale) = provider, case let .math(latex, style, fontSize) = source else { return nil }
+        return (renderer, latex, MarkdownMathConfiguration(style: style, fontSize: fontSize, displayScale: scale))
+    }
+}
+
+extension AttachmentStore.Attachment {
+    fileprivate init(_ image: MarkdownLoadedImage) {
+        self.init(metrics: AttachmentMetrics(size: image.size), pixels: .image(image.cgImage))
+    }
+
+    fileprivate init(_ image: MarkdownMathImage) {
+        self.init(metrics: AttachmentMetrics(size: image.size, descent: image.descent), pixels: .formula(image.mask))
+    }
+}
+
+extension AttachmentStore.Failure {
+    fileprivate init(_ error: MarkdownMathError) {
+        switch error {
+        case .invalidFormula: self = .invalid
+        case .renderingFailed: self = .unavailable
+        }
+    }
+}
+#endif

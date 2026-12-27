@@ -132,7 +132,7 @@ extension MarkdownTextView {
         let rects = layout.selectionRects(for: layout.visiblePart(of: selectedRange, in: shownArea))
         let frame = rects.reduce(CGRect.null) { $0.union($1) }.intersection(shownArea)
         guard !frame.isEmpty else { return nil }
-        let environment = DrawingEnvironment(tint: tint, displayScale: displayScale)
+        let environment = drawingEnvironment
         let image = NSImage(size: frame.size, flipped: true) { _ in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             context.translateBy(x: -frame.minX, y: -frame.minY)

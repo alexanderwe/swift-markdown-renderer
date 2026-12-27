@@ -107,7 +107,7 @@ final class FindClient: NSObject, @MainActor NSTextFinderClient {
             view.controller.layout.draw(
                 in: context,
                 dirtyRect: rects.reduce(.null) { $0.union($1) },
-                environment: DrawingEnvironment(tint: view.tint, displayScale: view.displayScale),
+                environment: view.drawingEnvironment,
             )
         }
         context.restoreGState()

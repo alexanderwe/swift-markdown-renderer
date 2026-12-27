@@ -1,0 +1,337 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+import SwiftUI
+import Synchronization
+import Testing
+@testable import MarkdownRenderer
+
+@Suite(.timeLimit(.minutes(1)))
+@MainActor
+struct AttachmentControllerTests {
+    private func controller(
+        _ source: String,
+        store: AttachmentStore = AttachmentStore(),
+        images: (any MarkdownImageLoader)? = nil,
+        formulas: (any MarkdownMathRenderer)? = nil,
+    ) -> DocumentController {
+        let document = MarkdownDocument(parsing: source)
+        let controller = DocumentController(document: document, engine: .isolated(), attachmentStore: store)
+        controller.imageLoader = images
+        controller.mathRenderer = formulas
+        controller.updateLayout(width: 300)
+        return controller
+    }
+
+    /// Lays out again after something has arrived, like a view does.
+    private func waitForAttachments(_ controller: DocumentController, count: Int = 1) async {
+        var remaining = count
+        await withCheckedContinuation { continuation in
+            controller.didLoadAttachments = { _ in
+                controller.updateLayout(width: 300)
+                remaining -= 1
+                if remaining == 0 { continuation.resume() }
+            }
+        }
+        controller.didLoadAttachments = nil
+    }
+
+    private func attachments(in controller: DocumentController) -> [UnitAttachment] {
+        controller.layout.units.flatMap { $0.content?.attachments ?? [] }
+    }
+
+    // MARK: Images
+    @Test("An image replaces its description when it was loaded")
+    func anImageReplacesItsDescriptionWhenItWasLoaded() async {
+        let controller = controller("Look ![A cat](https://example.com/cat.png)", images: StubImageLoader())
+        #expect(attachments(in: controller).map(\.isPlaceholder) == [true])
+        await waitForAttachments(controller)
+        #expect(attachments(in: controller).map(\.isPlaceholder) == [false])
+        #expect(attachments(in: controller).map(\.frame.size) == [CGSize(width: 40, height: 20)])
+    }
+
+    @Test("Views share an image, and later ones know its size from the beginning")
+    func viewsShareAnImage() async {
+        let (store, loader) = (AttachmentStore(), StubImageLoader())
+        let source = "![A cat](https://example.com/cat.png)"
+        let first = controller(source, store: store, images: loader)
+        let second = controller(source, store: store, images: loader)
+        async let firstArrival: Void = waitForAttachments(first)
+        async let secondArrival: Void = waitForAttachments(second)
+        _ = await (firstArrival, secondArrival)
+        #expect(loader.requests == ["https://example.com/cat.png"])
+
+        let third = controller(source, store: store, images: loader)
+        #expect(attachments(in: third).map(\.isPlaceholder) == [false])
+        // Another loader can return something else for the same address.
+        let fourth = controller(source, store: store, images: StubImageLoader())
+        #expect(attachments(in: fourth).map(\.isPlaceholder) == [true])
+        #expect(loader.requests.count == 1)
+    }
+
+    @Test("Only loads images that are visible soon")
+    func onlyLoadsImagesThatAreVisibleSoon() async throws {
+        let text = TestDocuments.long(paragraphs: 200)
+        let loader = StubImageLoader()
+        let controller = controller("![Top](top.png)\n\n\(text)\n\n![End](end.png)", images: loader)
+        controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 400))
+        await waitForAttachments(controller)
+        #expect(loader.requests == ["top.png"])
+        while !controller.layout.isComplete {
+            await Task.yield()
+        }
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(loader.requests == ["top.png"])
+        let height = controller.layout.size.height
+        controller.showArea(CGRect(x: 0, y: height - 400, width: 300, height: 400))
+        await waitForAttachments(controller)
+        #expect(loader.requests == ["top.png", "end.png"])
+    }
+
+    @Test("A view asks only once for an image that fails, but a new view tries again")
+    func aViewAsksOnlyOnceForAnImageThatFails() async {
+        let (store, loader) = (AttachmentStore(), StubImageLoader(result: .failure(.invalidData)))
+        let first = controller("![A cat](cat.png)", store: store, images: loader)
+        await waitForAttachments(first)
+        for y in 0 ..< 5 {
+            first.showArea(CGRect(x: 0, y: CGFloat(y), width: 300, height: 100))
+        }
+        await Task.yield()
+        #expect(loader.requests.count == 1)
+        #expect(attachments(in: first).map(\.isPlaceholder) == [true])
+        let second = controller("![A cat](cat.png)", store: store, images: loader)
+        await waitForAttachments(second)
+        #expect(loader.requests.count == 2)
+    }
+
+    @Test("Stops loading when no view needs the image anymore")
+    func stopsLoadingWhenNoViewNeedsTheImageAnymore() async throws {
+        let (store, loader) = (AttachmentStore(), StubImageLoader(delay: .seconds(60)))
+        let first = controller("![A cat](cat.png)", store: store, images: loader)
+        var second: DocumentController? = controller("![A cat](cat.png)", store: store, images: loader)
+        while loader.requests.isEmpty {
+            await Task.yield()
+        }
+        // More text does not start again.
+        first.show(MarkdownDocument(parsing: "![A cat](cat.png) and more"), isAnimated: false)
+        first.updateLayout(width: 300)
+        first.show(MarkdownDocument(parsing: "Something else"), isAnimated: false)
+        first.updateLayout(width: 300)
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(loader.cancellations == 0)
+        #expect(second != nil)
+        second = nil
+        while loader.cancellations == 0 {
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(loader.requests.count == 1)
+    }
+
+    // MARK: Formulas
+    @Test("A fast renderer shows the formulas in the first layout, wherever they are")
+    func aFastRendererShowsTheFormulasInTheFirstLayout() {
+        let source = "# Title $a$\n\nText $b$ and **$c$**\n\n$$\nd\n$$\n\n| $e$ |\n|---|\n| $f$ |\n\n> - [$g$](page)"
+        let controller = controller(source, formulas: StubMathRenderer())
+        #expect(attachments(in: controller).count >= 5)
+        #expect(attachments(in: controller).allSatisfy { !$0.isPlaceholder })
+    }
+
+    @Test("All formulas of all kinds of blocks arrive, and nothing is laid out endlessly")
+    func allFormulasOfAllKindsOfBlocksArrive() async throws {
+        let source = "# Title $a$\n\nText $b$ and **$c$**\n\n$$\nd\n$$\n\n| $e$ |\n|---|\n| $f$ |\n\n> - [$g$](page)"
+        let controller = controller(source, formulas: SlowMathRenderer())
+        #expect(attachments(in: controller).allSatisfy { $0.isPlaceholder })
+        var arrivals = 0
+        controller.didLoadAttachments = { _ in
+            arrivals += 1
+            controller.updateLayout(width: 300)
+        }
+        while attachments(in: controller).contains(where: \.isPlaceholder) {
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        let count = arrivals
+        try await Task.sleep(for: .milliseconds(30))
+        #expect(arrivals == count && count <= 7)
+    }
+
+    @Test("A formula that is still being received keeps its last valid appearance")
+    func aFormulaThatIsStillBeingReceivedKeepsItsLastValidAppearance() async throws {
+        let controller = controller("Sum $x$", formulas: StubMathRenderer())
+        controller.attachments.substitutionTime = .milliseconds(50)
+        let valid = try #require(attachments(in: controller).first)
+        #expect(!valid.isPlaceholder)
+        controller.show(MarkdownDocument(parsing: "Sum $x+!$"), isAnimated: true)
+        controller.updateLayout(width: 300)
+        #expect(attachments(in: controller).first?.isPlaceholder == false)
+        #expect(attachments(in: controller).first?.frame == valid.frame)
+        // Nothing follows, so it is a mistake that has to be visible.
+        await waitForAttachments(controller)
+        #expect(attachments(in: controller).first?.isPlaceholder == true)
+    }
+
+    @Test("A formula of another document never takes the place of an invalid one")
+    func aFormulaOfAnotherDocumentNeverTakesThePlaceOfAnInvalidOne() {
+        let controller = controller("Sum $x$", formulas: StubMathRenderer())
+        controller.show(MarkdownDocument(parsing: "Sum $y+!$"), isAnimated: false)
+        controller.updateLayout(width: 300)
+        #expect(attachments(in: controller).first?.isPlaceholder == true)
+    }
+
+    // MARK: Drawing
+    @Test("Draws images upright and formulas in the color of the text")
+    func drawsImagesUprightAndFormulasInTheColorOfTheText() async {
+        let controller = controller(
+            "![A cat](cat.png)\n\n$$\nx\n$$",
+            images: StubImageLoader(),
+            formulas: StubMathRenderer(),
+        )
+        await waitForAttachments(controller)
+        var environment = DrawingEnvironment(tint: .red, displayScale: 2)
+        environment.drawAttachment = controller.attachments.draw
+        let size = CGSize(width: 300, height: controller.layout.size.height)
+        let image = TestImage(size: size) {
+            controller.layout.draw(in: $0, dirtyRect: CGRect(origin: .zero, size: size), environment: environment)
+        }
+        let frames = zip(controller.layout.units, attachments(in: controller))
+            .map { $1.frame.offsetBy(dx: $0.frame.minX, dy: $0.frame.minY) }
+        // The upper half of the test image is red, the lower one is blue.
+        let red = image.bounds { red, _, blue, alpha in alpha > 200 && red > 200 && blue < 50 }
+        let blue = image.bounds { red, _, blue, alpha in alpha > 200 && blue > 200 && red < 50 }
+        #expect(red == CGRect(x: 0, y: frames[0].minY, width: 40, height: 10))
+        #expect(blue == CGRect(x: 0, y: frames[0].minY + 10, width: 40, height: 10))
+        // The mask itself is green, but only its opacity counts.
+        let green = image.bounds { red, green, _, alpha in alpha > 200 && green > 200 && red < 50 }
+        #expect(green.isNull)
+        let formula = image.bounds { _, _, _, alpha in alpha > 100 }
+        #expect(abs(formula.maxY - frames[1].maxY) <= 1)
+    }
+
+    // MARK: Memory
+    @Test("Releases the pixels that were not used for the longest time, but keeps the sizes")
+    func releasesPixelsButKeepsTheSizes() async {
+        let store = AttachmentStore(costLimit: 3 * 80 * 40 * 4)
+        let loader = StubImageLoader()
+        let source = (0 ..< 6).map { "![](\($0).png)" }.joined(separator: "\n\n")
+        let first = controller(source, store: store, images: loader)
+        while attachments(in: first).contains(where: \.isPlaceholder) {
+            await waitForAttachments(first)
+        }
+        #expect(store.cost <= 3 * 80 * 40 * 4)
+        #expect(loader.requests.count == 6)
+
+        // The sizes are known, so drawing is the first thing that notices the missing pixels.
+        let second = controller(source, store: store, images: loader)
+        #expect(attachments(in: second).allSatisfy { !$0.isPlaceholder })
+        #expect(loader.requests.count == 6)
+        let layout = second.layout
+        var environment = DrawingEnvironment(tint: .red, displayScale: 2)
+        environment.drawAttachment = second.attachments.draw
+        _ = TestImage(size: layout.size) {
+            layout.draw(in: $0, dirtyRect: CGRect(origin: .zero, size: layout.size), environment: environment)
+        }
+        #expect(!second.needsLayout)
+        await waitForAttachments(second)
+        #expect(!second.needsLayout)
+        #expect(loader.requests.count > 6)
+    }
+}
+
+/// Returns an image whose upper half is red and whose lower half is blue.
+final class StubImageLoader: MarkdownImageLoader {
+    private struct State {
+        var requests: [String] = []
+        var cancellations = 0
+    }
+
+    private let state = Mutex(State())
+    private let result: Result<Void, MarkdownImageError>
+    private let delay: Duration
+    private let size: CGSize
+
+    init(
+        result: Result<Void, MarkdownImageError> = .success(()),
+        delay: Duration = .milliseconds(1),
+        size: CGSize = CGSize(width: 40, height: 20),
+    ) {
+        self.size = size
+        self.result = result
+        self.delay = delay
+    }
+
+    var requests: [String] { state.withLock(\.requests) }
+    var cancellations: Int { state.withLock(\.cancellations) }
+
+    func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
+        state.withLock { $0.requests.append(url.absoluteString) }
+        do {
+            try await Task.sleep(for: delay)
+        } catch {
+            state.withLock { $0.cancellations += 1 }
+            throw .cancelled
+        }
+        _ = try result.get()
+        let (width, height) = (2 * size.width, 2 * size.height)
+        let image = CGContext.pixels(width: Int(width), height: Int(height)) { context in
+            // The origin is at the bottom.
+            context.setFillColor(red: 0, green: 0, blue: 1, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height / 2))
+            context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+            context.fill(CGRect(x: 0, y: height / 2, width: width, height: height / 2))
+        }
+        return MarkdownLoadedImage(cgImage: image, scale: 2)
+    }
+}
+
+/// Renders every formula as a box that is wider the longer the formula is. Exclamation marks are not valid.
+struct StubMathRenderer: ImmediateMathRenderer {
+    func renderImmediately(
+        _ latex: String,
+        configuration: MarkdownMathConfiguration,
+    ) throws(MarkdownMathError) -> MarkdownMathImage {
+        guard !latex.contains("!") else { throw .invalidFormula(reason: "Unexpected !") }
+        let size = CGSize(width: 10 * latex.count, height: 16)
+        let scale = configuration.displayScale
+        let mask = CGContext.pixels(width: Int(size.width * scale), height: Int(size.height * scale)) { context in
+            context.setFillColor(red: 0, green: 1, blue: 0, alpha: 1)
+            context.fill(CGRect(origin: .zero, size: CGSize(width: size.width * scale, height: size.height * scale)))
+        }
+        return MarkdownMathImage(mask: mask, size: size, descent: 4)
+    }
+
+    func render(
+        _ latex: String,
+        configuration: MarkdownMathConfiguration,
+    ) async throws(MarkdownMathError) -> MarkdownMathImage {
+        try renderImmediately(latex, configuration: configuration)
+    }
+}
+
+/// Is not allowed to work on the main thread.
+struct SlowMathRenderer: MarkdownMathRenderer {
+    func render(
+        _ latex: String,
+        configuration: MarkdownMathConfiguration,
+    ) async throws(MarkdownMathError) -> MarkdownMathImage {
+        dispatchPrecondition(condition: .notOnQueue(.main))
+        return try StubMathRenderer().renderImmediately(latex, configuration: configuration)
+    }
+}
+
+extension CGContext {
+    fileprivate static func pixels(width: Int, height: Int, _ draw: (CGContext) -> Void) -> CGImage {
+        let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue,
+        )
+        if let context { draw(context) }
+        guard let image = context?.makeImage() else { preconditionFailure("Cannot create an image of this size") }
+        return image
+    }
+}
+#endif

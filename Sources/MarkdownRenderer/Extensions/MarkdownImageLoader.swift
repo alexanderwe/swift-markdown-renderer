@@ -2,9 +2,22 @@ public import CoreGraphics
 public import Foundation
 
 /// Provides the images of a document.
-public protocol MarkdownImageLoader: Sendable {
+///
+/// Images are kept and shared by all views whose loaders are equal. Structures get the `Hashable` conformance for free if all
+/// their properties are hashable, classes and actors are compared by their identity.
+public protocol MarkdownImageLoader: Sendable, Hashable {
     /// Returns the image for a URL. Throwing an error shows the alternative text instead.
     func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage
+}
+
+extension MarkdownImageLoader where Self: AnyObject {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs === rhs
+    }
+
+    public nonisolated func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
 }
 
 /// The reasons why an image cannot be shown.

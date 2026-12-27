@@ -14,7 +14,7 @@ import SwiftUI
 /// ```
 public final class MarkdownTextView: NSView {
     let controller = DocumentController()
-    let layers = DocumentLayers()
+    private(set) lazy var layers = DocumentLayers(attachments: controller.attachments)
 
     public weak var delegate: (any MarkdownTextViewDelegate)?
 
@@ -79,6 +79,7 @@ public final class MarkdownTextView: NSView {
         // Like in a label that wraps, the width of the text must not enlarge a window.
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         controller.didChangeLayout = { [weak self] in self?.layoutDidChange(from: $0) }
+        controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
         focusRingType = .exterior
         updateFont()
         updateLayoutDirection()
@@ -114,6 +115,12 @@ public final class MarkdownTextView: NSView {
         keepTextInPlace(since: previous)
         updateLayers()
         updateAnimation()
+    }
+
+    private func attachmentsDidLoad(_ sources: Set<UnitAttachment.Source>) {
+        if controller.needsLayout { documentOrStyleDidChange() }
+        // The pixels can change without another size.
+        layers.redraw(sources)
     }
 
     private func updateFont() {
@@ -158,11 +165,16 @@ public final class MarkdownTextView: NSView {
         controller.layout.draw(
             in: context,
             dirtyRect: rect,
-            environment: DrawingEnvironment(tint: tint, displayScale: displayScale),
+            environment: drawingEnvironment,
         )
     }
 
     var displayScale: CGFloat { window?.backingScaleFactor ?? 2 }
+
+    /// For drawing without ``layers``.
+    var drawingEnvironment: DrawingEnvironment {
+        DrawingEnvironment(tint: tint, displayScale: displayScale, drawAttachment: controller.attachments.draw)
+    }
 
     var layerEnvironment: LayerEnvironment {
         LayerEnvironment(
@@ -180,7 +192,15 @@ public final class MarkdownTextView: NSView {
 
     override public func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
+        updateDisplayScale()
         updateLayers()
+    }
+
+    /// Formulas are images that are created for a certain resolution.
+    func updateDisplayScale() {
+        guard controller.displayScale != displayScale else { return }
+        controller.displayScale = displayScale
+        if controller.needsLayout { documentOrStyleDidChange() }
     }
 
     @objc

@@ -3,11 +3,34 @@ public import CoreGraphics
 /// Turns LaTeX formulas into images.
 ///
 /// The renderer is called on a background thread. If it throws, the LaTeX source is shown instead.
-public protocol MarkdownMathRenderer: Sendable {
+///
+/// Images are kept and shared by all views whose renderers are equal. Structures get the `Hashable` conformance for free if
+/// all their properties are hashable, classes and actors are compared by their identity.
+public protocol MarkdownMathRenderer: Sendable, Hashable {
     func render(
         _ latex: String,
         configuration: MarkdownMathConfiguration,
     ) async throws(MarkdownMathError) -> MarkdownMathImage
+}
+
+extension MarkdownMathRenderer where Self: AnyObject {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs === rhs
+    }
+
+    public nonisolated func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
+}
+
+/// A renderer that needs so little time that it can be called on the main thread.
+///
+/// The formulas of a message are then visible at once, instead of replacing their source a moment later.
+protocol ImmediateMathRenderer: MarkdownMathRenderer {
+    func renderImmediately(
+        _ latex: String,
+        configuration: MarkdownMathConfiguration,
+    ) throws(MarkdownMathError) -> MarkdownMathImage
 }
 
 /// The reasons why a formula cannot be rendered.

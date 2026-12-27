@@ -12,6 +12,7 @@ extension MarkdownTextView {
             stopAnimation()
             stopAutoscroll()
         } else {
+            updateDisplayScale()
             visibleAreaDidChange()
             updateAnimation()
         }
