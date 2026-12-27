@@ -55,7 +55,8 @@ private struct StackedGrid: View {
                             maximumWidth: maximumCellWidth,
                         )
                         .overlay(alignment: .top) {
-                            let separator = row == 1 ? appearance.headerSeparator ?? appearance.rowSeparator : appearance.rowSeparator
+                            let separator = row == 1 ? appearance.headerSeparator ?? appearance.rowSeparator : appearance
+                                .rowSeparator
                             if row > 0, let separator {
                                 Rectangle().fill(separator.color).frame(height: separator.width)
                             }

@@ -43,9 +43,6 @@ public struct MarkdownView: View {
 
     private let content: Content
 
-    @State private var parser = SourceParser()
-    @Environment(\.markdownParsingOptions) private var parsingOptions
-
     /// Creates a view that parses a Markdown source.
     ///
     /// Long sources are parsed in the background. Their beginning is visible at once.
@@ -76,11 +73,24 @@ public struct MarkdownView: View {
     public var body: some View {
         switch content {
         case let .source(source, isComplete):
-            let input = SourceParser.Input(source: source, isComplete: isComplete, options: parsingOptions)
-            let output = parser.output(for: input)
-            DocumentView(document: output.document, animatesChanges: output.isContinuation)
+            SourceView(source: source, isComplete: isComplete)
         case let .document(document, animatesChanges):
             DocumentView(document: document, animatesChanges: animatesChanges)
         }
+    }
+}
+
+/// Shows a source. It is a view of its own, so that views with a document need neither a parser nor its options.
+private struct SourceView: View {
+    let source: String
+    let isComplete: Bool
+
+    @State private var parser = SourceParser()
+    @Environment(\.markdownParsingOptions) private var parsingOptions
+
+    var body: some View {
+        let input = SourceParser.Input(source: source, isComplete: isComplete, options: parsingOptions)
+        let output = parser.output(for: input)
+        DocumentView(document: output.document, animatesChanges: output.isContinuation)
     }
 }

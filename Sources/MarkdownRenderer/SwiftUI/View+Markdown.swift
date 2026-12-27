@@ -36,17 +36,17 @@ extension View {
     /// Sets the colors, fonts and distances for ``MarkdownView``s within this view.
     ///
     /// Use ``MarkdownTheme/text`` instead of `foregroundStyle(_:)`, which has no effect on a ``MarkdownView``.
-    nonisolated public func markdownTheme(_ theme: MarkdownTheme) -> some View {
+    public nonisolated func markdownTheme(_ theme: MarkdownTheme) -> some View {
         environment(\.markdownTheme, theme)
     }
 
     /// Sets how the tables of ``MarkdownView``s within this view look.
-    nonisolated public func markdownTableStyle(_ style: some MarkdownTableStyle) -> some View {
+    public nonisolated func markdownTableStyle(_ style: some MarkdownTableStyle) -> some View {
         environment(\.markdownTableStyle, style)
     }
 
     /// Sets what happens if a table is wider than the ``MarkdownView`` it belongs to.
-    nonisolated public func markdownTableLayout(_ layout: MarkdownTableLayout) -> some View {
+    public nonisolated func markdownTableLayout(_ layout: MarkdownTableLayout) -> some View {
         environment(\.markdownTableLayout, layout)
     }
 
@@ -58,7 +58,7 @@ extension View {
     /// MarkdownView(message.text, isComplete: message.isComplete)
     ///     .markdownStreamingAnimation(.fade)
     /// ```
-    nonisolated public func markdownStreamingAnimation(_ animation: some MarkdownStreamingAnimation) -> some View {
+    public nonisolated func markdownStreamingAnimation(_ animation: some MarkdownStreamingAnimation) -> some View {
         environment(\.markdownStreamingAnimation, animation)
     }
 
@@ -66,7 +66,7 @@ extension View {
     ///
     /// The text can be selected by default. `textSelection(_:)` has no effect on a ``MarkdownView``. There is no text
     /// selection on tvOS and watchOS.
-    nonisolated public func markdownTextSelection(_ selectability: MarkdownTextSelectability) -> some View {
+    public nonisolated func markdownTextSelection(_ selectability: MarkdownTextSelectability) -> some View {
         environment(\.markdownTextSelectability, selectability)
     }
 
@@ -85,14 +85,14 @@ extension View {
     ///         .markdownSelection($selection)
     /// }
     /// ```
-    nonisolated public func markdownSelection(_ range: Binding<NSRange?>) -> some View {
+    public nonisolated func markdownSelection(_ range: Binding<NSRange?>) -> some View {
         environment(\.markdownSelection, range)
     }
 
     /// Sets the syntax extensions for ``MarkdownView``s within this view that show a source.
     ///
     /// A ``MarkdownDocument`` is already parsed and keeps its options.
-    nonisolated public func markdownParsingOptions(_ options: MarkdownParsingOptions) -> some View {
+    public nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> some View {
         environment(\.markdownParsingOptions, options)
     }
 
@@ -101,14 +101,14 @@ extension View {
     /// - Parameter loader: The loader, or `nil` to show the alternative text instead of images. Turn images off for text you
     ///   do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a
     ///   server as part of its URL.
-    nonisolated public func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> some View {
+    public nonisolated func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> some View {
         environment(\.markdownImageLoader, MarkdownExtension(loader))
     }
 
     /// Sets the object that draws the formulas for ``MarkdownView``s within this view.
     ///
     /// - Parameter renderer: The renderer, or `nil` to show the LaTeX source instead.
-    nonisolated public func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View {
+    public nonisolated func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View {
         environment(\.markdownMathRenderer, MarkdownExtension(renderer))
     }
 }

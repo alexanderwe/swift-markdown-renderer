@@ -49,7 +49,8 @@ struct EnvironmentTests {
         let small = try style { $0.dynamicTypeSize(.small) }.bodyFont.pointSize
         let large = try style { $0.dynamicTypeSize(.accessibility3) }.bodyFont.pointSize
         #expect(small < large)
-        #expect(try style { $0.dynamicTypeSize(...DynamicTypeSize.small).dynamicTypeSize(.accessibility3) }.bodyFont.pointSize == small)
+        #expect(try style { $0.dynamicTypeSize(...DynamicTypeSize.small).dynamicTypeSize(.accessibility3) }.bodyFont
+            .pointSize == small)
     }
     #endif
 
@@ -62,7 +63,7 @@ struct EnvironmentTests {
     }
 
     @Test("The modifiers of the library work for everything within a view")
-    func theModifiersWorkForEverythingWithinAView() throws {
+    func theModifiersWorkForEverythingWithinAView() {
         var theme = MarkdownTheme()
         theme.text.color = .red
         let host = HostedView(
@@ -163,7 +164,7 @@ struct EnvironmentTests {
     }
 
     @Test("Tells the observer when there is something to see")
-    func tellsTheObserverWhenThereIsSomethingToSee() async {
+    func tellsTheObserverWhenThereIsSomethingToSee() {
         final class Observer: MarkdownContentObserver {
             var count = 0
             func markdownViewDidShowContent() { count += 1 }

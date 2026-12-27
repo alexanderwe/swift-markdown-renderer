@@ -43,7 +43,10 @@ struct StackedDocument: View {
     private func rowViews(_ rows: [StackedRow], fillsWidth: Bool) -> some View {
         ForEach(rows) { row in
             StackedRowView(row: row)
-                .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: Alignment(horizontal: alignment.horizontal, vertical: .top))
+                .frame(
+                    maxWidth: fillsWidth ? .infinity : nil,
+                    alignment: Alignment(horizontal: alignment.horizontal, vertical: .top),
+                )
                 .environment(\.layoutDirection, row.isRightToLeft ? .rightToLeft : .leftToRight)
         }
     }
@@ -82,7 +85,7 @@ struct StackedRow: Identifiable {
     ) -> [StackedRow] {
         let directions = segments.areRightToLeft(default: isRightToLeft)
         var previous: MarkdownSegment?
-        /// The other rows of a list item have to be indented like the first one, which contains the marker.
+        // The other rows of a list item have to be indented like the first one, which contains the marker.
         var indentations: [MarkdownBlock.ID: CGFloat] = [:]
         return zip(segments, directions).map { segment, isRightToLeft in
             var leading: CGFloat = 0

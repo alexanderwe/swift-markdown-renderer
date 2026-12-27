@@ -32,7 +32,7 @@ extension EnvironmentValues {
 
 extension View {
     @_spi(Diagnostics)
-    nonisolated public func markdownContentObserver(_ observer: (any MarkdownContentObserver)?) -> some View {
+    public nonisolated func markdownContentObserver(_ observer: (any MarkdownContentObserver)?) -> some View {
         environment(\.markdownContentObserver, observer)
     }
 }

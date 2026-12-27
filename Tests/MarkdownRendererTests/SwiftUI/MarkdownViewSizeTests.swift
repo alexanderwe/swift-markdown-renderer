@@ -6,8 +6,8 @@ import Testing
 
 @MainActor
 struct MarkdownViewSizeTests {
-    nonisolated private static let short = "Hello **world**"
-    nonisolated private static let wrapping = String(repeating: "Some words that have to wrap. ", count: 10)
+    private nonisolated static let short = "Hello **world**"
+    private nonisolated static let wrapping = String(repeating: "Some words that have to wrap. ", count: 10)
 
     @Test("A short message is only as wide as its text")
     func aShortMessageIsOnlyAsWideAsItsText() throws {

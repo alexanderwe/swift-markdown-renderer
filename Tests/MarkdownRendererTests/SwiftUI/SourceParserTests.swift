@@ -6,7 +6,8 @@ import Testing
 @MainActor
 struct SourceParserTests {
     /// About 100 KB, which is too much to parse at once.
-    private static let long = (0 ..< 2000).map { "Paragraph \($0) with **strong** text and some more words." }.joined(separator: "\n\n")
+    private static let long = (0 ..< 2000).map { "Paragraph \($0) with **strong** text and some more words." }
+        .joined(separator: "\n\n")
 
     /// Waits for the background task by asking for the same output again, like a view does.
     private func finishedOutput(

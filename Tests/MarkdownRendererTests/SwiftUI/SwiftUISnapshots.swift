@@ -31,18 +31,21 @@ struct SwiftUISnapshots {
         let tables = VStack(alignment: .leading, spacing: 16) {
             StackedDocument(document: MarkdownDocument(parsing: "| A | B |\n|--|--:|\n| 1 | 2 |\n| 3 | 4 |"))
             StackedDocument(document: MarkdownDocument(parsing: table)).markdownTableStyle(.grid).markdownTableLayout(.wraps)
-            StackedDocument(document: MarkdownDocument(parsing: table)).markdownTableStyle(.striped).markdownTableLayout(.overflows)
+            StackedDocument(document: MarkdownDocument(parsing: table)).markdownTableStyle(.striped)
+                .markdownTableLayout(.overflows)
         }
         try write(tables, name: "watch-tables")
     }
 
     private func write(_ view: some View, width: CGFloat = 200, colorScheme: ColorScheme = .light, name: String) throws {
         let directory = try #require(LayoutSnapshots.directory)
-        let renderer = ImageRenderer(content: view
-            .frame(width: width, alignment: .leading)
-            .padding()
-            .background(colorScheme == .dark ? .black : .white)
-            .environment(\.colorScheme, colorScheme))
+        let renderer = ImageRenderer(
+            content: view
+                .frame(width: width, alignment: .leading)
+                .padding()
+                .background(colorScheme == .dark ? .black : .white)
+                .environment(\.colorScheme, colorScheme),
+        )
         renderer.scale = 2
         let image = try #require(renderer.cgImage)
         let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
