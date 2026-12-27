@@ -1,18 +1,62 @@
+import Foundation
 import Testing
 @testable import MarkdownCore
 
 struct MathTests {
     @Test("Recognizes all delimiters within text", arguments: [
         ("$x$", "x"),
-        ("$$x$$", "x"),
         ("\\(x\\)", "x"),
-        ("\\[x\\]", "x"),
         ("$a_1 * b_1 * c$", "a_1 * b_1 * c"),
         ("$\\frac{a}{b} \\\\ \\$ <b> & [c](d)$", "\\frac{a}{b} \\\\ \\$ <b> & [c](d)"),
         ("$a\nb$", "a\nb"),
     ])
     func recognizesAllDelimitersWithinText(formula: String, latex: String) {
         #expect(inlines("Text \(formula) *more*") == [.text("Text "), .math(latex), .text(" "), .emphasis([.text("more")])])
+    }
+
+    @Test("Keeps display formulas apart from others", arguments: ["$$x$$", "\\[x\\]"])
+    func keepsDisplayFormulasApartFromOthers(formula: String) {
+        #expect(inlines("Text \(formula) $y$") == [.text("Text "), .displayMath("x"), .text(" "), .math("y")])
+        let document = MarkdownDocument(parsing: "Text \(formula) $y$")
+        #expect(document.segments.count == 1)
+        #expect(document.copyText(in: NSRange(location: 0, length: 8)) == "Text $$x$$ $y$")
+    }
+
+    @Test("A display formula on its own line is shown separately", arguments: [
+        ("Text:\n$$\nx\n$$\nMore", ["Text:", nil, "More"]),
+        ("Text:  \n\\[x\\]", ["Text:", nil]),
+        ("$$x$$\nMore\ntext", [nil, "More text"]),
+        ("$$x$$\n$$y$$", [nil, nil]),
+        ("Text $$x$$\nMore", ["Text \u{FFFC} More"]),
+        ("$$x$$, where\nMore", ["\u{FFFC}, where More"]),
+        ("Text\n$x$\nMore", ["Text \u{FFFC} More"]),
+    ] as [(String, [String?])])
+    func aDisplayFormulaOnItsOwnLineIsShownSeparately(source: String, texts: [String?]) {
+        let document = MarkdownDocument(parsing: source)
+        #expect(document.blocks.count == 1)
+        #expect(document.segments.map { segment in
+            if case let .paragraph(inlines) = segment.content { inlines.renderedText } else { nil }
+        } == texts)
+        #expect(document.segments.map(\.id.part) == Array(texts.indices))
+        // The segments cover the whole text and are separated by one character each.
+        let ends = document.segments.map { NSMaxRange($0.textRange) }
+        #expect(document.segments.map(\.textRange.location) == [0] + ends.dropLast().map { $0 + 1 })
+        #expect(ends.last == document.text.utf16.count)
+    }
+
+    @Test("A separate formula keeps its list item, its source and its delimiters")
+    func aSeparateFormulaKeepsItsListItemItsSourceAndItsDelimiters() {
+        let source = "- Text:\n  $$x$$\n  More\n- Next"
+        let document = MarkdownDocument(parsing: source)
+        #expect(document.text == "Text:\n\u{FFFC}\nMore\nNext")
+        let markers = document.segments.map { segment in
+            if case .listItem(_, _?, _) = segment.containers.first { true } else { false }
+        }
+        #expect(markers == [true, false, false, true])
+        #expect(document.copyText(in: NSRange(location: 0, length: 17)) == "- Text:\n    $$x$$\n    More\n- Next")
+        #expect(document.sourceRange(forTextRange: NSRange(location: 6, length: 1)) == 10 ..< 15)
+        #expect(document.sourceRange(forTextRange: NSRange(location: 8, length: 4)) == 18 ..< 22)
+        #expect(document.textRange(forSourceRange: 18 ..< 22) == NSRange(location: 8, length: 4))
     }
 
     @Test("Leaves text alone that only looks like a formula", arguments: [
@@ -48,7 +92,7 @@ struct MathTests {
     @Test("Keeps other formulas in their paragraph")
     func keepsOtherFormulasInTheirParagraph() {
         #expect(kinds("$x$") == [.paragraph([.math("x")])])
-        #expect(kinds("a\n$$\nx\n$$") == [.paragraph([.text("a"), .softBreak, .math("x")])])
+        #expect(kinds("a\n$$\nx\n$$") == [.paragraph([.text("a"), .softBreak, .displayMath("x")])])
         #expect(kinds("# $x$") == [.heading(level: 1, [.math("x")])])
     }
 

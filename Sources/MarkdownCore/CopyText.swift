@@ -79,6 +79,7 @@ private struct CopyTextBuilder {
             case let .link(link): append(link.content)
             case let .image(image): append(image.alternativeText, insteadOf: inline.renderedText)
             case let .math(latex): append("$\(latex)$", insteadOf: inline.renderedText)
+            case let .displayMath(latex): append("$$\(latex)$$", insteadOf: inline.renderedText)
             case .lineBreak: append("\n", insteadOf: inline.renderedText)
             case .text, .code, .html, .footnoteReference, .softBreak: append(inline.renderedText)
             }

@@ -52,9 +52,11 @@ struct SourceMap {
         let sourceRanges = Self.sourceRanges(of: document.blocks)
 
         var runs: [Run] = []
-        for segment in document.segments where segment.id.part == 0 {
+        for segment in document.segments {
             let start = segment.textRange.location
             if !differentBlocks.contains(segment.id.block.topLevel), let recorded = recorder.runs[segment.id.block] {
+                // The runs of a block cover all of its segments.
+                guard segment.id.part == 0 else { continue }
                 runs += recorded.map { run in
                     Run(
                         text: start + run.text.lowerBound ..< start + run.text.upperBound,

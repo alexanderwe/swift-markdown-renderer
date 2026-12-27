@@ -85,7 +85,7 @@ extension [MarkdownInline] {
         for inline in self {
             switch inline {
             case let .image(image): sources.append(.image(image.source))
-            case let .math(latex): sources.append(.math(latex, .inline, fontSize: fontSize))
+            case let .math(latex), let .displayMath(latex): sources.append(.math(latex, .inline, fontSize: fontSize))
             case let .emphasis(children), let .strong(children), let .strikethrough(children):
                 children.collectAttachments(into: &sources, fontSize: fontSize)
             case let .link(link): link.content.collectAttachments(into: &sources, fontSize: fontSize)

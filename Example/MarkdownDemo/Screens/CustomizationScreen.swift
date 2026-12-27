@@ -172,7 +172,7 @@ private struct LoadedImageRow: View {
                     .frame(width: 88, height: 44)
                     .clipShape(.rect(cornerRadius: 6))
             case let .failure(error):
-                Text(error.localizedDescription)
+                Text("The loader failed: \(String(describing: error))")
             case nil:
                 ProgressView()
             }

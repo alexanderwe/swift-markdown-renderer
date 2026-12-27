@@ -67,7 +67,7 @@ extension [MarkdownInline] {
             case let .emphasis(children), let .strong(children), let .strikethrough(children): children.forEachText(body)
             case let .link(link): link.content.forEachText(body)
             case let .image(image): body(image.alternativeText, false)
-            case let .math(latex): body(latex, true)
+            case let .math(latex), let .displayMath(latex): body(latex, true)
             case let .footnoteReference(number, _): body(String(number), false)
             case .softBreak: body(" ", false)
             case .lineBreak: body(nil, false)

@@ -139,6 +139,10 @@ public indirect enum MarkdownInline: Sendable, Hashable {
     case image(MarkdownImage)
     /// A formula within a line of text. The associated value is the LaTeX source.
     case math(String)
+    /// A formula written with the delimiters `$$…$$` or `\[…\]`. The associated value is the LaTeX source.
+    ///
+    /// It is shown separately from the text if it stands on its own line, and like ``math(_:)`` otherwise.
+    case displayMath(String)
     /// Raw HTML, which is shown as text.
     case html(String)
     case footnoteReference(number: Int, label: String)

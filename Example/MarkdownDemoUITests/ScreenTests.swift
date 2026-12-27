@@ -9,29 +9,25 @@ final class ScreenTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testGalleryShowsEveryPage() {
-        app.launchArguments = ["-screen", "gallery"]
-        app.launch()
-        XCTAssertTrue(app.navigationBars["Gallery"].waitForExistence(timeout: 10))
-
-        let pages = [
+    func testGalleryShowsTextPages() {
+        visitGalleryPages([
             "page-headings", "page-paragraphs", "page-emphasis", "page-inline-code", "page-links", "page-unordered-lists",
-            "page-ordered-lists", "page-task-lists", "page-block-quotes", "page-code-blocks", "page-tables",
-            "page-wide-tables", "page-images", "page-math", "page-footnotes", "page-thematic-breaks", "page-html",
+            "page-ordered-lists", "page-task-lists", "page-block-quotes",
+        ])
+    }
+
+    func testGalleryShowsPagesWithOtherContent() {
+        visitGalleryPages([
+            "page-code-blocks", "page-tables", "page-wide-tables", "page-images", "page-math", "page-footnotes",
+            "page-thematic-breaks", "page-html",
+        ])
+    }
+
+    func testGalleryShowsLongDocuments() {
+        visitGalleryPages([
             "document-long-answer", "document-table-heavy", "document-code-heavy", "document-bidirectional-and-emoji",
             "document-torture-test",
-        ]
-        for page in pages {
-            let row = app.descendants(matching: .any)[page].firstMatch
-            scrollUntilVisible(row)
-            row.tap()
-            let source = app.buttons["Source"].firstMatch
-            XCTAssertTrue(source.waitForExistence(timeout: 5), "\(page) did not open")
-            source.tap()
-            takeScreenshot(named: page)
-            app.navigationBars.buttons.firstMatch.tap()
-            XCTAssertTrue(app.navigationBars["Gallery"].waitForExistence(timeout: 5))
-        }
+        ])
     }
 
     func testSidebarOpensEveryScreen() {
@@ -78,6 +74,21 @@ final class ScreenTests: XCTestCase {
         let result = text(containing: "Main thread per update, median")
         scrollUntilVisible(result)
         takeScreenshot(named: "performance-results")
+    }
+
+    private func visitGalleryPages(_ pages: [String]) {
+        open("gallery", title: "Gallery")
+        for page in pages {
+            let row = app.descendants(matching: .any)[page].firstMatch
+            scrollUntilVisible(row)
+            row.tap()
+            let source = app.buttons["Source"].firstMatch
+            XCTAssertTrue(source.waitForExistence(timeout: 5), "\(page) did not open")
+            source.tap()
+            takeScreenshot(named: page)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Gallery"].waitForExistence(timeout: 5))
+        }
     }
 
     private func open(_ screen: String, title: String) {

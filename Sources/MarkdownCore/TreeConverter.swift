@@ -284,8 +284,8 @@ struct TreeConverter {
     private func appendText(_ bytes: UnsafeBufferPointer<UInt8>, to result: inout [MarkdownInline]) {
         for piece in SourceMask.pieces(bytes) {
             switch piece {
-            case let .formula(latex, _):
-                result.append(.math(latex))
+            case let .formula(latex, isDisplay):
+                result.append(isDisplay ? .displayMath(latex) : .math(latex))
             case let .text(text):
                 // cmark splits text at special characters. Merging keeps the tree small.
                 if case let .text(previous) = result.last {

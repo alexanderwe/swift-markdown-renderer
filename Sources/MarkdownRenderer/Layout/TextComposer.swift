@@ -158,7 +158,7 @@ struct InlineBuilder {
         case let .image(image):
             let label = image.alternativeText.isEmpty ? image.title ?? "" : image.alternativeText
             append(.image(image.source), label: label)
-        case let .math(latex):
+        case let .math(latex), let .displayMath(latex):
             append(latex: latex, style: .inline)
         case let .footnoteReference(number, _):
             // The smaller text ends where the surrounding text ends, so the reference does not push the line down.

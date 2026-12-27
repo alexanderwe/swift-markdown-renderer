@@ -115,7 +115,7 @@ struct DocumentArranger {
 
     private func spacing(between previous: MarkdownSegment, and segment: MarkdownSegment) -> CGFloat {
         // The chunks of a code block have to look like one block.
-        guard previous.id.block != segment.id.block else { return 0 }
+        if previous.id.block == segment.id.block, case .code = segment.content { return 0 }
         let isTight = isInTightList(previous, segment) && !previous.content.isBox && !segment.content.isBox
         // Items must not be closer to each other than the lines of one item.
         var spacing = isTight ? theme.list.itemSpacing + style.style.lineSpacing : theme.blockSpacing

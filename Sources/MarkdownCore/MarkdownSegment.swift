@@ -95,7 +95,7 @@ struct SegmentBuilder: Sendable {
     private mutating func append(_ block: MarkdownBlock, containers: [MarkdownSegment.Container], listLevel: Int) {
         switch block.kind {
         case let .paragraph(inlines):
-            emit(.paragraph(inlines), text: inlines.renderedText, block: block, containers: containers)
+            append(inlines, block: block, containers: containers)
         case let .heading(level, inlines):
             emit(.heading(level: level, inlines), text: inlines.renderedText, block: block, containers: containers)
         case let .codeBlock(code):
@@ -180,6 +180,30 @@ struct SegmentBuilder: Sendable {
         }
     }
 
+    /// Appends a paragraph. Display formulas on their own line become separate segments.
+    private mutating func append(
+        _ inlines: [MarkdownInline],
+        block: MarkdownBlock,
+        containers: [MarkdownSegment.Container],
+    ) {
+        // The line endings around the formulas become the separators of the segments. Both have a length of 1, so the
+        // offsets within the block stay the same.
+        let separators = inlines.indices.filter { index in
+            inlines[index].isLineEnding
+                && (inlines.isDisplayFormulaOnItsOwnLine(at: index - 1) || inlines.isDisplayFormulaOnItsOwnLine(at: index + 1))
+        }
+        var start = 0
+        for (part, end) in (separators + [inlines.count]).enumerated() {
+            let piece = Array(inlines[start ..< end])
+            if !separators.isEmpty, piece.count == 1, case let .displayMath(latex) = piece[0] {
+                emit(.math(latex), text: piece.renderedText, block: block, part: part, containers: containers)
+            } else {
+                emit(.paragraph(piece), text: piece.renderedText, block: block, part: part, containers: containers)
+            }
+            start = end + 1
+        }
+    }
+
     private mutating func append(
         _ block: MarkdownCodeBlock,
         block parent: MarkdownBlock,
@@ -239,7 +263,7 @@ extension MarkdownInline {
         case let .text(text), let .code(text), let .html(text): text
         case let .emphasis(children), let .strong(children), let .strikethrough(children): children.renderedText
         case let .link(link): link.content.renderedText
-        case .image, .math: Self.attachmentCharacter
+        case .image, .math, .displayMath: Self.attachmentCharacter
         case let .footnoteReference(number, _): String(number)
         case .softBreak: " "
         case .lineBreak: Self.lineSeparator
@@ -247,7 +271,18 @@ extension MarkdownInline {
     }
 }
 
+extension MarkdownInline {
+    fileprivate var isLineEnding: Bool {
+        self == .softBreak || self == .lineBreak
+    }
+}
+
 extension [MarkdownInline] {
+    fileprivate func isDisplayFormulaOnItsOwnLine(at index: Int) -> Bool {
+        guard indices.contains(index), case .displayMath = self[index] else { return false }
+        return (index == 0 || self[index - 1].isLineEnding) && (index == count - 1 || self[index + 1].isLineEnding)
+    }
+
     package var renderedText: String {
         reduce(into: "") { $0 += $1.renderedText }
     }
