@@ -1,0 +1,133 @@
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+public import AppKit
+import MarkdownCore
+
+/// Opening links, and everything that shows that they can be opened.
+extension MarkdownTextView {
+    /// All links in reading order. Those of units without a layout are missing.
+    var links: [UnitLink] {
+        controller.layout.units.flatMap { unit in unit.content?.links().map(unit.documentLink) ?? [] }
+    }
+
+    func open(_ link: UnitLink) {
+        guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? true else { return }
+        // Only the app knows what a relative link refers to.
+        guard url.scheme?.isEmpty == false else { return }
+        openURL(url)
+    }
+
+    // MARK: Mouse pointer
+    override public func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard trackingAreas.isEmpty else { return }
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseMoved, .cursorUpdate, .activeInKeyWindow, .inVisibleRect],
+            owner: self,
+        ))
+    }
+
+    override public func cursorUpdate(with event: NSEvent) {
+        updateCursor(with: event)
+    }
+
+    override public func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        updateCursor(with: event)
+    }
+
+    private func updateCursor(with event: NSEvent) {
+        // Another view can lie above this one, such as a button for copying.
+        let view = window?.contentView?.superview?.hitTest(event.locationInWindow)
+        guard view === self else { return }
+        cursor(at: convert(event.locationInWindow, from: nil)).set()
+    }
+
+    func cursor(at point: CGPoint) -> NSCursor {
+        if controller.layout.link(at: point) != nil { return .pointingHand }
+        return isSelectable ? .iBeam : .arrow
+    }
+
+    // MARK: Tooltips
+    /// Waits a moment, because the positions of all visible links are needed and the user can still be scrolling.
+    func scheduleToolTipUpdate() {
+        guard window != nil, !isToolTipUpdateScheduled else { return }
+        isToolTipUpdateScheduled = true
+        perform(#selector(updateToolTips), with: nil, afterDelay: 0.3, inModes: [.common])
+    }
+
+    @objc
+    func updateToolTips() {
+        isToolTipUpdateScheduled = false
+        removeAllToolTips()
+        let layout = controller.layout
+        for unit in layout.units[layout.unitIndices(in: shownArea)] {
+            for link in unit.content?.links() ?? [] {
+                for rect in layout.textRects(for: unit.documentLink(link).range) {
+                    addToolTip(rect, owner: self, userData: nil)
+                }
+            }
+        }
+    }
+
+    /// The method of `NSViewToolTipOwner`, which would otherwise be a part of the public API.
+    @objc(view:stringForToolTip:point:userData:)
+    func view(_: NSView, toolTip _: ToolTipTag, at point: CGPoint, userData _: UnsafeMutableRawPointer?) -> String {
+        // Shows the real destination, because the text of a link can claim to be another one.
+        controller.layout.link(at: point)?.destination ?? ""
+    }
+
+    // MARK: Keyboard
+    /// Focuses the next link.
+    ///
+    /// - Returns: `false` if there is no other link, so the focus has to move to another view.
+    func moveFocus(_ direction: NSWindow.SelectionDirection) -> Bool {
+        let links = links
+        let index = focusedLink.flatMap { links.firstIndex(of: $0) }
+        let next =
+            if direction == .selectingPrevious {
+                index.map { $0 - 1 } ?? links.count - 1
+            } else {
+                index.map { $0 + 1 } ?? 0
+            }
+        guard NSApp.isFullKeyboardAccessEnabled || focusedLink != nil, links.indices.contains(next) else { return false }
+        focus(links[next])
+        return true
+    }
+
+    func focusLinkAfterTabKey() {
+        guard let direction = window?.keyViewSelectionDirection, direction != .directSelection else { return }
+        _ = moveFocus(direction)
+    }
+
+    func focus(_ link: UnitLink?) {
+        guard link != focusedLink else { return }
+        focusedLink = link
+        noteFocusRingMaskChanged()
+        guard let link else { return }
+        scrollToVisible(focusRingMaskBounds.insetBy(dx: -10, dy: -10))
+        NSAccessibility.post(element: accessibilityElement(for: link) ?? self, notification: .focusedUIElementChanged)
+    }
+
+    func openFocusedLink(with event: NSEvent) -> Bool {
+        guard let focusedLink, [" ", "\r", "\u{3}"].contains(event.charactersIgnoringModifiers) else { return false }
+        open(focusedLink)
+        return true
+    }
+
+    private var focusRects: [CGRect] {
+        focusedLink.map { controller.layout.textRects(for: $0.range) } ?? []
+    }
+
+    override public var focusRingMaskBounds: CGRect {
+        // A null rectangle has infinite coordinates.
+        focusRects.isEmpty ? .zero : focusRects.reduce(.null) { $0.union($1) }
+    }
+
+    override public func drawFocusRingMask() {
+        for rect in focusRects {
+            NSBezierPath(roundedRect: rect.insetBy(dx: -2, dy: -1), xRadius: 3, yRadius: 3).fill()
+        }
+    }
+}
+#endif

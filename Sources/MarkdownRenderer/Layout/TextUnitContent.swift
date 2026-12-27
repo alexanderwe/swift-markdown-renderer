@@ -84,8 +84,11 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
         // Slanted glyphs and accents can extend beyond the lines.
         let overhang = (text.emptyLineHeight * 0.4).rounded(.up)
+        // Left-aligned text needs no space on the right. It can have been measured with an infinite width, and a layer of that
+        // size would stay empty.
+        let drawnWidth = text.isLeftAligned ? size.width : max(size.width, width ?? 0)
         self.drawingBounds = codeBackgrounds
-            .reduce(CGRect(origin: .zero, size: CGSize(width: max(size.width, width ?? 0), height: size.height))) {
+            .reduce(CGRect(origin: .zero, size: CGSize(width: drawnWidth, height: size.height))) {
                 $0.union($1.rect)
             }
             .insetBy(dx: -overhang, dy: -overhang)

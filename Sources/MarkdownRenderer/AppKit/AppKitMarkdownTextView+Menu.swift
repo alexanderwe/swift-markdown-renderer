@@ -1,0 +1,197 @@
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+public import AppKit
+import MarkdownCore
+
+/// Commands for the selected text: the Edit menu, the context menu, services and drag and drop.
+extension MarkdownTextView {
+    /// The selected text as it is copied, or `nil` if nothing is selected.
+    private var selectedText: String? {
+        selectedRange.map(controller.document.copyText(in:)).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    // MARK: Edit menu
+    /// Copies the selected text.
+    @objc
+    public func copy(_: Any?) {
+        _ = writeSelection(to: pasteboard, types: [.string])
+    }
+
+    // MARK: Context menu
+    override public func menu(for event: NSEvent) -> NSMenu? {
+        // An app can provide its own menu.
+        guard menu == nil else { return super.menu(for: event) }
+        let point = convert(event.locationInWindow, from: nil)
+        let menu = NSMenu()
+        if let link = controller.layout.link(at: point), let url = link.url {
+            menu.addItem(ActionItem(.systemText("Open Link")) { [weak self] in self?.open(link) })
+            menu.addItem(ActionItem(.systemText("Copy Link")) { [pasteboard] in
+                pasteboard.clearContents()
+                pasteboard.writeObjects([url as NSURL])
+                pasteboard.setString(link.destination, forType: .string)
+            })
+        }
+        if isSelectable {
+            // Like in other text views, the commands refer to the word under the pointer.
+            if !(selectedRange.map { navigator.contains(point, in: $0) } ?? false) {
+                select(TextSelection(at: point, granularity: .word, navigator: navigator), byUser: true)
+            }
+            addSelectionItems(to: menu)
+        }
+        return menu.items.isEmpty ? super.menu(for: event) : menu
+    }
+
+    private func addSelectionItems(to menu: NSMenu) {
+        guard let selectedText else { return }
+        if !menu.items.isEmpty {
+            menu.addItem(.separator())
+        }
+        let title = selectedText.replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespaces)
+        let shortTitle = title.count > 30 ? title.prefix(30) + "…" : title
+        menu.addItem(ActionItem(String(format: .systemText("Look Up \u{201C}%@\u{201D}"), shortTitle)) { [weak self] in
+            self?.showDefinitionOfSelection()
+        })
+        menu.addItem(.separator())
+        menu.addItem(ActionItem(.systemText("Copy")) { [weak self] in self?.copy(nil) })
+        menu.addItem(.separator())
+        menu.addItem(NSSharingServicePicker(items: [selectedText]).standardShareMenuItem)
+    }
+
+    // MARK: Services
+    /// Registers the type of the text for the Services menu when it is read for the first time.
+    static let registersServices: Bool = {
+        NSApplication.shared.registerServicesMenuSendTypes([.string], returnTypes: [])
+        return true
+    }()
+
+    override public func validRequestor(
+        forSendType sendType: NSPasteboard.PasteboardType?,
+        returnType: NSPasteboard.PasteboardType?,
+    ) -> Any? {
+        if sendType == .string, returnType == nil, selectedRange != nil { return self }
+        return super.validRequestor(forSendType: sendType, returnType: returnType)
+    }
+
+    /// The method of `NSServicesMenuRequestor`, which would otherwise be a part of the public API.
+    @objc(writeSelectionToPasteboard:types:)
+    func writeSelection(to pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
+        guard types.contains(.string), let selectedText else { return false }
+        pasteboard.clearContents()
+        return pasteboard.setString(selectedText, forType: .string)
+    }
+
+    // MARK: Dictionary
+    /// Looks up the word under the pointer after a force click or the keyboard shortcut of the system.
+    override public func quickLook(with event: NSEvent) {
+        guard isSelectable else { return super.quickLook(with: event) }
+        let point = convert(event.locationInWindow, from: nil)
+        let range =
+            if let selectedRange, navigator.contains(point, in: selectedRange) {
+                selectedRange
+            } else {
+                navigator.word(at: navigator.character(at: point))
+            }
+        showDefinition(for: range)
+    }
+
+    private func showDefinitionOfSelection() {
+        selectedRange.map(showDefinition)
+    }
+
+    private func showDefinition(for range: NSRange) {
+        guard let text = attributedText(in: range), let origin = baselineOrigin(of: range) else { return }
+        showDefinition(for: text, at: origin)
+    }
+
+    /// The part of a range in its first unit, which looks the same as on screen.
+    private func attributedText(in range: NSRange) -> NSAttributedString? {
+        guard let index = controller.layout.unitIndex(forTextOffset: range.location) else { return nil }
+        let unit = controller.layout.units[index]
+        let part = NSIntersectionRange(range, unit.segment.textRange)
+        guard part.length > 0, let content = unit.content as? TextUnitContent else { return nil }
+        let start = part.location - unit.segment.textRange.location
+        return content.text.string.attributedSubstring(from: NSRange(location: start, length: part.length))
+    }
+
+    private func baselineOrigin(of range: NSRange) -> CGPoint? {
+        guard let rect = controller.layout.textRects(for: range).first,
+              let font = attributedText(in: range)?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont
+        else { return nil }
+        return CGPoint(x: rect.minX, y: rect.maxY + font.descender)
+    }
+
+    // MARK: Drag and drop
+    func dragSelectedText(with event: NSEvent) {
+        guard let item = selectedTextDraggingItem() else { return }
+        beginDraggingSession(with: [item], event: event, source: TextDraggingSource.shared)
+    }
+
+    /// The selected text with a picture of the part that is visible.
+    func selectedTextDraggingItem() -> NSDraggingItem? {
+        guard let selectedText, let selectedRange else { return nil }
+        let layout = controller.layout
+        let rects = layout.selectionRects(for: layout.visiblePart(of: selectedRange, in: shownArea))
+        let frame = rects.reduce(CGRect.null) { $0.union($1) }.intersection(shownArea)
+        guard !frame.isEmpty else { return nil }
+        let environment = DrawingEnvironment(tint: tint, displayScale: displayScale)
+        let image = NSImage(size: frame.size, flipped: true) { _ in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.translateBy(x: -frame.minX, y: -frame.minY)
+            context.clip(to: rects)
+            layout.draw(in: context, dirtyRect: frame, environment: environment)
+            return true
+        }
+        let item = NSDraggingItem(pasteboardWriter: selectedText as NSString)
+        item.setDraggingFrame(frame, contents: image)
+        return item
+    }
+}
+
+extension MarkdownTextView: NSMenuItemValidation {
+    public func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if let action = item.action, Self.findCommands.contains(action) { return canPerformFindCommand(item) }
+        return switch item.action {
+        case #selector(copy(_:)): selectedRange != nil
+        case #selector(selectAll(_:)): isSelectable && navigator.length > 0
+        default: true
+        }
+    }
+}
+
+/// Offers the text to other apps as a copy.
+@MainActor
+private final class TextDraggingSource: NSObject, NSDraggingSource {
+    static let shared = TextDraggingSource()
+
+    func draggingSession(_: NSDraggingSession, sourceOperationMaskFor _: NSDraggingContext) -> NSDragOperation {
+        .copy
+    }
+}
+
+/// A menu item that performs a closure.
+private final class ActionItem: NSMenuItem {
+    private let handler: () -> Void
+
+    init(_ title: String, handler: @escaping () -> Void) {
+        self.handler = handler
+        super.init(title: title, action: #selector(performHandler), keyEquivalent: "")
+        target = self
+    }
+
+    @available(*, unavailable)
+    required init(coder _: NSCoder) {
+        fatalError("init(coder:) is not available")
+    }
+
+    @objc
+    private func performHandler() {
+        handler()
+    }
+}
+
+extension String {
+    /// A title that AppKit uses in its own menus, in the language of the app. The key is the English title.
+    fileprivate static func systemText(_ key: String) -> String {
+        Bundle(for: NSTextView.self).localizedString(forKey: key, value: key, table: "MenuCommands")
+    }
+}
+#endif

@@ -77,6 +77,16 @@ struct DocumentControllerTests {
         #expect(controller.selectedRange == nil)
     }
 
+    @Test("Another document does not inherit the selection")
+    func anotherDocumentDoesNotInheritTheSelection() {
+        let controller = controller("Hello world")
+        controller.selectedRange = NSRange(location: 6, length: 5)
+        controller.show(MarkdownDocument(parsing: "Hello **world**, how are you?"), isAnimated: true)
+        #expect(controller.selectedRange == NSRange(location: 6, length: 5))
+        controller.show(MarkdownDocument(parsing: "A different message"), isAnimated: false)
+        #expect(controller.selectedRange == nil)
+    }
+
     @Test("Only the units with new text are animated")
     func onlyTheUnitsWithNewTextAreAnimated() {
         let controller = controller("One\n\nTwo")

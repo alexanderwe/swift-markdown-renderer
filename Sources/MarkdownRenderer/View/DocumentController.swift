@@ -69,13 +69,17 @@ final class DocumentController {
     /// - Parameter isAnimated: Whether the text that is new appears with the ``streamingAnimation``.
     func show(_ document: MarkdownDocument, isAnimated: Bool, at time: TimeInterval = CACurrentMediaTime()) {
         guard document != self.document else { return }
+        let previous = self.document
         self.document = document
         if isAnimated {
             timeline.update(to: document, at: time)
         } else {
             timeline = RevealTimeline(showing: document, animation: timeline.animation)
         }
-        selectedRange = selectedRange.flatMap(clamped)
+        // A selection stays while more text arrives, but it does not move on to another message in the same view.
+        selectedRange = selectedRange.flatMap(clamped).flatMap { range in
+            previous.text(in: range) == document.text(in: range) ? range : nil
+        }
         invalidate()
     }
 
@@ -88,21 +92,34 @@ final class DocumentController {
     // MARK: Layout
     /// The size the document needs if a certain width is available. Can be an estimate for long documents.
     func size(fitting width: CGFloat) -> CGSize {
-        if !needsLayout, layout.width == width { return layout.size }
-        if let measured = measurements.first(where: { $0.width == width }) { return measured.size }
+        measuredLayout(fitting: width).size
+    }
+
+    private func measuredLayout(fitting width: CGFloat) -> DocumentLayout {
+        if !needsLayout, layout.width == width { return layout }
+        if let measured = measurements.first(where: { $0.width == width }) { return measured }
         let measured = engine.layout(request(width: width), reusing: layout, budget: Self.budget)
         measurements = [measured] + measurements.prefix(2)
-        return measured.size
+        return measured
+    }
+
+    /// The distance from the top to the first line of text, or `nil` without text.
+    func firstBaseline(fitting width: CGFloat) -> CGFloat? {
+        guard let unit = measuredLayout(fitting: width).units.first, let content = unit.content else { return nil }
+        return unit.frame.minY + content.firstBaseline
     }
 
     /// Lays out the document for the width of the view. Does nothing if there is a layout for it already.
-    func updateLayout(width: CGFloat) {
+    ///
+    /// - Parameter budget: Zero for a width that will probably change again. Then only ``showArea(_:)`` lays out something
+    ///   on the main thread.
+    func updateLayout(width: CGFloat, budget: Duration = DocumentController.budget) {
         guard needsLayout || layout.width != width else { return }
         let request = request(width: width)
         let measured = measurements.first { $0.width == width }
         needsLayout = false
         measurements = []
-        replaceLayout(with: engine.layout(request, reusing: measured ?? layout, budget: Self.budget))
+        replaceLayout(with: engine.layout(request, reusing: measured ?? layout, budget: budget))
         completeLayout(request)
     }
 
@@ -190,6 +207,12 @@ final class DocumentController {
 
     func reveals(at time: TimeInterval = CACurrentMediaTime(), reducesMotion: Bool) -> [Reveal] {
         timeline.reveals(at: time, lineHeight: layout.style?.bodyMetrics.lineHeight ?? 0, reducesMotion: reducesMotion)
+    }
+}
+
+extension MarkdownDocument {
+    fileprivate func text(in range: NSRange) -> String {
+        (text as NSString).substring(with: range)
     }
 }
 #endif

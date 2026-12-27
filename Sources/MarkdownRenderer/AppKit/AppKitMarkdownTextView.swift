@@ -1,32 +1,88 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 public import AppKit
+import MarkdownCore
+import SwiftUI
 
 /// Shows a Markdown document. Its text can be selected across all paragraphs, code blocks and tables.
+///
+/// The view follows the visible area of the scroll view it is in, and only draws what is near to it. With Auto Layout, it
+/// needs a width and gets the height for it from its ``intrinsicContentSize``. A short document is narrower than the
+/// available space, so that a chat bubble can shrink to fit:
+///
+/// ```swift
+/// textView.widthAnchor.constraint(lessThanOrEqualToConstant: 500)
+/// ```
 public final class MarkdownTextView: NSView {
     let controller = DocumentController()
+    let layers = DocumentLayers()
 
     public weak var delegate: (any MarkdownTextViewDelegate)?
 
     /// The font of normal text, or `nil` for the body font of the system.
     public var font: NSFont? {
-        didSet {
-            let font = font ?? .preferredFont(forTextStyle: .body)
-            updateStyle { $0.bodyFont = ResolvedFont(ctFont: font) }
-        }
+        didSet { updateFont() }
     }
 
     /// Whether the user can select text. Selecting it with ``selectedRange`` is always possible.
-    public var isSelectable = true
+    public var isSelectable = true {
+        didSet { if isSelectable != oldValue { isSelectableDidChange() } }
+    }
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
+    ///
+    /// Changing it neither scrolls nor moves the keyboard focus to the view.
     public var selectedRange: NSRange? {
         get { controller.selectedRange }
-        set { controller.selectedRange = newValue }
+        set { select(newValue.map { TextSelection($0) }, byUser: false) }
     }
+
+    /// The color of links that have no color in the ``theme``.
+    var tint = NSColor.controlAccentColor {
+        didSet { if tint != oldValue { updateLayers() } }
+    }
+
+    private var colorGeneration = 0
+
+    // MARK: State of the extensions
+    // Size and visible area
+    var measuredIdealWidth: CGFloat?
+    /// The last width that was not enough to show the text without line breaks.
+    var limitedWidth: CGFloat?
+    var shownArea = CGRect.null
+    var isScrollingUp = false
+    var overdrawArea = CGRect.null
+    var isAdjustingScrollPosition = false
+    var animationLink: CADisplayLink?
+    // Selection
+    /// The selection of the user, which has more properties than the range. `nil` after a selection by the app.
+    var userSelection: TextSelection?
+    var reportedSelection: NSRange?
+    var mouseAction = MouseAction.none
+    var autoscrollTimer: Timer?
+    var isPerformingKeyCommand = false
+    // Links
+    var focusedLink: UnitLink?
+    var isToolTipUpdateScheduled = false
+    var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    // Others
+    var pasteboard = NSPasteboard.general
+    var findClient: FindClient?
+    var accessibilityElements: [UnitAccessibilityElement]?
+    var knownAccessibilityElements: [MarkdownSegment.ID: UnitAccessibilityElement] = [:]
+    private(set) lazy var accessibilityRotors = AccessibilityRotors(view: self)
 
     override public init(frame: CGRect) {
         super.init(frame: frame)
-        controller.didChangeLayout = { [weak self] _ in self?.needsDisplay = true }
+        wantsLayer = true
+        layerContentsRedrawPolicy = .onSetNeedsDisplay
+        layer?.addSublayer(layers.root)
+        // Like in a label that wraps, the width of the text must not enlarge a window.
+        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        controller.didChangeLayout = { [weak self] in self?.layoutDidChange(from: $0) }
+        focusRingType = .exterior
+        updateFont()
+        updateLayoutDirection()
+        _ = Self.registersServices
     }
 
     @available(*, unavailable)
@@ -36,23 +92,107 @@ public final class MarkdownTextView: NSView {
 
     override public var isFlipped: Bool { true }
 
+    // MARK: Updates
     func documentOrStyleDidChange() {
+        if let userSelection, NSMaxRange(userSelection.range) > navigator.length {
+            self.userSelection = nil
+        }
+        measuredIdealWidth = nil
+        // The positions of the matches belong to the previous text.
+        findClient?.finder.noteClientStringWillChange()
         invalidateIntrinsicContentSize()
         needsLayout = true
+        accessibilityTreeDidChange()
+        reportSelectionChange()
+    }
+
+    private func layoutDidChange(from previous: DocumentLayout) {
+        userSelection?.layoutDidChange()
+        if previous.size != controller.layout.size {
+            invalidateIntrinsicContentSize()
+        }
+        keepTextInPlace(since: previous)
+        updateLayers()
+        updateAnimation()
+    }
+
+    private func updateFont() {
+        let font = font ?? .preferredFont(forTextStyle: .body)
+        updateStyle { $0.bodyFont = ResolvedFont(ctFont: font) }
+    }
+
+    /// The direction of text without letters, such as numbers. Otherwise the text itself decides.
+    override public var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
+        didSet { updateLayoutDirection() }
+    }
+
+    private func updateLayoutDirection() {
+        updateStyle { $0.layoutDirection = userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight }
     }
 
     override public func layout() {
         super.layout()
-        controller.updateLayout(width: bounds.width)
+        observeClipViews()
+        prepareVisibleArea()
+        controller.updateLayout(width: bounds.width, budget: isWidthTemporary ? .zero : DocumentController.budget)
+        visibleAreaDidChange()
     }
 
+    // MARK: Drawing
+    /// The pixels come from ``layers``, so the view itself needs no memory for them.
+    override public var wantsUpdateLayer: Bool { true }
+
+    override public func updateLayer() {}
+
+    /// Called when printing starts. The pages can only be divided if the real height is known.
+    override public func knowsPageRange(_ range: NSRangePointer) -> Bool {
+        finishLayout(in: CGRect(x: 0, y: 0, width: bounds.width, height: .greatestFiniteMagnitude))
+        window?.layoutIfNeeded()
+        return super.knowsPageRange(range)
+    }
+
+    /// Draws the document when it is printed or written to a PDF file.
     override public func draw(_ rect: CGRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
+        finishLayout(in: rect)
         controller.layout.draw(
             in: context,
             dirtyRect: rect,
-            environment: DrawingEnvironment(tint: .controlAccentColor, displayScale: window?.backingScaleFactor ?? 2),
+            environment: DrawingEnvironment(tint: tint, displayScale: displayScale),
         )
+    }
+
+    var displayScale: CGFloat { window?.backingScaleFactor ?? 2 }
+
+    var layerEnvironment: LayerEnvironment {
+        LayerEnvironment(
+            appearance: effectiveAppearance,
+            tint: tint,
+            displayScale: displayScale,
+            colorGeneration: colorGeneration,
+        )
+    }
+
+    override public func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateLayers()
+    }
+
+    override public func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        updateLayers()
+    }
+
+    @objc
+    func systemColorsDidChange() {
+        colorGeneration += 1
+        updateLayers()
+    }
+
+    @objc
+    func applicationDidBecomeActive() {
+        // The user can have changed the text size in System Settings.
+        if font == nil { updateFont() }
     }
 }
 #endif

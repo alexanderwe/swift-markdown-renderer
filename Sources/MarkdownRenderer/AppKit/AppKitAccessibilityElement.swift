@@ -1,0 +1,238 @@
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+import AppKit
+import MarkdownCore
+
+// `NSAccessibilityElement` is not bound to the main actor, although AppKit only uses it on the main thread. The methods that
+// depend on the view therefore have to assume that they are called there.
+
+class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementProtocol {
+    fileprivate(set) weak var view: MarkdownTextView?
+
+    /// The protocol wants a string that is not optional, other than the class.
+    override func accessibilityIdentifier() -> String {
+        super.accessibilityIdentifier() ?? ""
+    }
+}
+
+/// Describes a unit: a paragraph, a heading or a part of a code block.
+///
+/// In the same way as SwiftUI describes a `Text`, the text is the value, a heading has a label and a level instead, and the
+/// links are children. In addition, the text can be explored by character, word and line.
+final class UnitAccessibilityElement: TextAccessibilityElement {
+    private(set) var links: [LinkAccessibilityElement] = []
+    private(set) var headingLevel: Int?
+    private(set) var spokenText: SpokenText
+    private var segment: MarkdownSegment
+    private var isQuoteStart: Bool
+
+    @MainActor
+    init(_ segment: MarkdownSegment, isQuoteStart: Bool, view: MarkdownTextView) {
+        self.segment = segment
+        self.isQuoteStart = isQuoteStart
+        self.spokenText = SpokenText(segment, isQuoteStart: isQuoteStart)
+        super.init()
+        self.view = view
+        setAccessibilityParent(view)
+        update()
+    }
+
+    /// Shows another version of the same segment, for example after more text has arrived.
+    @MainActor
+    func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
+        guard segment != self.segment || isQuoteStart != self.isQuoteStart else { return }
+        let previous = (content: self.segment.content, isQuoteStart: self.isQuoteStart)
+        self.segment = segment
+        self.isQuoteStart = isQuoteStart
+        if previous.content != segment.content || previous.isQuoteStart != isQuoteStart {
+            spokenText = SpokenText(segment, isQuoteStart: isQuoteStart)
+        }
+        update()
+    }
+
+    @MainActor
+    private func update() {
+        if case let .heading(level, _) = segment.content {
+            headingLevel = level
+            setAccessibilityRole(.headingRole)
+            setAccessibilityLabel(spokenText.string)
+            setAccessibilityValue(nil)
+        } else {
+            headingLevel = nil
+            setAccessibilityRole(.staticText)
+            setAccessibilityLabel(nil)
+            setAccessibilityValue(spokenText.string)
+        }
+        links = spokenText.links.enumerated().map { index, link in
+            let element = index < links.count ? links[index] : LinkAccessibilityElement(parent: self, view: view)
+            element.show(
+                UnitLink(destination: link.destination, range: documentRange(link.range)),
+                title: (spokenText.string as NSString).substring(with: spokenText.spokenRange(for: link.range)),
+            )
+            return element
+        }
+        setAccessibilityChildren(links)
+    }
+
+    private func documentRange(_ range: NSRange) -> NSRange {
+        NSRange(location: segment.textRange.location + range.location, length: range.length)
+    }
+
+    var textRange: NSRange { segment.textRange }
+
+    override func accessibilityFrame() -> NSRect {
+        let (view, range) = (view, segment.textRange)
+        return MainActor.assumeIsolated { view?.screenFrame(ofUnitAt: range.location) ?? .zero }
+    }
+
+    // MARK: Text
+    private var length: Int { (spokenText.string as NSString).length }
+
+    private func clamped(_ range: NSRange) -> NSRange {
+        NSIntersectionRange(range, NSRange(location: 0, length: length))
+    }
+
+    override func accessibilityNumberOfCharacters() -> Int {
+        length
+    }
+
+    override func accessibilityString(for range: NSRange) -> String? {
+        (spokenText.string as NSString).substring(with: clamped(range))
+    }
+
+    override func accessibilityAttributedString(for range: NSRange) -> NSAttributedString? {
+        let string = NSMutableAttributedString(string: spokenText.string)
+        for (link, element) in zip(spokenText.links, links) {
+            string.addAttribute(.accessibilityLink, value: element, range: spokenText.spokenRange(for: link.range))
+        }
+        return string.attributedSubstring(from: clamped(range))
+    }
+
+    override func accessibilityFrame(for range: NSRange) -> NSRect {
+        let (view, range) = (view, documentRange(spokenText.renderedRange(for: clamped(range))))
+        return MainActor.assumeIsolated { view?.screenFrame(for: range) ?? .zero }
+    }
+
+    override func accessibilityRange(for point: NSPoint) -> NSRange {
+        let (view, textRange) = (view, segment.textRange)
+        let character = MainActor.assumeIsolated { view?.characterRange(atScreenPoint: point) }
+        guard let character else { return NSRange(location: 0, length: 0) }
+        let relative = NSRange(location: character.location - textRange.location, length: character.length)
+        return spokenText.spokenRange(for: relative)
+    }
+
+    override func accessibilityVisibleCharacterRange() -> NSRange {
+        NSRange(location: 0, length: length)
+    }
+
+    override func accessibilityLine(for index: Int) -> Int {
+        let offset = segment.textRange.location + spokenText.renderedRange(for: NSRange(location: index, length: 0)).location
+        let (view, textRange) = (view, segment.textRange)
+        return MainActor.assumeIsolated {
+            view?.lines(in: textRange).lastIndex { $0.location <= offset } ?? 0
+        }
+    }
+
+    override func accessibilityRange(forLine line: Int) -> NSRange {
+        let (view, textRange) = (view, segment.textRange)
+        let lines = MainActor.assumeIsolated { view?.lines(in: textRange) ?? [] }
+        guard lines.indices.contains(line) else { return NSRange(location: NSNotFound, length: 0) }
+        var range = spokenText.spokenRange(for: NSRange(
+            location: lines[line].location - textRange.location,
+            length: lines[line].length,
+        ))
+        if line == 0 {
+            // The marker belongs to the first line.
+            range = NSRange(location: 0, length: NSMaxRange(range))
+        }
+        return range
+    }
+
+    // MARK: Selection
+    override func accessibilitySelectedTextRange() -> NSRange {
+        let (view, textRange) = (view, segment.textRange)
+        let selected = MainActor.assumeIsolated { view?.selectedRange }.map { NSIntersectionRange($0, textRange) }
+        guard let selected, selected.length > 0 else { return NSRange(location: 0, length: 0) }
+        return spokenText.spokenRange(for: NSRange(location: selected.location - textRange.location, length: selected.length))
+    }
+
+    override func setAccessibilitySelectedTextRange(_ range: NSRange) {
+        let (view, range) = (view, documentRange(spokenText.renderedRange(for: clamped(range))))
+        MainActor.assumeIsolated { view?.selectForAccessibility(range) }
+    }
+
+    override func accessibilitySelectedText() -> String? {
+        accessibilityString(for: accessibilitySelectedTextRange())
+    }
+
+    // MARK: Attributes without a property
+    @available(macOS, deprecated: 10.10, message: "The only way to provide the level of a heading.")
+    override func accessibilityAttributeNames() -> [NSAccessibility.Attribute] {
+        super.accessibilityAttributeNames() + (headingLevel == nil ? [] : [.headingLevelAttribute])
+    }
+
+    @available(macOS, deprecated: 10.10, message: "The only way to provide the level of a heading.")
+    override func accessibilityAttributeValue(_ attribute: NSAccessibility.Attribute) -> Any? {
+        attribute == .headingLevelAttribute ? headingLevel : super.accessibilityAttributeValue(attribute)
+    }
+
+    @available(macOS, deprecated: 10.10, message: "The only way to provide this action.")
+    override func accessibilityActionNames() -> [NSAccessibility.Action] {
+        super.accessibilityActionNames() + [.scrollToVisibleAction]
+    }
+
+    @available(macOS, deprecated: 10.10, message: "The only way to provide this action.")
+    override func accessibilityPerformAction(_ action: NSAccessibility.Action) {
+        guard action == .scrollToVisibleAction else { return super.accessibilityPerformAction(action) }
+        let (view, range) = (view, segment.textRange)
+        MainActor.assumeIsolated { view?.scrollUnitToVisible(at: range.location) }
+    }
+}
+
+/// Describes a link, which can be opened.
+final class LinkAccessibilityElement: TextAccessibilityElement {
+    private(set) var link = UnitLink(destination: "", range: NSRange())
+
+    @MainActor
+    init(parent: UnitAccessibilityElement, view: MarkdownTextView?) {
+        super.init()
+        self.view = view
+        setAccessibilityParent(parent)
+        setAccessibilityRole(.link)
+        setAccessibilitySubrole(.textLink)
+    }
+
+    @MainActor
+    func show(_ link: UnitLink, title: String) {
+        self.link = link
+        setAccessibilityLabel(title)
+        setAccessibilityURL(link.url)
+    }
+
+    override func accessibilityFrame() -> NSRect {
+        let (view, range) = (view, link.range)
+        return MainActor.assumeIsolated { view?.screenFrame(for: range) ?? .zero }
+    }
+
+    override func accessibilityActivationPoint() -> NSPoint {
+        let (view, range) = (view, link.range)
+        // The middle of a link in two lines can lie outside of it.
+        return MainActor.assumeIsolated { view?.screenPoint(on: range) ?? .zero }
+    }
+
+    override func isAccessibilityFocused() -> Bool {
+        let (view, link) = (view, link)
+        return MainActor.assumeIsolated { view?.focusedLink == link }
+    }
+
+    override func setAccessibilityFocused(_ isFocused: Bool) {
+        let (view, link) = (view, link)
+        MainActor.assumeIsolated { view?.focusForAccessibility(isFocused ? link : nil) }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        let (view, link) = (view, link)
+        MainActor.assumeIsolated { view?.open(link) }
+        return view != nil
+    }
+}
+#endif

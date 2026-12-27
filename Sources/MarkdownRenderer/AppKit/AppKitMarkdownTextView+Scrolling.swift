@@ -1,0 +1,217 @@
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+public import AppKit
+import MarkdownCore
+
+/// Following the visible area of the scroll views around the view.
+extension MarkdownTextView {
+    override public func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        observeClipViews()
+        observeWindow()
+        if window == nil {
+            stopAnimation()
+            stopAutoscroll()
+        } else {
+            visibleAreaDidChange()
+            updateAnimation()
+        }
+    }
+
+    private func observeWindow() {
+        let center = NotificationCenter.default
+        let observers: [(name: Notification.Name, action: Selector, object: AnyObject?)] = [
+            (NSWindow.didBecomeKeyNotification, #selector(updateSelectionHighlight), window),
+            (NSWindow.didResignKeyNotification, #selector(updateSelectionHighlight), window),
+            (NSColor.systemColorsDidChangeNotification, #selector(systemColorsDidChange), nil),
+            (NSApplication.didBecomeActiveNotification, #selector(applicationDidBecomeActive), nil),
+        ]
+        for observer in observers {
+            center.removeObserver(self, name: observer.name, object: nil)
+            if window != nil {
+                center.addObserver(self, selector: observer.action, name: observer.name, object: observer.object)
+            }
+        }
+    }
+
+    /// Starts to follow the scroll views around the view.
+    ///
+    /// Also called for every layout, because the view can get another scroll view without leaving its window.
+    func observeClipViews() {
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: NSView.boundsDidChangeNotification, object: nil)
+        center.removeObserver(self, name: NSView.frameDidChangeNotification, object: nil)
+        guard window != nil else { return }
+        for clipView in clipViews {
+            let name = NSView.boundsDidChangeNotification
+            center.addObserver(self, selector: #selector(visibleAreaDidChange), name: name, object: clipView)
+        }
+        // A table moves its rows without scrolling when it learns the real height of a row above them.
+        for view in sequence(first: self as NSView, next: \.superview) {
+            let name = NSView.frameDidChangeNotification
+            center.addObserver(self, selector: #selector(positionDidChange), name: name, object: view)
+        }
+    }
+
+    /// Waits for the next layout, because many views can move one after the other.
+    @objc
+    private func positionDidChange() {
+        guard !isAdjustingScrollPosition else { return }
+        needsLayout = true
+    }
+
+    /// The clip views around the view, from the inside to the outside.
+    private var clipViews: [NSClipView] {
+        sequence(first: self, next: \.superview).compactMap { $0 as? NSClipView }
+    }
+
+    /// The part that is on screen in the coordinate system of the view, even if it lies outside of its bounds.
+    private var visibleArea: CGRect {
+        guard let content = window?.contentView else { return bounds }
+        return clipViews.reduce(convert(content.bounds, from: content)) { area, clipView in
+            area.intersection(convert(clipView.bounds, from: clipView))
+        }
+    }
+
+    /// Makes sure that a new layout starts with the visible part, for example at the end of a message.
+    func prepareVisibleArea() {
+        let area = visibleArea
+        guard controller.needsLayout, !area.isNull else { return }
+        controller.showArea(area)
+    }
+
+    @objc
+    func visibleAreaDidChange() {
+        guard window != nil, !isAdjustingScrollPosition else { return }
+        let area = visibleArea
+        guard !area.isNull else { return }
+        isScrollingUp = area.minY == shownArea.minY ? isScrollingUp : area.minY < shownArea.minY
+        shownArea = area
+        // Every message in a stack that is not lazy gets here for every step.
+        let isFarAway = !area.insetBy(dx: -area.width, dy: -2 * area.height).intersects(bounds)
+        guard !isFarAway || layers.isShowingContent else { return }
+        finishVisibleLayout()
+        if !controller.layout.isComplete, controller.layout.isReady(in: shownArea) {
+            // There is time left for the text that comes next.
+            controller.showArea(shownArea.union(areaAhead))
+            controller.showArea(shownArea)
+        }
+        updateLayers()
+    }
+
+    /// Spends more than the usual time if the computer is busy, because a late frame is better than one without text.
+    ///
+    /// Without a current layout, there is nothing to do: the next call of `layout()` gets here again.
+    private func finishVisibleLayout() {
+        repeat {
+            // Real heights above can move the visible area.
+            controller.showArea(shownArea)
+        } while !controller.needsLayout && !controller.layout.isReady(in: shownArea)
+    }
+
+    /// Lays out everything in an area, however long it takes. This is only necessary if the rest cannot follow later.
+    func finishLayout(in area: CGRect) {
+        controller.updateLayout(width: bounds.width)
+        while !controller.layout.isReady(in: area) {
+            controller.showArea(area)
+        }
+    }
+
+    /// The area next to the visible one in the scrolling direction.
+    private var areaAhead: CGRect {
+        let height = max(300, shownArea.height / 2)
+        let minY = isScrollingUp ? shownArea.minY - height : shownArea.maxY
+        return CGRect(x: shownArea.minX, y: minY, width: shownArea.width, height: height)
+    }
+
+    /// Called by scroll views whose document view is this view, to scroll without waiting for the main thread.
+    override public func prepareContent(in rect: CGRect) {
+        let limit = visibleRect.insetBy(dx: 0, dy: -visibleRect.height)
+        overdrawArea = rect.intersection(limit)
+        super.prepareContent(in: overdrawArea)
+        updateLayers()
+    }
+
+    override public class var isCompatibleWithResponsiveScrolling: Bool { true }
+
+    override public func viewWillDraw() {
+        super.viewWillDraw()
+        if window == nil {
+            // Somebody creates an image of a view that is not on screen.
+            finishLayout(in: bounds)
+            shownArea = bounds
+            updateLayers()
+        }
+    }
+
+    // MARK: Layers
+    func updateLayers() {
+        guard !shownArea.isNull else { return }
+        var area = shownArea.union(areaAhead).insetBy(dx: 0, dy: -100)
+        if overdrawArea.intersects(area) {
+            area = area.union(overdrawArea)
+        }
+        let time = CACurrentMediaTime()
+        layers.show(
+            controller.layout,
+            in: area,
+            environment: layerEnvironment,
+            reveals: controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion),
+        )
+        updateSelectionHighlight()
+        scheduleToolTipUpdate()
+    }
+
+    func scrollRangeToVisible(_ range: NSRange) {
+        // The second time, the text has its real position instead of an estimated one.
+        for _ in 0 ..< 2 {
+            guard let index = controller.layout.unitIndex(forTextOffset: range.location) else { return }
+            let rects = controller.layout.textRects(for: range)
+            let area = rects.isEmpty ? controller.layout.units[index].frame : rects.reduce(.null) { $0.union($1) }
+            scrollToVisible(area.insetBy(dx: -10, dy: -20))
+        }
+    }
+
+    /// Scrolls so that the text on screen stays where it is although something above it got another height.
+    func keepTextInPlace(since previous: DocumentLayout) {
+        guard shownArea.minY > 0, let clipView = enclosingScrollView?.contentView else { return }
+        let distance = controller.displacement(of: shownArea.minY, since: previous)
+        // Otherwise the positions count from the bottom, and nothing moves as soon as the document is higher.
+        guard distance != 0, clipView.isFlipped else { return }
+        isAdjustingScrollPosition = true
+        clipView.scroll(to: CGPoint(x: clipView.bounds.minX, y: clipView.bounds.minY + distance))
+        enclosingScrollView?.reflectScrolledClipView(clipView)
+        isAdjustingScrollPosition = false
+        shownArea = visibleArea
+    }
+
+    // MARK: Streaming animation
+    /// Runs a display link as long as there is text that is still appearing.
+    func updateAnimation() {
+        guard window != nil, !controller.animatedUnits().isEmpty, animationLink == nil else { return }
+        let link = displayLink(target: self, selector: #selector(showNextFrame))
+        link.add(to: .main, forMode: .common)
+        animationLink = link
+    }
+
+    @objc
+    func showNextFrame() {
+        // Has to be known before drawing. Otherwise the animation could end in between, without its final appearance.
+        let isFinished = controller.animatedUnits().isEmpty
+        updateLayers()
+        if isFinished {
+            stopAnimation()
+        }
+    }
+
+    func stopAnimation() {
+        animationLink?.invalidate()
+        animationLink = nil
+    }
+}
+
+extension DocumentLayout {
+    fileprivate func isReady(in area: CGRect) -> Bool {
+        units[unitIndices(in: area)].allSatisfy { $0.content != nil }
+    }
+}
+#endif
