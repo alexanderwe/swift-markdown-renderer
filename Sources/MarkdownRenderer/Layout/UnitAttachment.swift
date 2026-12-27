@@ -1,0 +1,144 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
+/// An image or a formula, which takes the place of a single character in the text.
+///
+/// Layout and pixels are separate, so that loading an image never blocks a layout and a loaded image can be released
+/// again without one:
+///
+/// 1. A unit lists its attachments in ``UnitContent/attachments``. As long as nothing is known about an attachment, the
+///    unit shows a placeholder: the alternative text of an image or the LaTeX source of a formula.
+/// 2. Load or render the ``source`` and add its ``AttachmentMetrics`` to ``LayoutRequest/attachments``. The next layout
+///    replaces the affected units and reuses all others.
+/// 3. Draw the pixels in ``DrawingEnvironment/drawAttachment``. Returning `false` shows an empty box, for example while a
+///    released image is loaded again. Afterwards a redraw is enough.
+struct UnitAttachment: Sendable, Hashable {
+    enum Source: Sendable, Hashable {
+        case image(String)
+        /// The font size belongs to the identity, because a formula in a heading is a different image.
+        case math(String, MarkdownMathConfiguration.Style, fontSize: CGFloat)
+    }
+
+    let source: Source
+    /// The alternative text of an image or the LaTeX source of a formula.
+    let label: String
+    /// The position of the character relative to the beginning of the segment.
+    let offset: Int
+    /// The frame in the coordinate system of the content, for example to place a view above it.
+    let frame: CGRect
+    /// Whether the size of the attachment was not known when the unit was laid out.
+    let isPlaceholder: Bool
+}
+
+/// The space an attachment needs. Images that are wider than the text are scaled down.
+struct AttachmentMetrics: Sendable, Hashable {
+    var size: CGSize
+    /// The distance from the baseline to the bottom edge.
+    var descent: CGFloat = 0
+}
+
+typealias AttachmentSizes = [UnitAttachment.Source: AttachmentMetrics]
+
+/// The parameters for drawing an attachment.
+struct AttachmentDrawing {
+    let attachment: UnitAttachment
+    let context: CGContext
+    /// The area to fill. The coordinate system is flipped, as for ``UnitContent/draw(in:dirtyRect:environment:)``.
+    let frame: CGRect
+    /// The color of the surrounding text, used to tint formulas.
+    let textColor: PlatformColor
+    let displayScale: CGFloat
+}
+
+extension MarkdownSegment.Content {
+    /// The attachments in reading order.
+    func attachmentSources(style: ResolvedStyle) -> [UnitAttachment.Source] {
+        var sources: [UnitAttachment.Source] = []
+        switch self {
+        case let .paragraph(inlines):
+            inlines.collectAttachments(into: &sources, fontSize: style.bodyMetrics.pointSize)
+        case let .heading(level, inlines):
+            inlines.collectAttachments(into: &sources, fontSize: style.headingMetrics(level: level).pointSize)
+        case let .table(table):
+            for cell in ([table.header] + table.rows).joined() {
+                cell.collectAttachments(into: &sources, fontSize: style.bodyMetrics.pointSize)
+            }
+        case let .math(latex):
+            sources.append(.math(latex, .display, fontSize: style.bodyMetrics.pointSize))
+        case .code, .html, .thematicBreak:
+            break
+        }
+        return sources
+    }
+}
+
+extension [MarkdownInline] {
+    fileprivate func collectAttachments(into sources: inout [UnitAttachment.Source], fontSize: CGFloat) {
+        for inline in self {
+            switch inline {
+            case let .image(image): sources.append(.image(image.source))
+            case let .math(latex): sources.append(.math(latex, .inline, fontSize: fontSize))
+            case let .emphasis(children), let .strong(children), let .strikethrough(children):
+                children.collectAttachments(into: &sources, fontSize: fontSize)
+            case let .link(link): link.content.collectAttachments(into: &sources, fontSize: fontSize)
+            case .text, .code, .html, .footnoteReference, .softBreak, .lineBreak: break
+            }
+        }
+    }
+}
+
+/// Reserves the space of an attachment in the text. The pixels are drawn by ``TextUnitContent``.
+final class AttachmentBox: NSTextAttachment {
+    let source: UnitAttachment.Source
+    let label: String
+    let metrics: AttachmentMetrics
+    /// The text that is shown instead of the attachment.
+    ///
+    /// The document text contains one character for an attachment. A layout of its own can show a text of any length in
+    /// its place, without changing the text that is selected or copied.
+    let placeholder: TextUnitContent?
+
+    init(source: UnitAttachment.Source, label: String, metrics: AttachmentMetrics, placeholder: TextUnitContent? = nil) {
+        self.source = source
+        self.label = label
+        self.metrics = metrics
+        self.placeholder = placeholder
+        super.init(data: nil, ofType: nil)
+        // Views can only be created on the main thread.
+        allowsTextAttachmentView = false
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        nil
+    }
+
+    override func attachmentBounds(
+        for _: [NSAttributedString.Key: Any],
+        location _: any NSTextLocation,
+        textContainer _: NSTextContainer?,
+        proposedLineFragment _: CGRect,
+        position _: CGPoint,
+    ) -> CGRect {
+        CGRect(x: 0, y: -metrics.descent, width: metrics.size.width, height: metrics.size.height)
+    }
+
+    override func image(
+        for _: CGRect,
+        attributes _: [NSAttributedString.Key: Any] = [:],
+        location _: any NSTextLocation,
+        textContainer _: NSTextContainer?,
+    ) -> PlatformImage? {
+        // Without this, TextKit draws the icon of a missing file.
+        nil
+    }
+}
+#endif

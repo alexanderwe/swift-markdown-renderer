@@ -1,0 +1,110 @@
+#if !os(watchOS)
+import Foundation
+import MarkdownCore
+import SwiftUI
+import Testing
+@testable import MarkdownRenderer
+
+@MainActor
+struct LayoutAttachmentTests {
+    private static let source = "Before ![A cat](cat.png) after\n\nAnother paragraph"
+    private static let cat = UnitAttachment.Source.image("cat.png")
+
+    @Test("Shows a description until the size of an image is known")
+    func showsADescriptionUntilTheSizeOfAnImageIsKnown() throws {
+        let engine = LayoutEngine.isolated()
+        let first = engine.finishedLayout(LayoutRequest(Self.source))
+        let placeholder = try #require(first.units[0].content?.attachments.first)
+        #expect(placeholder.source == Self.cat)
+        #expect(placeholder.label == "A cat")
+        #expect(placeholder.offset == 7)
+        #expect(placeholder.isPlaceholder)
+        #expect(placeholder.frame.width > 20)
+
+        let sizes = [Self.cat: AttachmentMetrics(size: CGSize(width: 100, height: 80), descent: 10)]
+        let second = engine.finishedLayout(LayoutRequest(Self.source, attachments: sizes), reusing: first)
+        let image = try #require(second.units[0].content?.attachments.first)
+        #expect(!image.isPlaceholder)
+        #expect(image.frame.size == CGSize(width: 100, height: 80))
+        #expect(second.units[0].frame.height == 80)
+        #expect(abs(image.frame.maxY - 10 - (second.units[0].content?.firstBaseline ?? 0)) < 0.5)
+        // Only the paragraph with the image is laid out again.
+        #expect(second.units[1].content === first.units[1].content)
+        #expect(engine.cache.statistics.layouts == 3)
+    }
+
+    @Test("Scales down images that are wider than the text")
+    func scalesDownImagesThatAreWiderThanTheText() {
+        let sizes = [Self.cat: AttachmentMetrics(size: CGSize(width: 1000, height: 500))]
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("![A cat](cat.png)", width: 300, attachments: sizes))
+        #expect(layout.units[0].content?.attachments.first?.frame.size == CGSize(width: 300, height: 150))
+        // The line also has room for letters below the baseline.
+        #expect((150 ... 156).contains(layout.units[0].frame.height))
+    }
+
+    @Test("Draws the attachment with the color of its text, or the empty box")
+    func drawsTheAttachmentWithTheColorOfItsText() throws {
+        let source = "[![A cat](cat.png)](https://example.com)"
+        let sizes = [Self.cat: AttachmentMetrics(size: CGSize(width: 40, height: 40))]
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(source, attachments: sizes))
+        let content = try #require(layout.units.first?.content)
+
+        var received: [AttachmentDrawing] = []
+        var environment = DrawingEnvironment(tint: .red, displayScale: 2)
+        environment.drawAttachment = { drawing in
+            received.append(drawing)
+            drawing.context.setFillColor(drawing.textColor.cgColor)
+            drawing.context.fill(drawing.frame)
+            return true
+        }
+        let image = TestImage(size: CGSize(width: 60, height: 60)) {
+            content.draw(in: $0, dirtyRect: CGRect(x: 0, y: 0, width: 60, height: 60), environment: environment)
+        }
+        #expect(received.map(\.attachment) == content.attachments)
+        #expect(image.bounds { $3 > 200 && $0 > 200 } == CGRect(x: 0, y: 0, width: 40, height: 40))
+
+        environment.drawAttachment = { _ in false }
+        let box = TestImage(size: CGSize(width: 60, height: 60)) {
+            content.draw(in: $0, dirtyRect: CGRect(x: 0, y: 0, width: 60, height: 60), environment: environment)
+        }
+        #expect(!box.bounds { $3 > 0 }.isNull)
+        #expect(box.bounds { $3 > 200 && $0 > 200 }.isNull)
+    }
+
+    @Test("Formulas show their source while the text keeps a single character")
+    func formulasShowTheirSourceWhileTheTextKeepsASingleCharacter() {
+        // The parser does not know formulas yet, so the document is built by hand.
+        let latex = #"\frac{a}{b} = \sum_{i=0}^{n} x_i + \sum_{i=0}^{n} y_i + \sum_{i=0}^{n} z_i"#
+        let document = MarkdownDocument(source: "", blocks: [
+            MarkdownBlock(
+                id: .init(path: [0]),
+                kind: .paragraph([.text("Let "), .math("x^2"), .text(" be")]),
+                sourceRange: 0 ..< 0,
+            ),
+            MarkdownBlock(id: .init(path: [1]), kind: .heading(level: 1, [.math("x^2")]), sourceRange: 0 ..< 0),
+            MarkdownBlock(id: .init(path: [2]), kind: .math(latex), sourceRange: 0 ..< 0),
+        ])
+        #expect(document.text == "Let \u{FFFC} be\n\u{FFFC}\n\u{FFFC}")
+
+        var request = LayoutRequest("", width: 300)
+        request.document = document
+        let engine = LayoutEngine.isolated()
+        let first = engine.finishedLayout(request)
+        let attachments = first.units.compactMap { $0.content?.attachments.first }
+        #expect(attachments.map(\.label) == ["x^2", "x^2", latex])
+        #expect(attachments.map(\.source).count == Set(attachments.map(\.source)).count)
+        // The long source wraps inside of its box and does not become wider than the text.
+        #expect(attachments[2].frame.width <= 300)
+        #expect(first.units[2].frame.height > 1.5 * first.units[0].frame.height)
+        // A formula in the text is on the same baseline and hardly changes the height of the line.
+        #expect(first.units[0].frame.height < 30)
+
+        // A formula cannot wrap, so it can be wider than the document, like code.
+        request.attachments = [attachments[2].source: AttachmentMetrics(size: CGSize(width: 500, height: 60), descent: 20)]
+        let second = engine.finishedLayout(request, reusing: first)
+        #expect(second.units[2].frame.width == 300)
+        #expect(second.units[2].content?.size == CGSize(width: 500, height: 60))
+        #expect(second.units[0].content === first.units[0].content)
+    }
+}
+#endif

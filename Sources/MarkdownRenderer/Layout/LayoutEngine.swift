@@ -1,0 +1,215 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+import SwiftUI
+import Synchronization
+
+/// What to lay out.
+struct LayoutRequest: Sendable {
+    var document: MarkdownDocument
+    var width: CGFloat
+    var style: RenderStyle
+    /// The sizes of all images and formulas that are known so far.
+    var attachments: AttachmentSizes = [:]
+    /// The part of the document that is visible, in the coordinate system of the layout. It is laid out first.
+    var visibleRect: CGRect
+}
+
+/// Turns documents into layouts.
+///
+/// A view usually calls both functions. The first one gives it something to draw at once, the second one completes it:
+///
+/// ```swift
+/// layout = engine.layout(request, reusing: layout, budget: .milliseconds(4))
+/// if !layout.isComplete {
+///     layout = try await engine.completeLayout(request, reusing: layout)
+/// }
+/// ```
+///
+/// Passing the previous layout is always safe. Units that did not change keep their content, even if the document, the
+/// style or the width is different.
+struct LayoutEngine: Sendable {
+    static let shared = LayoutEngine(cache: .shared)
+
+    /// More threads are hardly faster, because they compete inside TextKit, and other work also needs the processor.
+    private static let maximumTaskCount = 4
+
+    let cache: LayoutCache
+
+    /// Lays out the visible units, then as many others as possible, and estimates the rest.
+    ///
+    /// - Parameter budget: The time after which no further unit is started. If it is too short even for the visible
+    ///   units, some of them are estimates as well.
+    func layout(
+        _ request: LayoutRequest,
+        reusing previous: DocumentLayout = .empty,
+        budget: Duration,
+    ) -> DocumentLayout {
+        let clock = ContinuousClock()
+        let deadline = clock.now + budget
+        var pass = LayoutPass(request, previous: previous, cache: cache)
+
+        var layout = pass.arranger.arrange()
+        while !pass.missing.isEmpty {
+            // Real heights replace estimates, so other units can become visible.
+            let visible = layout.unitIndices(in: request.visibleRect).filter { pass.arranger.slots[$0].content == nil }
+            guard !visible.isEmpty else { break }
+            for index in visible {
+                guard clock.now < deadline else { return pass.arranger.arrange() }
+                pass.layOut(index)
+            }
+            layout = pass.arranger.arrange()
+        }
+
+        let remaining = pass.missingIndices(startingAt: layout.unitIndices(in: request.visibleRect))
+        guard !remaining.isEmpty else { return layout }
+        for index in remaining {
+            guard clock.now < deadline else { break }
+            pass.layOut(index)
+        }
+        return pass.arranger.arrange()
+    }
+
+    /// Lays out all units without blocking the caller, the visible ones first.
+    ///
+    /// Finished units are in the cache even if the task is cancelled, so nothing is done twice.
+    @concurrent
+    func completeLayout(
+        _ request: LayoutRequest,
+        reusing previous: DocumentLayout = .empty,
+    ) async throws -> DocumentLayout {
+        var pass = LayoutPass(request, previous: previous, cache: cache)
+        let visible = pass.arranger.arrange().unitIndices(in: request.visibleRect)
+        let jobs = pass.missingIndices(startingAt: visible).map { ($0, pass.arranger.slots[$0]) }
+        let factory = pass.factory
+        let next = Mutex(0)
+
+        let taskCount = min(Self.maximumTaskCount, max(1, jobs.count / 8), ProcessInfo.processInfo.activeProcessorCount)
+        try await withThrowingTaskGroup(of: [(Int, any UnitContent)].self) { group in
+            for _ in 0 ..< taskCount {
+                group.addTask {
+                    var finished: [(Int, any UnitContent)] = []
+                    while true {
+                        try Task.checkCancellation()
+                        let position = next.withLock { next in
+                            defer { next += 1 }
+                            return next
+                        }
+                        guard position < jobs.count else { return finished }
+                        let (index, slot) = jobs[position]
+                        finished.append((index, factory.makeContent(for: slot)))
+                    }
+                }
+            }
+            for try await finished in group {
+                for (index, content) in finished {
+                    pass.arranger.setContent(content, at: index)
+                }
+            }
+        }
+        return pass.arranger.arrange()
+    }
+}
+
+/// The state of a single call to the ``LayoutEngine``.
+private struct LayoutPass {
+    var arranger: DocumentArranger
+    let factory: UnitContentFactory
+    /// The indices of the units without a content.
+    private(set) var missing: Set<Int> = []
+
+    init(_ request: LayoutRequest, previous: DocumentLayout, cache: LayoutCache) {
+        let style = cache.resolvedStyle(for: request.style)
+        self.factory = UnitContentFactory(style: style, attachmentSizes: request.attachments, cache: cache)
+        self.arranger = DocumentArranger(
+            document: request.document,
+            width: request.width,
+            style: style,
+            attachmentSizes: request.attachments,
+        )
+
+        var unknown: [Int] = []
+        for (index, slot) in arranger.slots.enumerated() {
+            let unit = index < previous.units.count ? previous.units[index] : nil
+            if let content = unit?.content, unit?.key == slot.key {
+                arranger.setContent(content, at: index)
+            } else {
+                unknown.append(index)
+                if let unit, unit.id == slot.segment.id, unit.segment.content != slot.segment.content {
+                    // The unit received more text, and nobody will ask for the shorter version again.
+                    cache.remove(unit.key)
+                }
+            }
+        }
+
+        let estimator = HeightEstimator(style: style, attachmentSizes: request.attachments)
+        let cached = cache.contents(for: unknown.map { arranger.slots[$0].key })
+        for (index, content) in zip(unknown, cached) {
+            if let content {
+                arranger.setContent(content, at: index)
+            } else {
+                let slot = arranger.slots[index]
+                arranger.setEstimate(estimator.estimate(slot.segment.content, width: slot.key.width), at: index)
+                missing.insert(index)
+            }
+        }
+    }
+
+    mutating func layOut(_ index: Int) {
+        guard missing.remove(index) != nil else { return }
+        arranger.setContent(factory.makeContent(for: arranger.slots[index]), at: index)
+    }
+
+    /// The units to lay out: the visible ones, those below and finally those above.
+    func missingIndices(startingAt visible: Range<Int>) -> [Int] {
+        let sorted = missing.sorted()
+        let first = sorted.partitioningIndex { $0 >= visible.lowerBound }
+        return Array(sorted[first...] + sorted[..<first])
+    }
+}
+
+/// Lays out single units.
+struct UnitContentFactory: Sendable {
+    let style: ResolvedStyle
+    let attachmentSizes: AttachmentSizes
+    let cache: LayoutCache
+
+    func makeContent(for slot: DocumentArranger.Slot) -> any UnitContent {
+        // An equal unit of the same document or another thread can have been faster.
+        if let content = cache.contents(for: [slot.key])[0] { return content }
+        let content = makeContent(for: slot.key)
+        cache.insert(content, for: slot.key, textLength: slot.segment.textRange.length)
+        return content
+    }
+
+    private func makeContent(for key: UnitKey) -> any UnitContent {
+        let composer = TextComposer(
+            style: style,
+            isQuoted: key.identity.isQuoted,
+            isRightToLeft: key.identity.isRightToLeft,
+            width: key.width,
+            attachmentSizes: attachmentSizes,
+        )
+        switch key.identity.content {
+        case let .paragraph(inlines):
+            return TextUnitContent(composer.paragraph(inlines), width: key.width)
+        case let .heading(level, inlines):
+            return TextUnitContent(composer.heading(level: level, inlines), width: key.width)
+        case let .code(chunk):
+            return TextUnitContent(composer.code(chunk.code), width: nil)
+        case let .html(html):
+            return TextUnitContent(composer.html(html), width: key.width)
+        case let .table(table):
+            return TextUnitContent(composer.table(table), width: key.width)
+        case let .math(latex):
+            let source = UnitAttachment.Source.math(latex, .display, fontSize: style.bodyMetrics.pointSize)
+            // A formula cannot wrap. Like code, it can be wider than the available width.
+            let formulaWidth = attachmentSizes[source]?.size.width ?? 0
+            return TextUnitContent(composer.displayMath(latex), width: max(key.width, formulaWidth.rounded(.up)))
+        case .thematicBreak:
+            return RuleUnitContent()
+        }
+    }
+}
+#endif

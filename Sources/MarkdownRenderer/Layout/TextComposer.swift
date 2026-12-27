@@ -1,0 +1,338 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+import SwiftUI
+
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
+/// The attributed text of a segment and everything that is not drawn by TextKit itself.
+struct ComposedText {
+    /// A span of inline code, which gets a background.
+    struct CodeSpan {
+        let range: NSRange
+        /// The width without line breaks and added space.
+        let width: CGFloat
+        let ascent: CGFloat
+        let descent: CGFloat
+        /// The distance between the text and the edge of the background.
+        let padding: CGFloat
+    }
+
+    var string: NSAttributedString
+    /// The height of a line without content.
+    var emptyLineHeight: CGFloat
+    var isRightToLeft = false
+    /// Whether the text starts at the left edge and wraps at the given width only.
+    var isLeftAligned = true
+    var links: [UnitLink] = []
+    /// Links without a color of their own, which are drawn with the tint of the view.
+    var tintedRanges: [NSRange] = []
+    var codeSpans: [CodeSpan] = []
+    var codeBackground: PlatformColor?
+}
+
+/// Converts segments into attributed strings.
+///
+/// The characters always match the part of ``MarkdownDocument/text`` the segment stands for. Selections, copying and
+/// accessibility depend on that.
+struct TextComposer {
+    let style: ResolvedStyle
+    let isQuoted: Bool
+    let isRightToLeft: Bool
+    /// The available width, which limits the size of images.
+    let width: CGFloat
+    let attachmentSizes: AttachmentSizes
+
+    func paragraph(_ inlines: [MarkdownInline]) -> ComposedText {
+        compose(TextTraits(), color: baseColor) { $0.append(inlines) }
+    }
+
+    func heading(level: Int, _ inlines: [MarkdownInline]) -> ComposedText {
+        compose(TextTraits(role: .heading(level)), color: style.headingColor ?? baseColor) { $0.append(inlines) }
+    }
+
+    func displayMath(_ latex: String) -> ComposedText {
+        compose(TextTraits(), color: baseColor, alignment: .center) { $0.append(latex: latex, style: .display) }
+    }
+
+    func code(_ code: String) -> ComposedText {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.baseWritingDirection = .leftToRight
+        paragraph.alignment = .left
+        // Equal heights look better than lines that grow with every emoji, and the height is known without a layout.
+        paragraph.minimumLineHeight = style.codeLineHeight
+        paragraph.maximumLineHeight = style.codeLineHeight
+        paragraph.tabStops = []
+        paragraph.defaultTabInterval = 4 * style.codeMetrics.averageAdvance
+        let string = NSAttributedString(string: code, attributes: [
+            .font: style.font(for: TextTraits(role: .codeBlock)).font.platformFont,
+            .foregroundColor: style.codeColor,
+            .paragraphStyle: paragraph,
+        ])
+        return ComposedText(string: string, emptyLineHeight: style.codeLineHeight)
+    }
+
+    func html(_ html: String) -> ComposedText {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.baseWritingDirection = .leftToRight
+        paragraph.alignment = .left
+        let string = NSAttributedString(string: html, attributes: [
+            .font: style.font(for: TextTraits(role: .codeBlock)).font.platformFont,
+            .foregroundColor: style.secondaryColor,
+            .paragraphStyle: paragraph,
+        ])
+        return ComposedText(string: string, emptyLineHeight: style.codeMetrics.lineHeight)
+    }
+
+    var baseColor: PlatformColor {
+        isQuoted ? style.quoteColor : style.textColor
+    }
+
+    func compose(
+        _ traits: TextTraits,
+        color: PlatformColor,
+        alignment: TextAlignment? = nil,
+        content: (inout InlineBuilder) -> Void,
+    ) -> ComposedText {
+        var builder = InlineBuilder(composer: self, traits: traits, color: color)
+        content(&builder)
+        return builder.finish(alignment: alignment ?? style.style.alignment)
+    }
+}
+
+/// Collects the text and the attributes of nested inline elements.
+struct InlineBuilder {
+    private struct Run {
+        let range: NSRange
+        let attributes: [NSAttributedString.Key: Any]
+    }
+
+    private let composer: TextComposer
+    private var traits: TextTraits
+    private var color: PlatformColor
+    private var isStruckThrough = false
+
+    private var text = ""
+    private var length = 0
+    private var runs: [Run] = []
+    private var links: [UnitLink] = []
+    private var tintedRanges: [NSRange] = []
+    private var codeSpans: [ComposedText.CodeSpan] = []
+
+    init(composer: TextComposer, traits: TextTraits, color: PlatformColor) {
+        self.composer = composer
+        self.traits = traits
+        self.color = color
+    }
+
+    // MARK: Elements
+    mutating func append(_ inlines: [MarkdownInline]) {
+        for inline in inlines {
+            append(inline)
+        }
+    }
+
+    private mutating func append(_ inline: MarkdownInline) {
+        switch inline {
+        case let .text(text):
+            append(text)
+        case let .code(code):
+            append(code: code)
+        case let .html(html):
+            with(\.color, composer.style.secondaryColor) { $0.append(html) }
+        case let .emphasis(children):
+            with(\.traits.isItalic, true) { $0.append(children) }
+        case let .strong(children):
+            with(\.traits.isBold, true) { $0.append(children) }
+        case let .strikethrough(children):
+            with(\.isStruckThrough, true) { $0.append(children) }
+        case let .link(link):
+            append(link)
+        case let .image(image):
+            let label = image.alternativeText.isEmpty ? image.title ?? "" : image.alternativeText
+            append(.image(image.source), label: label)
+        case let .math(latex):
+            append(latex: latex, style: .inline)
+        case let .footnoteReference(number, _):
+            // The smaller text ends where the surrounding text ends, so the reference does not push the line down.
+            let ascent = composer.style.font(for: traits).font.ascent
+            with(\.traits.isSuperscript, true) {
+                $0.append(String(number), extra: [.baselineOffset: (ascent * (1 - TextTraits.superscriptScale)).rounded(.down)])
+            }
+        case .softBreak:
+            append(" ")
+        case .lineBreak:
+            append(MarkdownInline.lineSeparator)
+        }
+    }
+
+    mutating func append(_ string: String, extra: [NSAttributedString.Key: Any] = [:]) {
+        guard !string.isEmpty else { return }
+        let range = NSRange(location: length, length: string.utf16.count)
+        text += string
+        length += range.length
+        let font = composer.style.font(for: traits)
+        var attributes: [NSAttributedString.Key: Any] = [.font: font.font.platformFont, .foregroundColor: color]
+        if font.needsOutline {
+            // A negative width, in percent of the font size, fills the glyphs in addition to the outline.
+            attributes[.strokeWidth] = -3
+        }
+        if isStruckThrough {
+            attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
+        }
+        runs.append(Run(range: range, attributes: attributes.merging(extra) { $1 }))
+    }
+
+    private mutating func append(code: String) {
+        let start = length
+        let codeColor = composer.style.inlineCodeColor ?? color
+        with(\.traits.isCode, true) { builder in
+            builder.with(\.color, codeColor) { $0.append(code) }
+        }
+        guard composer.style.inlineCodeBackground != nil, length > start else { return }
+        var codeTraits = traits
+        codeTraits.isCode = true
+        let font = composer.style.font(for: codeTraits).font
+        codeSpans.append(ComposedText.CodeSpan(
+            range: NSRange(location: start, length: length - start),
+            width: font.width(of: code),
+            ascent: font.ascent,
+            descent: font.descent,
+            padding: (font.pointSize * 0.25).rounded(),
+        ))
+    }
+
+    private mutating func append(_ link: MarkdownLink) {
+        let start = length
+        let linkColor = composer.style.linkColor
+        with(\.color, linkColor ?? color) { $0.append(link.content) }
+        guard length > start else { return }
+        let range = NSRange(location: start, length: length - start)
+        links.append(UnitLink(destination: link.destination, range: range))
+        if linkColor == nil {
+            tintedRanges.append(range)
+        }
+    }
+
+    // MARK: Attachments
+    mutating func append(latex: String, style: MarkdownMathConfiguration.Style) {
+        let size = composer.style.font(for: traits).font.pointSize
+        append(.math(latex, style, fontSize: size), label: latex)
+    }
+
+    private mutating func append(_ source: UnitAttachment.Source, label: String) {
+        append(MarkdownInline.attachmentCharacter, extra: [.attachment: box(for: source, label: label)])
+    }
+
+    private func box(for source: UnitAttachment.Source, label: String) -> AttachmentBox {
+        guard var metrics = composer.attachmentSizes[source] else { return placeholder(for: source, label: label) }
+        if case .image = source, metrics.size.width > composer.width {
+            let scale = composer.width / metrics.size.width
+            metrics.size = CGSize(width: composer.width, height: metrics.size.height * scale)
+            metrics.descent *= scale
+        }
+        return AttachmentBox(source: source, label: label, metrics: metrics)
+    }
+
+    /// Shows the alternative text or the LaTeX source, with line breaks if necessary.
+    private func placeholder(for source: UnitAttachment.Source, label: String) -> AttachmentBox {
+        var labelTraits = traits
+        if case .math = source {
+            labelTraits.isCode = true
+            labelTraits.isItalic = false
+        }
+        let font = composer.style.font(for: labelTraits).font
+        let padding = AttachmentPlaceholder.padding
+        let content = TextUnitContent(
+            ComposedText(
+                string: NSAttributedString(string: label, attributes: [
+                    .font: font.platformFont,
+                    .foregroundColor: composer.style.secondaryColor,
+                ]),
+                emptyLineHeight: font.lineHeight,
+            ),
+            width: max(1, composer.width - 2 * padding.width),
+        )
+        let size = CGSize(
+            // An image without a description still needs a visible box.
+            width: max(content.size.width, font.pointSize) + 2 * padding.width,
+            height: content.size.height + 2 * padding.height,
+        )
+        // All lines have the same height, so this puts the last one on the baseline of the surrounding text.
+        let descent = font.lineHeight - content.firstBaseline + padding.height
+        return AttachmentBox(
+            source: source,
+            label: label,
+            metrics: AttachmentMetrics(size: size, descent: descent),
+            placeholder: content,
+        )
+    }
+
+    // MARK: Result
+    func finish(alignment: TextAlignment) -> ComposedText {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = composer.style.style.lineSpacing
+        paragraph.baseWritingDirection = composer.isRightToLeft ? .rightToLeft : .leftToRight
+        paragraph.lineBreakStrategy = .hangulWordPriority
+        paragraph.alignment =
+            switch alignment {
+            case .leading: composer.isRightToLeft ? .right : .left
+            case .center: .center
+            case .trailing: composer.isRightToLeft ? .left : .right
+            }
+        if let first = codeSpans.first, first.range.location == 0, !composer.isRightToLeft {
+            // The background starts at the edge of the text and not outside of it.
+            paragraph.firstLineHeadIndent = first.padding
+        }
+
+        let string = NSMutableAttributedString(string: text)
+        string.beginEditing()
+        for run in runs {
+            string.setAttributes(run.attributes, range: run.range)
+        }
+        string.addAttribute(.paragraphStyle, value: paragraph, range: NSRange(location: 0, length: length))
+        for span in codeSpans {
+            addSpace(around: span, in: string)
+        }
+        string.endEditing()
+
+        return ComposedText(
+            string: string,
+            emptyLineHeight: composer.style.font(for: traits).font.lineHeight,
+            isRightToLeft: composer.isRightToLeft,
+            isLeftAligned: paragraph.alignment == .left,
+            links: links,
+            tintedRanges: tintedRanges,
+            codeSpans: codeSpans,
+            codeBackground: composer.style.inlineCodeBackground,
+        )
+    }
+
+    /// Makes room for the padding of the background, because the text itself must not contain additional spaces.
+    ///
+    /// Kerning always adds space to the right of a glyph, even in right-to-left text.
+    private func addSpace(around span: ComposedText.CodeSpan, in string: NSMutableAttributedString) {
+        let neighbor = composer.isRightToLeft ? NSMaxRange(span.range) : span.range.location - 1
+        for index in [NSMaxRange(span.range) - 1, neighbor] where index >= 0 && index < length {
+            string.addAttribute(.kern, value: span.kern, range: string.mutableString.rangeOfComposedCharacterSequence(at: index))
+        }
+    }
+
+    /// Changes a property while the closure adds nested elements.
+    private mutating func with<Value>(
+        _ keyPath: WritableKeyPath<Self, Value>,
+        _ value: Value,
+        body: (inout Self) -> Void,
+    ) {
+        let previous = self[keyPath: keyPath]
+        self[keyPath: keyPath] = value
+        body(&self)
+        self[keyPath: keyPath] = previous
+    }
+}
+#endif

@@ -6,11 +6,13 @@ import UIKit
 
 typealias PlatformColor = UIColor
 typealias PlatformFont = UIFont
+typealias PlatformImage = UIImage
 #else
 import AppKit
 
 typealias PlatformColor = NSColor
 typealias PlatformFont = NSFont
+typealias PlatformImage = NSImage
 #endif
 
 /// A font that can cross isolation boundaries.

@@ -11,7 +11,23 @@ import SwiftUI
 /// objects are only touched on the main actor. Properties without isolation must be immutable.
 protocol UnitContent: AnyObject, Sendable {
     /// The size of the content, which can be wider than the space available for it.
+    ///
+    /// The width is the one the content needs. Text that is not aligned to the left still starts further to the right.
     var size: CGSize { get }
+
+    /// The distance from the top to the first baseline, which aligns the marker of a list item.
+    var firstBaseline: CGFloat { get }
+
+    /// The area ``draw(in:dirtyRect:environment:)`` touches. It can exceed ``size``, for example with slanted glyphs.
+    ///
+    /// A layer that shows the content has to be at least this large, otherwise it cuts off the edges.
+    var drawingBounds: CGRect { get }
+
+    /// The available widths for which another layout would give the same result, so this one can be used again.
+    var reusableWidths: ClosedRange<CGFloat> { get }
+
+    /// The images and formulas in the content in reading order.
+    var attachments: [UnitAttachment] { get }
 
     /// Draws the content into a context with a flipped coordinate system whose origin is the top left corner.
     ///
@@ -24,9 +40,18 @@ protocol UnitContent: AnyObject, Sendable {
     @MainActor
     func textOffset(closestTo point: CGPoint) -> Int
 
+    /// The areas to highlight for a selection, from top to bottom.
+    ///
+    /// Lines whose end is selected are highlighted up to the edge, like in a system text view. Lines with text in both
+    /// directions can have several areas.
     @MainActor
     func selectionRects(for range: NSRange) -> [CGRect]
 
+    /// The areas covered by the text itself, for example to highlight a link or to describe it to VoiceOver.
+    @MainActor
+    func textRects(for range: NSRange) -> [CGRect]
+
+    /// The position of the insertion point before a character. The width is always 0.
     @MainActor
     func caretRect(at offset: Int) -> CGRect
 
@@ -50,6 +75,9 @@ struct DrawingEnvironment {
     /// The color of links that have no color in the theme.
     var tint: PlatformColor
     var displayScale: CGFloat
+
+    /// Draws an image or a formula. Without it, or if it returns `false`, the placeholder is drawn.
+    var drawAttachment: (@MainActor (AttachmentDrawing) -> Bool)?
 }
 
 /// A segment together with its position in the document.
@@ -61,6 +89,8 @@ struct LayoutUnit: Sendable, Identifiable {
     }
 
     let segment: MarkdownSegment
+    /// Everything the content was laid out for. Units with equal keys have interchangeable contents.
+    let key: UnitKey
     /// The visible area of the content in the coordinate system of the document.
     ///
     /// Wider content scrolls or overflows, depending on ``MarkdownTableLayout``.
@@ -85,18 +115,27 @@ struct LayoutDecoration: Sendable, Hashable {
 
     let kind: Kind
     let frame: CGRect
+    /// Whether the text next to a marker runs from right to left.
+    var isRightToLeft = false
 }
 
 /// The position of all units of a document for a certain width.
 struct DocumentLayout: Sendable {
+    /// The width that was available.
     let width: CGFloat
+    /// The size the document needs. A short message is narrower than ``width``, so a chat bubble can shrink to fit.
+    ///
+    /// The frames still refer to ``width``. After shrinking, the view has to ask for a layout with its new width, which
+    /// reuses the contents of left-aligned text.
     let size: CGSize
     /// The units from top to bottom.
     let units: [LayoutUnit]
     /// The decorations sorted by the top edge of their frame.
     let decorations: [LayoutDecoration]
+    /// The fonts and colors for ``decorations``, or `nil` for an empty layout.
+    let style: ResolvedStyle?
 
-    static let empty = DocumentLayout(width: 0, size: .zero, units: [], decorations: [])
+    static let empty = DocumentLayout(width: 0, size: .zero, units: [], decorations: [], style: nil)
 
     var isComplete: Bool {
         units.allSatisfy { $0.content != nil }
