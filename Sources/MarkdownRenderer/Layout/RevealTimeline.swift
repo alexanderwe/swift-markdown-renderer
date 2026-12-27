@@ -12,8 +12,8 @@ struct Reveal {
 
 /// Remembers when the parts of a growing document arrived.
 ///
-/// A view creates it with the text that is already there, which is not animated. It redraws the units in
-/// ``activeRange(at:)`` for every frame until there is none, and once more to show the final appearance.
+/// A view creates it with the text that is already there, which is not animated. It redraws the units that touch the
+/// ``activeRanges(at:)`` for every frame until there are none, and once more to show the final appearance.
 struct RevealTimeline: Sendable {
     private struct Part {
         var range: Range<Int>
@@ -37,26 +37,20 @@ struct RevealTimeline: Sendable {
         segments = document.segments
         parts.removeAll { time - $0.start >= animation.duration }
         parts = parts.flatMap { part in
-            let before = part.range.clamped(to: -1 ..< max(-1, change.new.lowerBound))
-            let after = part.range.clamped(to: change.oldEnd ..< Int.max)
-            return [
-                before,
-                change.new.upperBound + after.lowerBound - change.oldEnd
-                    ..< change.new.upperBound + after.upperBound - change.oldEnd,
-            ]
-            .filter { !$0.isEmpty }
-            .map { Part(range: $0, start: part.start) }
+            change.kept.compactMap { kept in
+                let range = part.range.clamped(to: kept.range)
+                guard !range.isEmpty else { return nil }
+                return Part(range: range.lowerBound + kept.distance ..< range.upperBound + kept.distance, start: part.start)
+            }
         }
-        if animation.duration > 0, !change.new.isEmpty {
-            parts.append(Part(range: change.new, start: time))
+        if animation.duration > 0 {
+            parts += change.new.map { Part(range: $0, start: time) }
         }
     }
 
-    /// The part of the text that has to be redrawn, or `nil` if everything has its final appearance.
-    func activeRange(at time: TimeInterval) -> Range<Int>? {
-        let active = parts.filter { time - $0.start < animation.duration }.map(\.range)
-        guard let lower = active.map(\.lowerBound).min(), let upper = active.map(\.upperBound).max() else { return nil }
-        return max(0, lower) ..< max(0, upper)
+    /// The parts of the text that have to be redrawn. Empty if everything has its final appearance.
+    func activeRanges(at time: TimeInterval) -> [Range<Int>] {
+        parts.filter { time - $0.start < animation.duration }.map { max(0, $0.range.lowerBound) ..< max(0, $0.range.upperBound) }
     }
 
     /// The appearance of the new parts in the coordinates of ``MarkdownDocument/text``.
@@ -79,43 +73,78 @@ struct RevealTimeline: Sendable {
 
 extension RevealTimeline {
     /// The difference between two versions of a document.
+    ///
+    /// The range of a new segment starts with the line break before it. The first segment has none, so its range starts
+    /// at -1. This tells apart whether a segment without text is new or was there already.
     private struct Change {
-        /// The range in the new text that was not there before.
-        ///
-        /// If whole segments are new, it starts with the line break before them. A document that was empty has none, so
-        /// the range starts at -1. This tells apart whether a segment without text is new or was there already.
-        let new: Range<Int>
-        /// Where the text continues in the old version after the difference.
-        let oldEnd: Int
+        /// The ranges in the new text that were not there before.
+        private(set) var new: [Range<Int>] = []
+        /// The ranges in the old text that are still there, and how far they moved.
+        private(set) var kept: [(range: Range<Int>, distance: Int)] = []
 
         init(from old: [MarkdownSegment], to new: [MarkdownSegment]) {
-            // Comparing is fast, because unchanged segments share their storage.
-            let limit = min(old.count, new.count)
-            var prefix = 0
-            while prefix < limit, old[prefix].content == new[prefix].content {
-                prefix += 1
+            // Usually only the end changes. Comparing the rest is fast, because unchanged segments share their storage.
+            var index = 0
+            while index < min(old.count, new.count), old[index].hasSameText(as: new[index]) {
+                index += 1
             }
-            // Footnotes stay at the end while the text above them grows.
-            var suffix = 0
-            while suffix < limit - prefix, old[old.count - suffix - 1].content == new[new.count - suffix - 1].content {
-                suffix += 1
+            if index > 0 {
+                kept.append((-1 ..< NSMaxRange(old[index - 1].textRange), 0))
             }
 
-            let oldEnd = Self.end(of: old, without: suffix)
-            let end = Self.end(of: new, without: suffix)
-            var start = Self.end(of: new, without: new.count - prefix)
-            if prefix < old.count - suffix, prefix < new.count - suffix {
-                // Whole characters are compared, because an emoji can grow by receiving more code units.
-                let common = zip(old[prefix].content.renderedText, new[prefix].content.renderedText).prefix { $0 == $1 }
-                start = new[prefix].textRange.location + common.reduce(0) { $0 + $1.1.utf16.count }
+            // A footnote that arrives late changes a number far above it, so the segments in between are compared one by one.
+            let remaining = Dictionary(old[index...].map { ($0.id, $0) }) { first, _ in first }
+            for segment in new[index...] {
+                if let previous = remaining[segment.id] {
+                    add(segment, replacing: previous)
+                } else {
+                    addNew(segment.textRange.location - 1 ..< NSMaxRange(segment.textRange))
+                }
             }
-            self.new = min(start, end) ..< end
-            self.oldEnd = oldEnd
         }
 
-        private static func end(of segments: [MarkdownSegment], without count: Int) -> Int {
-            segments.dropLast(count).last.map { NSMaxRange($0.textRange) } ?? -1
+        private mutating func add(_ segment: MarkdownSegment, replacing previous: MarkdownSegment) {
+            let (start, end) = (segment.textRange.location, NSMaxRange(segment.textRange))
+            let (previousStart, previousEnd) = (previous.textRange.location, NSMaxRange(previous.textRange))
+            guard previous.content != segment.content else {
+                return kept.append((previousStart - 1 ..< previousEnd, start - previousStart))
+            }
+
+            // Whole characters are compared, because an emoji can grow by receiving more code units.
+            let old = Array(previous.content.renderedText)
+            let new = Array(segment.content.renderedText)
+            let prefix = zip(old, new).prefix { $0 == $1 }.count
+            let suffix = zip(old.dropFirst(prefix).reversed(), new.dropFirst(prefix).reversed()).prefix { $0 == $1 }.count
+            let prefixLength = new.prefix(prefix).utf16Length
+            let suffixLength = new.suffix(suffix).utf16Length
+
+            kept.append((previousStart - 1 ..< previousStart + prefixLength, start - previousStart))
+            if suffixLength > 0 {
+                kept.append((previousEnd - suffixLength ..< previousEnd, end - previousEnd))
+            }
+            addNew(start + prefixLength ..< end - suffixLength)
         }
+
+        private mutating func addNew(_ range: Range<Int>) {
+            guard !range.isEmpty else { return }
+            if let last = new.last, last.upperBound == range.lowerBound {
+                new[new.count - 1] = last.lowerBound ..< range.upperBound
+            } else {
+                new.append(range)
+            }
+        }
+    }
+}
+
+extension Collection<Character> {
+    fileprivate var utf16Length: Int {
+        reduce(0) { $0 + $1.utf16.count }
+    }
+}
+
+extension MarkdownSegment {
+    fileprivate func hasSameText(as other: MarkdownSegment) -> Bool {
+        textRange == other.textRange && content == other.content
     }
 }
 

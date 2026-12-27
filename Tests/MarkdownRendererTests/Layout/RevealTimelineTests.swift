@@ -48,7 +48,9 @@ struct RevealTimelineTests {
 
     @Test("Text that is already visible does not appear again", arguments: [
         // The markup is closed later.
-        (["Some **bold", "Some **bold**"], ["bold"]),
+        (["Some **bold", "Some **bold**"], []),
+        // A footnote that is defined later changes the text far above it.
+        (["Text[^1] with an end\n\nMore", "Text[^1] with an end\n\nMore\n\n[^1]: Note"], ["1", "\nNote"]),
         // A paragraph becomes a heading.
         (["Title", "Title\n==="], []),
         // A footnote stays below the growing text.
@@ -68,18 +70,40 @@ struct RevealTimelineTests {
         #expect(revealed(versions).contains(" more"))
     }
 
+    @Test("The text of a streamed reply appears once", arguments: [1, 3, 7, 11, 50])
+    func theTextOfAStreamedReplyAppearsOnce(chunkLength: Int) {
+        for source in TestDocuments.all {
+            var parser = MarkdownIncrementalParser()
+            var timeline = RevealTimeline(showing: parser.provisionalDocument, animation: LinearAnimation())
+            var remaining = source[...]
+            var time = 0.0
+            var appeared = 0
+            while !remaining.isEmpty {
+                parser.append(String(remaining.prefix(chunkLength)))
+                remaining = remaining.dropFirst(chunkLength)
+                // The previous part has its final appearance, so only the new one is counted.
+                time += 1
+                timeline.update(to: parser.provisionalDocument, at: time)
+                appeared += timeline.activeRanges(at: time).reduce(0) { $0 + $1.count }
+            }
+            let length = parser.document.text.utf16.count
+            // Markup that is still incomplete, such as the label of a footnote, is replaced when the rest arrives.
+            #expect(appeared >= length && appeared <= length + length / 10)
+        }
+    }
+
     @Test("Every part has its own progress and ends after the duration")
     func everyPartHasItsOwnProgressAndEndsAfterTheDuration() {
         var timeline = RevealTimeline(showing: MarkdownDocument(parsing: "a"), animation: LinearAnimation())
-        #expect(timeline.activeRange(at: 0) == nil)
+        #expect(timeline.activeRanges(at: 0).isEmpty)
         timeline.update(to: MarkdownDocument(parsing: "ab"), at: 10)
         timeline.update(to: MarkdownDocument(parsing: "abc"), at: 10.5)
         #expect(timeline.reveals(at: 10.75, lineHeight: 20, reducesMotion: false).map(\.appearance.opacity) == [0.75, 0.25])
-        #expect(timeline.activeRange(at: 10.75) == 1 ..< 3)
+        #expect(timeline.activeRanges(at: 10.75) == [1 ..< 2, 2 ..< 3])
         #expect(timeline.reveals(at: 11.25, lineHeight: 20, reducesMotion: false).map(\.range) == [2 ..< 3])
-        #expect(timeline.activeRange(at: 11.25) == 2 ..< 3)
+        #expect(timeline.activeRanges(at: 11.25) == [2 ..< 3])
         #expect(timeline.reveals(at: 11.5, lineHeight: 20, reducesMotion: false).isEmpty)
-        #expect(timeline.activeRange(at: 11.5) == nil)
+        #expect(timeline.activeRanges(at: 11.5).isEmpty)
     }
 
     @Test("Reduced motion keeps only the opacity")
@@ -98,7 +122,7 @@ struct RevealTimelineTests {
     func withoutAnAnimationNothingHasToBeRedrawn() {
         var timeline = RevealTimeline(showing: MarkdownDocument(parsing: ""), animation: .identity)
         timeline.update(to: MarkdownDocument(parsing: "Text"), at: 0)
-        #expect(timeline.activeRange(at: 0) == nil)
+        #expect(timeline.activeRanges(at: 0).isEmpty)
         #expect(timeline.reveals(at: 0, lineHeight: 20, reducesMotion: false).isEmpty)
     }
 
