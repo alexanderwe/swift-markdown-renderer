@@ -69,8 +69,9 @@ extension MarkdownTextView {
 
     /// Provides the images, or `nil` to show the alternative text instead.
     ///
-    /// Turn images off for text you do not trust, such as the output of a language model. An image can otherwise send data
-    /// from the conversation to a server as part of its URL.
+    /// The standard value is a ``MarkdownRemoteImageLoader``, which downloads images through secure connections. Turn images
+    /// off for text you do not trust, such as the output of a language model. An image can otherwise send data from the
+    /// conversation to a server as part of its URL.
     public var imageLoader: (any MarkdownImageLoader)? {
         get { controller.imageLoader }
         set {

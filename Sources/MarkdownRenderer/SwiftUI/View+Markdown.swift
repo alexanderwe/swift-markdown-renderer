@@ -143,6 +143,8 @@ extension View {
 
     /// Sets the object that provides the images for ``MarkdownView``s within this view.
     ///
+    /// Without this modifier, a ``MarkdownRemoteImageLoader`` downloads images through secure connections.
+    ///
     /// - Parameter loader: The loader, or `nil` to show the alternative text instead of images. Turn images off for text you
     ///   do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a
     ///   server as part of its URL.

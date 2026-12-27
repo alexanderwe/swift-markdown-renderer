@@ -3,6 +3,9 @@ public import Foundation
 
 /// Provides the images of a document.
 ///
+/// ``MarkdownRemoteImageLoader`` is the standard loader. Create your own one for images that are part of the app or come from a
+/// service that needs more than a URL.
+///
 /// Images are kept and shared by all views whose loaders are equal. Structures get the `Hashable` conformance for free if all
 /// their properties are hashable, classes and actors are compared by their identity.
 public protocol MarkdownImageLoader: Sendable, Hashable {
@@ -22,11 +25,11 @@ extension MarkdownImageLoader where Self: AnyObject {
 
 /// The reasons why an image cannot be shown.
 public enum MarkdownImageError: Error {
-    /// The loader does not handle this kind of URL.
+    /// The loader does not handle this kind of URL. It is not asked again.
     case unsupportedURL
-    /// The data could not be retrieved.
+    /// The data could not be retrieved. A view does not try it again, but the next one does.
     case loadingFailed(any Error)
-    /// The data is not an image.
+    /// The data is not an image, or not one that can be shown. It is not requested again.
     case invalidData
     /// The image is no longer needed. It is requested again when it is needed the next time.
     case cancelled

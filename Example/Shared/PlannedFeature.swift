@@ -7,7 +7,6 @@ enum PlannedFeature: String, CaseIterable {
     case tables = "real tables"
     case scrolling = "scrolling of wide content"
     case copying = "copy buttons"
-    case images
     case formulas
 }
 
@@ -27,7 +26,6 @@ extension GalleryPage {
         case .tables: [.tables]
         case .wideTables: [.tables, .scrolling]
         #endif
-        case .images: [.images]
         case .math: [.formulas]
         default: []
         }

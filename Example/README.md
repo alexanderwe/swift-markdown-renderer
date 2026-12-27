@@ -3,7 +3,7 @@
 A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every feature of the library on its own screen and measures its performance.
 
 > [!NOTE]
-> The library is not finished. Screens that need something that does not work yet say so: images, formulas, real tables, copy buttons, and scrolling of wide code and tables.
+> The library is not finished. Screens that need something that does not work yet say so: formulas, real tables, copy buttons, and scrolling of wide code and tables.
 
 ## Screens
 
@@ -35,6 +35,7 @@ Launch arguments open a certain place directly, for example to take screenshots 
 
 - `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `customization`, `platform-views` or `performance`.
 - `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
+- `-screen customization -images <name>` chooses an image loader: `Standard`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
 
 ## Performance Lab
 
