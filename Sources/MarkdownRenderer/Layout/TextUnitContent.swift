@@ -55,7 +55,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             storage: contentStorage,
             equalHeight: text.hasEqualLineHeights ? text.emptyLineHeight : nil,
         )
-        self.firstBaseline = lines.first?.baseline ?? text.emptyLineHeight * 0.8
+        self.firstBaseline = text.firstBaseline ?? lines.first?.baseline ?? text.emptyLineHeight * 0.8
 
         let height =
             if text.hasEqualLineHeights {

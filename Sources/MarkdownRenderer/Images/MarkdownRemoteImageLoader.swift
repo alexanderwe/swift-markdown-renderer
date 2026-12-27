@@ -45,7 +45,13 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
     public var maximumPixelCount = 50_000_000
 
     /// The longest side in pixels an image has in memory. Larger ones are scaled down, but keep their size in the text.
-    public var maximumPixelLength = 2048
+    public var maximumPixelLength = {
+        #if os(watchOS)
+        1024
+        #else
+        2048
+        #endif
+    }()
 
     /// The number of pixels per point of images whose name does not contain it, such as `photo@2x.png`.
     public var scale: CGFloat = 1

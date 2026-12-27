@@ -1,0 +1,180 @@
+#if os(watchOS) || DEBUG
+import MarkdownCore
+import SwiftUI
+
+/// Shows the images of a paragraph that contains no text.
+struct StackedImages: View {
+    let inlines: [MarkdownInline]
+
+    @Environment(\.markdownTheme) private var theme
+    @ScaledMetric private var firstBaseline: CGFloat = 13
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.blockSpacing / 2) {
+            ForEach(Array(inlines.linkedImages().enumerated()), id: \.offset) { _, image in
+                if let link = image.link {
+                    Link(destination: link) { StackedImage(image: image.image) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(image.image.label.isEmpty ? link.host() ?? link.absoluteString : image.image.label)
+                } else {
+                    StackedImage(image: image.image)
+                        .accessibilityHidden(image.image.label.isEmpty)
+                }
+            }
+        }
+        // The marker of a list item belongs next to the top of an image.
+        .alignmentGuide(.firstTextBaseline) { [firstBaseline] _ in firstBaseline }
+    }
+}
+
+extension [MarkdownInline] {
+    fileprivate func linkedImages(link: URL? = nil) -> [(image: MarkdownImage, link: URL?)] {
+        flatMap { inline -> [(image: MarkdownImage, link: URL?)] in
+            switch inline {
+            case let .image(image): [(image, link)]
+            case let .link(link): link.content.linkedImages(link: URL(string: link.destination))
+            case let .emphasis(children), let .strong(children): children.linkedImages(link: link)
+            default: []
+            }
+        }
+    }
+}
+
+/// Loads and shows a single image.
+struct StackedImage: View {
+    fileprivate enum Phase {
+        case loading
+        case loaded(MarkdownLoadedImage)
+        case failed
+    }
+
+    let image: MarkdownImage
+
+    @Environment(\.markdownTheme) private var theme
+    @Environment(\.markdownImageLoader) private var loader
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @State private var phase = Phase.loading
+
+    private var key: StackedImageCache.Key? {
+        loader.value(standard: MarkdownRemoteImageLoader()).map { StackedImageCache.Key(loader: $0, source: image.source) }
+    }
+
+    var body: some View {
+        content
+            .task(id: key) { await load() }
+    }
+
+    @ViewBuilder private var content: some View {
+        let theme = theme.image
+        // An image that scrolls back into view must not start with the placeholder.
+        if let loaded = key.flatMap(StackedImageCache.shared.image) ?? phase.image {
+            StackedImageFrame(size: loaded.size, theme: theme) {
+                Image(loaded.cgImage, scale: loaded.scale, label: Text(verbatim: image.label))
+                    .resizable()
+                    .clipShape(StackedImageShape(theme: theme))
+            }
+            .transition(.opacity)
+        } else if case .loading = phase, key != nil {
+            StackedImageFrame(size: theme.placeholderSize, theme: theme) {
+                StackedImageShape(theme: theme)
+                    .fill(.secondary.opacity(0.15))
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: image.label))
+            .accessibilityAddTraits(.isImage)
+        } else {
+            Text(verbatim: image.label)
+                .foregroundStyle(self.theme.text.secondaryColor)
+        }
+    }
+
+    private func load() async {
+        guard let key, StackedImageCache.shared.image(for: key) == nil else { return }
+        phase = .loading
+        let result = await key.load()
+        guard !Task.isCancelled else { return }
+        if let result {
+            StackedImageCache.shared.insert(result, for: key)
+        }
+        withAnimation(reducesMotion ? nil : .easeOut(duration: 0.25)) {
+            phase = result.map(Phase.loaded) ?? .failed
+        }
+    }
+}
+
+extension StackedImage.Phase {
+    fileprivate var image: MarkdownLoadedImage? {
+        if case let .loaded(image) = self { image } else { nil }
+    }
+}
+
+/// Gives an image the same size as on the other platforms.
+private struct StackedImageFrame: Layout {
+    let size: CGSize
+    let theme: MarkdownTheme.Image
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
+        theme.size(for: size, width: proposal.width ?? .infinity, lineHeight: nil)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
+
+private struct StackedImageShape: Shape {
+    let theme: MarkdownTheme.Image
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        Path(roundedRect: rect, cornerRadius: theme.cornerRadius(for: rect.size))
+    }
+}
+
+/// Keeps the images that were used last.
+@MainActor
+final class StackedImageCache {
+    struct Key: Hashable {
+        let loader: any MarkdownImageLoader
+        let source: String
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.source == rhs.source && AnyHashable(lhs.loader) == AnyHashable(rhs.loader)
+        }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(source)
+            hasher.combine(AnyHashable(loader))
+        }
+
+        @concurrent
+        fileprivate func load() async -> MarkdownLoadedImage? {
+            guard let url = URL(string: source) else { return nil }
+            return try? await loader.image(for: url)
+        }
+    }
+
+    static let shared = StackedImageCache()
+    /// About the memory for ten images that fill the screen of a watch.
+    private static let costLimit = 10_000_000
+
+    private var images: [(key: Key, image: MarkdownLoadedImage)] = []
+
+    func image(for key: Key) -> MarkdownLoadedImage? {
+        images.first { $0.key == key }?.image
+    }
+
+    func insert(_ image: MarkdownLoadedImage, for key: Key) {
+        images.removeAll { $0.key == key }
+        images.append((key, image))
+        while images.count > 1, images.map(\.image.cost).reduce(0, +) > Self.costLimit {
+            images.removeFirst()
+        }
+    }
+}
+
+extension MarkdownLoadedImage {
+    fileprivate var cost: Int { cgImage.bytesPerRow * cgImage.height }
+}
+#endif

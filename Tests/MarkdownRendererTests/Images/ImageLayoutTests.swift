@@ -55,6 +55,18 @@ struct ImageLayoutTests {
         #expect(square.image.cornerRadius == 0)
     }
 
+    @Test("The marker of a list item is next to the top of an image")
+    func markersAreNextToTheTopOfAnImage() throws {
+        let attachments = [Self.cat: AttachmentMetrics(size: CGSize(width: 200, height: 100))]
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(
+            "1. ![A cat](cat.png)\n2. Text",
+            attachments: attachments,
+        ))
+        let markers = layout.decorations.map(\.frame)
+        try #require(markers.count == 2)
+        #expect(abs((markers[0].minY - layout.units[0].frame.minY) - (markers[1].minY - layout.units[1].frame.minY)) <= 1)
+    }
+
     // MARK: Images in a text
     @Test("A large image within a line is scaled down to the size of an icon")
     func imagesWithinALineAreSmall() throws {

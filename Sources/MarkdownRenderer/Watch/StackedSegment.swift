@@ -24,6 +24,8 @@ struct StackedSegment: View {
 
     @ViewBuilder private var content: some View {
         switch segment.content {
+        case let .paragraph(inlines) where inlines.containsOnlyImages:
+            StackedImages(inlines: inlines)
         case let .paragraph(inlines):
             text(inlines, font: bodyFont)
                 .foregroundStyle(textColor)
@@ -147,8 +149,9 @@ extension AttributedString {
                 self.swiftUI.foregroundColor = color
             }
         case let .image(image):
+            // A `Text` cannot load images, so those within a line are represented by their description.
             let name = image.source.split(separator: "/").last.map(String.init)
-            self.init(image.alternativeText.isEmpty ? image.title ?? name ?? "" : image.alternativeText)
+            self.init(image.label.isEmpty ? name ?? "" : image.label)
             self.swiftUI.foregroundColor = theme.text.secondaryColor
         case let .math(latex), let .displayMath(latex):
             self.init(latex)

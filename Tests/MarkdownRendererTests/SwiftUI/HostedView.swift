@@ -62,6 +62,17 @@ final class HostedView<Content: View> {
         view.convert(view.bounds, to: controller.view)
     }
 
+    #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+    /// Writes what the view looks like to a file.
+    func writeSnapshot(to url: URL) throws {
+        layOut()
+        let view = controller.view
+        let representation = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+        representation.map { view.cacheDisplay(in: view.bounds, to: $0) }
+        try representation?.representation(using: .png, properties: [:])?.write(to: url)
+    }
+    #endif
+
     func layOut() {
         // SwiftUI needs a second pass if a view asks to be measured again during the first one.
         for _ in 0 ..< 3 {

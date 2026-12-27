@@ -26,6 +26,8 @@ struct ComposedText {
     var string: NSAttributedString
     /// The height of a line without content.
     var emptyLineHeight: CGFloat
+    /// Replaces the baseline of the first line for the marker of a list item, which belongs next to the top of an image.
+    var firstBaseline: CGFloat?
     /// Whether all lines are as high as an empty one.
     var hasEqualLineHeights = false
     var isRightToLeft = false
@@ -316,6 +318,7 @@ struct InlineBuilder {
         return ComposedText(
             string: string,
             emptyLineHeight: composer.style.font(for: traits).font.lineHeight,
+            firstBaseline: hasOnlyImages ? composer.style.font(for: traits).font.ascent : nil,
             isRightToLeft: composer.isRightToLeft,
             isLeftAligned: paragraph.alignment == .left,
             links: links,
