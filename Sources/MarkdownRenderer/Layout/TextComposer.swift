@@ -233,9 +233,17 @@ struct InlineBuilder {
 
     private func box(for source: UnitAttachment.Source, label: String) -> AttachmentBox {
         guard var metrics = composer.attachmentSizes[source] else { return placeholder(for: source, label: label) }
-        if case .image = source, metrics.size.width > composer.width {
-            let scale = composer.width / metrics.size.width
-            metrics.size = CGSize(width: composer.width, height: metrics.size.height * scale)
+        let minimumScale: CGFloat = switch source {
+        case .image: 0
+        // Smaller formulas are hardly readable.
+        case .math(_, .inline, _): 0.6
+        // Scrolls instead.
+        case .math(_, .display, _): 1
+        }
+        let width = max(composer.width, metrics.size.width * minimumScale)
+        if metrics.size.width > width {
+            let scale = width / metrics.size.width
+            metrics.size = CGSize(width: width, height: metrics.size.height * scale)
             metrics.descent *= scale
         }
         return AttachmentBox(source: source, label: label, metrics: metrics)

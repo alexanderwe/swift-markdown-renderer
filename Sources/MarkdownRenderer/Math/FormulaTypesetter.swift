@@ -83,12 +83,12 @@ enum FormulaTypesetter {
 /// The opacity of all pixels of a formula, with some space around it because glyphs can extend beyond their box.
 private struct FormulaBitmap {
     /// Layers cannot be larger than this in one direction.
-    private static let maximumLength = 16384
-    private static let maximumPixelCount = 16 << 20
+    private static let maximumLength: CGFloat = 16384
+    private static let maximumPixelCount: CGFloat = 16_000_000
 
     private let context: CGContext
-    /// The distance from the baseline to the bottom edge in pixels.
-    private let descent: CGFloat
+    /// The number of pixels below the baseline.
+    private let baseline: CGFloat
     /// The number of pixels to keep on the left and right of the formula.
     private let bearing: Int
     private let scale: CGFloat
@@ -98,7 +98,7 @@ private struct FormulaBitmap {
         font: SwiftMathRenderer.Font,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) {
-        let scale = configuration.displayScale
+        self.scale = configuration.displayScale
         let rasterScale = Self.rasterScale(for: scale)
         let fontSize = configuration.fontSize * scale / rasterScale
         var formula = MathImage(
@@ -109,13 +109,34 @@ private struct FormulaBitmap {
             textAlignment: .left,
         )
         formula.font = font.mathFont
-        let margin = (fontSize / 3).rounded(.up)
-        #if canImport(UIKit)
-        try Self.checkSize(of: formula, margin: margin, scale: rasterScale)
-        #endif
-        formula.contentInsets = MTEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
+        self.bearing = Int((fontSize * rasterScale / 20).rounded(.up))
 
-        let (image, layout) = try formula.image()
+        // Nothing is drawn if the size is negative, but the height is known afterwards.
+        formula.contentInsets.right = -1e9
+        let (_, ascent, descent) = try formula.render()
+        let contentHeight = ascent + descent
+        let margin = (fontSize / 3).rounded(.up)
+        // A baseline between two pixels would blur the lower edge of all letters.
+        self.baseline = ((descent + margin) * rasterScale).rounded(.up)
+        // SwiftMath centers a formula vertically, and treats a flat one as if it was half as high as the font.
+        let offset = max(0, fontSize / 2 - contentHeight) / 2
+        let bottom = baseline / rasterScale - descent + offset
+        // It also rounds up the height, which must not move the baseline again.
+        let top = (contentHeight + margin + bottom).rounded(.up) - contentHeight - bottom - 0.001
+        formula.contentInsets = MTEdgeInsets(top: top, left: margin, bottom: bottom, right: margin)
+
+        #if canImport(UIKit)
+        // UIKit creates the bitmap before its size is known. No character is wider than 2.5 times the font size.
+        let maximumWidth = fontSize * 2.5 * (CGFloat(latex.utf8.count) + LaTeXTranslator.maximumTotalLength)
+        if (try? Self.pixels(CGSize(width: maximumWidth, height: contentHeight + top + bottom), scale: rasterScale)) == nil {
+            var line = formula
+            line.contentInsets.top = 1 - contentHeight - bottom
+            let width = try line.render().image.size.width
+            _ = try Self.pixels(CGSize(width: width, height: contentHeight + top + bottom), scale: rasterScale)
+        }
+        #endif
+
+        let image = try formula.render().image
         let (width, height) = try Self.pixels(image.size, scale: rasterScale)
         guard let context = CGContext(
             data: nil,
@@ -127,20 +148,13 @@ private struct FormulaBitmap {
             bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue,
         ) else { throw .renderingFailed(CocoaError(.featureUnsupported)) }
         Self.draw(image, in: context, scale: rasterScale)
-
         self.context = context
-        self.scale = scale
-        self.bearing = Int((fontSize * rasterScale / 20).rounded(.up))
-        // SwiftMath centers a formula vertically and treats a flat one as if it was half as high as the font.
-        let contentHeight = max(layout.ascent + layout.descent, fontSize / 2)
-        self.descent = ((image.size.height - contentHeight) / 2 + layout.descent) * rasterScale
     }
 
     private static func pixels(_ size: CGSize, scale: CGFloat) throws(MarkdownMathError) -> (width: Int, height: Int) {
         let (width, height) = ((size.width * scale).rounded(.up), (size.height * scale).rounded(.up))
         guard width >= 1, height >= 1 else { throw .invalidFormula(reason: "The formula is empty.") }
-        guard width <= CGFloat(maximumLength), height <= CGFloat(maximumLength),
-              width * height <= CGFloat(maximumPixelCount)
+        guard max(width, height) <= maximumLength, width * height <= maximumPixelCount
         else { throw .invalidFormula(reason: "The formula is too large.") }
         return (Int(width), Int(height))
     }
@@ -154,19 +168,6 @@ private struct FormulaBitmap {
     private static func draw(_ image: UIImage, in context: CGContext, scale _: CGFloat) {
         guard let image = image.cgImage else { return }
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-    }
-
-    /// SwiftMath creates a bitmap of any size, and only tells the size afterwards.
-    ///
-    /// Negative insets make the bitmap small enough to find out the height first and then the width.
-    private static func checkSize(of formula: MathImage, margin: CGFloat, scale: CGFloat) throws(MarkdownMathError) {
-        var formula = formula
-        formula.contentInsets.right = -.greatestFiniteMagnitude
-        let layout = try formula.image().layout
-        let height = layout.ascent + layout.descent
-        formula.contentInsets = UIEdgeInsets(top: 1 - height, left: margin, bottom: 0, right: margin)
-        let width = try formula.image().image.size.width
-        _ = try pixels(CGSize(width: width, height: height + 2 * margin), scale: scale)
     }
     #else
     private static func rasterScale(for displayScale: CGFloat) -> CGFloat {
@@ -220,19 +221,19 @@ private struct FormulaBitmap {
         return MarkdownMathImage(
             mask: mask,
             size: CGSize(width: CGFloat(mask.width) / scale, height: CGFloat(mask.height) / scale),
-            descent: (descent - CGFloat(height - 1 - bottom)) / scale,
+            descent: (baseline - CGFloat(height - 1 - bottom)) / scale,
         )
     }
 }
 
 extension MathImage {
-    fileprivate func image() throws(MarkdownMathError) -> (image: MTImage, layout: LayoutInfo) {
+    fileprivate func render() throws(MarkdownMathError) -> (image: MTImage, ascent: CGFloat, descent: CGFloat) {
         var formula = self
         let (error, image, layout) = formula.asImage()
         guard let image, let layout else {
             throw .invalidFormula(reason: error?.localizedDescription ?? "The formula cannot be displayed.")
         }
-        return (image, layout)
+        return (image, layout.ascent, layout.descent)
     }
 }
 

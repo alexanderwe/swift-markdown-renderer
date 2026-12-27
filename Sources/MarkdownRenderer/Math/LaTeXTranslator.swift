@@ -12,7 +12,7 @@ struct LaTeXTranslator {
     /// SwiftMath tries out how many pieces a large bracket needs, which takes seconds if it is extremely high.
     private static let maximumRowCount = 100
     /// The sum of all lengths in a formula in multiples of the font size.
-    private static let maximumTotalLength: CGFloat = 100
+    static let maximumTotalLength: CGFloat = 50
 
     private var reader: LaTeXReader
     private var result = ""
@@ -69,7 +69,7 @@ struct LaTeXTranslator {
         case "$":
             guard let textCommand else { return result += "$" }
             isInEmbeddedFormula.toggle()
-            result += isInEmbeddedFormula ? "}{" : #"}\#(textCommand){"#
+            result += isInEmbeddedFormula ? "}{" : #"}\\#(textCommand){"#
         case "&":
             result += "&" + beginColumn()
         case "'" where !isText:
@@ -119,14 +119,14 @@ struct LaTeXTranslator {
             let outer = (textCommand, isInEmbeddedFormula)
             let command = name == "textnormal" ? "text" : name
             (textCommand, isInEmbeddedFormula) = (command, false)
-            result += #"{\#(command){"#
+            result += #"{\\#(command){"#
             try translate(latex: argument(of: name))
             result += "}}"
             (textCommand, isInEmbeddedFormula) = outer
         case "operatorname", "operatorname*":
             // SwiftMath ignores all other spaces in names: `arg\,max`
             let operatorName = try argument(of: name).replacing(#"\,"#, with: #"\ "#)
-            result += #"\#(name){"#
+            result += #"\\#(name){"#
             try translate(latex: operatorName)
             result += "}"
         case "sqrt":

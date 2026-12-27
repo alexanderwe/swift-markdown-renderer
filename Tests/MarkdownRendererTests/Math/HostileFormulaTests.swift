@@ -39,7 +39,7 @@ struct HostileFormulaTests {
 
     static let largeBrackets = [
         nest(#"\left("#, #"\right)"#, 18, around: #"\begin{matrix}x\#(String(repeating: #"\\"#, count: 99))x\end{matrix}"#),
-        nest(#"\left("#, #"\right)"#, 18, around: #"\rule{1em}{99em}"#),
+        nest(#"\left("#, #"\right)"#, 18, around: #"\rule{1em}{49em}"#),
         nest(#"\overbrace{"#, "}", 18, around: String(repeating: "W", count: 3000)),
         nest(#"\left("#, #"\right)"#, 100, around: nest(#"\frac1"#, "", 300, around: "x")),
     ]
