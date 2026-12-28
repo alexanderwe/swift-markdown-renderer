@@ -93,3 +93,22 @@ struct GrowAnimation: MarkdownStreamingAnimation {
     }
 }
 ```
+
+The progress is linear. Use `UnitCurve` for another timing, or `Spring` for text that grows a little too large and then settles:
+
+```swift
+struct BounceAnimation: MarkdownStreamingAnimation {
+    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)
+
+    var duration: TimeInterval {
+        spring.settlingDuration(target: 1.0, epsilon: 0.01)
+    }
+
+    func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
+        let value = spring.value(target: 1.0, time: configuration.progress * duration)
+        return MarkdownStreamingAppearance(opacity: min(value, 1), scale: 0.6 + 0.4 * value)
+    }
+}
+```
+
+New text is drawn again for every frame until the `duration` is over. A spring needs a long time to rest completely, so the example uses a larger `epsilon` to stop as soon as the rest of the movement is too small to notice.
