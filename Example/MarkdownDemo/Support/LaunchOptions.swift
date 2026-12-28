@@ -4,6 +4,7 @@
 /// - `-perf-scenarios <names>` limits such a run to some scenarios, for example `first-display,control`.
 /// - `-screen <name>` opens a screen, for example to take screenshots with a script.
 /// - `-page <name>` opens a page of the gallery.
+/// - `-query <text>` looks for a text on the screen `find`.
 struct LaunchOptions {
     enum Output: Equatable {
         case standardOutput

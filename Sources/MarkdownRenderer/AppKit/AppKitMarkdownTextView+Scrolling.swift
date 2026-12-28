@@ -186,7 +186,18 @@ extension MarkdownTextView {
             guard scrollToVisible(area.insetBy(dx: -10, dy: -20)) else { break }
         }
         guard let area = controller.area(of: range, visibleHeight: height) else { return .finished }
-        return area.minY >= visibleRect.minY - 1 && area.maxY <= visibleRect.maxY + 1 ? .finished : .hidden
+        let visible = uncoveredArea
+        return area.minY >= visible.minY - 1 && area.maxY <= visible.maxY + 1 ? .finished : .hidden
+    }
+
+    /// The visible part without what is behind bars at the edges of the scroll view.
+    private var uncoveredArea: CGRect {
+        guard let scrollView = enclosingScrollView else { return visibleRect }
+        let (clipView, insets) = (scrollView.contentView, scrollView.contentInsets)
+        var area = clipView.bounds
+        area.origin.y += clipView.isFlipped ? insets.top : insets.bottom
+        area.size.height -= insets.top + insets.bottom
+        return convert(area, from: clipView)
     }
 
     /// Scrolls so that the text on screen stays where it is although something above it got another height.

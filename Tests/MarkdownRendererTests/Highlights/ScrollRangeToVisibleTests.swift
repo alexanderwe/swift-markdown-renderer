@@ -12,10 +12,12 @@ struct ScrollRangeToVisibleTests {
     /// Text in the scroll view of an app that knows nothing about the library.
     private struct Content: View {
         let document: MarkdownDocument
+        let barHeight: CGFloat
 
-        init(source: String) {
+        init(source: String, barHeight: CGFloat = 0) {
             // A view with a string parses a long one in the background.
             document = MarkdownDocument(parsing: source)
+            self.barHeight = barHeight
         }
 
         var body: some View {
@@ -26,6 +28,8 @@ struct ScrollRangeToVisibleTests {
                     Color.green.frame(height: 300)
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { Color.red.opacity(0.5).frame(height: barHeight) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.red.opacity(0.5).frame(height: barHeight) }
         }
     }
 
@@ -57,6 +61,21 @@ struct ScrollRangeToVisibleTests {
         }
         await host.wait { view.scrollRequest == nil }
         #expect(view.scrollRequest == nil)
+    }
+
+    @Test("The text does not end behind a bar at the edge, such as one for finding text")
+    func staysClearOfBars() async throws {
+        let source = (0 ..< 200).map { "Paragraph \($0)." }.joined(separator: "\n\n")
+        let host = HostedView(Content(source: source, barHeight: 100), size: Self.size)
+        let view = try #require(host.textView)
+        for number in [150, 20, 199, 0] {
+            let range = (view.document.text as NSString).range(of: "Paragraph \(number).")
+            view.scrollRangeToVisible(range)
+            // The scroll view of SwiftUI does not know the height of new text at once.
+            await host.wait { view.scrollRequest == nil }
+            let frame = try frame(of: range, in: host)
+            #expect(frame.minY >= 100 && frame.maxY <= 500, "Paragraph \(number): \(frame)")
+        }
     }
 
     @Test("Does not move if the text is visible already")

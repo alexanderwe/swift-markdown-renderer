@@ -17,7 +17,7 @@ struct FindScreen: View {
     }
 
     @State private var messages = ChatMessage.samples()
-    @State private var query = ""
+    @State private var query = LaunchArguments.value(of: "-query") ?? ""
     @State private var matches: [Match] = []
     @State private var currentIndex = 0
     /// Counts the requests to show the current match, because somebody can ask for the same one again.
@@ -63,7 +63,7 @@ struct FindScreen: View {
                 }
             }
         }
-        .onChange(of: query) { find() }
+        .onChange(of: query, initial: true) { find() }
     }
 
     private var currentMatch: Match? {

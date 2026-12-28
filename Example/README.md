@@ -33,6 +33,7 @@ Launch arguments open a certain place directly, for example to take screenshots 
 
 - `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `find`, `customization`, `platform-views` or `performance`.
 - `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
+- `-screen find -query <text>` looks for a text at once.
 - `-screen customization -images <name>` chooses an image loader: `Standard`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
 
 ## Performance Lab
