@@ -30,11 +30,16 @@ public final class MarkdownTextView: NSView {
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
-    /// Changing it neither scrolls nor moves the keyboard focus to the view. A window has one selection, so selecting text in
-    /// a view removes the selection from all others.
+    /// Changing it neither moves the keyboard focus to the view nor scrolls the views around it. Only code that is wider than
+    /// the view scrolls until the beginning of the selection is visible. A window has one selection, so selecting text in a
+    /// view removes the selection from all others.
     public var selectedRange: NSRange? {
         get { controller.selectedRange }
-        set { select(newValue.map { TextSelection($0) }, byUser: false) }
+        set {
+            guard newValue != selectedRange || newValue == nil else { return }
+            select(newValue.map { TextSelection($0) }, byUser: false)
+            if let range = selectedRange { controller.scrollContent(toShow: range) }
+        }
     }
 
     /// The color of links that have no color in the ``theme``.
@@ -54,6 +59,12 @@ public final class MarkdownTextView: NSView {
     var overdrawArea = CGRect.null
     var isAdjustingScrollPosition = false
     var animationLink: CADisplayLink?
+    // Wide content
+    /// The scroll views of wide content that was scrolled or that always shows a scroller.
+    var wideContentScrollViews: [MarkdownSegment.ID: AppKitWideContentScrollView] = [:]
+    var scrollerStyle = NSScroller.preferredScrollerStyle
+    var scrollTarget = ScrollTarget.surroundings
+    var isScrollingContent = false
     // Selection
     /// The selection of the user, which has more properties than the range. `nil` after a selection by the app.
     var userSelection: TextSelection?
@@ -80,6 +91,7 @@ public final class MarkdownTextView: NSView {
         // Like in a label that wraps, the width of the text must not enlarge a window.
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         controller.didChangeLayout = { [weak self] in self?.layoutDidChange(from: $0) }
+        controller.didScrollContent = { [weak self] _ in self?.updateLayers() }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
         focusRingType = .exterior
         updateFont()

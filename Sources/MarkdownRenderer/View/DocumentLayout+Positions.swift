@@ -13,6 +13,12 @@ extension DocumentLayout {
         return unit.segment.textRange.location + content.textOffset(closestTo: unit.contentPoint(for: point))
     }
 
+    /// Moves a point to the edge of wide content if it lies outside. A selection must not reach text that is cut off there.
+    func visiblePoint(closestTo point: CGPoint) -> CGPoint {
+        guard let unit = unitIndex(closestTo: point.y).map({ units[$0] }), unit.isClipped else { return point }
+        return CGPoint(x: min(max(unit.visibleFrame.minX, point.x), unit.visibleFrame.maxX), y: point.y)
+    }
+
     /// The position of the insertion point before a character. The width is always 0.
     func caretRect(at offset: Int) -> CGRect {
         guard let index = unitIndex(forTextOffset: offset) else { return .zero }
@@ -48,9 +54,9 @@ extension DocumentLayout {
             let isCode = if case .code = unit.segment.content { true } else { false }
             // Like in a system text view, a selected line ending is highlighted up to the edge.
             for index in rects.indices where index == rects.count - 1 ? continues : isCode {
-                rects[index] = rects[index].extended(to: unit.frame, isRightToLeft: unit.key.identity.isRightToLeft)
+                rects[index] = rects[index].extended(to: unit.visibleFrame, isRightToLeft: unit.key.identity.isRightToLeft)
             }
-            result += rects.map { $0.intersection(unit.frame) }.filter { !$0.isNull && $0.width > 0 }
+            result += rects.map { $0.intersection(unit.visibleFrame) }.filter { !$0.isNull && $0.width > 0 }
         }
         return result
     }

@@ -11,7 +11,6 @@ final class UIKitSelectionView: UIView, UITextInput {
     private let controller: DocumentController
     /// Shows the text, which belongs between the highlight and the handles of the system.
     private let contents: CALayer
-    var pasteboard = UIPasteboard.general
     weak var inputDelegate: (any UITextInputDelegate)?
     private(set) lazy var tokenizer: any UITextInputTokenizer = UITextInputStringTokenizer(textInput: self)
     /// Where a pointer was pressed. Dragging it selects the text from there on, although nothing is selected yet.
@@ -135,7 +134,7 @@ final class UIKitSelectionView: UIView, UITextInput {
     override func copy(_: Any?) {
         guard let range = controller.selectedRange else { return }
         // Other apps choose the type they can handle.
-        pasteboard.setItems([[
+        textView?.pasteboard.setItems([[
             UTType.utf8PlainText.identifier: controller.document.copyText(in: range),
             UTType.html.identifier: Data(controller.document.copyHTML(in: range).utf8),
         ]])
@@ -228,21 +227,49 @@ final class UIKitSelectionView: UIView, UITextInput {
     /// Scrolls while the finger is at the edge of the visible area, which the system only does in its own text views.
     private func scrollAtEdge() {
         guard let dragGesture, let range = controller.selectedRange else { return displayLink.stop() }
-        guard let scrollView = textView?.scrollObserver.verticalScrollView else { return }
+        let previous = textOffset(closestTo: dragGesture.location(in: self))
+        let isMoved = scrollVertically(for: dragGesture)
+        guard scrollHorizontally(for: dragGesture) || isMoved else { return }
+
+        // The system only looks for the new position of the handle when the finger moves.
+        let isStartMoving = abs(previous - range.location) < abs(previous - NSMaxRange(range))
+        let fixed = isStartMoving ? NSMaxRange(range) : range.location
+        let position = textOffset(closestTo: dragGesture.location(in: self))
+        if position != fixed {
+            select(NSRange(location: min(position, fixed), length: abs(position - fixed)))
+        }
+    }
+
+    /// Scrolls wide content if the finger is close to one of its edges.
+    private func scrollHorizontally(for dragGesture: UIGestureRecognizer) -> Bool {
+        let point = dragGesture.location(in: self)
+        guard let index = controller.layout.unitIndex(closestTo: point.y),
+              let content = controller.layout.wideContent(ofUnitAt: index) else { return false }
+        let offset = content.offset(selectingAt: point.x, margin: 30)
+        controller.scroll(content.id, to: offset)
+        return offset != content.offset
+    }
+
+    private func scrollVertically(for dragGesture: UIGestureRecognizer) -> Bool {
+        guard let scrollView = textView?.scrollObserver.verticalScrollView else { return false }
         let visible = scrollView.bounds.inset(by: scrollView.adjustedContentInset)
         let finger = dragGesture.location(in: scrollView).y
         let margin: CGFloat = 50
         let distance = max(0, finger - visible.maxY + margin) - max(0, visible.minY + margin - finger)
         let maximum = max(visible.minY, scrollView.contentSize.height - visible.height)
         let offset = min(max(min(0, visible.minY), visible.minY + distance / 4), maximum) - visible.minY
-        guard offset != 0 else { return }
+        guard offset != 0 else { return false }
         scrollView.contentOffset.y += offset
+        return true
+    }
 
-        // The system only looks for the new position of the handle when the finger moves.
-        let position = controller.layout.textOffset(closestTo: dragGesture.location(in: self))
-        let fixed = offset > 0 ? min(range.location, position) : max(NSMaxRange(range), position)
-        if position != fixed {
-            select(NSRange(location: min(position, fixed), length: abs(position - fixed)))
+    /// Scrolls wide content if the keyboard has moved one end of the selection out of sight.
+    private func showMovedEnd(since previous: NSRange?) {
+        guard dragGesture == nil, let previous, let range = controller.selectedRange else { return }
+        if range.location == previous.location {
+            controller.scrollContent(toShow: NSRange(location: NSMaxRange(range), length: 0))
+        } else if NSMaxRange(range) == NSMaxRange(previous) {
+            controller.scrollContent(toShow: NSRange(location: range.location, length: 0))
         }
     }
 
@@ -263,9 +290,11 @@ final class UIKitSelectionView: UIView, UITextInput {
             return (controller.selectedRange ?? caret).map(UIKitTextRange.init)
         }
         set {
+            let previous = controller.selectedRange
             let range = newValue.map(nsRange)
             insertionPoint = range?.length == 0 ? range?.location : nil
             controller.selectedRange = range
+            if range != previous { showMovedEnd(since: previous) }
             textView?.selectionDidChange()
         }
     }
@@ -357,7 +386,7 @@ final class UIKitSelectionView: UIView, UITextInput {
 
     // MARK: Geometry
     func firstRect(for range: UITextRange) -> CGRect {
-        selectionRects(for: range).first?.rect ?? .zero
+        controller.layout.selectionRects(for: nsRange(range), near: controller.visibleArea).first ?? .zero
     }
 
     func caretRect(for position: UITextPosition) -> CGRect {
@@ -366,25 +395,32 @@ final class UIKitSelectionView: UIView, UITextInput {
 
     func selectionRects(for range: UITextRange) -> [UITextSelectionRect] {
         let range = nsRange(range)
-        let frames = controller.layout.selectionRects(for: range, near: controller.visibleArea)
+        let layout = controller.layout
+        let isRightToLeft = layout.isRightToLeft(at: range.location)
+        var frames = layout.selectionRects(for: range, near: controller.visibleArea)
+        // The system always shows two handles. The one of an end that is cut off by the edge of wide content has to be
+        // somewhere outside of the screen.
+        let outside = CGRect(x: -10000, y: frames.first?.minY ?? 0, width: 0, height: 20)
+        let (isStartVisible, isEndVisible) = layout.visibleEnds(of: range)
+        if !isStartVisible { frames.insert(outside, at: 0) }
+        if !isEndVisible { frames.append(outside) }
         return frames.enumerated().map { index, frame in
-            UIKitSelectionRect(
-                frame,
-                isRightToLeft: controller.layout.isRightToLeft(at: range.location),
-                isFirst: index == 0,
-                isLast: index == frames.count - 1,
-            )
+            UIKitSelectionRect(frame, isRightToLeft: isRightToLeft, isFirst: index == 0, isLast: index == frames.count - 1)
         }
     }
 
     func closestPosition(to point: CGPoint) -> UITextPosition? {
         if dragGesture != nil { displayLink.start(for: self) }
-        return UIKitTextPosition(controller.layout.textOffset(closestTo: point))
+        return UIKitTextPosition(textOffset(closestTo: point))
+    }
+
+    private func textOffset(closestTo point: CGPoint) -> Int {
+        controller.layout.textOffset(closestTo: controller.layout.visiblePoint(closestTo: point))
     }
 
     func closestPosition(to point: CGPoint, within range: UITextRange) -> UITextPosition? {
         let range = nsRange(range)
-        let offset = controller.layout.textOffset(closestTo: point)
+        let offset = textOffset(closestTo: point)
         return UIKitTextPosition(min(max(offset, range.location), NSMaxRange(range)))
     }
 

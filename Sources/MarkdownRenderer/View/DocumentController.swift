@@ -48,6 +48,9 @@ final class DocumentController {
     /// Called with the previous layout after a new one is available, also when it was completed in the background.
     var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
 
+    /// Called after wide content was scrolled horizontally.
+    var didScrollContent: ((WideContent) -> Void)?
+
     /// Called after ``didChangeLayout``, which belongs to the view itself. This one is for whoever embeds the view.
     var didFinishLayoutChange: (() -> Void)?
 
@@ -57,7 +60,10 @@ final class DocumentController {
     private var requestedSize: CGSize?
     /// Layouts for widths the view only asked about. SwiftUI tries several ones before it decides.
     private var measurements: [DocumentLayout] = []
-    private var scrollOffsets: [MarkdownBlock.ID: CGFloat] = [:]
+    /// How far wide content was scrolled away from the edge at which it starts.
+    private var scrollDistances: [MarkdownSegment.ID: CGFloat] = [:]
+    /// What has to become visible in wide content as soon as there is a layout.
+    private var rangeToShow: NSRange?
     private var timeline: RevealTimeline
 
     init(
@@ -96,6 +102,11 @@ final class DocumentController {
         // A selection stays while more text arrives, but it does not move on to another message in the same view.
         selectedRange = selectedRange.flatMap(clamped).flatMap { range in
             previous.text(in: range) == document.text(in: range) ? range : nil
+        }
+        // In the same way, code stays where it was scrolled to as long as it is the same code.
+        scrollDistances = scrollDistances.filter { id, _ in
+            guard let beginning = document.beginning(of: id) else { return false }
+            return previous.beginning(of: id).map { beginning.hasPrefix($0) || $0.hasPrefix(beginning) } ?? false
         }
         invalidate()
     }
@@ -210,8 +221,12 @@ final class DocumentController {
     private func replaceLayout(with layout: DocumentLayout) {
         let previous = self.layout
         self.layout = layout
-        applyScrollOffsets()
+        applyScrollDistances()
         didChangeLayout?(previous)
+        if let range = rangeToShow {
+            rangeToShow = nil
+            scrollContent(toShow: range)
+        }
         didFinishLayoutChange?()
         loadAttachments()
     }
@@ -273,16 +288,50 @@ final class DocumentController {
     }
 
     // MARK: Wide content
-    /// Scrolls a code block or table that is wider than the space for it.
-    func scroll(_ block: MarkdownBlock.ID, to offset: CGFloat) {
-        scrollOffsets[block] = offset
-        applyScrollOffsets()
+    /// Scrolls a code block, table or formula that is wider than the space for it.
+    ///
+    /// - Parameters:
+    ///   - offset: The distance between the left edge of the content and the left edge of the space for it.
+    ///   - isElastic: Whether the content can leave its edges, because a scroll view is about to move it back.
+    func scroll(_ id: MarkdownSegment.ID, to offset: CGFloat, isElastic: Bool = false) {
+        guard let content = layout.wideContent(id) else { return }
+        let offset = isElastic ? offset : content.clamped(offset)
+        guard offset != content.offset else { return }
+        // Counting from the other edge, a table in a right-to-left document keeps its position if its width changes.
+        scrollDistances[id] = content.startsAtRightEdge ? content.maximumOffset - offset : offset
+        layout.setOffset(offset, of: content)
+        if let content = layout.wideContent(id) { didScrollContent?(content) }
     }
 
-    private func applyScrollOffsets() {
-        guard !scrollOffsets.isEmpty else { return }
-        for (block, offset) in scrollOffsets {
-            layout.setContentOffset(offset, of: block)
+    /// Scrolls wide content horizontally until an area of the document is visible in it.
+    func scrollContent(toShow rect: CGRect) {
+        guard let index = layout.unitIndex(closestTo: rect.midY),
+              let content = layout.wideContent(ofUnitAt: index) else { return }
+        scroll(content.id, to: content.offset(showing: rect))
+    }
+
+    /// Scrolls wide content horizontally until the beginning of a range is visible.
+    func scrollContent(toShow range: NSRange) {
+        guard !needsLayout else {
+            rangeToShow = range
+            return
+        }
+        guard let index = layout.unitIndex(forTextOffset: range.location) else { return }
+        let unit = layout.units[index]
+        guard unit.isClipped, let content = unit.content else { return }
+        let part = NSIntersectionRange(range, unit.segment.textRange)
+        let relative = NSRange(location: max(0, range.location - unit.segment.textRange.location), length: part.length)
+        let rect = content.textRects(for: relative).first ?? content.caretRect(at: relative.location)
+        scrollContent(toShow: unit.documentRect(for: rect))
+    }
+
+    private func applyScrollDistances() {
+        for (id, distance) in scrollDistances {
+            guard let content = layout.wideContent(id) else { continue }
+            layout.setOffset(
+                content.clamped(content.startsAtRightEdge ? content.maximumOffset - distance : distance),
+                of: content,
+            )
         }
     }
 
@@ -312,6 +361,13 @@ final class DocumentController {
 extension MarkdownDocument {
     fileprivate func text(in range: NSRange) -> String {
         (text as NSString).substring(with: range)
+    }
+
+    /// The first characters of a segment, with which the same segment of another version can be recognized.
+    fileprivate func beginning(of id: MarkdownSegment.ID) -> String? {
+        segments.first { $0.id == id }.map { segment in
+            text(in: NSRange(location: segment.textRange.location, length: min(40, segment.textRange.length)))
+        }
     }
 }
 #endif

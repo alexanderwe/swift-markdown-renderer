@@ -91,6 +91,11 @@ struct TextSelection {
         head?.lineEnd = nil
         head?.column = nil
     }
+
+    /// Moves the horizontal position along with wide content.
+    mutating func contentDidScroll(by distance: CGFloat) {
+        head?.column? -= distance
+    }
 }
 
 extension TextNavigator.Movement {

@@ -109,17 +109,13 @@ struct CustomizationScreen: View {
                 OptionPicker(title: "New text", selection: $animation)
                 Button("Receive the Text Again") { reply = StreamingReply(answer: Self.source) }
             }
-            Section {
+            Section("Tables") {
                 OptionPicker(title: "Style", selection: $tableStyle)
                 Picker("Wide tables", selection: $tableLayout) {
                     Text("Scroll").tag(MarkdownTableLayout.scrolls)
                     Text("Overflow").tag(MarkdownTableLayout.overflows)
                     Text("Wrap").tag(MarkdownTableLayout.wraps)
                 }
-            } header: {
-                Text("Tables")
-            } footer: {
-                [PlannedFeature.scrolling].notice.map { Text($0) }
             }
             #if !os(tvOS)
             Section("Selection") {

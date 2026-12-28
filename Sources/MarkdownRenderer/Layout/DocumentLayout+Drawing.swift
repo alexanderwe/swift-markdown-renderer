@@ -35,7 +35,8 @@ extension DocumentLayout {
             guard let content = unit.content else { continue }
             context.saveGState()
             if unit.isClipped {
-                context.clip(to: unit.frame)
+                // Accents and slanted glyphs can extend beyond the lines.
+                context.clip(to: unit.visibleFrame.insetBy(dx: 0, dy: content.drawingBounds.minY))
             }
             context.translateBy(x: unit.frame.minX - unit.contentOffset, y: unit.frame.minY)
             let visible = dirtyRect.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)

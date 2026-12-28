@@ -25,6 +25,21 @@ extension DocumentLayout {
         return textOffset(closestTo: CGPoint(x: caret.minX, y: isBelow ? unit.frame.minY + 1 : unit.frame.maxY - 1))
     }
 
+    /// Whether the two ends of a selection are not cut off by the edges of wide content.
+    func visibleEnds(of range: NSRange) -> (start: Bool, end: Bool) {
+        func isVisible(_ offset: Int, inUnitAt textOffset: Int) -> Bool {
+            guard let unit = unitIndex(forTextOffset: textOffset).map({ units[$0] }), unit.isClipped, let content = unit.content
+            else { return true }
+            let caret = unit.documentRect(for: content.caretRect(at: offset - unit.segment.textRange.location))
+            return unit.visibleFrame.minX - 1 ... unit.visibleFrame.maxX + 1 ~= caret.minX
+        }
+        guard range.length > 0 else { return (true, true) }
+        return (
+            isVisible(range.location, inUnitAt: range.location),
+            isVisible(NSMaxRange(range), inUnitAt: NSMaxRange(range) - 1),
+        )
+    }
+
     /// The areas to highlight for a selection. Those far away from the visible area are left out, except for the first
     /// and the last one, which determine where the handles are.
     ///

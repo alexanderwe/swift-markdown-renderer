@@ -196,9 +196,11 @@ extension MarkdownTextView {
     private func extendSelection(with event: NSEvent) {
         mouseAction = .select(event)
         // Does nothing as long as the mouse is in the visible area.
-        let isScrolling = autoscroll(with: event)
+        let isScrollingVertically = autoscroll(with: event)
+        let isScrolling = autoscrollContent(with: event) || isScrollingVertically
         var selection = userSelection
-        selection?.extend(to: convert(event.locationInWindow, from: nil), navigator: navigator)
+        let point = controller.layout.visiblePoint(closestTo: convert(event.locationInWindow, from: nil))
+        selection?.extend(to: point, navigator: navigator)
         select(selection, byUser: true)
         if isScrolling {
             startAutoscroll()
@@ -208,6 +210,16 @@ extension MarkdownTextView {
     }
 
     // MARK: Autoscrolling
+    /// Scrolls the wide content next to the mouse if the mouse has left it on the left or on the right.
+    private func autoscrollContent(with event: NSEvent) -> Bool {
+        let point = convert(event.locationInWindow, from: nil)
+        guard let index = controller.layout.unitIndex(closestTo: point.y),
+              let content = controller.layout.wideContent(ofUnitAt: index) else { return false }
+        let offset = content.offset(selectingAt: point.x, margin: 0)
+        controller.scroll(content.id, to: offset)
+        return offset != content.offset
+    }
+
     /// Repeats the last event, because there are no new ones while the mouse rests outside of the visible area.
     private func startAutoscroll() {
         guard autoscrollTimer == nil else { return }
@@ -271,6 +283,10 @@ extension MarkdownTextView {
         selection.extend(by: movement, pageHeight: shownArea.height, navigator: navigator)
         select(selection, byUser: true)
         if let head = selection.head {
+            let previous = navigator.caretRect(for: head).minX
+            controller.scrollContent(toShow: NSRange(location: head.offset, length: 0))
+            // The next line has to be entered at the same character and not at the same position on the screen.
+            userSelection?.contentDidScroll(by: previous - navigator.caretRect(for: head).minX)
             scrollToVisible(navigator.caretRect(for: head).insetBy(dx: -10, dy: -4))
         }
         return true

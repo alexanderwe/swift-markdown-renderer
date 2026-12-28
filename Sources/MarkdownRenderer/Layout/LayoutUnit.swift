@@ -110,6 +110,13 @@ struct LayoutUnit: Sendable, Identifiable {
         case estimated
     }
 
+    /// The distance between a unit and the edges of the background around it.
+    struct Padding: Sendable, Hashable {
+        var horizontal: CGFloat = 0
+        var top: CGFloat = 0
+        var bottom: CGFloat = 0
+    }
+
     let segment: MarkdownSegment
     /// Everything the content was laid out for. Units with equal keys have interchangeable contents.
     let key: UnitKey
@@ -117,6 +124,7 @@ struct LayoutUnit: Sendable, Identifiable {
     ///
     /// Wider content scrolls or overflows, depending on ``MarkdownTableLayout``.
     var frame: CGRect
+    var padding = Padding()
     var state: State
     /// How far wide content is scrolled to the left inside of ``frame``.
     var contentOffset: CGFloat = 0
@@ -127,22 +135,6 @@ struct LayoutUnit: Sendable, Identifiable {
 
     var content: (any UnitContent)? {
         if case let .ready(content) = state { content } else { nil }
-    }
-
-    /// Whether a part of the content is cut off and has to be scrolled into view.
-    var isClipped: Bool {
-        !isOverflowing && (content?.size.width ?? 0) > frame.width
-    }
-
-    /// The area in which the content is visible.
-    var visibleFrame: CGRect {
-        guard isOverflowing, let content else { return frame }
-        return frame.union(CGRect(
-            x: frame.minX - contentOffset,
-            y: frame.minY,
-            width: content.size.width,
-            height: frame.height,
-        ))
     }
 }
 
@@ -186,11 +178,9 @@ struct DocumentLayout: Sendable {
     }
 
     /// Scrolls wide content. All chunks of a code block move together, although they differ in width.
-    mutating func setContentOffset(_ offset: CGFloat, of block: MarkdownBlock.ID) {
-        let indices = units.indices.filter { units[$0].segment.id.block == block && !units[$0].isOverflowing }
-        let maximum = indices.map { (units[$0].content?.size.width ?? 0) - units[$0].frame.width }.max() ?? 0
-        for index in indices {
-            units[index].contentOffset = min(max(0, offset), max(0, maximum))
+    mutating func setOffset(_ offset: CGFloat, of content: WideContent) {
+        for index in content.units {
+            units[index].contentOffset = offset
         }
     }
 

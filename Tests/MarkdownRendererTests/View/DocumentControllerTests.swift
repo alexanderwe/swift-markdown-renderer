@@ -14,21 +14,18 @@ struct DocumentControllerTests {
     @Test("Measuring does not change the layout, and laying out uses the measurement")
     func measuringDoesNotChangeTheLayout() {
         let cache = LayoutCache()
-        let controller = DocumentController(
-            document: MarkdownDocument(parsing: TestDocuments.everything),
-            engine: LayoutEngine(cache: cache),
-        )
+        let engine = LayoutEngine(cache: cache)
+        let controller = DocumentController(document: MarkdownDocument(parsing: TestDocuments.everything), engine: engine)
+        // Everything is in the cache, so the time on the main thread is enough also on a busy machine.
+        _ = engine.finishedLayout(LayoutRequest(TestDocuments.everything, width: 300, style: controller.style))
         var changes = 0
         controller.didChangeLayout = { _ in changes += 1 }
-        while controller.size(fitting: 300).height == 0 {}
+        let size = controller.size(fitting: 300)
         #expect(changes == 0 && controller.layout.units.isEmpty)
-        let layouts = cache.statistics.layouts
+        let statistics = cache.statistics
         controller.updateLayout(width: 300)
-        #expect(changes == 1 && controller.layout.width == 300)
-        // What the budget did not allow before is laid out now, but nothing twice.
-        let engine = LayoutEngine.isolated()
-        _ = engine.finishedLayout(LayoutRequest(TestDocuments.everything, width: 300))
-        #expect(cache.statistics.layouts >= layouts && cache.statistics.layouts == engine.cache.statistics.layouts)
+        #expect(changes == 1 && controller.layout.width == 300 && controller.layout.size.height == size.height)
+        #expect(cache.statistics.layouts == statistics.layouts && cache.statistics.hits == statistics.hits)
         controller.updateLayout(width: 300)
         #expect(changes == 1)
     }
@@ -175,7 +172,7 @@ struct DocumentControllerTests {
         controller.updateLayout(width: 300)
         while !controller.layout.isComplete { controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 5000)) }
         #expect(controller.layout.units.count == 2)
-        let block = try #require(controller.layout.units.first?.segment.id.block)
+        let block = try #require(controller.layout.units.first?.id)
         let caret = controller.layout.caretRect(at: 0)
         controller.scroll(block, to: 50)
         #expect(controller.layout.units.map(\.contentOffset) == [50, 50])

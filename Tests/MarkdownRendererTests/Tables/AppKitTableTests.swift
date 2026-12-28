@@ -136,11 +136,20 @@ struct AppKitTableTests {
         #expect(stage.view.layers.unitBackgrounds.layers.values.allSatisfy { !$0.masksToBounds })
     }
 
-    @Test("A table that scrolls is cut off at the edges")
-    func scrollingTablesAreCutOff() {
+    @Test("A table that scrolls is cut off at the edges, and its background moves with the text")
+    func scrollingTablesAreCutOff() throws {
         let stage = stage(TestTables.wide)
         #expect(stage.view.layers.unitBackgrounds.layers.values.allSatisfy { $0.masksToBounds && $0.frame.width == 320 })
-        #expect(stage.view.layers.units.values.allSatisfy { $0.layer.frame.width <= 320 })
+        #expect(stage.view.layers.units.values.allSatisfy { unit in
+            unit.layer.superlayer.map { $0.masksToBounds && $0.frame.width == 320 } ?? false
+        })
+        let content = try #require(stage.view.controller.layout.wideContent(ofUnitAt: 0))
+        stage.view.controller.scroll(content.id, to: 100)
+        stage.view.updateLayers()
+        for backgrounds in [stage.view.layers.unitBackgrounds, stage.view.layers.unitLines] {
+            #expect(!backgrounds.layers.isEmpty && backgrounds.layers.values.allSatisfy { $0.bounds.minX == 100 })
+        }
+        #expect(stage.view.layers.units.values.allSatisfy { $0.layer.superlayer?.bounds.minX == 100 })
     }
 }
 

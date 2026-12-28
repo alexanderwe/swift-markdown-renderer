@@ -122,7 +122,7 @@ struct UIKitSelectionTests {
         host.textView.selectedRange = NSRange(location: 0, length: 11)
         // Tests of a package are not allowed to read the general one.
         let pasteboard = UIPasteboard.withUniqueName()
-        selection.pasteboard = pasteboard
+        host.textView.pasteboard = pasteboard
         selection.copy(nil)
         #expect(pasteboard.numberOfItems == 1 && pasteboard.string == "Hello world")
         let html = try #require(pasteboard.data(forPasteboardType: "public.html"))

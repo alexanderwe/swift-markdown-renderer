@@ -28,31 +28,31 @@ struct UnitTile {
     let rect: CGRect
 
     /// The tiles of a unit that touch an area of the document.
-    static func tiles(of unit: LayoutUnit, content: any UnitContent, in area: CGRect) -> [UnitTile] {
-        var bounds = content.drawingBounds
+    static func tiles(of unit: LayoutUnit, content: any UnitContent, clip: ClipArea?, in area: CGRect) -> [UnitTile] {
+        let bounds = content.drawingBounds
         guard !bounds.isEmpty else { return [] }
-        if unit.isClipped {
-            // Wide content is cut off. Its layer does not grow with the length of the longest line.
-            bounds.origin.x = unit.contentOffset
-            bounds.size.width = unit.frame.width
-        }
         let area = area.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)
-        let rows = pieces(from: bounds.minY, to: bounds.maxY, between: area.minY, and: area.maxY)
-        // Only content that overflows can be much wider than the view.
-        let columns = unit
-            .isOverflowing ? pieces(from: bounds.minX, to: bounds.maxX, between: area.minX, and: area.maxX) : 0 ..< 1
-        return rows.flatMap { row in
-            columns.map { column in
-                let origin = CGPoint(
-                    x: bounds.minX + CGFloat(column) * maximumLength,
-                    y: bounds.minY + CGFloat(row) * maximumLength,
+        // Only content that scrolls or overflows can be much wider than the view.
+        let columns: [(index: Int, rect: CGRect)] =
+            if let clip {
+                clip.columns(of: bounds)
+            } else if unit.isOverflowing {
+                pieces(from: bounds.minX, to: bounds.maxX, between: area.minX, and: area.maxX).map { column in
+                    var rect = bounds
+                    rect.origin.x += CGFloat(column) * maximumLength
+                    rect.size.width = min(maximumLength, bounds.maxX - rect.minX)
+                    return (column, rect)
+                }
+            } else {
+                [(0, bounds)]
+            }
+        return pieces(from: bounds.minY, to: bounds.maxY, between: area.minY, and: area.maxY).flatMap { row in
+            columns.map { column, rect in
+                let minY = bounds.minY + CGFloat(row) * maximumLength
+                return UnitTile(
+                    id: ID(unit: unit.id, row: row, column: column),
+                    rect: CGRect(x: rect.minX, y: minY, width: rect.width, height: min(maximumLength, bounds.maxY - minY)),
                 )
-                return UnitTile(id: ID(unit: unit.id, row: row, column: column), rect: CGRect(
-                    x: origin.x,
-                    y: origin.y,
-                    width: unit.isOverflowing ? min(maximumLength, bounds.maxX - origin.x) : bounds.width,
-                    height: min(maximumLength, bounds.maxY - origin.y),
-                ))
             }
         }
     }
@@ -95,7 +95,15 @@ final class UnitLayer: NSObject {
         content?.attachments.contains { sources.contains($0.source) } ?? false
     }
 
-    func show(_ tile: UnitTile, of unit: LayoutUnit, content: any UnitContent, environment: LayerEnvironment, reveals: [Reveal]) {
+    /// - Parameter origin: The position of the unit in the layer around it.
+    func show(
+        _ tile: UnitTile,
+        of unit: LayoutUnit,
+        at origin: CGPoint,
+        content: any UnitContent,
+        environment: LayerEnvironment,
+        reveals: [Reveal],
+    ) {
         let isUnchanged = self.environment == environment && layer.bounds == tile.rect
             // Most units share their content with the previous layout, which is much faster to compare than the keys.
             && (self.content === content || key == unit.key)
@@ -104,8 +112,8 @@ final class UnitLayer: NSObject {
         let scale = environment.displayScale
         // Text is only sharp if its layer starts at a pixel.
         layer.position = CGPoint(
-            x: ((unit.frame.minX - unit.contentOffset + tile.rect.minX) * scale).rounded() / scale,
-            y: ((unit.frame.minY + tile.rect.minY) * scale).rounded() / scale,
+            x: ((origin.x + tile.rect.minX) * scale).rounded() / scale,
+            y: ((origin.y + tile.rect.minY) * scale).rounded() / scale,
         )
         show(reveals.relative(to: unit.segment))
         guard !isUnchanged else { return }

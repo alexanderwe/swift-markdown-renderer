@@ -7,7 +7,10 @@ extension MarkdownTextView {
     // MARK: Touches
     /// Adds the gestures as soon as the first touch arrives, which is early enough for them to see it.
     override public func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if self.point(inside: point, with: event) { prepareForTouches() }
+        if self.point(inside: point, with: event) {
+            prepareForTouches()
+            prepareForScrolling(at: point)
+        }
         return super.hitTest(point, with: event)
     }
 
@@ -63,8 +66,8 @@ extension MarkdownTextView {
             UIAction(
                 title: String(localized: "Copy Link", bundle: .module),
                 image: UIImage(systemName: "document.on.document"),
-            ) { _ in
-                UIPasteboard.general.url = url
+            ) { [weak self] _ in
+                self?.pasteboard.url = url
             },
             UIAction(
                 title: String(localized: "Share Link…", bundle: .module),

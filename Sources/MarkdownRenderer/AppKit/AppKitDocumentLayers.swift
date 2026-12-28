@@ -17,6 +17,8 @@ final class DocumentLayers {
     private let unitContainer = CALayer()
 
     private(set) var units: [UnitTile.ID: UnitLayer] = [:]
+    /// The layers that cut off wide units and contain their tiles.
+    private var clips: [MarkdownSegment.ID: CALayer] = [:]
     private(set) var decorations: [DecorationLayer] = []
     private var reusableUnits: [UnitLayer] = []
     private let attachments: AttachmentController
@@ -48,14 +50,32 @@ final class DocumentLayers {
 
     private func showUnits(of layout: DocumentLayout, in area: CGRect, environment: LayerEnvironment, reveals: [Reveal]) {
         var previous = units
+        var previousClips = clips
         units.removeAll(keepingCapacity: true)
+        clips.removeAll(keepingCapacity: true)
         var added: [(unit: LayoutUnit, content: any UnitContent, tile: UnitTile)] = []
+
+        func show(_ layer: UnitLayer, _ unit: LayoutUnit, _ content: any UnitContent, _ tile: UnitTile) {
+            let clip = clips[unit.id]
+            let origin = clip == nil ? unit.documentRect(for: .zero).origin : .zero
+            layer.show(tile, of: unit, at: origin, content: content, environment: environment, reveals: reveals)
+            let container = clip ?? unitContainer
+            if layer.layer.superlayer !== container { container.addSublayer(layer.layer) }
+            units[tile.id] = layer
+        }
         for unit in layout.units[layout.unitIndices(in: area)] {
             guard let content = unit.content else { continue }
-            for tile in UnitTile.tiles(of: unit, content: content, in: area) {
+            let clip = ClipArea(unit, drawingBounds: content.drawingBounds, displayScale: environment.displayScale)
+            if let clip {
+                // Scrolling wide content only moves the layers in it, which is free.
+                let layer = previousClips.removeValue(forKey: unit.id) ?? makeClipLayer()
+                layer.frame = clip.frame
+                layer.bounds = clip.bounds
+                clips[unit.id] = layer
+            }
+            for tile in UnitTile.tiles(of: unit, content: content, clip: clip, in: area) {
                 if let layer = previous.removeValue(forKey: tile.id) {
-                    layer.show(tile, of: unit, content: content, environment: environment, reveals: reveals)
-                    units[tile.id] = layer
+                    show(layer, unit, content, tile)
                 } else {
                     added.append((unit, content, tile))
                 }
@@ -66,12 +86,17 @@ final class DocumentLayers {
             reusableUnits.append(layer)
         }
         for (unit, content, tile) in added {
-            let layer = reusableUnits.popLast() ?? UnitLayer(attachments: attachments)
-            layer.show(tile, of: unit, content: content, environment: environment, reveals: reveals)
-            units[tile.id] = layer
-            unitContainer.addSublayer(layer.layer)
+            show(reusableUnits.popLast() ?? UnitLayer(attachments: attachments), unit, content, tile)
         }
         reusableUnits.removeLast(max(0, reusableUnits.count - 8))
+        previousClips.values.forEach { $0.removeFromSuperlayer() }
+    }
+
+    private func makeClipLayer() -> CALayer {
+        let layer = CALayer()
+        layer.masksToBounds = true
+        unitContainer.addSublayer(layer)
+        return layer
     }
 
     /// Draws the units again that contain certain images or formulas.

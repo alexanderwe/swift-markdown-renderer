@@ -138,7 +138,8 @@ struct UIKitMarkdownTextViewTests {
                 let layout = host.textView.controller.layout
                 return layout.units[layout.unitIndices(in: visible)].allSatisfy { $0.content != nil }
             }
-            let frames = host.textView.renderer.visibleLayers.map(\.frame)
+            let renderer = host.textView.renderer
+            let frames = renderer.visibleLayers.map { $0.convert($0.bounds, to: renderer.layer) }
             #expect(!frames.isEmpty && frames.count < 80)
             #expect(frames.allSatisfy { $0.maxY > host.scrollView.contentOffset.y - 600 })
             #expect(frames.allSatisfy { $0.minY < host.scrollView.contentOffset.y + 1300 })

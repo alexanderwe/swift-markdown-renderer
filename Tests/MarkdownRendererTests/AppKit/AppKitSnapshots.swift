@@ -28,6 +28,25 @@ struct AppKitSnapshots {
         }
     }
 
+    @Test(
+        "Writes snapshots of wide code",
+        .enabled(if: LayoutSnapshots.directory != nil),
+        arguments: [NSScroller.Style.legacy, .overlay],
+    )
+    func writesSnapshotsOfWideCode(style: NSScroller.Style) async throws {
+        let line = WideContentTests.wideLine
+        let stage = TestStage("Text\n\n```swift\n\(line)\nshort\n```\n\nText", size: CGSize(width: 420, height: 200))
+        stage.view.scrollerStyle = style
+        let content = try #require(stage.view.controller.layout.wideContent(ofUnitAt: 1))
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            stage.window.appearance = NSAppearance(named: appearance)
+            stage.view.controller.scroll(content.id, to: 0)
+            try stage.scroll(at: CGPoint(x: content.frame.midX, y: content.frame.midY), x: -100, y: 0)
+            try await Task.sleep(for: .milliseconds(200))
+            write(stage, name: "wide-code-\(style.rawValue)-\(appearance.rawValue)")
+        }
+    }
+
     private func write(_ stage: TestStage, name: String) {
         guard let directory = LayoutSnapshots.directory else { return }
         stage.image().write(to: URL(filePath: directory).appending(path: "appkit-\(name).png"))
