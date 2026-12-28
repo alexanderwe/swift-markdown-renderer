@@ -14,6 +14,16 @@ struct CustomizationScreen: View {
     | Notebook | 4 € | ✓ |
     | Desk lamp | 39 € | – |
 
+    Sold desk lamps:
+
+    ```chart
+    Mon: 3
+    Tue: 5
+    Wed: 2
+    Thu: 6
+    Fri: 4
+    ```
+
     > A quote with a second line that shows the indentation.
 
     ```swift
@@ -38,6 +48,7 @@ struct CustomizationScreen: View {
     @State private var reply: StreamingReply?
     @State private var tableStyle = DemoTableStyle.automatic
     @State private var tableLayout = MarkdownTableLayout.scrolls
+    @State private var showsCharts = true
     @State private var isSelectable = true
     @State private var linkHandling = LinkHandling.askFirst
     @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
@@ -72,7 +83,7 @@ struct CustomizationScreen: View {
     }
 
     private var preview: some View {
-        previewWithImages
+        previewWithCharts
             .markdownTheme(theme.value)
             .markdownTableStyle(tableStyle.value)
             .markdownTableLayout(tableLayout)
@@ -80,6 +91,14 @@ struct CustomizationScreen: View {
             .markdownTextSelection(isSelectable ? .enabled : .disabled)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
+    }
+
+    @ViewBuilder private var previewWithCharts: some View {
+        if showsCharts {
+            previewWithImages.markdownBlockView(for: .codeBlock(language: "chart")) { ChartBlock($0) }
+        } else {
+            previewWithImages
+        }
     }
 
     @ViewBuilder private var previewWithImages: some View {
@@ -116,6 +135,13 @@ struct CustomizationScreen: View {
                     Text("Overflow").tag(MarkdownTableLayout.overflows)
                     Text("Wrap").tag(MarkdownTableLayout.wraps)
                 }
+            }
+            Section {
+                Toggle("Charts", isOn: $showsCharts)
+            } header: {
+                Text("Blocks")
+            } footer: {
+                Text("Code in the language “chart” is shown by a view of this app.")
             }
             #if !os(tvOS)
             Section("Selection") {
