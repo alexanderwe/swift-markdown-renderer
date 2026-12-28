@@ -40,6 +40,28 @@ enum HighlightShape: String, CaseIterable {
     }
 }
 
+enum HighlightTextColor: String, CaseIterable {
+    case unchanged = "Unchanged"
+    case purple = "Purple"
+    case red = "Red"
+
+    /// Mixed with the color of the text, so it is easy to read in light and dark appearances.
+    var value: Color? {
+        switch self {
+        case .unchanged: nil
+        case .purple: .purple.mix(with: .primary, by: 0.4)
+        case .red: .red.mix(with: .primary, by: 0.4)
+        }
+    }
+}
+
+enum DemoHighlightStyle: String, CaseIterable {
+    case off = "None"
+    case automatic = "Automatic"
+    case prominent = "Prominent"
+    case custom = "Custom"
+}
+
 /// A line below the text. Every `Shape` can be used for a highlight.
 struct Underline: Shape {
     var thickness: CGFloat

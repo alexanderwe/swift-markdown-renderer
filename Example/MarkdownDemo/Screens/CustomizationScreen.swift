@@ -33,6 +33,8 @@ struct CustomizationScreen: View {
     ![A generated picture](https://example.com/picture.png)
     """
 
+    private static let document = MarkdownDocument(parsing: source)
+
     #if os(tvOS)
     private static let optionsWidth: CGFloat = 700
     #else
@@ -50,6 +52,10 @@ struct CustomizationScreen: View {
     @State private var tableLayout = MarkdownTableLayout.scrolls
     @State private var codeBlockStyle = LaunchArguments.value(of: "-codeBlockStyle")
         .flatMap(DemoCodeBlockStyle.init) ?? .automatic
+    @State private var highlightStyle = LaunchArguments.value(of: "-highlights").flatMap(DemoHighlightStyle.init) ?? .off
+    @State private var highlightColor = HighlightColor.green
+    @State private var highlightTextColor = HighlightTextColor.purple
+    @State private var highlightShape = HighlightShape.capsule
     @State private var showsCharts = true
     @State private var isSelectable = true
     @State private var linkHandling = LinkHandling.askFirst
@@ -113,8 +119,27 @@ struct CustomizationScreen: View {
         }
     }
 
-    private var text: MarkdownView {
-        if let reply { MarkdownView(reply.text) } else { MarkdownView(Self.source) }
+    private var text: some View {
+        HighlightedText(document: Self.document, stream: reply?.text, appearance: highlightAppearance)
+    }
+
+    private var highlightAppearance: MarkdownHighlightAppearance? {
+        switch highlightStyle {
+        case .off:
+            return nil
+        case .automatic:
+            return .automatic
+        case .prominent:
+            return .prominent
+        case .custom:
+            var appearance = highlightShape.appearance(highlightColor, isCurrent: false)
+            appearance.textColor = highlightTextColor.value
+            if highlightShape == .underline {
+                // A thin line needs the full color to be visible.
+                appearance.background = highlightColor.value
+            }
+            return appearance
+        }
     }
 
     private var options: some View {
@@ -148,6 +173,18 @@ struct CustomizationScreen: View {
                 Text("Blocks")
             } footer: {
                 Text("Code in the language “chart” is shown by a view of this app.")
+            }
+            Section {
+                OptionPicker(title: "Highlighted words", selection: $highlightStyle)
+                if highlightStyle == .custom {
+                    OptionPicker(title: "Color", selection: $highlightColor)
+                    OptionPicker(title: "Text color", selection: $highlightTextColor)
+                    OptionPicker(title: "Shape", selection: $highlightShape)
+                }
+            } header: {
+                Text("Highlights")
+            } footer: {
+                Text("Any range of the text can be highlighted. This app chooses a few words.")
             }
             #if !os(tvOS)
             Section("Selection") {
@@ -186,6 +223,29 @@ struct CustomizationScreen: View {
         case .ignore:
             return .discarded
         }
+    }
+}
+
+/// Highlights some words, also while the text arrives. Only this view is updated when it grows.
+private struct HighlightedText: View {
+    private static let words = ["strong", "inline code", "a link", "desk lamp", "second line", "style"]
+
+    let document: MarkdownDocument
+    let stream: MarkdownStream?
+    let appearance: MarkdownHighlightAppearance?
+
+    var body: some View {
+        text.markdownHighlights(highlights)
+    }
+
+    private var text: MarkdownView {
+        if let stream { MarkdownView(stream) } else { MarkdownView(document) }
+    }
+
+    private var highlights: [MarkdownHighlight] {
+        guard let appearance else { return [] }
+        let text = (stream?.document ?? document).text
+        return Self.words.flatMap { text.ranges(of: $0) }.map { MarkdownHighlight($0, appearance: appearance) }
     }
 }
 

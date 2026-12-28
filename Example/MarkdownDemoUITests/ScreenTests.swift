@@ -102,6 +102,17 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "customization-chart-code")
     }
 
+    func testCustomizationHighlightsWords() {
+        open("customization", title: "Customization")
+        choose("Automatic", for: "Highlighted words")
+        takeScreenshot(named: "customization-highlights-automatic")
+        XCTAssertFalse(option("Text color").exists, "Only a custom highlight has a text color to choose")
+        choose("Custom", for: "Highlighted words")
+        choose("Red", for: "Text color")
+        choose("Underline", for: "Shape")
+        takeScreenshot(named: "customization-highlights-custom")
+    }
+
     func testPlatformViewAppendsText() {
         open("platform-views", title: "UIKit")
         app.buttons["Text View"].tap()
@@ -207,6 +218,28 @@ final class ScreenTests: XCTestCase {
     /// A row with a title and a value is a single element for VoiceOver, so its label contains more than the title.
     private func text(containing text: String) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// The row of a menu with options.
+    private func option(_ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
+
+    /// Chooses from a menu in the options, which are in the lower half of the screen.
+    private func choose(_ value: String, for title: String) {
+        let row = option(title)
+        for _ in 0 ..< 8 where !(row.exists && row.isHittable) {
+            drag(from: 0.9, to: 0.65)
+        }
+        row.tap()
+        let item = app.buttons[value].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(title) does not offer \(value)")
+        item.tap()
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", title, value)).firstMatch
+                .waitForExistence(timeout: 5),
+            "\(title) did not change to \(value)",
+        )
     }
 
     private func scrollUntilVisible(_ element: XCUIElement) {
