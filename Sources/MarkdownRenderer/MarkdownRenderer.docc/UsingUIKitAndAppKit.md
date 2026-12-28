@@ -32,9 +32,9 @@ final class NoteController: MarkdownTextViewDelegate {
 }
 ```
 
-### Add commands to the menu for selected text
+### Change the menu for selected text
 
-The delegate can also change the menu, with a method like the one of a `UITextViewDelegate` or an `NSTextViewDelegate`. <doc:ExtendingTheSelectionMenu> shows both.
+Set ``MarkdownTextView/removedMenuCommands`` to remove commands of the system, such as Share. The delegate can add commands, with a method like the one of a `UITextViewDelegate` or an `NSTextViewDelegate`. <doc:ExtendingTheSelectionMenu> shows both.
 
 ### Highlight text
 

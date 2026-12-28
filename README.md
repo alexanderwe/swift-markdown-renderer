@@ -6,7 +6,7 @@
 
 ## Features
 
-- **Text like in the system:** one selection across paragraphs, tables and code, with the handles, menus and shortcuts people know. The selection can also be read and set by the app, and the menu can have commands of the app.
+- **Text like in the system:** one selection across paragraphs, tables and code, with the handles, menus and shortcuts people know. The selection can also be read and set by the app, and the menu can have commands of the app and leave out those of the system.
 - **Highlights:** any range of the text can get a color and a shape, for example the matches of a search, and the views scroll to it.
 - **Fast:** layouts are created away from the main thread, and only visible parts are drawn.
 - **Streaming:** only new text is parsed and laid out. It can fade in, rise, or use your own animation.

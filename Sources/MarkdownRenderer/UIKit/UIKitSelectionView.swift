@@ -191,9 +191,16 @@ final class UIKitSelectionView: UIView, UITextInput {
         // Without a selection, there is nothing that an app could offer commands for.
         guard let textView, range.length > 0 else { return nil }
         let linkActions = textView.linkActions(for: range)
-        let actions = linkActions + suggestedActions
+        let removedCommands = textView.removedMenuCommands
+        let actions = linkActions + suggestedActions.removing(removedCommands)
         let menu = textView.delegate?.markdownTextView(textView, editMenuForTextIn: range, suggestedActions: actions)
-        return menu ?? (linkActions.isEmpty ? nil : UIMenu(children: actions))
+        return menu ?? (linkActions.isEmpty && removedCommands.isEmpty ? nil : UIMenu(children: actions))
+    }
+
+    /// Turns the Writing Tools off together with their command, which has no public action on visionOS.
+    var writingToolsBehavior: UIWritingToolsBehavior {
+        get { textView?.removedMenuCommands.contains(.writingTools) == true ? .none : .default }
+        set {}
     }
 
     // MARK: Keyboard

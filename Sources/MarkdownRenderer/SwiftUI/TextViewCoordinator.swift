@@ -22,6 +22,12 @@ final class TextViewCoordinator {
 
     func connect(to view: MarkdownTextView) {
         view.delegate = self
+        #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+        view.appMenuItems = { [weak self, weak view] range in
+            guard let self, let view else { return [] }
+            return menuItems(for: range, in: view).map { $0.menuItem(in: self.locale) }
+        }
+        #endif
         view.controller.didFinishLayoutChange = { [weak self, weak view] in
             guard let self, let view else { return }
             layoutDidChange(in: view)
@@ -30,6 +36,9 @@ final class TextViewCoordinator {
 
     func disconnect(from view: MarkdownTextView) {
         view.delegate = nil
+        #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+        view.appMenuItems = { _ in [] }
+        #endif
         view.controller.didFinishLayoutChange = nil
     }
 
@@ -42,6 +51,9 @@ final class TextViewCoordinator {
         contentObserver = environment.markdownContentObserver
         editMenu = environment.markdownEditMenu
         locale = environment.locale
+        #if !os(tvOS)
+        view.removedMenuCommands = environment.markdownRemovedMenuCommands
+        #endif
         view.streamingAnimation = environment.markdownStreamingAnimation
         let isSelectable = environment.isEnabled && environment.markdownTextSelectability == .enabled
         if view.isSelectable != isSelectable {
@@ -162,18 +174,6 @@ extension TextViewCoordinator: MarkdownTextViewDelegate {
             at: edit.map { $0 + 1 } ?? actions.endIndex,
         )
         return UIMenu(children: actions)
-    }
-    #elseif canImport(AppKit)
-    func markdownTextView(_ view: MarkdownTextView, menu: NSMenu, for _: NSEvent, at _: Int) -> NSMenu? {
-        guard let range = view.selectedRange,
-              let copy = menu.items.firstIndex(where: { $0.action == #selector(MarkdownTextView.copy(_:)) }) else { return menu }
-        let items = menuItems(for: range, in: view)
-        guard !items.isEmpty else { return menu }
-        // The commands belong next to Copy, in a group of their own.
-        for (index, item) in ([.separator()] + items.map { $0.menuItem(in: locale) }).enumerated() {
-            menu.insertItem(item, at: copy + 1 + index)
-        }
-        return menu
     }
     #endif
 

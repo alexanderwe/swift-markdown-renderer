@@ -12,6 +12,7 @@ All platforms need version 26 or later.
 | ``MarkdownTextView`` | Yes | Yes | Yes | No |
 | Text selection and copying | Yes | Yes | No | No |
 | Your own commands in the menu for selected text | Yes | Yes | No | No |
+| Removing commands of the system from this menu | Yes | Yes | No | No |
 | Highlights, and scrolling to them | Yes | Yes | Yes | No |
 | Find bar of the system | With a `UIFindInteraction` of the app | If the view is the document view of its scroll view | No | No |
 | Wide tables scroll sideways | Yes | Yes | With the remote | Yes |

@@ -1,6 +1,6 @@
-# Adding commands to the selection menu
+# Changing the selection menu
 
-Let people quote, mark or translate the text they have selected.
+Let people quote, mark or translate the text they have selected, and remove commands they do not need.
 
 ## Overview
 
@@ -41,6 +41,32 @@ The closure is called whenever the menu opens. The commands can therefore depend
 
 On an iPhone, there is only room for one or two of your commands before people have to open the rest of the menu. Put the most important one first and choose short titles. The images only appear when the whole menu is open, and macOS 27 usually hides them.
 
+### Remove commands of the system
+
+If a command does not fit your app, or if you have a better one, remove it:
+
+```swift
+MarkdownView(message.text)
+    .markdownEditMenu { selection in
+        MarkdownMenuButton("Translate", systemImage: "translate") { translate(selection.text) }
+    }
+    .markdownEditMenuRemoveCommands(.lookUp)
+```
+
+In UIKit and AppKit, set ``MarkdownTextView/removedMenuCommands`` instead. These commands exist:
+
+| | iOS, iPadOS, visionOS | macOS |
+|---|---|---|
+| ``MarkdownSystemCommands/copy`` | Copy | Copy |
+| ``MarkdownSystemCommands/selectAll`` | Select All | – |
+| ``MarkdownSystemCommands/lookUp`` | Look Up, Translate and Search Web | Look Up |
+| ``MarkdownSystemCommands/share`` | Share | Share |
+| ``MarkdownSystemCommands/writingTools`` | Writing Tools, on devices with Apple Intelligence | Writing Tools, on Macs with Apple Intelligence |
+
+Look Up, Translate and Search Web can only be removed together, because the system does not offer a way to tell them apart. The commands for a link stay, and so do those that people have turned on in the accessibility settings, such as Speak.
+
+This only changes the menu. People can still copy the text with the keyboard or drag it to another app. If they should not be able to do that, turn off the selection with ``SwiftUICore/View/markdownTextSelection(_:)``.
+
 ### Use the Markdown of the selection
 
 ``MarkdownTextSelection/text`` is what people get when they copy the text. To keep the formatting, find the part of the source:
@@ -55,7 +81,7 @@ let markdown = String(selection.document.source[start ..< end])
 
 ### Change the whole menu in UIKit and AppKit
 
-The delegate of a ``MarkdownTextView`` gets the complete menu, so it can also remove and reorder commands. In UIKit, the method works like the one of a `UITextViewDelegate`:
+The delegate of a ``MarkdownTextView`` gets the menu without the ``MarkdownTextView/removedMenuCommands``. It can add and reorder commands, and remove more of them for a certain selection. In UIKit, the method works like the one of a `UITextViewDelegate`:
 
 ```swift
 func markdownTextView(
@@ -101,3 +127,7 @@ On iOS, VoiceOver moves from paragraph to paragraph instead of selecting text. I
 - ``MarkdownTextSelection``
 - ``MarkdownMenuBuilder``
 - ``MarkdownMenuContent``
+
+### Removing commands of the system
+
+- ``MarkdownSystemCommands``

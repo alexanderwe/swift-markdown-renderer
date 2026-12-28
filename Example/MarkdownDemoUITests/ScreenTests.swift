@@ -128,6 +128,31 @@ final class ScreenTests: XCTestCase {
         XCTAssertFalse(menuItem("Quote").exists)
     }
 
+    func testCustomizationRemovesCommandsOfTheSystem() {
+        open("customization", title: "Customization")
+        choose("Only Copy", for: "System commands")
+        selectFirstWord(of: "Text with")
+        XCTAssertTrue(command("Copy").waitForExistence(timeout: 5))
+        openRestOfMenu()
+        XCTAssertTrue(command("Quote As").waitForExistence(timeout: 5))
+        for title in ["Select All", "Look Up", "Translate", "Search Web", "Share…"] {
+            XCTAssertFalse(command(title).exists, "The menu still contains \(title)")
+        }
+        takeScreenshot(named: "customization-menu-only-copy")
+        app.launch()
+        choose("None", for: "System commands")
+        selectFirstWord(of: "Text with")
+        XCTAssertTrue(command("Quote").waitForExistence(timeout: 5))
+        XCTAssertFalse(command("Copy").exists)
+        takeScreenshot(named: "customization-menu-own-commands")
+        app.launch()
+        choose("None", for: "System commands")
+        choose("None", for: "Commands in the menu")
+        selectFirstWord(of: "Text with")
+        XCTAssertFalse(command("Copy").waitForExistence(timeout: 2))
+        takeScreenshot(named: "customization-menu-empty")
+    }
+
     func testPlatformViewAppendsText() {
         open("platform-views", title: "UIKit")
         app.buttons["Text View"].tap()
@@ -302,6 +327,17 @@ final class ScreenTests: XCTestCase {
         let label = app.staticTexts["quote-\(index)"]
         XCTAssertTrue(label.waitForExistence(timeout: 5))
         XCTAssertEqual(label.label, quote)
+    }
+
+    /// A command in the open menu. The rest of the menu consists of buttons, but not the first part.
+    private func command(_ title: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+    }
+
+    /// There is only room for a few commands on an iPhone. The arrow at the end opens the rest.
+    private func openRestOfMenu() {
+        let arrow = app.buttons["Next Page"]
+        if arrow.exists, arrow.isHittable { arrow.tap() }
     }
 
     private func menuItem(_ command: String) -> XCUIElement {

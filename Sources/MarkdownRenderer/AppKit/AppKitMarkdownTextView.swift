@@ -28,6 +28,16 @@ public final class MarkdownTextView: NSView {
         didSet { if isSelectable != oldValue { isSelectableDidChange() } }
     }
 
+    /// The commands of the system that are not in the menu for selected text.
+    ///
+    /// ```swift
+    /// textView.removedMenuCommands = [.lookUp, .share]
+    /// ```
+    ///
+    /// They are already missing in the menu that the ``delegate`` gets. The Edit menu and the keyboard shortcuts stay
+    /// the same.
+    public var removedMenuCommands: MarkdownSystemCommands = []
+
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
     /// Changing it neither moves the keyboard focus to the view nor scrolls the views around it. Only code that is wider than
@@ -82,6 +92,8 @@ public final class MarkdownTextView: NSView {
     var isTextPointerVisible = false
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     // Others
+    /// Creates the commands of a SwiftUI app for the selected text. They have a fixed place in the menu, whatever else is in it.
+    var appMenuItems: (NSRange) -> [NSMenuItem] = { _ in [] }
     var pasteboard = NSPasteboard.general
     var findClient: FindClient?
     var accessibilityElements: [any BlockAccessibilityElement]?

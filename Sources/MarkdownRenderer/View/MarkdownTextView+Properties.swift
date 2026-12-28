@@ -43,7 +43,8 @@ public protocol MarkdownTextViewDelegate: AnyObject {
     /// - Parameters:
     ///   - textView: The view that shows the menu.
     ///   - range: The position of the text in ``MarkdownDocument/text``, in UTF-16 code units.
-    ///   - suggestedActions: The commands of the system, after those for a link if the text belongs to one.
+    ///   - suggestedActions: The commands of the system, after those for a link if the text belongs to one. Those in
+    ///     ``MarkdownTextView/removedMenuCommands`` are missing.
     /// - Returns: The menu to show, or `nil` for the one with the suggested actions.
     func markdownTextView(
         _ textView: MarkdownTextView,
@@ -72,7 +73,8 @@ public protocol MarkdownTextViewDelegate: AnyObject {
     ///
     /// - Parameters:
     ///   - textView: The view that shows the menu.
-    ///   - menu: The menu that the view would show. It is created for every click, so it can be changed.
+    ///   - menu: The menu that the view would show, without ``MarkdownTextView/removedMenuCommands``. It is created for every
+    ///     click, so it can be changed.
     ///   - event: The click.
     ///   - characterIndex: The position of the character under the pointer in ``MarkdownDocument/text``, in UTF-16 code units.
     /// - Returns: The menu to show, or `nil` for none.

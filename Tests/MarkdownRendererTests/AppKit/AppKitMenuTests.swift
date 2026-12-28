@@ -115,6 +115,70 @@ struct AppKitMenuTests {
         #expect(chosen == ["world", "nested world"])
     }
 
+    // MARK: Commands of the system
+    private func titles(of menu: NSMenu?) -> [String]? {
+        menu?.items.map { $0.isSeparatorItem ? "-" : $0.title.hasPrefix("Share") ? "Share" : $0.title }
+    }
+
+    @Test("Commands of the system can be removed, without leaving separators behind", arguments: [
+        ([], ["Look Up “this”", "-", "Copy", "-", "Share"]),
+        (.lookUp, ["Copy", "-", "Share"]),
+        (.copy, ["Look Up “this”", "-", "Share"]),
+        ([.share, .selectAll], ["Look Up “this”", "-", "Copy"]),
+        ([.lookUp, .share], ["Copy"]),
+    ] as [(MarkdownSystemCommands, [String])])
+    func removedCommands(commands: MarkdownSystemCommands, expected: [String]) throws {
+        stage.view.removedMenuCommands = commands
+        let menu = try menu(at: "this")
+        #expect(titles(of: menu) == expected)
+        #expect(delegate.titles.count == expected.count)
+    }
+
+    @Test("Without any command, there is no menu, but links keep theirs")
+    func allCommandsAreRemoved() throws {
+        stage.view.removedMenuCommands = [.copy, .selectAll, .lookUp, .share]
+        #expect(try menu(at: "this") == nil)
+        #expect(try titles(of: menu(at: "docs")) == ["Open Link", "Copy Link"])
+        stage.view.delegate = nil
+        #expect(try menu(at: "this") == nil)
+    }
+
+    @Test("AppKit only adds the Writing Tools if they are not removed")
+    func writingTools() throws {
+        #expect(try menu(at: "this")?.automaticallyInsertsWritingToolsItems == true)
+        stage.view.removedMenuCommands = .writingTools
+        let menu = try #require(try menu(at: "this"))
+        #expect(!menu.automaticallyInsertsWritingToolsItems)
+        #expect(titles(of: menu) == ["Look Up “this”", "-", "Copy", "-", "Share"])
+    }
+
+    @Test("Text can still be copied if the command is not in the menu")
+    func copyingWithoutTheCommand() throws {
+        stage.view.removedMenuCommands = .copy
+        _ = try menu(at: "this")
+        let item = NSMenuItem(title: "Copy", action: #selector(MarkdownTextView.copy(_:)), keyEquivalent: "c")
+        #expect(stage.view.validateMenuItem(item))
+        stage.view.copy(nil)
+        #expect(stage.view.pasteboard.string(forType: .string) == "this")
+    }
+
+    @Test("The items of the modifier keep their place if commands of the system are removed", arguments: [
+        (.copy, ["Look Up “Hello”", "-", "Quote", "-", "Share"]),
+        ([.copy, .lookUp], ["Quote", "-", "Share"]),
+        ([.copy, .share], ["Look Up “Hello”", "-", "Quote"]),
+        ([.copy, .lookUp, .share], ["Quote"]),
+    ] as [(MarkdownSystemCommands, [String])])
+    func theItemsOfTheModifierStay(commands: MarkdownSystemCommands, expected: [String]) throws {
+        let host = HostedView(
+            MarkdownView("Hello world")
+                .markdownEditMenu { _ in MarkdownMenuButton("Quote") {} }
+                .markdownEditMenuRemoveCommands(commands),
+        )
+        let view = try #require(host.textView)
+        view.selectedRange = NSRange(location: 0, length: 5)
+        #expect(titles(of: view.menuForSelection()) == expected)
+    }
+
     // MARK: Keyboard and VoiceOver
     @Test("With the keyboard, the menu belongs to the selection, also if it has several lines")
     func theMenuForTheKeyboard() {

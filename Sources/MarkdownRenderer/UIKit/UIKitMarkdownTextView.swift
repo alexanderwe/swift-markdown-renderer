@@ -58,6 +58,17 @@ public final class MarkdownTextView: UIView {
         }
     }
 
+    #if !os(tvOS)
+    /// The commands of the system that are not in the menu for selected text.
+    ///
+    /// ```swift
+    /// textView.removedMenuCommands = [.lookUp, .share]
+    /// ```
+    ///
+    /// They are already missing in the menu that the ``delegate`` gets. The keyboard shortcut for copying still works.
+    public var removedMenuCommands: MarkdownSystemCommands = []
+    #endif
+
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
     /// Setting it selects the text as if the user had done it, but never takes the keyboard away from a text field. It does not

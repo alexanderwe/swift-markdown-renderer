@@ -157,6 +157,21 @@ enum DemoSelectionMenu: String, CaseIterable {
     case submenu = "With a submenu"
 }
 
+/// The commands of the system that stay in the menu for selected text.
+enum DemoSystemCommands: String, CaseIterable {
+    case all = "All"
+    case copy = "Only Copy"
+    case none = "None"
+
+    var removed: MarkdownSystemCommands {
+        switch self {
+        case .all: []
+        case .copy: [.selectAll, .lookUp, .share, .writingTools]
+        case .none: [.copy, .selectAll, .lookUp, .share, .writingTools]
+        }
+    }
+}
+
 extension MarkdownTextSelection {
     /// The source of the selected text, with its formatting.
     var markdown: String {

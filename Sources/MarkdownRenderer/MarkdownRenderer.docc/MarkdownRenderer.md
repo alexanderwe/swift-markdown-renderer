@@ -70,5 +70,6 @@ In UIKit and AppKit, use a ``MarkdownTextView``.
 - ``MarkdownTextSelection``
 - ``MarkdownMenuButton``
 - ``MarkdownMenu``
+- ``MarkdownSystemCommands``
 - ``MarkdownHighlight``
 - ``MarkdownHighlightAppearance``

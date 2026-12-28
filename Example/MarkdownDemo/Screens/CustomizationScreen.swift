@@ -59,6 +59,7 @@ struct CustomizationScreen: View {
     @State private var showsCharts = true
     @State private var isSelectable = true
     @State private var selectionMenu = DemoSelectionMenu.submenu
+    @State private var systemCommands = DemoSystemCommands.all
     @State private var quote: String?
     @State private var linkHandling = LinkHandling.askFirst
     @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
@@ -101,6 +102,7 @@ struct CustomizationScreen: View {
             .markdownStreamingAnimation(animation.value)
             .markdownTextSelection(isSelectable ? .enabled : .disabled)
             .markdownEditMenu(menu: menuItems)
+            .markdownEditMenuRemoveCommands(systemCommands.removed)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
     }
@@ -209,6 +211,7 @@ struct CustomizationScreen: View {
             Section {
                 Toggle("Text can be selected", isOn: $isSelectable)
                 if isSelectable {
+                    OptionPicker(title: "System commands", selection: $systemCommands)
                     OptionPicker(title: "Commands in the menu", selection: $selectionMenu)
                     LabeledContent("Last quote", value: quote ?? "None")
                 }

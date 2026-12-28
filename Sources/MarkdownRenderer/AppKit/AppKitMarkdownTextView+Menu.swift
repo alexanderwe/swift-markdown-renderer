@@ -31,6 +31,8 @@ extension MarkdownTextView {
         guard menu == nil else { return super.menu(for: event) }
         let point = convert(event.locationInWindow, from: nil)
         let menu = NSMenu()
+        // AppKit adds them when the menu opens.
+        menu.automaticallyInsertsWritingToolsItems = !removedMenuCommands.contains(.writingTools)
         if let link = controller.layout.link(at: point), let url = link.url {
             menu.addItem(ActionItem(.systemText("Open Link")) { [weak self] in self?.open(link) })
             menu.addItem(ActionItem(.systemText("Copy Link")) { [pasteboard] in
@@ -61,22 +63,34 @@ extension MarkdownTextView {
     }
 
     private func addSelectionItems(to menu: NSMenu) {
-        guard let selectedText else { return }
-        if !menu.items.isEmpty {
-            menu.addItem(.separator())
+        guard let selectedText, let selectedRange else { return }
+        let groups = [
+            removedMenuCommands.contains(.lookUp) ? [] : [lookUpItem(for: selectedText)],
+            removedMenuCommands.contains(.copy) ? [] : [copyItem],
+            appMenuItems(selectedRange),
+            removedMenuCommands.contains(.share) ? [] : [NSSharingServicePicker(items: [selectedText]).standardShareMenuItem],
+        ]
+        for group in groups where !group.isEmpty {
+            if !menu.items.isEmpty {
+                menu.addItem(.separator())
+            }
+            group.forEach(menu.addItem)
         }
-        let title = selectedText.replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespaces)
+    }
+
+    private func lookUpItem(for text: String) -> NSMenuItem {
+        let title = text.replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespaces)
         let shortTitle = title.count > 30 ? title.prefix(30) + "…" : title
-        menu.addItem(ActionItem(String(format: .systemText("Look Up \u{201C}%@\u{201D}"), shortTitle)) { [weak self] in
+        return ActionItem(String(format: .systemText("Look Up \u{201C}%@\u{201D}"), shortTitle)) { [weak self] in
             self?.showDefinitionOfSelection()
-        })
-        menu.addItem(.separator())
-        // Apps can find the item by its action, to add their own items next to it.
-        let copy = NSMenuItem(title: .systemText("Copy"), action: #selector(copy(_:)), keyEquivalent: "")
-        copy.target = self
-        menu.addItem(copy)
-        menu.addItem(.separator())
-        menu.addItem(NSSharingServicePicker(items: [selectedText]).standardShareMenuItem)
+        }
+    }
+
+    /// Apps can find the item by its action, to add their own items next to it.
+    private var copyItem: NSMenuItem {
+        let item = NSMenuItem(title: .systemText("Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+        item.target = self
+        return item
     }
 
     // MARK: Services

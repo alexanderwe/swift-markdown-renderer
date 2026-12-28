@@ -12,6 +12,42 @@ extension MarkdownTextView {
     }
 }
 
+extension [UIMenuElement] {
+    /// The menu of the system without some of its commands.
+    ///
+    /// It also contains many commands that are hidden because the text cannot be edited. The group with Copy always stays, so
+    /// that apps can add their own commands next to it.
+    func removing(_ commands: MarkdownSystemCommands) -> [UIMenuElement] {
+        guard !commands.isEmpty else { return self }
+        return filter { !commands.contains($0) }.map { element in
+            guard let menu = element as? UIMenu else { return element }
+            return menu.replacingChildren(menu.children.removing(commands))
+        }
+    }
+}
+
+extension MarkdownSystemCommands {
+    /// Whether an element of the menu of the system is one of these commands, or a group of them.
+    fileprivate func contains(_ element: UIMenuElement) -> Bool {
+        if let menu = element as? UIMenu {
+            return switch menu.identifier {
+            case .lookup: contains(.lookUp)
+            case .share: contains(.share)
+            default: false
+            }
+        }
+        let action = (element as? UICommand)?.action
+        #if !os(visionOS)
+        if action == #selector(UIResponderStandardEditActions.showWritingTools(_:)) { return contains(.writingTools) }
+        #endif
+        return switch action {
+        case #selector(UIResponderStandardEditActions.copy(_:)): contains(.copy)
+        case #selector(UIResponderStandardEditActions.selectAll(_:)): contains(.selectAll)
+        default: false
+        }
+    }
+}
+
 extension UIMenuElement {
     /// All actions in this element that can be performed.
     ///

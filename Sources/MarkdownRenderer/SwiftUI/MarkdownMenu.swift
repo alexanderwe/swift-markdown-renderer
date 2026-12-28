@@ -237,6 +237,7 @@ final class MarkdownEditMenu {
 
 extension EnvironmentValues {
     @Entry var markdownEditMenu: MarkdownEditMenu?
+    @Entry var markdownRemovedMenuCommands: MarkdownSystemCommands = []
 }
 
 private struct MarkdownEditMenuModifier: ViewModifier {
@@ -258,7 +259,8 @@ private struct MarkdownEditMenuModifier: ViewModifier {
 extension View {
     /// Adds commands to the menu that appears when people select text in ``MarkdownView``s within this view.
     ///
-    /// The commands appear next to those of the system, such as Copy, which are always there.
+    /// The commands appear next to those of the system, such as Copy. Use ``markdownEditMenuRemoveCommands(_:)`` to remove
+    /// those.
     ///
     /// ```swift
     /// MarkdownView(message.text)
@@ -284,5 +286,23 @@ extension View {
         @MarkdownMenuBuilder menu: @escaping @MainActor (MarkdownTextSelection) -> MarkdownMenuContent,
     ) -> some View {
         modifier(MarkdownEditMenuModifier(menu: menu))
+    }
+
+    /// Removes commands of the system from the menu that appears when people select text in ``MarkdownView``s within this view.
+    ///
+    /// ```swift
+    /// MarkdownView(message.text)
+    ///     .markdownEditMenuRemoveCommands([.lookUp, .share])
+    /// ```
+    ///
+    /// Several of these modifiers add up. The commands of ``markdownEditMenu(menu:)`` stay in any case. If there are no commands
+    /// at all, no menu appears.
+    ///
+    /// This only changes the menu. People can still copy text with the keyboard or drag it to another app. Use
+    /// ``markdownTextSelection(_:)`` if they should not be able to select it.
+    ///
+    /// - Parameter commands: The commands to remove. An empty set changes nothing.
+    public nonisolated func markdownEditMenuRemoveCommands(_ commands: MarkdownSystemCommands) -> some View {
+        transformEnvironment(\.markdownRemovedMenuCommands) { $0.formUnion(commands) }
     }
 }

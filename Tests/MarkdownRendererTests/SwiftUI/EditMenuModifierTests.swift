@@ -84,6 +84,30 @@ struct EditMenuModifierTests {
         #expect(standard.menuItems(for: range).map(\.title) == empty.menuItems(for: range).map(\.title))
     }
 
+    private struct RemovingContent: View {
+        let model: Model
+
+        var body: some View {
+            MarkdownView("Hello world")
+                .markdownEditMenuRemoveCommands(model.count.isMultiple(of: 2) ? [] : .copy)
+                .markdownEditMenuRemoveCommands([.share, .lookUp])
+        }
+    }
+
+    @Test("Modifiers that remove commands add up, and can depend on the state")
+    func removedCommandsAddUp() async throws {
+        let model = Model()
+        let host = HostedView(RemovingContent(model: model))
+        let view = try #require(host.textView)
+        #expect(view.removedMenuCommands == [.share, .lookUp])
+        model.count = 1
+        await host.wait { view.removedMenuCommands == [.share, .lookUp, .copy] }
+        #expect(view.removedMenuCommands == [.share, .lookUp, .copy])
+        model.count = 0
+        await host.wait { view.removedMenuCommands == [.share, .lookUp] }
+        #expect(view.removedMenuCommands == [.share, .lookUp])
+    }
+
     @Test("Titles are in the language of the environment")
     func titlesAreInTheLanguageOfTheEnvironment() throws {
         let title = LocalizedStringResource("Copy Code", bundle: .atURL(Bundle.module.bundleURL))
