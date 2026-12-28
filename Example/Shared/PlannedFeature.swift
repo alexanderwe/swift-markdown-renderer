@@ -4,7 +4,6 @@ import Foundation
 ///
 /// Remove a case as soon as it works. The compiler then finds everything that has to change.
 enum PlannedFeature: String, CaseIterable {
-    case tables = "real tables"
     case scrolling = "scrolling of wide content"
     case copying = "copy buttons"
     case images
@@ -23,8 +22,7 @@ extension GalleryPage {
         switch self {
         #if !os(watchOS)
         case .codeBlocks: [.scrolling, .copying]
-        case .tables: [.tables]
-        case .wideTables: [.tables, .scrolling]
+        case .wideTables: [.scrolling]
         #endif
         case .images: [.images]
         default: []

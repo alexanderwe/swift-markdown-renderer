@@ -248,9 +248,10 @@ public final class MarkdownTextView: UIView {
         let area = scrollObserver.areaToPrepare(of: self)
         let layout = controller.layout
         let indices = layout.unitIndices(in: area)
-        // Tall units consist of several layers.
+        // Tall and wide units consist of several layers.
         let isSame = indices == layout.unitIndices(in: shownArea)
-            && abs(area.minY - shownArea.minY) < UIKitLayoutRenderer.tileHeight / 4
+            && abs(area.minY - shownArea.minY) < UIKitLayoutRenderer.tileLength / 4
+            && abs(area.minX - shownArea.minX) < UIKitLayoutRenderer.tileLength / 4
         guard !isSame || layout.units[indices].contains(where: { $0.content == nil }) else { return }
         setNeedsLayout()
     }

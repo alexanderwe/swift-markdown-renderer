@@ -19,7 +19,7 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
         case paragraph([MarkdownInline])
         case heading(level: Int, [MarkdownInline])
         case code(CodeChunk)
-        case table(MarkdownTable)
+        case table(TableChunk)
         case math(String)
         case html(String)
         case thematicBreak
@@ -36,6 +36,26 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
             self.language = language
             self.code = code
             self.isFirst = isFirst
+            self.isLast = isLast
+        }
+    }
+
+    /// Some rows of a table. Long tables are split like code blocks, so that appending a row stays cheap.
+    package struct TableChunk: Sendable, Hashable {
+        /// The alignment of every column, or `nil` where the source does not specify one.
+        package let alignments: [MarkdownTable.Alignment?]
+        /// The cells of every row. The first row of the first chunk is the header.
+        package let rows: [[[MarkdownInline]]]
+        /// The index of the first row in the table.
+        package let firstRow: Int
+        package let isLast: Bool
+
+        package var isFirst: Bool { firstRow == 0 }
+
+        package init(alignments: [MarkdownTable.Alignment?], rows: [[[MarkdownInline]]], firstRow: Int, isLast: Bool) {
+            self.alignments = alignments
+            self.rows = rows
+            self.firstRow = firstRow
             self.isLast = isLast
         }
     }
@@ -81,6 +101,9 @@ struct SegmentBuilder: Sendable {
     /// The number of lines in one ``MarkdownSegment/CodeChunk``.
     static let linesPerCodeChunk = 64
 
+    /// The approximate number of cells in one ``MarkdownSegment/TableChunk``.
+    static let cellsPerTableChunk = 60
+
     private(set) var segments: [MarkdownSegment] = []
     private(set) var text = ""
     /// The length of `text` in UTF-16 code units.
@@ -101,7 +124,7 @@ struct SegmentBuilder: Sendable {
         case let .codeBlock(code):
             append(code, block: block, containers: containers)
         case let .table(table):
-            emit(.table(table), text: table.renderedText, block: block, containers: containers)
+            append(table, block: block, containers: containers)
         case let .math(latex):
             emit(.math(latex), text: MarkdownInline.attachmentCharacter, block: block, containers: containers)
         case let .html(html):
@@ -225,6 +248,22 @@ struct SegmentBuilder: Sendable {
         }
     }
 
+    private mutating func append(_ table: MarkdownTable, block: MarkdownBlock, containers: [MarkdownSegment.Container]) {
+        let rows = [table.header] + table.rows
+        // Depends on the number of columns only, because the finished chunks must not change when a row is added.
+        let rowsPerChunk = min(max(1, Self.cellsPerTableChunk / max(1, table.alignments.count)), Self.cellsPerTableChunk / 2)
+        for (part, start) in stride(from: 0, to: rows.count, by: rowsPerChunk).enumerated() {
+            let end = min(rows.count, start + rowsPerChunk)
+            let chunk = MarkdownSegment.TableChunk(
+                alignments: table.alignments,
+                rows: Array(rows[start ..< end]),
+                firstRow: start,
+                isLast: end == rows.count,
+            )
+            emit(.table(chunk), text: chunk.renderedText, block: block, part: part, containers: containers)
+        }
+    }
+
     private mutating func emit(
         _ content: MarkdownSegment.Content,
         text segmentText: String,
@@ -288,10 +327,10 @@ extension [MarkdownInline] {
     }
 }
 
-extension MarkdownTable {
+extension MarkdownSegment.TableChunk {
     /// The cells separated by tabs and the rows separated by newlines.
     package var renderedText: String {
-        ([header] + rows)
+        rows
             .map { row in row.map(\.renderedText).joined(separator: "\t") }
             .joined(separator: "\n")
     }

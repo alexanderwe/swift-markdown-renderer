@@ -38,6 +38,8 @@ final class ResolvedStyle: Sendable {
 
     private let fonts = Mutex<[TextTraits: VariedFont]>([:])
     private let metrics = Mutex<[Int: FontMetrics]>([:])
+    /// Used to estimate the widths of table columns.
+    let characterWidths = Mutex<[TextTraits: CharacterWidths]>([:])
 
     init(_ style: RenderStyle, id: ID) {
         let theme = style.theme

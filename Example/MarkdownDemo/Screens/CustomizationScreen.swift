@@ -119,7 +119,7 @@ struct CustomizationScreen: View {
             } header: {
                 Text("Tables")
             } footer: {
-                [PlannedFeature.tables, .scrolling].notice.map { Text($0) }
+                [PlannedFeature.scrolling].notice.map { Text($0) }
             }
             #if !os(tvOS)
             Section("Selection") {

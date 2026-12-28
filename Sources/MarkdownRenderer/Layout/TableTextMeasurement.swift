@@ -1,0 +1,216 @@
+#if !os(watchOS)
+import CoreGraphics
+import CoreText
+import Foundation
+import MarkdownCore
+import Synchronization
+
+/// The approximate space a cell needs for its text, found by adding up the widths of its characters.
+///
+/// Laying out every cell of a long table only to find the widest one would take far too long. For most languages, the result is
+/// so close that only a few cells have to be laid out to be sure.
+struct TableTextMeasurement {
+    /// The width without line breaks.
+    private(set) var width: CGFloat = 0
+    /// The width of the longest part that cannot be divided.
+    private(set) var longestWord: CGFloat = 0
+    /// Whether the width of all characters is known.
+    private(set) var isPrecise = true
+    private var word: CGFloat = 0
+
+    /// No line of the text is longer than this.
+    var maximumWidth: CGFloat {
+        isPrecise ? width * 1.02 + 1 : width * 1.35 + 2
+    }
+
+    /// A column of this width does not break words.
+    var minimumWidth: CGFloat {
+        isPrecise ? longestWord * 1.02 + 1 : longestWord * 1.35 + 2
+    }
+
+    fileprivate mutating func add(_ character: CGFloat) {
+        width += character
+        word += character
+    }
+
+    fileprivate mutating func endWord() {
+        longestWord = max(longestWord, word)
+        word = 0
+    }
+
+    /// - Parameter minimum: The width to which the box can shrink.
+    fileprivate mutating func addBox(width boxWidth: CGFloat, minimum: CGFloat) {
+        width += boxWidth
+        word += minimum
+    }
+
+    fileprivate mutating func addCharacters(of text: String, widths: CharacterWidths) {
+        var text = text
+        text.withUTF8 { bytes in
+            var index = 0
+            while index < bytes.count {
+                let byte = bytes[index]
+                switch byte {
+                case 0 ..< 0x80:
+                    add(widths.table[Int(byte)])
+                    if byte == UInt8(ascii: " ") || byte == UInt8(ascii: "-") { endWord() }
+                    index += 1
+                case 0 ..< 0xE0:
+                    add(widths.table[Int(byte & 0x1F) << 6 | Int(bytes[index + 1] & 0x3F)])
+                    index += 2
+                case 0xE3 ... 0xED:
+                    // Chinese, Japanese and Korean. A line can break after every character.
+                    add(widths.pointSize)
+                    endWord()
+                    index += 3
+                default:
+                    let length = byte < 0xF0 ? 3 : 4
+                    add(widths.pointSize * (length == 3 ? 0.65 : 1.3))
+                    isPrecise = false
+                    index += length
+                }
+            }
+        }
+    }
+}
+
+/// Estimates the space for the cells of a table.
+struct TableTextMeasurer {
+    /// The fonts of a cell format. Looking them up takes longer than measuring a short text, so the last one is kept.
+    private struct Fonts {
+        let style: ResolvedStyle
+        /// Most text has no attributes.
+        let plain: CharacterWidths
+        var others: [TextTraits: CharacterWidths] = [:]
+
+        init(_ style: ResolvedStyle) {
+            self.style = style
+            self.plain = style.characterWidths(for: TextTraits())
+        }
+
+        mutating func widths(for traits: TextTraits) -> CharacterWidths {
+            if traits == TextTraits() { return plain }
+            if let known = others[traits] { return known }
+            let new = style.characterWidths(for: traits)
+            others[traits] = new
+            return new
+        }
+    }
+
+    let attachmentSizes: AttachmentSizes
+    private var fonts: Fonts?
+
+    init(attachmentSizes: AttachmentSizes) {
+        self.attachmentSizes = attachmentSizes
+    }
+
+    mutating func measure(_ cell: [MarkdownInline], format: TableCellFormat) -> TableTextMeasurement {
+        var fonts = fonts.flatMap { $0.style === format.measuringStyle ? $0 : nil } ?? Fonts(format.measuringStyle)
+        var measurement = TableTextMeasurement()
+        add(cell, traits: TextTraits(), fonts: &fonts, to: &measurement)
+        measurement.endWord()
+        self.fonts = fonts
+        return measurement
+    }
+
+    private func add(
+        _ inlines: [MarkdownInline],
+        traits: TextTraits,
+        fonts: inout Fonts,
+        to measurement: inout TableTextMeasurement,
+    ) {
+        let style = fonts.style
+        for inline in inlines {
+            var traits = traits
+            switch inline {
+            case .text, .html, .softBreak, .lineBreak:
+                break
+            case let .emphasis(children):
+                traits.isItalic = true
+                add(children, traits: traits, fonts: &fonts, to: &measurement)
+                continue
+            case let .strong(children):
+                traits.isBold = true
+                add(children, traits: traits, fonts: &fonts, to: &measurement)
+                continue
+            case let .strikethrough(children):
+                add(children, traits: traits, fonts: &fonts, to: &measurement)
+                continue
+            case let .link(link):
+                add(link.content, traits: traits, fonts: &fonts, to: &measurement)
+                continue
+            case .code:
+                traits.isCode = true
+                if style.inlineCodeBackground != nil {
+                    // The space for the background on both sides.
+                    measurement.add(style.codeMetrics.pointSize)
+                }
+            case .footnoteReference:
+                traits.isSuperscript = true
+            case let .image(image):
+                addAttachment(.image(image.source), label: image.alternativeText, fonts: &fonts, to: &measurement)
+                continue
+            case let .math(latex), let .displayMath(latex):
+                let source = UnitAttachment.Source.math(latex, .inline, fontSize: style.font(for: traits).font.pointSize)
+                addAttachment(source, label: latex, fonts: &fonts, to: &measurement)
+                continue
+            }
+            measurement.addCharacters(of: inline.renderedText, widths: fonts.widths(for: traits))
+        }
+    }
+
+    private func addAttachment(
+        _ source: UnitAttachment.Source,
+        label: String,
+        fonts: inout Fonts,
+        to measurement: inout TableTextMeasurement,
+    ) {
+        if let size = attachmentSizes[source]?.size {
+            // Images shrink together with their column, but formulas do not.
+            let minimum = if case .image = source { min(size.width, 3 * fonts.style.bodyMetrics.pointSize) } else { size.width }
+            measurement.addBox(width: size.width, minimum: minimum)
+        } else {
+            // The placeholder.
+            measurement.add(2 * AttachmentPlaceholder.padding.width)
+            var traits = TextTraits()
+            if case .math = source { traits.isCode = true }
+            measurement.addCharacters(of: label, widths: fonts.widths(for: traits))
+        }
+    }
+}
+
+/// The widths of the characters in a font.
+final class CharacterWidths: Sendable {
+    /// The widths of all characters that take up to two bytes in UTF-8: Latin, Greek, Cyrillic, Hebrew and Arabic letters.
+    let table: [CGFloat]
+    let pointSize: CGFloat
+
+    init(_ font: ResolvedFont) {
+        let characters = (0 ..< 0x800).map { UniChar($0) }
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        var advances = [CGSize](repeating: .zero, count: characters.count)
+        CTFontGetGlyphsForCharacters(font.ctFont, characters, &glyphs, characters.count)
+        CTFontGetAdvancesForGlyphs(font.ctFont, .horizontal, glyphs, &advances, characters.count)
+
+        // The system font is set tighter or looser depending on its size, which the advances do not contain.
+        let sample = "The quick brown fox jumps over 1234567890 lazy dogs"
+        let sum = sample.utf16.reduce(0) { $0 + advances[Int($1)].width }
+        let tracking = (font.width(of: sample) - sum) / CGFloat(sample.utf16.count)
+        let pointSize = font.pointSize
+        self.pointSize = pointSize
+        self.table = zip(glyphs, advances).map { glyph, advance in
+            // Characters of another font are about as wide as those of this one.
+            glyph == 0 ? pointSize * 0.6 : advance.width == 0 ? 0 : advance.width + tracking
+        }
+    }
+}
+
+extension ResolvedStyle {
+    func characterWidths(for traits: TextTraits) -> CharacterWidths {
+        if let known = characterWidths.withLock({ $0[traits] }) { return known }
+        let new = CharacterWidths(font(for: traits).font)
+        characterWidths.withLock { $0[traits] = new }
+        return new
+    }
+}
+#endif

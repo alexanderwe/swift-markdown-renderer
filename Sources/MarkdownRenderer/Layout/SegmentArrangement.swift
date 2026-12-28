@@ -9,8 +9,8 @@ extension MarkdownTheme {
     ///
     /// - Parameter lineSpacing: The additional space between two lines of text.
     func spacing(between previous: MarkdownSegment, and segment: MarkdownSegment, lineSpacing: CGFloat) -> CGFloat {
-        // The chunks of a code block have to look like one block.
-        if previous.id.block == segment.id.block, case .code = segment.content { return 0 }
+        // The chunks of a code block or a table have to look like one block.
+        if previous.id.block == segment.id.block, segment.content.isSplit { return 0 }
         let isTight = isInTightList(previous, segment) && !previous.content.isBox && !segment.content.isBox
         // Items must not be closer to each other than the lines of one item.
         var spacing = isTight ? list.itemSpacing + lineSpacing : blockSpacing
@@ -83,6 +83,14 @@ extension MarkdownSegment.Content {
         switch self {
         case .code, .math, .thematicBreak: true
         case .paragraph, .heading, .html, .table: false
+        }
+    }
+
+    /// Whether long contents of this kind consist of several segments.
+    fileprivate var isSplit: Bool {
+        switch self {
+        case .code, .table: true
+        case .paragraph, .heading, .math, .html, .thematicBreak: false
         }
     }
 

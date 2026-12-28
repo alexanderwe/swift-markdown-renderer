@@ -42,7 +42,13 @@ struct DocumentArranger {
 
     private var theme: MarkdownTheme { style.style.theme }
 
-    init(document: MarkdownDocument, width: CGFloat, style: ResolvedStyle, attachmentSizes: AttachmentSizes) {
+    init(
+        document: MarkdownDocument,
+        width: CGFloat,
+        style: ResolvedStyle,
+        attachmentSizes: AttachmentSizes,
+        cache: LayoutCache = .shared,
+    ) {
         self.width = width
         self.style = style
         slots.reserveCapacity(document.segments.count)
@@ -51,6 +57,8 @@ struct DocumentArranger {
         let markers = MarkerMetrics(style: style, segments: document.segments)
         // SwiftUI sometimes asks for the size at a width of zero, and a line for every letter would be very slow.
         let minimumWidth = 2 * style.bodyMetrics.pointSize
+        // All chunks of a table have columns of the same width, so their formats are found together.
+        var tableFormats: [TableFormat] = []
         for (index, segment) in document.segments.enumerated() {
             let previous = slots.last
             var remainingIndentation = width * Self.maximumIndentation
@@ -69,18 +77,32 @@ struct DocumentArranger {
             }
             let leading = indentations.reduce(0, +)
             let padding = padding(of: segment)
-            let isTable = if case .table = segment.content { true } else { false }
+            let unitWidth = max(minimumWidth, width - leading - 2 * padding.horizontal)
+            let isQuoted = segment.containers.contains(where: \.isBlockQuote)
+            var tableFormat: TableFormat?
+            if case let .table(chunk) = segment.content {
+                if chunk.isFirst {
+                    let factory = UnitContentFactory(style: style, attachmentSizes: attachmentSizes, cache: cache)
+                    tableFormats = factory.tableFormats(
+                        for: document.segments[index...].prefix { $0.id.block == segment.id.block },
+                        width: unitWidth,
+                        isQuoted: isQuoted,
+                    )
+                }
+                tableFormat = tableFormats[segment.id.part]
+            }
             slots.append(Slot(
                 segment: segment,
                 key: UnitKey(
                     identity: UnitKey.Identity(
                         content: segment.content.normalized,
-                        isQuoted: segment.containers.contains(where: \.isBlockQuote),
+                        isQuoted: isQuoted,
                         isRightToLeft: directions[index],
-                        attachments: Self.knownSizes(of: segment.content, style: style, in: attachmentSizes),
-                        style: isTable ? style.id.table : style.id.text,
+                        attachments: segment.content.knownSizes(style: style, in: attachmentSizes),
+                        style: style.id.text,
+                        table: tableFormat,
                     ),
-                    width: max(minimumWidth, width - leading - 2 * padding.horizontal),
+                    width: unitWidth,
                 ),
                 leading: leading + padding.horizontal,
                 indentations: indentations,
@@ -115,16 +137,6 @@ struct DocumentArranger {
         return Padding(horizontal: padding, top: chunk.isFirst ? padding : 0, bottom: chunk.isLast ? padding : 0)
     }
 
-    private static func knownSizes(
-        of content: MarkdownSegment.Content,
-        style: ResolvedStyle,
-        in sizes: AttachmentSizes,
-    ) -> [AttachmentMetrics?] {
-        guard !sizes.isEmpty else { return [] }
-        let known = content.attachmentSources(style: style).map { sizes[$0] }
-        return known.contains { $0 != nil } ? known : []
-    }
-
     // MARK: Arranging
     func arrange() -> DocumentLayout {
         var units: [LayoutUnit] = []
@@ -145,13 +157,17 @@ struct DocumentArranger {
                 height: slot.height,
             )
             y = frame.maxY + slot.padding.bottom
+            let contentWidth = slot.content?.size.width ?? slot.estimate?.size.width ?? 0
+            let isTable = slot.key.identity.table != nil
             units.append(LayoutUnit(
                 segment: slot.segment,
                 key: slot.key,
                 frame: frame,
                 state: slot.content.map { .ready($0) } ?? .estimated,
+                // The first column is always visible at the beginning.
+                contentOffset: isTable && slot.isRightToLeft ? max(0, contentWidth - slot.key.width) : 0,
+                isOverflowing: isTable && style.style.tableLayout == .overflows,
             ))
-            let contentWidth = slot.content?.size.width ?? slot.estimate?.size.width ?? 0
             usedWidth = max(usedWidth, slot.leading + slot.padding.horizontal + min(contentWidth, slot.key.width))
 
             let textOffset = slot.segment.textRange.location
@@ -242,8 +258,22 @@ extension LayoutDecoration {
 extension MarkdownSegment.Content {
     /// The content without properties that do not influence its layout, so a growing code block keeps its finished chunks.
     fileprivate var normalized: Self {
-        guard case let .code(chunk) = self else { return self }
-        return .code(MarkdownSegment.CodeChunk(language: nil, code: chunk.code, isFirst: false, isLast: false))
+        switch self {
+        case let .code(chunk):
+            .code(MarkdownSegment.CodeChunk(language: nil, code: chunk.code, isFirst: false, isLast: false))
+        case let .table(chunk):
+            // The format contains what matters.
+            .table(MarkdownSegment.TableChunk(alignments: [], rows: chunk.rows, firstRow: 0, isLast: false))
+        default:
+            self
+        }
+    }
+
+    /// The sizes of the attachments in reading order, or an empty array if none is known.
+    func knownSizes(style: ResolvedStyle, in sizes: AttachmentSizes) -> [AttachmentMetrics?] {
+        guard !sizes.isEmpty else { return [] }
+        let known = attachmentSources(style: style).map { sizes[$0] }
+        return known.contains { $0 != nil } ? known : []
     }
 }
 #endif

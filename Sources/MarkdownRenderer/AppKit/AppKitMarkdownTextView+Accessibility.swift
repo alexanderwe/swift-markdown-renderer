@@ -2,7 +2,7 @@
 public import AppKit
 import MarkdownCore
 
-/// The view is a group with an element for every unit, like a web page.
+/// The view is a group with an element for every unit and every table, like a web page.
 ///
 /// A single text element for the whole document would be simpler, but VoiceOver could neither jump to headings nor announce
 /// code blocks and list items. The group itself only provides the selected text, because it has the keyboard focus.
@@ -12,20 +12,30 @@ extension MarkdownTextView {
     override public func accessibilityRole() -> NSAccessibility.Role? { .group }
 
     override public func accessibilityChildren() -> [Any]? {
-        unitAccessibilityElements + subviews
+        blockAccessibilityElements + subviews
     }
 
     /// The elements in reading order. They are created when an assistive technology asks for them for the first time.
-    var unitAccessibilityElements: [UnitAccessibilityElement] {
+    var blockAccessibilityElements: [any BlockAccessibilityElement] {
         if let accessibilityElements { return accessibilityElements }
         var isInQuote = false
-        var elements: [UnitAccessibilityElement] = []
-        for segment in document.segments {
+        var elements: [any BlockAccessibilityElement] = []
+        for group in document.segments.accessibilityGroups {
+            let segment = document.segments[group.lowerBound]
             let isQuoted = segment.containers.contains { if case .blockQuote = $0 { true } else { false } }
             defer { isInQuote = isQuoted }
             let isQuoteStart = isQuoted && !isInQuote
             // VoiceOver keeps its position if the same element describes a paragraph that is still growing.
-            let element = knownAccessibilityElements[segment.id]
+            let known = knownAccessibilityElements[segment.id]
+            if let table = AccessibleTable(document.segments[group]) {
+                let element = known as? TableAccessibilityElement
+                    ?? TableAccessibilityElement(table, isQuoteStart: isQuoteStart, view: self)
+                element.show(table, isQuoteStart: isQuoteStart)
+                elements.append(element)
+                knownAccessibilityElements[segment.id] = element
+                continue
+            }
+            let element = known as? UnitAccessibilityElement
                 ?? UnitAccessibilityElement(segment, isQuoteStart: isQuoteStart, view: self)
             element.show(segment, isQuoteStart: isQuoteStart)
             if !element.spokenText.string.isEmpty {
@@ -50,9 +60,9 @@ extension MarkdownTextView {
     }
 
     private func unitAccessibilityElement(at offset: Int) -> UnitAccessibilityElement? {
-        let elements = unitAccessibilityElements
+        let elements = blockAccessibilityElements
         let index = elements.partitioningIndex { $0.textRange.location > offset }
-        return index > 0 ? elements[index - 1] : nil
+        return index > 0 ? elements[index - 1].text(at: offset) : nil
     }
 
     func accessibilityElement(for link: UnitLink) -> LinkAccessibilityElement? {
@@ -80,7 +90,9 @@ extension MarkdownTextView {
         let location = convert(window.convertPoint(fromScreen: point), from: nil)
         if let link = controller.layout.link(at: location), let element = accessibilityElement(for: link) { return element }
         guard let index = controller.layout.unitIndex(closestTo: location.y) else { return nil }
-        return unitAccessibilityElement(at: controller.layout.units[index].segment.textRange.location)
+        // A unit has only one element, but every cell of a table has its own.
+        let offset = controller.layout.tableCell(at: controller.layout.textOffset(closestTo: location))?.range.location
+        return unitAccessibilityElement(at: offset ?? controller.layout.units[index].segment.textRange.location)
     }
 
     /// Lets VoiceOver jump from heading to heading and from link to link.
@@ -134,8 +146,21 @@ extension MarkdownTextView {
         window?.convertToScreen(convert(rect, to: nil)) ?? .zero
     }
 
+    /// The visible area of the unit or the cell that contains an offset.
     func screenFrame(ofUnitAt offset: Int) -> CGRect {
-        controller.layout.unitIndex(forTextOffset: offset).map { screenRect(controller.layout.units[$0].frame) } ?? .zero
+        guard let index = controller.layout.unitIndex(forTextOffset: offset) else { return .zero }
+        let unit = controller.layout.units[index]
+        guard let cell = controller.layout.tableCell(at: offset)?.frame else { return screenRect(unit.frame) }
+        let visible = cell.intersection(unit.visibleFrame)
+        return screenRect(visible.isNull ? cell : visible)
+    }
+
+    func screenFrame(ofUnitsIn range: NSRange) -> CGRect {
+        let layout = controller.layout
+        guard let first = layout.unitIndex(forTextOffset: range.location),
+              let last = layout.unitIndex(forTextOffset: NSMaxRange(range))
+        else { return .zero }
+        return screenRect(layout.units[first].frame.union(layout.units[last].frame))
     }
 
     func screenFrame(for range: NSRange) -> CGRect {
@@ -172,7 +197,8 @@ extension MarkdownTextView {
 
     func scrollUnitToVisible(at offset: Int) {
         guard let index = controller.layout.unitIndex(forTextOffset: offset) else { return }
-        scrollToVisible(controller.layout.units[index].frame)
+        let frame = controller.layout.tableCell(at: offset)?.frame ?? controller.layout.units[index].frame
+        scrollToVisible(frame)
     }
 }
 
@@ -193,12 +219,13 @@ final class AccessibilityRotors: NSObject, NSAccessibilityCustomRotorItemSearchD
         _ rotor: NSAccessibilityCustomRotor,
         resultFor parameters: NSAccessibilityCustomRotor.SearchParameters,
     ) -> NSAccessibilityCustomRotor.ItemResult? {
-        let units = view?.unitAccessibilityElements ?? []
+        let blocks = view?.blockAccessibilityElements ?? []
         let items: [Item] =
             if rotor.type == .heading {
-                units.filter { $0.headingLevel != nil }.map { ($0, $0.textRange.location) }
+                blocks.compactMap { $0 as? UnitAccessibilityElement }.filter { $0.headingLevel != nil }
+                    .map { ($0, $0.textRange.location) }
             } else {
-                units.flatMap(\.links).map { ($0, $0.link.range.location) }
+                blocks.flatMap(\.links).map { ($0, $0.link.range.location) }
             }
         let filter = parameters.filterString
         let matches = items
@@ -206,7 +233,7 @@ final class AccessibilityRotors: NSObject, NSAccessibilityCustomRotorItemSearchD
         // The search can start from any element, not only from one of the list.
         let position: Int? =
             switch parameters.currentItem?.targetElement {
-            case let unit as UnitAccessibilityElement: unit.textRange.location
+            case let block as any BlockAccessibilityElement: block.textRange.location
             case let link as LinkAccessibilityElement: link.link.range.location
             default: nil
             }

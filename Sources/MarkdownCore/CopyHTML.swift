@@ -21,9 +21,9 @@ extension MarkdownDocument {
         }
         // Without the encoding, some apps expect Latin-1.
         var builder = HTMLBuilder(selection: selection, result: "<meta charset=\"utf-8\">")
-        if selected.count == 1, let index = selected.first, selection != 0 ..< textLength {
+        if selection != 0 ..< textLength, Set(selected.map { segments[$0].id.block }).count == 1 {
             // Some words of a list item or a heading are only words.
-            builder.append(segments[index], isPartOfText: true)
+            for index in selected { builder.append(segments[index], isPartOfText: true) }
         } else {
             for index in selected {
                 builder.openContainers(of: segments[index], in: segments[...index])
@@ -62,7 +62,8 @@ private struct HTMLBuilder {
     private var position = 0
     private var containers: [Container] = []
     private var markers: [MarkdownBlock.ID: MarkdownSegment.Marker] = [:]
-    private var previousCodeBlock: MarkdownBlock.ID?
+    /// The block of the last segment. Long code blocks and tables consist of several segments.
+    private var previousBlock: MarkdownBlock.ID?
 
     init(selection: Range<Int>, result: String) {
         self.selection = selection
@@ -113,7 +114,7 @@ private struct HTMLBuilder {
     /// - Parameter isPartOfText: Whether nothing else is copied, so the kind of the block does not matter.
     mutating func append(_ segment: MarkdownSegment, isPartOfText: Bool) {
         position = segment.textRange.location
-        defer { previousCodeBlock = if case .code = segment.content { segment.id.block } else { nil } }
+        defer { previousBlock = segment.id.block }
         switch segment.content {
         case let .paragraph(inlines):
             let isTight = if case .listItem(_, _, isLoose: false) = segment.containers.last { true } else { false }
@@ -127,7 +128,7 @@ private struct HTMLBuilder {
         case let .math(latex):
             append(html("$$\(latex)$$", insteadOf: MarkdownInline.attachmentCharacter), in: isPartOfText ? nil : "p")
         case let .table(table):
-            append(table)
+            append(table, of: segment.id.block)
         case .thematicBreak:
             result += "<hr>"
         }
@@ -140,8 +141,7 @@ private struct HTMLBuilder {
     private mutating func append(_ chunk: MarkdownSegment.CodeChunk, of block: MarkdownBlock.ID) {
         let code = html(chunk.code)
         let end = "</code></pre>"
-        if previousCodeBlock == block {
-            // Another part of the same block.
+        if previousBlock == block {
             result.removeLast(end.count)
             result += "\n\(code)\(end)"
         } else {
@@ -149,9 +149,9 @@ private struct HTMLBuilder {
         }
     }
 
-    private mutating func append(_ table: MarkdownTable) {
+    private mutating func append(_ table: MarkdownSegment.TableChunk, of block: MarkdownBlock.ID) {
         var rows: [(isHeader: Bool, cells: [String])] = []
-        for (index, row) in ([table.header] + table.rows).enumerated() {
+        for (index, row) in table.rows.enumerated() {
             // Rows and cells are separated by a single character.
             let start = position
             let cells = row.map { cell in
@@ -159,13 +159,19 @@ private struct HTMLBuilder {
                 return html(cell)
             }
             if selection.overlaps(start ..< position) {
-                rows.append((index == 0, cells))
+                rows.append((table.isFirst && index == 0, cells))
             }
         }
-        if rows.count == 1, rows[0].cells.count(where: { !$0.isEmpty }) == 1 {
-            return result += rows[0].cells.joined()
+        let end = "</table>"
+        if previousBlock == block {
+            result.removeLast(end.count)
+        } else {
+            let continues = !table.isLast && selection.upperBound > position
+            if !continues, rows.count == 1, rows[0].cells.count(where: { !$0.isEmpty }) == 1 {
+                return result += rows[0].cells.joined()
+            }
+            result += "<table>"
         }
-        result += "<table>"
         for row in rows {
             let tag = row.isHeader ? "th" : "td"
             result += "<tr>"
@@ -174,7 +180,7 @@ private struct HTMLBuilder {
             }
             result += "</tr>"
         }
-        result += "</table>"
+        result += end
     }
 
     // MARK: Text

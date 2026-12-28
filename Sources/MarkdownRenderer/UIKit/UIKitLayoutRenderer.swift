@@ -9,11 +9,12 @@ import UIKit
 /// what looks different, and the memory use depends on the visible area and not on the length of the document.
 @MainActor
 final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
-    /// Units of more than twice this height get several layers, because textures are limited in size.
-    static let tileHeight: CGFloat = 512
+    /// Units of more than twice this height or width get several layers, because textures are limited in size.
+    static let tileLength: CGFloat = 512
 
     let layer = CALayer()
     private let backgrounds = CALayer()
+    let unitBackgrounds = UnitBackgroundLayers()
     private let highlights = CALayer()
     /// Contains the text and the markers. The view can move it above a selection.
     let contents = CALayer()
@@ -30,7 +31,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         super.init()
         environment.drawAttachment = attachments.draw
         layer.delegate = self
-        for sublayer in [backgrounds, highlights, contents] {
+        for sublayer in [backgrounds, unitBackgrounds.root, highlights, contents] {
             sublayer.delegate = self
             layer.addSublayer(sublayer)
         }
@@ -52,6 +53,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             layer.contentsScale = environment.displayScale
             layer.setNeedsDisplay()
         }
+        unitBackgrounds.setNeedsUpdate()
     }
 
     /// Shows the part of a layout that intersects an area.
@@ -79,6 +81,9 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         }
         recycled.forEach { $0.removeFromSuperlayer() }
         fill(backgrounds, with: solidAreas(of: layout, in: area))
+        traits.performAsCurrent {
+            unitBackgrounds.show(layout, in: area, reveals: reveals, displayScale: environment.displayScale)
+        }
     }
 
     /// Draws the units again that contain certain images or formulas.
@@ -111,10 +116,13 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
 
     // MARK: Text and markers
     private func units(of layout: DocumentLayout, in area: CGRect) -> [LayerContent] {
-        layout.units[layout.unitIndices(in: area)].flatMap { unit in
+        // Everything inside of the view is shown, and of the units that overflow a little more than what is on screen.
+        let left = min(0, area.minX - Self.tileLength / 2)
+        let right = max(layout.width, area.maxX + Self.tileLength / 2)
+        return layout.units[layout.unitIndices(in: area)].flatMap { unit in
             guard let content = unit.content, unit.segment.textRange.length > 0 else { return [LayerContent]() }
             var bounds = content.drawingBounds
-            if content.size.width > unit.frame.width {
+            if unit.isClipped {
                 // Wide content is cut off at the edges of its unit and scrolls inside of them.
                 bounds.origin.x = unit.contentOffset
                 bounds.size.width = unit.frame.width
@@ -123,7 +131,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
                 Range(unit.segment.textRange).map(reveal.range.overlaps) ?? false
             }
             return tiles(of: unit.documentRect(for: bounds).aligned(to: environment.displayScale))
-                .filter { $0.minY <= area.maxY && $0.maxY >= area.minY }
+                .filter { $0.minY <= area.maxY && $0.maxY >= area.minY && $0.minX <= right && $0.maxX >= left }
                 .map { frame in
                     LayerContent(
                         source: .unit(unit.segment, content),
@@ -136,9 +144,14 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     }
 
     private func tiles(of frame: CGRect) -> [CGRect] {
-        guard frame.height > 2 * Self.tileHeight else { return [frame] }
-        return stride(from: frame.minY, to: frame.maxY, by: Self.tileHeight).map { y in
-            CGRect(x: frame.minX, y: y, width: frame.width, height: min(Self.tileHeight, frame.maxY - y))
+        func pieces(from start: CGFloat, to end: CGFloat) -> [(start: CGFloat, length: CGFloat)] {
+            guard end - start > 2 * Self.tileLength else { return [(start, end - start)] }
+            return stride(from: start, to: end, by: Self.tileLength).map { ($0, min(Self.tileLength, end - $0)) }
+        }
+        return pieces(from: frame.minY, to: frame.maxY).flatMap { row in
+            pieces(from: frame.minX, to: frame.maxX).map { column in
+                CGRect(x: column.start, y: row.start, width: column.length, height: row.length)
+            }
         }
     }
 

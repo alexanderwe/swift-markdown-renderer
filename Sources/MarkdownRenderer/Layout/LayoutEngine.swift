@@ -137,6 +137,7 @@ private struct LayoutPass {
             width: min(max(0, request.width), 1_000_000),
             style: style,
             attachmentSizes: request.attachments,
+            cache: cache,
         )
 
         var unknown: [Int] = []
@@ -149,6 +150,9 @@ private struct LayoutPass {
                 if let unit, unit.id == slot.segment.id, unit.segment.content != slot.segment.content {
                     // The unit received more text, and nobody will ask for the shorter version again.
                     cache.remove(unit.key)
+                    if case let .table(chunk) = slot.segment.content, let content = unit.content as? TableUnitContent {
+                        content.outdatedCells(replacedBy: chunk).forEach(cache.remove)
+                    }
                 }
             }
         }
@@ -160,7 +164,7 @@ private struct LayoutPass {
                 arranger.setContent(content, at: index)
             } else {
                 let slot = arranger.slots[index]
-                arranger.setEstimate(estimator.estimate(slot.segment.content, width: slot.key.width), at: index)
+                arranger.setEstimate(estimator.estimate(slot.key), at: index)
                 missing.insert(index)
                 missingEffort += slot.effort
             }
@@ -225,8 +229,10 @@ struct UnitContentFactory: Sendable {
             return TextUnitContent(composer.code(chunk.code), width: nil)
         case let .html(html):
             return TextUnitContent(composer.html(html), width: key.width)
-        case let .table(table):
-            return TextUnitContent(composer.table(table), width: key.width)
+        case let .table(chunk):
+            // The arranger creates a format for every table.
+            guard let format = key.identity.table else { return RuleUnitContent() }
+            return TableUnitContent(chunk, format: format, key: key, factory: self)
         case let .math(latex):
             let source = UnitAttachment.Source.math(latex, .display, fontSize: style.bodyMetrics.pointSize)
             // A formula cannot wrap. Like code, it can be wider than the available width.

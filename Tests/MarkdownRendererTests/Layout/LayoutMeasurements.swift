@@ -80,7 +80,7 @@ struct LayoutMeasurements {
         report.append(measure("1 MB, estimating", repetitions: 10) {
             let estimator = HeightEstimator(style: style, attachmentSizes: [:])
             for slot in arranger.slots {
-                _ = estimator.estimate(slot.segment.content, width: slot.key.width)
+                _ = estimator.estimate(slot.key)
             }
         })
         report.append(measure("1 MB, looking up", repetitions: 10) {
@@ -188,7 +188,7 @@ struct LayoutMeasurements {
         return result == KERN_SUCCESS ? Int(info.phys_footprint) : 0
     }
 
-    private func measure(_ name: String, repetitions: Int, _ body: () -> Void) -> String {
+    func measure(_ name: String, repetitions: Int, _ body: () -> Void) -> String {
         let clock = ContinuousClock()
         let durations = (0 ..< repetitions).map { _ in clock.measure(body) }.sorted()
         return "\(name): median \(format(durations[repetitions / 2])), slowest \(format(durations[repetitions - 1]))"
@@ -198,7 +198,7 @@ struct LayoutMeasurements {
         duration.formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 3)))
     }
 
-    private func write(_ report: [String]) throws {
+    func write(_ report: [String]) throws {
         try FileHandle.standardError.write(contentsOf: Data((report.joined(separator: "\n") + "\n").utf8))
     }
 }

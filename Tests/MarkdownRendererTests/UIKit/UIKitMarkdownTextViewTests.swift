@@ -46,6 +46,7 @@ struct UIKitMarkdownTextViewTests {
         // An estimate does not know that these letters are narrow.
         let source = (0 ..< 3000).map { "\($0) " + String(repeating: "i", count: 55) }.joined(separator: "\n\n")
         let view = MarkdownTextView(frame: .zero)
+        view.font = .systemFont(ofSize: 17)
         view.document = MarkdownDocument(parsing: source)
         let window = UIWindow.withoutScene()
         window.frame = CGRect(x: 0, y: 0, width: 400, height: 600)

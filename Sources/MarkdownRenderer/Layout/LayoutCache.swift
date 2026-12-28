@@ -15,6 +15,8 @@ struct UnitKey: Sendable, Hashable {
         /// The known sizes of the attachments in reading order, or empty if there are none.
         let attachments: [AttachmentMetrics?]
         let style: Int
+        /// The columns and the evaluated style of a table.
+        var table: TableFormat?
     }
 
     let identity: Identity
@@ -78,6 +80,7 @@ final class LayoutCache: Sendable {
 
     static let shared = LayoutCache()
 
+    let tables = TableCache()
     private let costLimit: Int
     private let state = Mutex(State())
     private let memoryPressure: any DispatchSourceMemoryPressure
@@ -104,6 +107,9 @@ final class LayoutCache: Sendable {
         if case let .code(chunk) = content {
             // TextKit treats every line as a paragraph with objects of its own.
             paragraphCount += chunk.code.utf8.count { $0 == UInt8(ascii: "\n") }
+        } else if case let .table(chunk) = content {
+            // The cells have entries of their own.
+            return 500 * chunk.rows.count * (chunk.rows.first?.count ?? 0)
         }
         return 6000 + 2000 * paragraphCount + 50 * textLength
     }

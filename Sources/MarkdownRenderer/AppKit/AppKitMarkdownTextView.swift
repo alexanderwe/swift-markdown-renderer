@@ -68,8 +68,8 @@ public final class MarkdownTextView: NSView {
     // Others
     var pasteboard = NSPasteboard.general
     var findClient: FindClient?
-    var accessibilityElements: [UnitAccessibilityElement]?
-    var knownAccessibilityElements: [MarkdownSegment.ID: UnitAccessibilityElement] = [:]
+    var accessibilityElements: [any BlockAccessibilityElement]?
+    var knownAccessibilityElements: [MarkdownSegment.ID: any BlockAccessibilityElement] = [:]
     private(set) lazy var accessibilityRotors = AccessibilityRotors(view: self)
 
     override public init(frame: CGRect) {

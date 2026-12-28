@@ -37,6 +37,13 @@ extension DocumentLayout {
             let selected = NSIntersectionRange(range, unitRange)
             guard selected.length > 0 else { continue }
             let relative = NSRange(location: selected.location - unitRange.location, length: selected.length)
+            if let table = content as? TableUnitContent {
+                let startsBefore = range.location < unitRange.location
+                result += table.selectionRects(for: relative, startsBefore: startsBefore, endsAfter: continues)
+                    .map { unit.documentRect(for: $0).intersection(unit.visibleFrame) }
+                    .filter { !$0.isNull && $0.width > 0 }
+                continue
+            }
             var rects = content.selectionRects(for: relative).map(unit.documentRect(for:))
             let isCode = if case .code = unit.segment.content { true } else { false }
             // Like in a system text view, a selected line ending is highlighted up to the edge.
@@ -56,14 +63,42 @@ extension DocumentLayout {
             guard selected.length > 0, let content = unit.content else { return [CGRect]() }
             let relative = NSRange(location: selected.location - unit.segment.textRange.location, length: selected.length)
             return content.textRects(for: relative)
-                .map { unit.documentRect(for: $0).intersection(unit.frame) }
+                .map { unit.documentRect(for: $0).intersection(unit.visibleFrame) }
                 .filter { !$0.isNull }
         }
     }
 
     func link(at point: CGPoint) -> UnitLink? {
-        let unit = units[unitIndices(in: CGRect(origin: point, size: .zero))].first { $0.frame.contains(point) }
+        let unit = units[unitIndices(in: CGRect(origin: point, size: .zero))].first { $0.visibleFrame.contains(point) }
         return unit.flatMap { unit in unit.content?.link(at: unit.contentPoint(for: point)).map(unit.documentLink) }
+    }
+
+    /// The vertical position of the line above or below a caret, or `nil` if that line belongs to another unit.
+    func line(nextTo caret: CGRect, inUnitAt index: Int, isBelow: Bool) -> CGFloat? {
+        let unit = units[index]
+        if let table = unit.content as? TableUnitContent {
+            let origin = unit.contentPoint(for: caret.origin)
+            return table.line(nextTo: CGRect(origin: origin, size: caret.size), isBelow: isBelow).map { $0 + unit.frame.minY }
+        }
+        let y = isBelow ? caret.maxY + 1 : caret.minY - 1
+        return (unit.frame.minY ..< unit.frame.maxY).contains(y) ? y : nil
+    }
+
+    // MARK: Tables
+    /// The text and the area of the cell that contains an offset, or `nil` outside of a table.
+    func tableCell(at offset: Int) -> (range: NSRange, frame: CGRect)? {
+        guard let index = unitIndex(forTextOffset: offset), let table = units[index].content as? TableUnitContent,
+              let cell = table.cell(at: offset - units[index].segment.textRange.location)
+        else { return nil }
+        let start = units[index].segment.textRange.location + cell.range.location
+        return (NSRange(location: start, length: cell.range.length), units[index].documentRect(for: cell.frame))
+    }
+
+    /// Whether a point is on top of a table that extends beyond the edges of the view.
+    func isOverflowing(at point: CGPoint) -> Bool {
+        units[unitIndices(in: CGRect(origin: point, size: .zero))].contains { unit in
+            unit.isOverflowing && unit.visibleFrame.contains(point)
+        }
     }
 }
 

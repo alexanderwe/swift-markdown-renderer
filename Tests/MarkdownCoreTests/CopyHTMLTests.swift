@@ -45,6 +45,21 @@ struct CopyHTMLTests {
         #expect(try html("```\n\(code)\n```\n\n```\nb\n```") == "<pre><code>\(code)</code></pre><pre><code>b</code></pre>")
     }
 
+    @Test("Long tables stay in one piece")
+    func longTablesStayInOnePiece() throws {
+        let lines = (0 ..< 100).map { "| a\($0) | b\($0) |" }.joined(separator: "\n")
+        let table = "| a | b |\n|---|---|\n\(lines)"
+        let rows = (0 ..< 100).map { "<tr><td>a\($0)</td><td>b\($0)</td></tr>" }
+        #expect(try html(table) == "<table><tr><th>a</th><th>b</th></tr>\(rows.joined())</table>")
+
+        // The first chunk ends with row 28.
+        let list = "- " + table.replacing("\n", with: "\n  ")
+        let end = "<tr><td></td><td>b28</td></tr>"
+        #expect(try html(list, "b28\na29") == "<table>\(end)<tr><td>a29</td><td></td></tr></table>")
+        #expect(try html(list, "b28\na29\tb29\na30") == "<table>\(end)\(rows[29])<tr><td>a30</td><td></td></tr></table>")
+        #expect(try html(list, "a29") == "a29")
+    }
+
     @Test("Only contains the selected part", arguments: [
         ("# A title", "title", "title"),
         ("- one **two three**\n- four", "two", "<strong>two</strong>"),

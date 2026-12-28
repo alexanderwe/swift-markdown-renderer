@@ -24,6 +24,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
     /// The text with its attributes, for example to copy it.
     let text: ComposedText
+    var isEmpty: Bool { text.string.length == 0 }
     private let emptyLineRect: CGRect
     let codeBackgrounds: [CodeBackground]
     private let boxes: [AttachmentBox]
@@ -34,6 +35,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
     /// The tint the links were last drawn with.
     @MainActor private var tint: PlatformColor?
+    /// The color that last replaced the one of normal text.
+    @MainActor private var textColor: PlatformColor?
 
     /// - Parameter width: The available width, or `nil` if lines never wrap.
     init(_ text: ComposedText, width: CGFloat?) {
@@ -55,7 +58,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             storage: contentStorage,
             equalHeight: text.hasEqualLineHeights ? text.emptyLineHeight : nil,
         )
-        self.firstBaseline = lines.first?.baseline ?? text.emptyLineHeight * 0.8
+        // The line of an empty text has the default font of the system.
+        self.firstBaseline = isEmpty ? text.emptyLineHeight * 0.8 : lines.first?.baseline ?? 0
 
         let height =
             if text.hasEqualLineHeights {
@@ -146,6 +150,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
                 context.restoreGState()
             }
         }
+        applyTextColor(environment.textColor)
         applyTint(environment.tint)
 
         // Glyphs can be larger than their line.
@@ -233,6 +238,25 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         }
     }
 
+    /// Colors the text that has no color of its own without changing it, so a table can get other colors without a layout.
+    @MainActor
+    private func applyTextColor(_ color: PlatformColor?) {
+        guard textColor != color else { return }
+        textColor = color
+        let string = text.string
+        string.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: string.length)) { value, range, _ in
+            guard isNormalColor(value), let textRange = geometry.textRange(range) else { return }
+            layoutManager.setRenderingAttributes(color.map { [.foregroundColor: $0] } ?? [:], for: textRange)
+        }
+        // Links look like normal text until they are tinted.
+        tint = nil
+    }
+
+    private func isNormalColor(_ color: Any?) -> Bool {
+        guard let color = color as? PlatformColor else { return false }
+        return color == text.color
+    }
+
     @MainActor
     private func draw(
         _ attachment: UnitAttachment,
@@ -241,7 +265,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         environment: DrawingEnvironment,
     ) {
         let isTinted = text.tintedRanges.contains { NSLocationInRange(attachment.offset, $0) }
-        let color = text.string.attribute(.foregroundColor, at: attachment.offset, effectiveRange: nil) as? PlatformColor
+        let ownColor = text.string.attribute(.foregroundColor, at: attachment.offset, effectiveRange: nil) as? PlatformColor
+        let color = isNormalColor(ownColor) ? environment.textColor ?? ownColor : ownColor
         let drawing = AttachmentDrawing(
             attachment: attachment,
             context: context,

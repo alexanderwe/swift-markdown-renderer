@@ -39,6 +39,20 @@ struct SwiftUISnapshots {
                 .markdownTableLayout(.overflows)
         }
         try write(tables, name: "watch-tables")
+        // An image cannot contain a scroll view.
+        let sources = [TestTables.small, TestTables.generated(rows: 14, columns: 2), TestTables.formatted, TestTables.rightToLeft]
+        let document = MarkdownDocument(parsing: sources.joined(separator: "\n\n"))
+        for colorScheme in [ColorScheme.light, .dark] {
+            let styles: [any MarkdownTableStyle] = [.automatic, .grid, .striped, .plain, InvoiceTableStyle()]
+            let views = HStack(alignment: .top, spacing: 16) {
+                ForEach(styles.indices, id: \.self) { index in
+                    AnyView(StackedDocument(document: document).markdownTableStyle(styles[index]))
+                        .markdownTableLayout(.wraps)
+                        .frame(width: 260, alignment: .leading)
+                }
+            }
+            try write(views, width: 1364, colorScheme: colorScheme, name: "watch-table-styles-\(colorScheme)")
+        }
     }
 
     private func write(_ view: some View, width: CGFloat = 200, colorScheme: ColorScheme = .light, name: String) throws {

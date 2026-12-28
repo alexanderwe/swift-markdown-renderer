@@ -2,7 +2,7 @@
 import MarkdownCore
 import UIKit
 
-/// The elements that describe the text to VoiceOver, one for every unit.
+/// The elements that describe the text to VoiceOver, one for every unit and every table.
 ///
 /// They are created when somebody asks for them, and look up their position at that moment. A long document therefore costs
 /// nothing while no assistive technology is used, and all of its parts can be reached although most are not laid out yet.
@@ -10,7 +10,9 @@ import UIKit
 final class UIKitAccessibilityTree {
     private weak var textView: MarkdownTextView?
     /// Elements stay the same while a message grows, so VoiceOver does not lose its position.
-    private var elements: [MarkdownSegment.ID: UIKitUnitElement] = [:]
+    private var elements: [MarkdownSegment.ID: UIAccessibilityElement] = [:]
+    /// See ``Swift/Array/accessibilityGroups``.
+    private var knownGroups: [Range<Int>]?
 
     init(textView: MarkdownTextView) {
         self.textView = textView
@@ -18,29 +20,49 @@ final class UIKitAccessibilityTree {
 
     private var segments: [MarkdownSegment] { textView?.document.segments ?? [] }
 
-    var count: Int { segments.count }
+    private var groups: [Range<Int>] {
+        if let knownGroups { return knownGroups }
+        let groups = segments.accessibilityGroups
+        knownGroups = groups
+        return groups
+    }
 
-    func element(at index: Int) -> UIKitUnitElement? {
-        guard segments.indices.contains(index), let textView else { return nil }
-        let segment = segments[index]
-        let isQuoteStart = segment.isQuoted && !(index > 0 && segments[index - 1].isQuoted)
-        if let element = elements[segment.id] {
-            element.show(segment, isQuoteStart: isQuoteStart)
-            return element
+    var count: Int { groups.count }
+
+    func element(at index: Int) -> UIAccessibilityElement? {
+        guard groups.indices.contains(index), let textView else { return nil }
+        let group = groups[index]
+        let segment = segments[group.lowerBound]
+        let isQuoteStart = segment.isQuoted && !(group.lowerBound > 0 && segments[group.lowerBound - 1].isQuoted)
+        let known = elements[segment.id]
+        let element: UIAccessibilityElement
+        if let table = AccessibleTable(segments[group]) {
+            let known = known as? UIKitTableElement
+            known?.show(table, isQuoteStart: isQuoteStart)
+            element = known ?? UIKitTableElement(table, isQuoteStart: isQuoteStart, textView: textView)
+        } else {
+            let known = known as? UIKitUnitElement
+            known?.show(segment, isQuoteStart: isQuoteStart)
+            element = known ?? UIKitUnitElement(segment, isQuoteStart: isQuoteStart, textView: textView)
         }
-        let element = UIKitUnitElement(segment, isQuoteStart: isQuoteStart, textView: textView)
         elements[segment.id] = element
         return element
     }
 
     func index(of element: Any) -> Int {
-        let unit = element as? UIKitUnitElement ?? (element as? UIKitTextElement)?.accessibilityContainer as? UIKitUnitElement
-        guard let unit else { return NSNotFound }
-        return segments.partitioningIndex { $0.textRange.location >= unit.segment.textRange.location }
+        // The element itself, or a piece of text or a cell in it.
+        let element = element as? UIAccessibilityElement
+        let candidates = [element, element?.accessibilityContainer as? UIAccessibilityElement]
+        let segment = candidates.lazy.compactMap { element in
+            (element as? UIKitUnitElement)?.segment ?? (element as? UIKitTableElement)?.table.first
+        }.first
+        guard let location = segment?.textRange.location else { return NSNotFound }
+        return groups.partitioningIndex { segments[$0.lowerBound].textRange.location >= location }
     }
 
     /// Removes the elements that do not belong to the document anymore.
     func documentDidChange() {
+        knownGroups = nil
         guard !elements.isEmpty else { return }
         let identifiers = Set(segments.map(\.id))
         elements = elements.filter { identifiers.contains($0.key) }
@@ -144,10 +166,7 @@ extension MarkdownSegment {
     func accessibilityTexts(isQuoteStart: Bool) -> [AccessibilityText] {
         let item = accessibilityItem
         if item.role == .separator { return [] }
-        var prefix = item.marker?.spokenPrefix ?? ""
-        if isQuoteStart {
-            prefix = String(localized: "Quote", bundle: .module) + ", " + prefix
-        }
+        var prefix = accessibilityPrefix(isQuoteStart: isQuoteStart)
         var attributes: [NSAttributedString.Key: Any] = [:]
         switch item.role {
         case let .heading(level):
@@ -177,12 +196,14 @@ extension MarkdownSegment {
             texts[index].label = label
             texts[index].isHeading = isHeading
         }
-        if case let .checkbox(state) = item.marker, !texts.isEmpty {
-            texts[0].value = state == .checked
-                ? String(localized: "Checked", bundle: .module)
-                : String(localized: "Not checked", bundle: .module)
-        }
+        if !texts.isEmpty { texts[0].value = item.marker?.checkboxValue }
         return texts.filter { $0.label.length > 0 || $0.value != nil }
+    }
+
+    /// What VoiceOver says before the text.
+    func accessibilityPrefix(isQuoteStart: Bool) -> String {
+        let prefix = accessibilityItem.marker?.spokenPrefix ?? ""
+        return isQuoteStart ? String(localized: "Quote", bundle: .module) + ", " + prefix : prefix
     }
 }
 
@@ -194,19 +215,16 @@ extension MarkdownSegment.Marker {
         case .checkbox: ""
         }
     }
+
+    var checkboxValue: String? {
+        guard case let .checkbox(state) = self else { return nil }
+        return state == .checked
+            ? String(localized: "Checked", bundle: .module)
+            : String(localized: "Not checked", bundle: .module)
+    }
 }
 
 extension [MarkdownInline] {
-    fileprivate var containsLink: Bool {
-        contains { inline in
-            switch inline {
-            case .link: true
-            case let .emphasis(children), let .strong(children), let .strikethrough(children): children.containsLink
-            default: false
-            }
-        }
-    }
-
     /// Splits the text at its links.
     fileprivate func accessibilityTexts(startingAt location: Int) -> [AccessibilityText] {
         var texts: [AccessibilityText] = []

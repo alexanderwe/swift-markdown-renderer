@@ -24,6 +24,8 @@ struct ComposedText {
     }
 
     var string: NSAttributedString
+    /// The color of text without a color of its own.
+    var color: PlatformColor?
     /// The height of a line without content.
     var emptyLineHeight: CGFloat
     /// Whether all lines are as high as an empty one.
@@ -313,6 +315,7 @@ struct InlineBuilder {
 
         return ComposedText(
             string: string,
+            color: color,
             emptyLineHeight: composer.style.font(for: traits).font.lineHeight,
             isRightToLeft: composer.isRightToLeft,
             isLeftAligned: paragraph.alignment == .left,

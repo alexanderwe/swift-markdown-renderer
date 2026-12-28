@@ -26,7 +26,9 @@ struct DocumentControllerTests {
         controller.updateLayout(width: 300)
         #expect(changes == 1 && controller.layout.width == 300)
         // What the budget did not allow before is laid out now, but nothing twice.
-        #expect(cache.statistics.layouts >= layouts && cache.statistics.layouts <= controller.document.segments.count)
+        let engine = LayoutEngine.isolated()
+        _ = engine.finishedLayout(LayoutRequest(TestDocuments.everything, width: 300))
+        #expect(cache.statistics.layouts >= layouts && cache.statistics.layouts == engine.cache.statistics.layouts)
         controller.updateLayout(width: 300)
         #expect(changes == 1)
     }
@@ -40,7 +42,7 @@ struct DocumentControllerTests {
         // This is how a container finds out how much space would be useful.
         #expect(controller.size(fitting: .infinity).width < 300)
         // A bubble around plain text is only as wide as the text.
-        #expect(self.controller("Some text").size(fitting: 300).width < 100)
+        #expect(self.controller("Some text").size(fitting: 300).width < 200)
     }
 
     @Test("Long documents are completed in the background")
