@@ -89,7 +89,7 @@ final class ScreenTests: XCTestCase {
 
     func testPlatformViewAppendsText() {
         open("platform-views", title: "UIKit")
-        app.buttons["MarkdownTextView"].tap()
+        app.buttons["Text View"].tap()
         let button = app.buttons["Append a Paragraph"]
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()

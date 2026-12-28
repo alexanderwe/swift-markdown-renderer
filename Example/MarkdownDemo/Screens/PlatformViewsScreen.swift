@@ -3,8 +3,8 @@ import SwiftUI
 /// Uses the renderer together with UIKit or AppKit.
 struct PlatformViewsScreen: View {
     private enum Example: String, CaseIterable {
-        case hosted = "In a Table View"
-        case native = "MarkdownTextView"
+        case hosted = "Table View"
+        case native = "Text View"
     }
 
     @State private var example = Example.hosted
@@ -32,6 +32,7 @@ struct PlatformViewsScreen: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
+            .withoutToolbarBackground()
         }
     }
 }

@@ -77,6 +77,7 @@ struct DocumentPage: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
+            .withoutToolbarBackground()
         }
     }
 }
