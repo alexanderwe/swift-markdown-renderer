@@ -178,13 +178,14 @@ struct HighlightTests {
         let model = Model("One two three")
         let host = HostedView(Content(model: model))
         let view = try #require(host.textView)
+        // The named colors are different in dark mode.
         let red = MarkdownHighlight(
             NSRange(location: 4, length: 3),
-            appearance: MarkdownHighlightAppearance(background: .red, textColor: .white),
+            appearance: MarkdownHighlightAppearance(background: Color(red: 1, green: 0, blue: 0), textColor: .white),
         )
         let blue = MarkdownHighlight(
             NSRange(location: 0, length: 13),
-            appearance: MarkdownHighlightAppearance(background: .blue, textColor: .black),
+            appearance: MarkdownHighlightAppearance(background: Color(red: 0, green: 0, blue: 1), textColor: .black),
         )
         for (highlights, last) in [([red, blue], blue), ([blue, red], red)] {
             view.highlights = highlights
