@@ -52,6 +52,26 @@ struct AppKitAccessibilityTests {
         #expect(elements[1].accessibilityChildren()?.count == 1)
     }
 
+    @Test("An image on its own is an image, a link stays a link, and decoration is skipped")
+    func imagesSayWhatTheyAre() throws {
+        let view = TestStage("""
+        ![A cat](a.png)
+
+        ![](b.png)
+
+        [![A dog](c.png)](https://example.com/1)
+
+        [![](d.png)](https://example.com/2)
+        """).view
+        view.imageLoader = nil
+        view.layoutSubtreeIfNeeded()
+        let elements = try #require(view.accessibilityChildren() as? [UnitAccessibilityElement])
+        #expect(elements.map { $0.accessibilityRole() } == [.image, .staticText, .staticText])
+        #expect(elements[0].accessibilityLabel() == "A cat")
+        #expect(elements[0].accessibilityFrame().width < 100)
+        #expect(elements.map { $0.links.map { $0.accessibilityLabel() } } == [[], ["A dog"], ["example.com"]])
+    }
+
     @Test("The spoken text is the same as the shared description", arguments: TestDocuments.all)
     func theSpokenTextIsTheSharedDescription(source: String) {
         for segment in MarkdownDocument(parsing: source).segments {

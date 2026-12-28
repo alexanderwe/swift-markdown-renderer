@@ -94,8 +94,15 @@ struct HeightEstimator {
         }
         lines.endLine()
         var result = estimate(lines, metrics: metrics)
-        for case let size? in attachments.map({ attachmentSizes[$0]?.size }) where size.width > 0 {
-            result.size.height += max(0, size.height * min(1, width / size.width) - metrics.lineHeight)
+        let theme = style.style.theme.image
+        let lineHeight = inlines.containsOnlyImages ? nil : metrics.lineHeight
+        for source in attachments {
+            guard let attachment = attachmentSizes[source] else { continue }
+            var size = attachment.size
+            if case .image = source {
+                size = theme.size(for: attachment, width: width, lineHeight: lineHeight)
+            }
+            result.size.height += max(0, size.height - metrics.lineHeight)
         }
         return result
     }

@@ -1,0 +1,215 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import MarkdownRenderer
+import Testing
+import UniformTypeIdentifiers
+
+@Suite(.timeLimit(.minutes(1)))
+struct RemoteImageLoaderTests {
+    private var loader = MarkdownRemoteImageLoader(session: StubServer.session)
+
+    /// Returns the kind of error for a URL, or `nil` if there is an image.
+    private func failure(_ url: URL) async -> String? {
+        do throws(MarkdownImageError) {
+            _ = try await loader.image(for: url)
+            return nil
+        } catch {
+            return switch error {
+            case .unsupportedURL: "unsupportedURL"
+            case let .loadingFailed(error as URLError): "loadingFailed \(error.code.rawValue)"
+            case .loadingFailed: "loadingFailed"
+            case .invalidData: "invalidData"
+            case .cancelled: "cancelled"
+            }
+        }
+    }
+
+    private func failure(_ code: URLError.Code) -> String {
+        "loadingFailed \(code.rawValue)"
+    }
+
+    private static let file = TestFile.image(width: 40, height: 20)
+
+    // MARK: Images
+    @Test("An image has one point per pixel, unless the name says something else", arguments: [
+        ("photo.png", CGFloat(1)), ("photo@2x.png", 2), ("photo@3x.png", 3), ("photo%402x.png", 2), ("2x.png", 1), ("", 1),
+    ])
+    func theNameDeterminesTheScale(name: String, scale: CGFloat) async throws {
+        let image = try await loader.image(for: StubServer.url(StubAnswer(data: Self.file), name: name))
+        #expect(image.cgImage.width == 40 && image.cgImage.height == 20)
+        #expect(image.size == CGSize(width: 40 / scale, height: 20 / scale))
+    }
+
+    @Test("Formats that are common on websites are supported", arguments: [UTType.png, .jpeg, .gif, .heic, .tiff, .bmp])
+    func commonFormatsAreSupported(type: UTType) async throws {
+        let file = TestFile.image(width: 40, height: 20, type: type)
+        let image = try await loader.image(for: StubServer.url(StubAnswer(data: file)))
+        #expect(image.size == CGSize(width: 40, height: 20))
+    }
+
+    @Test("A large image is scaled down in memory, but keeps its size in points")
+    func largeImagesAreScaledDown() async throws {
+        let file = TestFile.image(width: 6000, height: 3000, type: .jpeg)
+        let image = try await loader.image(for: StubServer.url(StubAnswer(data: file), name: "photo@2x.jpg"))
+        #expect(image.cgImage.width == 2048 && image.cgImage.height == 1024)
+        #expect(image.size == CGSize(width: 3000, height: 1500))
+    }
+
+    @Test("A photo is turned the way the camera was held")
+    func theOrientationIsRespected() async throws {
+        let file = TestFile.image(width: 40, height: 20, type: .jpeg, orientation: .right)
+        let image = try await loader.image(for: StubServer.url(StubAnswer(data: file)))
+        #expect(image.size == CGSize(width: 20, height: 40))
+        // The red half was at the top and is on the right after turning the image clockwise.
+        let (left, right) = (image.cgImage.color(x: 3, y: 20), image.cgImage.color(x: 16, y: 20))
+        #expect(right[0] > 200 && right[2] < 60)
+        #expect(left[2] > 200 && left[0] < 60)
+    }
+
+    @Test("An animated image shows its first frame")
+    func animatedImagesShowTheirFirstFrame() async throws {
+        let file = TestFile.image(width: 40, height: 20, type: .gif, frameCount: 3)
+        let image = try await loader.image(for: StubServer.url(StubAnswer(data: file)))
+        #expect(image.cgImage.color(x: 5, y: 3)[0] > 200)
+    }
+
+    // MARK: Addresses
+    @Test("Only secure connections are used, unless the app allows others")
+    func onlySecureConnectionsAreUsed() async throws {
+        let url = StubServer.url(StubAnswer(data: Self.file), scheme: "http")
+        #expect(await failure(url) == "unsupportedURL")
+        #expect(StubServer.requestCount(for: url) == 0)
+
+        var loader = loader
+        loader.allowedSchemes.insert("http")
+        #expect(try await loader.image(for: url).cgImage.width == 40)
+    }
+
+    @Test("Files and unknown addresses are refused", arguments: [
+        "file:///System/Library/CoreServices/DefaultDesktop.heic", "ftp://example.com/a.png", "images/a.png",
+        "javascript:alert(1)",
+    ])
+    func otherAddressesAreRefused(address: String) async throws {
+        #expect(try await failure(#require(URL(string: address))) == "unsupportedURL")
+    }
+
+    @Test("Files are shown if the app allows it")
+    func filesAreShownIfTheAppAllowsIt() async throws {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString)@2x.png")
+        try Self.file.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(await failure(url) == "unsupportedURL")
+
+        var loader = MarkdownRemoteImageLoader()
+        loader.allowedSchemes.insert("file")
+        #expect(try await loader.image(for: url).size == CGSize(width: 20, height: 10))
+    }
+
+    @Test("An address can contain the image itself")
+    func addressesCanContainAnImage() async throws {
+        let url = try #require(URL(string: "data:image/png;base64,\(Self.file.base64EncodedString())"))
+        #expect(try await MarkdownRemoteImageLoader().image(for: url).size == CGSize(width: 40, height: 20))
+        let text = try #require(URL(string: "data:text/plain,Hello"))
+        await #expect(throws: MarkdownImageError.self) { try await MarkdownRemoteImageLoader().image(for: text) }
+    }
+
+    @Test("Redirects are followed, but not to other kinds of addresses")
+    func redirectsKeepTheirScheme() async {
+        let target = StubServer.url(StubAnswer(data: Self.file))
+        #expect(await failure(StubServer.url(StubAnswer(redirect: target))) == nil)
+
+        let insecure = StubServer.url(StubAnswer(data: Self.file), scheme: "http")
+        #expect(await failure(StubServer.url(StubAnswer(redirect: insecure))) == "unsupportedURL")
+        #expect(StubServer.requestCount(for: insecure) == 0)
+    }
+
+    @Test("A server cannot redirect to a file, even if the app allows files")
+    func serversCannotRedirectToFiles() async {
+        var tests = self
+        tests.loader.allowedSchemes.insert("file")
+        let url = StubServer.url(StubAnswer(redirect: URL(filePath: "/System/Library/CoreServices/DefaultDesktop.heic")))
+        #expect(await tests.failure(url) == "unsupportedURL")
+    }
+
+    // MARK: Hostile and broken answers
+    @Test("An image with too many pixels is refused, however small the file is", arguments: [
+        (100_000, 100_000), (2_147_483_647, 2_147_483_647), (50_000_001, 1), (0, 10),
+    ] as [(UInt32, UInt32)])
+    func hugeImagesAreRefused(width: UInt32, height: UInt32) async {
+        let file = TestFile.png(claimingWidth: width, height: height)
+        #expect(file.count < 1000)
+        #expect(await failure(StubServer.url(StubAnswer(data: file))) == "invalidData")
+    }
+
+    @Test("The limit for pixels can be changed")
+    func theLimitForPixelsCanBeChanged() async {
+        let url = StubServer.url(StubAnswer(data: Self.file))
+        #expect(await failure(url) == nil)
+        var tests = self
+        tests.loader.maximumPixelCount = 40 * 20 - 1
+        #expect(await tests.failure(url) == "invalidData")
+    }
+
+    @Test("The download stops at the maximum size, also without an announcement")
+    func endlessAnswersAreStopped() async throws {
+        var tests = self
+        tests.loader.maximumByteCount = 1_000_000
+        let endless = StubServer.url(StubAnswer(data: Data(count: 100_000), isEndless: true))
+        #expect(await tests.failure(endless) == failure(.dataLengthExceedsMaximum))
+        while !StubServer.isStopped(endless) { try await Task.sleep(for: .milliseconds(5)) }
+
+        // The session itself waits for the first bytes before it passes on the headers of an image.
+        let announced = StubServer.url(StubAnswer(headers: ["Content-Length": "2000000"], data: Data(count: 10)))
+        #expect(await tests.failure(announced) == failure(.dataLengthExceedsMaximum))
+    }
+
+    @Test("Websites, vector graphics and documents are refused before they are downloaded", arguments: [
+        "text/html; charset=utf-8", "image/svg+xml", "application/pdf", "video/mp4", "application/json",
+    ])
+    func otherTypesAreRefused(type: String) async {
+        #expect(await failure(StubServer.url(StubAnswer(headers: ["Content-Type": type], isStuck: true))) == "invalidData")
+    }
+
+    @Test("The data counts if the type is general or wrong", arguments: [
+        "application/octet-stream", "binary/octet-stream", "image/jpg", "image/gif", "nonsense",
+    ])
+    func generalTypesAreAccepted(type: String) async {
+        #expect(await failure(StubServer.url(StubAnswer(headers: ["Content-Type": type], data: Self.file))) == nil)
+    }
+
+    @Test("Data that is no image is refused, whatever the server says", arguments: [
+        Data(), Data("Hello".utf8), Data(count: 5000), Data("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n".utf8),
+        Data(#"<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>"#.utf8), file.prefix(20), file.dropFirst(4),
+    ])
+    func brokenDataIsRefused(data: Data) async {
+        #expect(await failure(StubServer.url(StubAnswer(headers: ["Content-Type": "image/png"], data: data))) == "invalidData")
+    }
+
+    @Test("Errors of the server and the connection are reported")
+    func errorsAreReported() async {
+        #expect(await failure(StubServer.url(StubAnswer(status: 404, data: Self.file))) == failure(.badServerResponse))
+        #expect(await failure(StubServer.url(StubAnswer(error: URLError(.timedOut)))) == failure(.timedOut))
+    }
+
+    // MARK: Tasks
+    @Test("Cancelling the task stops the download")
+    func cancellingStopsTheDownload() async throws {
+        let url = StubServer.url(StubAnswer(isStuck: true))
+        let task = Task { await failure(url) }
+        while StubServer.requestCount(for: url) == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(!StubServer.isStopped(url))
+        task.cancel()
+        #expect(await task.value == "cancelled")
+        while !StubServer.isStopped(url) { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test("Loaders with equal settings share their images")
+    func loadersWithEqualSettingsAreEqual() {
+        #expect(MarkdownRemoteImageLoader() == MarkdownRemoteImageLoader())
+        #expect(loader != MarkdownRemoteImageLoader())
+        var other = loader
+        other.maximumPixelLength = 100
+        #expect(other != loader)
+    }
+}

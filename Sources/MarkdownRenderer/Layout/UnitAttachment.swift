@@ -36,6 +36,7 @@ struct UnitAttachment: Sendable, Hashable {
     let frame: CGRect
     /// Whether the size of the attachment was not known when the unit was laid out.
     let isPlaceholder: Bool
+    var cornerRadius: CGFloat = 0
 }
 
 /// The space an attachment needs. Images that are wider than the text are scaled down.
@@ -43,6 +44,10 @@ struct AttachmentMetrics: Sendable, Hashable {
     var size: CGSize
     /// The distance from the baseline to the bottom edge.
     var descent: CGFloat = 0
+    /// Whether the image is still loading. The layout then reserves the space from the theme.
+    var isLoading = false
+
+    static let loading = AttachmentMetrics(size: .zero, isLoading: true)
 }
 
 typealias AttachmentSizes = [UnitAttachment.Source: AttachmentMetrics]
@@ -114,16 +119,24 @@ final class AttachmentBox: NSTextAttachment {
     let source: UnitAttachment.Source
     let label: String
     let metrics: AttachmentMetrics
+    let cornerRadius: CGFloat
     /// The text that is shown instead of the attachment.
     ///
     /// The document text contains one character for an attachment. A layout of its own can show a text of any length in
     /// its place, without changing the text that is selected or copied.
     let placeholder: TextUnitContent?
 
-    init(source: UnitAttachment.Source, label: String, metrics: AttachmentMetrics, placeholder: TextUnitContent? = nil) {
+    init(
+        source: UnitAttachment.Source,
+        label: String,
+        metrics: AttachmentMetrics,
+        cornerRadius: CGFloat = AttachmentPlaceholder.cornerRadius,
+        placeholder: TextUnitContent? = nil,
+    ) {
         self.source = source
         self.label = label
         self.metrics = metrics
+        self.cornerRadius = cornerRadius
         self.placeholder = placeholder
         super.init(data: nil, ofType: nil)
         // Views can only be created on the main thread.

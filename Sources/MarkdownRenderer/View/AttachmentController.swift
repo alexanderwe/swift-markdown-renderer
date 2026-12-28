@@ -26,11 +26,21 @@ final class AttachmentController {
     private static let maximumImmediateLength = 20000
     private static let immediateBudget = Duration.milliseconds(4)
 
-    var imageLoader: (any MarkdownImageLoader)?
+    var imageLoader: (any MarkdownImageLoader)? = MarkdownRemoteImageLoader()
     var mathRenderer: (any MarkdownMathRenderer)?
     var displayScale: CGFloat = 2
     /// How long an incomplete formula keeps its previous appearance if no more text arrives.
     var substitutionTime = Duration.seconds(1)
+    /// How long after its arrival an image can fade in.
+    var fadeDuration = CALayer.fadeDuration
+    /// Whether the user has asked for less movement.
+    var reducesMotion: () -> Bool = {
+        #if canImport(UIKit)
+        UIAccessibility.isReduceMotionEnabled
+        #else
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        #endif
+    }
 
     /// Called with everything that has arrived since the last time. A size can have changed, or only the pixels.
     var didLoad: ((Set<UnitAttachment.Source>) -> Void)?
@@ -47,6 +57,8 @@ final class AttachmentController {
     /// Not requested again by this view, otherwise every step of scrolling would lead to another attempt.
     private var failed: Set<AttachmentStore.Key> = []
     private var arrived: Set<UnitAttachment.Source> = []
+    /// When images arrived that were not there at the first drawing.
+    private var arrivalTimes: [UnitAttachment.Source: ContinuousClock.Instant] = [:]
 
     init(store: AttachmentStore = .shared) {
         self.store = store
@@ -93,6 +105,9 @@ final class AttachmentController {
                         continue
                     }
                     missing.insert(source)
+                    if case .image = source, !failed.contains(key), !store.isInvalid(key), !store.hasFailed(key) {
+                        sizes[source] = .loading
+                    }
                     if let substitute = previous[position], let metrics = metrics(of: substitute, insteadOf: source) {
                         sizes[source] = metrics
                         substitutes[source] = substitute
@@ -151,6 +166,9 @@ final class AttachmentController {
             guard let self else { return }
             if failure != nil {
                 failed.insert(key)
+            } else {
+                arrivalTimes = arrivalTimes.filter { isRecent($0.value) }
+                arrivalTimes[source] = .now
             }
             arrive([source])
         }
@@ -170,6 +188,20 @@ final class AttachmentController {
     }
 
     // MARK: Drawing
+    /// Whether a unit consists of an image that has just arrived, so that its layer should fade in.
+    ///
+    /// An image within a line does not fade, because the text around it is in the same layer.
+    func isAppearing(_ segment: MarkdownSegment, content: any UnitContent) -> Bool {
+        guard !arrivalTimes.isEmpty, segment.textRange.length == 1, let source = content.attachments.first?.source,
+              let time = arrivalTimes[source]
+        else { return false }
+        return isRecent(time) && !reducesMotion()
+    }
+
+    private func isRecent(_ time: ContinuousClock.Instant) -> Bool {
+        time.duration(to: .now) < fadeDuration
+    }
+
     /// Draws an attachment if its pixels are there. Otherwise requests them again.
     func draw(_ drawing: AttachmentDrawing) -> Bool {
         let source = substitutes[drawing.attachment.source] ?? drawing.attachment.source
@@ -189,6 +221,11 @@ final class AttachmentController {
         context.interpolationQuality = .high
         switch pixels {
         case let .image(image):
+            let radius = drawing.attachment.cornerRadius
+            if radius > 0 {
+                context.addPath(CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                context.clip()
+            }
             context.draw(image, in: bounds)
         case let .formula(mask) where mask.isMask:
             // Much faster than a transparency layer.

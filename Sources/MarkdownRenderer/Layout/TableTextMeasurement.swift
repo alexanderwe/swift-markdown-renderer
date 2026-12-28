@@ -99,6 +99,8 @@ struct TableTextMeasurer {
 
     let attachmentSizes: AttachmentSizes
     private var fonts: Fonts?
+    /// Whether the images of the current cell have no text next to them, so they are not as small as a line.
+    private var hasOnlyImages = false
 
     init(attachmentSizes: AttachmentSizes) {
         self.attachmentSizes = attachmentSizes
@@ -107,6 +109,7 @@ struct TableTextMeasurer {
     mutating func measure(_ cell: [MarkdownInline], format: TableCellFormat) -> TableTextMeasurement {
         var fonts = fonts.flatMap { $0.style === format.measuringStyle ? $0 : nil } ?? Fonts(format.measuringStyle)
         var measurement = TableTextMeasurement()
+        hasOnlyImages = cell.containsOnlyImages
         add(cell, traits: TextTraits(), fonts: &fonts, to: &measurement)
         measurement.endWord()
         self.fonts = fonts
@@ -148,11 +151,11 @@ struct TableTextMeasurer {
             case .footnoteReference:
                 traits.isSuperscript = true
             case let .image(image):
-                addAttachment(.image(image.source), label: image.alternativeText, fonts: &fonts, to: &measurement)
+                addAttachment(.image(image.source), label: image.label, traits: traits, fonts: &fonts, to: &measurement)
                 continue
             case let .math(latex), let .displayMath(latex):
                 let source = UnitAttachment.Source.math(latex, .inline, fontSize: style.font(for: traits).font.pointSize)
-                addAttachment(source, label: latex, fonts: &fonts, to: &measurement)
+                addAttachment(source, label: latex, traits: traits, fonts: &fonts, to: &measurement)
                 continue
             }
             measurement.addCharacters(of: inline.renderedText, widths: fonts.widths(for: traits))
@@ -162,13 +165,18 @@ struct TableTextMeasurer {
     private func addAttachment(
         _ source: UnitAttachment.Source,
         label: String,
+        traits: TextTraits,
         fonts: inout Fonts,
         to measurement: inout TableTextMeasurement,
     ) {
-        if let size = attachmentSizes[source]?.size {
+        if let metrics = attachmentSizes[source] {
+            guard case .image = source else {
+                return measurement.addBox(width: metrics.size.width, minimum: metrics.size.width)
+            }
+            let lineHeight = hasOnlyImages ? nil : fonts.style.font(for: traits).font.lineHeight
+            let width = fonts.style.style.theme.image.size(for: metrics, width: .infinity, lineHeight: lineHeight).width
             // Images shrink together with their column, but formulas do not.
-            let minimum = if case .image = source { min(size.width, 3 * fonts.style.bodyMetrics.pointSize) } else { size.width }
-            measurement.addBox(width: size.width, minimum: minimum)
+            measurement.addBox(width: width, minimum: min(width, 3 * fonts.style.bodyMetrics.pointSize))
         } else {
             // The placeholder.
             measurement.add(2 * AttachmentPlaceholder.padding.width)

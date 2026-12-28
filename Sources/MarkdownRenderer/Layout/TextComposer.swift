@@ -28,6 +28,8 @@ struct ComposedText {
     var color: PlatformColor?
     /// The height of a line without content.
     var emptyLineHeight: CGFloat
+    /// Replaces the baseline of the first line for the marker of a list item, which belongs next to the top of an image.
+    var firstBaseline: CGFloat?
     /// Whether all lines are as high as an empty one.
     var hasEqualLineHeights = false
     var isRightToLeft = false
@@ -53,7 +55,10 @@ struct TextComposer {
     let attachmentSizes: AttachmentSizes
 
     func paragraph(_ inlines: [MarkdownInline]) -> ComposedText {
-        compose(TextTraits(), color: baseColor) { $0.append(inlines) }
+        compose(TextTraits(), color: baseColor) { builder in
+            builder.hasOnlyImages = inlines.containsOnlyImages
+            builder.append(inlines)
+        }
     }
 
     func heading(level: Int, _ inlines: [MarkdownInline]) -> ComposedText {
@@ -120,6 +125,8 @@ struct InlineBuilder {
     private var traits: TextTraits
     private var color: PlatformColor
     private var isStruckThrough = false
+    /// Whether there is no text next to the images, so that they can be as large as the theme permits.
+    var hasOnlyImages = false
 
     private var text = ""
     private var length = 0
@@ -158,8 +165,7 @@ struct InlineBuilder {
         case let .link(link):
             append(link)
         case let .image(image):
-            let label = image.alternativeText.isEmpty ? image.title ?? "" : image.alternativeText
-            append(.image(image.source), label: label)
+            append(.image(image.source), label: image.label)
         case let .math(latex), let .displayMath(latex):
             append(latex: latex, style: .inline)
         case let .footnoteReference(number, _):
@@ -230,25 +236,39 @@ struct InlineBuilder {
     }
 
     private mutating func append(_ source: UnitAttachment.Source, label: String) {
-        append(MarkdownInline.attachmentCharacter, extra: [.attachment: box(for: source, label: label)])
+        var attributes: [NSAttributedString.Key: Any] = [.attachment: box(for: source, label: label)]
+        if hasOnlyImages {
+            // The line would otherwise be higher than an image, because it also has room for letters.
+            attributes[.font] = composer.style.style.bodyFont.withSize(1).platformFont
+        }
+        append(MarkdownInline.attachmentCharacter, extra: attributes)
     }
 
     private func box(for source: UnitAttachment.Source, label: String) -> AttachmentBox {
         guard var metrics = composer.attachmentSizes[source] else { return placeholder(for: source, label: label) }
-        let minimumScale: CGFloat = switch source {
-        case .image: 0
-        // Smaller formulas are hardly readable.
-        case .math(_, .inline, _): 0.6
-        // Scrolls instead.
-        case .math(_, .display, _): 1
-        }
-        let width = max(composer.width, metrics.size.width * minimumScale)
-        if metrics.size.width > width {
-            let scale = width / metrics.size.width
-            metrics.size = CGSize(width: width, height: metrics.size.height * scale)
+        switch source {
+        case .image:
+            return box(for: source, label: label, image: metrics)
+        case .math(_, .inline, _):
+            // Smaller formulas are hardly readable.
+            let scale = max(0.6, min(1, composer.width / metrics.size.width))
+            metrics.size = CGSize(width: metrics.size.width * scale, height: metrics.size.height * scale)
             metrics.descent *= scale
+        case .math(_, .display, _):
+            // Scrolls instead.
+            break
         }
         return AttachmentBox(source: source, label: label, metrics: metrics)
+    }
+
+    private func box(for source: UnitAttachment.Source, label: String, image: AttachmentMetrics) -> AttachmentBox {
+        let theme = composer.style.style.theme.image
+        let font = composer.style.font(for: traits).font
+        let size = theme.size(for: image, width: composer.width, lineHeight: hasOnlyImages ? nil : font.lineHeight)
+        // An image within a text is centered next to the capital letters.
+        let descent = hasOnlyImages ? 1 : (size.height - CTFontGetCapHeight(font.ctFont)) / 2
+        let metrics = AttachmentMetrics(size: size, descent: descent, isLoading: image.isLoading)
+        return AttachmentBox(source: source, label: label, metrics: metrics, cornerRadius: theme.cornerRadius(for: size))
     }
 
     /// Shows the alternative text or the LaTeX source, with line breaks if necessary.
@@ -317,6 +337,7 @@ struct InlineBuilder {
             string: string,
             color: color,
             emptyLineHeight: composer.style.font(for: traits).font.lineHeight,
+            firstBaseline: hasOnlyImages ? composer.style.font(for: traits).font.ascent : nil,
             isRightToLeft: composer.isRightToLeft,
             isLeftAligned: paragraph.alignment == .left,
             links: links,

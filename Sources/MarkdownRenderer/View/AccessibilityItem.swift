@@ -8,6 +8,8 @@ struct AccessibilityItem: Hashable {
         case text
         case heading(level: Int)
         case code(language: String?)
+        /// Nothing but images, without a link.
+        case image
         case table
         case math
         case separator
@@ -26,7 +28,7 @@ extension MarkdownSegment {
     var accessibilityItem: AccessibilityItem {
         let (role, label): (AccessibilityItem.Role, String) =
             switch content {
-            case let .paragraph(inlines): (.text, inlines.spokenText)
+            case let .paragraph(inlines): (inlines.isImage ? .image : .text, inlines.spokenText)
             case let .heading(level, inlines): (.heading(level: level), inlines.spokenText)
             case let .code(chunk): (.code(language: chunk.language), chunk.code)
             case .table: (.table, "")
@@ -46,12 +48,20 @@ extension MarkdownSegment {
 }
 
 extension [MarkdownInline] {
+    /// Whether there are only images that do not belong to a link.
+    fileprivate var isImage: Bool {
+        containsOnlyImages && !contains { if case .link = $0 { true } else { false } }
+    }
+
     var spokenText: String {
         reduce(into: "") { result, inline in
             switch inline {
             case let .emphasis(children), let .strong(children), let .strikethrough(children): result += children.spokenText
-            case let .link(link): result += link.content.spokenText
-            case let .image(image): result += image.alternativeText
+            case let .link(link):
+                let text = link.content.spokenText
+                // A link must not become unreachable, even if its image has no description.
+                result += text.isEmpty && link.content.containsOnlyImages ? link.spokenDestination : text
+            case let .image(image): result += image.label
             case let .math(latex), let .displayMath(latex): result += latex
             case .lineBreak: result += "\n"
             case .text, .code, .html, .footnoteReference, .softBreak: result += inline.renderedText

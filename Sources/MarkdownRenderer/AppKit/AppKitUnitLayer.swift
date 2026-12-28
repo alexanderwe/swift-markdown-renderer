@@ -121,6 +121,12 @@ final class UnitLayer: NSObject {
         layer.contentsScale = scale
         layer.bounds = tile.rect
         layer.setNeedsDisplay()
+        fadeInIfAppearing(unit.segment)
+    }
+
+    private func fadeInIfAppearing(_ segment: MarkdownSegment) {
+        guard let content, attachments.isAppearing(segment, content: content) else { return }
+        layer.fadeIn()
     }
 
     private func show(_ reveals: [Reveal]) {
@@ -134,6 +140,7 @@ final class UnitLayer: NSObject {
     /// Releases the pixels, so that the layer can wait for another unit.
     func prepareForReuse() {
         layer.removeFromSuperlayer()
+        layer.removeAllAnimations()
         layer.contents = nil
         content = nil
         key = nil

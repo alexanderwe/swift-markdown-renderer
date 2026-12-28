@@ -40,7 +40,7 @@ struct CustomizationScreen: View {
     @State private var tableLayout = MarkdownTableLayout.scrolls
     @State private var isSelectable = true
     @State private var linkHandling = LinkHandling.askFirst
-    @State private var imageSource = DemoImageSource.generated
+    @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
     @State private var openedLink: URL?
     @State private var isAskingForLink = false
 
@@ -135,7 +135,7 @@ struct CustomizationScreen: View {
             } header: {
                 Text("Images")
             } footer: {
-                [PlannedFeature.images].notice.map { Text($0) }
+                Text("The standard loader finds no picture at the address in the text, so it shows the description.")
             }
         }
         #if os(macOS)

@@ -102,13 +102,12 @@ struct EnvironmentTests {
 
     @Test("Images come from the loader of the environment, which an update does not start again", .timeLimit(.minutes(1)))
     func imagesComeFromTheLoaderOfTheEnvironment() async throws {
-        let loader = StubImageLoader(size: CGSize(width: 100, height: 200))
+        let loader = StubImageLoader(size: CGSize(width: 100, height: 300))
         func content(_ loader: StubImageLoader?, text: String = "Text") -> some View {
             MarkdownView("![A cat](cat.png)\n\n\(text)").markdownImageLoader(loader)
         }
         let host = HostedView(content(loader))
-        let height = try #require(host.textView).frame.height
-        while try #require(host.textView).frame.height < height + 150 {
+        while try #require(host.textView).frame.height < 300 {
             try await Task.sleep(for: .milliseconds(2))
             host.layOut()
         }
@@ -116,7 +115,7 @@ struct EnvironmentTests {
         try await Task.sleep(for: .milliseconds(20))
         #expect(loader.requests == ["cat.png"])
         host.content = content(nil)
-        #expect(host.textView?.frame.height == height)
+        #expect(try #require(host.textView).frame.height < 100)
     }
 
     @Test("Changing a modifier keeps the platform view and its layout")

@@ -59,7 +59,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             equalHeight: text.hasEqualLineHeights ? text.emptyLineHeight : nil,
         )
         // The line of an empty text has the default font of the system.
-        self.firstBaseline = isEmpty ? text.emptyLineHeight * 0.8 : lines.first?.baseline ?? 0
+        self.firstBaseline = text.firstBaseline ?? (isEmpty ? text.emptyLineHeight * 0.8 : lines.first?.baseline ?? 0)
 
         let height =
             if text.hasEqualLineHeights {
@@ -123,7 +123,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
                 label: box.label,
                 offset: range.location,
                 frame: geometry.attachmentFrame(at: range.location),
-                isPlaceholder: box.placeholder != nil,
+                isPlaceholder: box.placeholder != nil || box.metrics.isLoading,
+                cornerRadius: box.cornerRadius,
             ))
             boxes.append(box)
         }
@@ -277,7 +278,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         context.saveGState()
         defer { context.restoreGState() }
         if !attachment.isPlaceholder, environment.drawAttachment?(drawing) == true { return }
-        AttachmentPlaceholder.draw(box.placeholder, in: context, frame: attachment.frame, environment: environment)
+        AttachmentPlaceholder.draw(box, in: context, frame: attachment.frame, environment: environment)
     }
 
     // MARK: Positions

@@ -45,6 +45,29 @@ struct UIKitAccessibilityTests {
             .allSatisfy { $0.accessibilityFrame.width > 0 && $0.accessibilityFrame.contains($0.accessibilityActivationPoint) })
     }
 
+    @Test("An image on its own is an image, in a link also a link, and decoration is skipped")
+    func imagesSayWhatTheyAre() {
+        let host = HostedTextView("""
+        ![A cat](a.png)
+
+        ![](b.png)
+
+        ![One](c.png) ![](d.png "Two")
+
+        [![A dog](e.png)](https://example.com/1)
+
+        [![](f.png)](https://example.com/2)
+        """)
+        host.textView.imageLoader = nil
+        host.textView.layoutIfNeeded()
+        let elements = elements(host.textView)
+        #expect(elements.map(\.accessibilityLabel) == ["A cat", "One", "Two", "A dog", "example.com"])
+        #expect(elements.allSatisfy { $0.accessibilityTraits.contains(.image) && !$0.accessibilityTraits.contains(.staticText) })
+        #expect(elements.map { $0.accessibilityTraits.contains(.link) } == [false, false, false, true, true])
+        // The frame is the one of the image and not as wide as the text.
+        #expect(elements.allSatisfy { $0.accessibilityFrame.width > 0 && $0.accessibilityFrame.width < 200 })
+    }
+
     @Test("Elements stay the same while text arrives")
     func elementsStayTheSame() throws {
         let host = HostedTextView("One\n\nTwo")

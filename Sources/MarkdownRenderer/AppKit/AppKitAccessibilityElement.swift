@@ -32,6 +32,7 @@ protocol BlockAccessibilityElement: TextAccessibilityElement {
 final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibilityElement {
     private(set) var links: [LinkAccessibilityElement] = []
     private(set) var headingLevel: Int?
+    private var isImage = false
     private(set) var spokenText: SpokenText
     private var segment: MarkdownSegment
     private var isQuoteStart: Bool
@@ -59,7 +60,13 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
     }
 
     private func update() {
-        if case let .heading(level, _) = segment.content {
+        isImage = segment.accessibilityItem.role == .image
+        if isImage {
+            headingLevel = nil
+            setAccessibilityRole(.image)
+            setAccessibilityLabel(spokenText.string)
+            setAccessibilityValue(nil)
+        } else if case let .heading(level, _) = segment.content {
             headingLevel = level
             setAccessibilityRole(.headingRole)
             setAccessibilityLabel(spokenText.string)
@@ -90,8 +97,11 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
     func text(at _: Int) -> UnitAccessibilityElement? { self }
 
     override func accessibilityFrame() -> NSRect {
-        let (view, range) = (view, segment.textRange)
-        return MainActor.assumeIsolated { view?.screenFrame(ofUnitAt: range.location) ?? .zero }
+        let (view, range, isImage) = (view, segment.textRange, isImage)
+        return MainActor.assumeIsolated {
+            // An image does not fill the width of the text.
+            (isImage ? view?.screenFrame(for: range) : view?.screenFrame(ofUnitAt: range.location)) ?? .zero
+        }
     }
 
     // MARK: Text

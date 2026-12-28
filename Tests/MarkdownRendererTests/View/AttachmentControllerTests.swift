@@ -91,7 +91,7 @@ struct AttachmentControllerTests {
 
     @Test("A view asks only once for an image that fails, but a new view tries again")
     func aViewAsksOnlyOnceForAnImageThatFails() async {
-        let (store, loader) = (AttachmentStore(), StubImageLoader(result: .failure(.invalidData)))
+        let (store, loader) = (AttachmentStore(), StubImageLoader(result: .failure(.loadingFailed(URLError(.timedOut)))))
         let first = controller("![A cat](cat.png)", store: store, images: loader)
         await waitForAttachments(first)
         for y in 0 ..< 5 {

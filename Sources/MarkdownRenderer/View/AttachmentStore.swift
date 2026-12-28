@@ -78,6 +78,8 @@ final class AttachmentStore {
     private let countLimit: Int
     private var entries: [Key: Entry] = [:]
     private var invalidKeys: Set<Key> = []
+    /// What could not be loaded the last time.
+    private var unavailableKeys: Set<Key> = []
     private var loads: [Key: Load] = [:]
     private var clock = 0
     /// The memory use of all pixels in bytes.
@@ -115,7 +117,12 @@ final class AttachmentStore {
 
     /// Whether another attempt would fail as well.
     func isInvalid(_ key: Key) -> Bool {
-        invalidKeys.contains(key)
+        invalidKeys.contains(key) || !key.isSupported
+    }
+
+    /// Whether the last attempt failed. Another one can be successful, but no view should reserve space for it.
+    func hasFailed(_ key: Key) -> Bool {
+        unavailableKeys.contains(key)
     }
 
     // MARK: Loading
@@ -190,7 +197,7 @@ final class AttachmentStore {
         do throws(MarkdownImageError) {
             return try await Attachment(loader.image(for: url))
         } catch {
-            throw .unavailable
+            throw Failure(error)
         }
     }
 
@@ -199,6 +206,7 @@ final class AttachmentStore {
         clock += 1
         cost += attachment.pixels.cost - (entries[key]?.pixels?.cost ?? 0)
         entries[key] = Entry(metrics: attachment.metrics, pixels: attachment.pixels, lastUse: clock)
+        unavailableKeys.remove(key)
         if cost > costLimit {
             // Making more room than necessary avoids sorting again for every new image.
             removePixels(downTo: costLimit / 4 * 3)
@@ -209,9 +217,9 @@ final class AttachmentStore {
     }
 
     private func insert(_ failure: Failure, for key: Key) {
-        guard failure == .invalid else { return }
-        if invalidKeys.count >= countLimit { invalidKeys = [] }
-        invalidKeys.insert(key)
+        let keys = failure == .invalid ? \AttachmentStore.invalidKeys : \.unavailableKeys
+        if self[keyPath: keys].count >= countLimit { self[keyPath: keys] = [] }
+        self[keyPath: keys].insert(key)
     }
 
     private func removePixels(downTo limit: Int) {
@@ -231,6 +239,13 @@ final class AttachmentStore {
 }
 
 extension AttachmentStore.Key {
+    /// Whether the loader can handle the address, as far as that is known without asking it.
+    fileprivate var isSupported: Bool {
+        guard case let .images(loader as MarkdownRemoteImageLoader) = provider,
+              case let .image(address) = source else { return true }
+        return loader.allows(address)
+    }
+
     fileprivate var formula: (renderer: any MarkdownMathRenderer, latex: String, configuration: MarkdownMathConfiguration)? {
         guard case let .formulas(renderer, scale) = provider, case let .math(latex, style, fontSize) = source else { return nil }
         return (renderer, latex, MarkdownMathConfiguration(style: style, fontSize: fontSize, displayScale: scale))
@@ -248,6 +263,13 @@ extension AttachmentStore.Attachment {
 }
 
 extension AttachmentStore.Failure {
+    fileprivate init(_ error: MarkdownImageError) {
+        switch error {
+        case .unsupportedURL, .invalidData: self = .invalid
+        case .loadingFailed, .cancelled: self = .unavailable
+        }
+    }
+
     fileprivate init(_ error: MarkdownMathError) {
         switch error {
         case .invalidFormula: self = .invalid

@@ -5,7 +5,6 @@ import Foundation
 /// Remove a case as soon as it works. The compiler then finds everything that has to change.
 enum PlannedFeature: String, CaseIterable {
     case copying = "copy buttons"
-    case images
 }
 
 extension [PlannedFeature] {
@@ -22,7 +21,6 @@ extension GalleryPage {
         #if !os(watchOS)
         case .codeBlocks: [.copying]
         #endif
-        case .images: [.images]
         default: []
         }
     }
