@@ -7,6 +7,7 @@
 ## Features
 
 - **Text like in the system:** one selection across paragraphs, tables and code, with the handles, menus and shortcuts people know. The selection can also be read and set by the app.
+- **Highlights:** any range of the text can get a color and a shape, for example the matches of a search, and the views scroll to it.
 - **Fast:** layouts are created away from the main thread, and only visible parts are drawn.
 - **Streaming:** only new text is parsed and laid out. It can fade in, rise, or use your own animation.
 - **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images and, if you like, LaTeX formulas.
@@ -40,7 +41,7 @@ let textView = MarkdownTextView(frame: .zero)
 textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
 ```
 
-The documentation explains [conversations](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingConversations.md), [styles](Sources/MarkdownRenderer/MarkdownRenderer.docc/StylingDocuments.md), [your own views](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingYourOwnViews.md), [text you do not trust](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingUntrustedText.md) and [UIKit and AppKit](Sources/MarkdownRenderer/MarkdownRenderer.docc/UsingUIKitAndAppKit.md). To read all of it, choose *Product › Build Documentation* in Xcode.
+The documentation explains [conversations](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingConversations.md), [styles](Sources/MarkdownRenderer/MarkdownRenderer.docc/StylingDocuments.md), [your own views](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingYourOwnViews.md), [highlights and finding text](Sources/MarkdownRenderer/MarkdownRenderer.docc/HighlightingText.md), [text you do not trust](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingUntrustedText.md) and [UIKit and AppKit](Sources/MarkdownRenderer/MarkdownRenderer.docc/UsingUIKitAndAppKit.md). To read all of it, choose *Product › Build Documentation* in Xcode.
 
 > [!IMPORTANT]
 > Images are loaded from any server by default. Turn them off with `.markdownImageLoader(nil)` for the output of a language model, because the URL of an image can send parts of a conversation to somebody else.

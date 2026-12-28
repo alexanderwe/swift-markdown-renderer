@@ -6,15 +6,18 @@ enum Screen: String, Identifiable, Hashable {
     case chat
     case longList = "long-list"
     case selection
+    #if !os(tvOS)
+    case find
+    #endif
     case customization
     case platformViews = "platform-views"
     case performance
 
     #if os(tvOS)
-    /// There is no text selection on tvOS.
+    /// There is no text selection on tvOS, and entering text with a remote is tedious.
     static let features: [Screen] = [.gallery, .chat, .longList, .customization, .platformViews]
     #else
-    static let features: [Screen] = [.gallery, .chat, .longList, .selection, .customization, .platformViews]
+    static let features: [Screen] = [.gallery, .chat, .longList, .selection, .find, .customization, .platformViews]
     #endif
 
     var id: Self { self }
@@ -25,6 +28,9 @@ enum Screen: String, Identifiable, Hashable {
         case .chat: "Chat"
         case .longList: "Long List"
         case .selection: "Selection"
+        #if !os(tvOS)
+        case .find: "Find"
+        #endif
         case .customization: "Customization"
         #if os(macOS)
         case .platformViews: "AppKit"
@@ -41,6 +47,9 @@ enum Screen: String, Identifiable, Hashable {
         case .chat: "bubble.left.and.bubble.right"
         case .longList: "list.bullet"
         case .selection: "selection.pin.in.out"
+        #if !os(tvOS)
+        case .find: "magnifyingglass"
+        #endif
         case .customization: "paintbrush"
         case .platformViews: "macwindow"
         case .performance: "speedometer"
@@ -53,6 +62,9 @@ enum Screen: String, Identifiable, Hashable {
         case .chat: ChatScreen()
         case .longList: LongListScreen()
         case .selection: SelectionScreen()
+        #if !os(tvOS)
+        case .find: FindScreen()
+        #endif
         case .customization: CustomizationScreen()
         case .platformViews: PlatformViewsScreen()
         case .performance: PerformanceLabScreen()

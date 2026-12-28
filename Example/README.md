@@ -10,8 +10,9 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Chat | An answer that arrives piece by piece, with several animations for new text. The history can have 10,000 messages | `ChatScreen`, `StreamingReply` |
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
 | Selection | Selecting text from code, and reading what the user has selected. Not on tvOS | `SelectionScreen` |
+| Find | Finding text in a whole conversation, also in messages that are not on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
 | Customization | Themes, table styles, a streaming animation of its own, links, images, and a chart instead of a code block | `CustomizationScreen`, `CustomizationOptions`, `ChartBlock` |
-| UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout and a delegate | `MessageTable`, `TextViewExample` |
+| UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
 | Performance Lab | See below | `PerformanceRunner` |
 
 The watchOS app shows the pages of the gallery, the test documents and a streaming answer.
@@ -30,7 +31,7 @@ For a real device, select your team under *Signing & Capabilities*. The project 
 
 Launch arguments open a certain place directly, for example to take screenshots with a script:
 
-- `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `customization`, `platform-views` or `performance`.
+- `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `find`, `customization`, `platform-views` or `performance`.
 - `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
 - `-screen customization -images <name>` chooses an image loader: `Standard`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
 

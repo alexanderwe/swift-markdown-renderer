@@ -35,7 +35,7 @@ final class ScreenTests: XCTestCase {
         app.launch()
         for (screen, title) in [
             ("gallery", "Gallery"), ("chat", "Chat"), ("long-list", "Long List"), ("selection", "Selection"),
-            ("customization", "Customization"), ("platform-views", "UIKit"), ("performance", "Performance Lab"),
+            ("find", "Find"), ("customization", "Customization"), ("platform-views", "UIKit"), ("performance", "Performance Lab"),
         ] {
             let row = app.descendants(matching: .any)["screen-\(screen)"].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -119,6 +119,58 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "selection-heading")
         app.buttons["Nothing"].tap()
         XCTAssertTrue(text(containing: "Selected range, None").waitForExistence(timeout: 5))
+    }
+
+    func testFindGoesToMatchesInAllMessages() {
+        open("find", title: "Find")
+        let field = app.textFields["find-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("the")
+        let count = app.staticTexts["match-count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertTrue(count.label.hasPrefix("1 of "), count.label)
+        takeScreenshot(named: "find-first")
+        app.buttons["Next Match"].tap()
+        XCTAssertTrue(count.label.hasPrefix("2 of "), count.label)
+        // The match before the first one is the last one, which is in a message that does not exist yet.
+        app.buttons["Previous Match"].tap()
+        app.buttons["Previous Match"].tap()
+        let total = count.label.split(separator: " ").last.map(String.init) ?? ""
+        XCTAssertEqual(count.label, "\(total) of \(total)")
+        sleep(1)
+        takeScreenshot(named: "find-last")
+        app.buttons["Highlight"].firstMatch.tap()
+        app.buttons["Underline"].tap()
+        takeScreenshot(named: "find-underline")
+        field.tap()
+        field.typeText("xyz")
+        XCTAssertEqual(count.label, "No results")
+    }
+
+    func testFindBarOfTheSystemHighlightsText() {
+        open("platform-views", title: "UIKit")
+        app.buttons["Text View"].tap()
+        for _ in 0 ..< 12 { app.buttons["Append a Paragraph"].tap() }
+        app.buttons["Find in Text"].tap()
+        let field = app.searchFields["find.searchField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("animation")
+        // The introduction contains the word once, and every paragraph as well.
+        let count = app.staticTexts["find.resultLabel"]
+        expectation(for: NSPredicate(format: "label CONTAINS '13'"), evaluatedWith: count)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(count.label.filter(\.isNumber), "113", "The first of 13 matches is not the current one")
+        takeScreenshot(named: "system-find-first")
+        app.buttons["find.previousButton"].tap()
+        expectation(for: NSPredicate(format: "label BEGINSWITH '13'"), evaluatedWith: count)
+        waitForExpectations(timeout: 5)
+        let last = text(containing: "Paragraph 12 was")
+        XCTAssertLessThan(last.frame.maxY, field.frame.minY, "The find bar covers the last match")
+        takeScreenshot(named: "system-find-last")
+        app.buttons["find.doneButton"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        takeScreenshot(named: "system-find-closed")
     }
 
     func testPerformanceLabRunsOneScenario() {

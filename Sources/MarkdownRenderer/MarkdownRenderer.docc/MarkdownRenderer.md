@@ -62,6 +62,9 @@ In UIKit and AppKit, use a ``MarkdownTextView``.
 - ``MarkdownRemoteImageLoader``
 - ``MarkdownMathRenderer``
 
-### Selection
+### Selection and highlights
 
+- <doc:HighlightingText>
 - ``MarkdownTextSelectability``
+- ``MarkdownHighlight``
+- ``MarkdownHighlightAppearance``

@@ -28,6 +28,9 @@ final class TextViewController: UIViewController {
     private let textView = MarkdownTextView()
     private var parser = MarkdownIncrementalParser()
     private var paragraphCount = 0
+    #if !os(tvOS)
+    private lazy var findInteraction = UIFindInteraction(sessionDelegate: self)
+    #endif
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -43,13 +46,29 @@ final class TextViewController: UIViewController {
         stack.axis = .vertical
         stack.spacing = 20
         stack.alignment = .fill
+        #if !os(tvOS)
+        let findAction = UIAction(title: "Find in Text") { [weak self] _ in self?.find(nil) }
+        stack.addArrangedSubview(UIButton(configuration: .bordered(), primaryAction: findAction))
+        view.addInteraction(findInteraction)
+        #endif
         stack.translatesAutoresizingMaskIntoConstraints = false
 
-        let scrollView = UIScrollView(frame: view.bounds)
-        scrollView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        let scrollView = UIScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(stack)
         view.addSubview(scrollView)
+        #if os(tvOS)
+        let bottom = view.bottomAnchor
+        #else
+        // Otherwise the keyboard and the find bar would cover the matches at the end.
+        view.keyboardLayoutGuide.usesBottomSafeArea = false
+        let bottom = view.keyboardLayoutGuide.topAnchor
+        #endif
         NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: bottom),
             stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -16),
             stack.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor),
@@ -61,8 +80,44 @@ final class TextViewController: UIViewController {
         paragraphCount += 1
         parser.append("\nParagraph \(paragraphCount) was appended with **an animation**.\n")
         textView.setDocument(parser.document, animated: true)
+        #if !os(tvOS)
+        (findInteraction.activeFindSession as? TextFindSession)?.update()
+        #endif
     }
 }
+
+#if !os(tvOS)
+/// The find bar of the system, also for the shortcuts ⌘F, ⌘G and ⇧⌘G.
+extension TextViewController: UIFindInteractionDelegate {
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // Only then do the shortcuts arrive here.
+        becomeFirstResponder()
+    }
+
+    override func find(_: Any?) {
+        findInteraction.presentFindNavigator(showingReplace: false)
+    }
+
+    override func findNext(_: Any?) {
+        findInteraction.findNext()
+    }
+
+    override func findPrevious(_: Any?) {
+        findInteraction.findPrevious()
+    }
+
+    func findInteraction(_ interaction: UIFindInteraction, sessionFor _: UIView) -> UIFindSession? {
+        TextFindSession(textView: textView, interaction: interaction)
+    }
+
+    func findInteraction(_: UIFindInteraction, didEnd _: UIFindSession) {
+        textView.highlights = []
+    }
+}
+#endif
 
 extension TextViewController: MarkdownTextViewDelegate {
     func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool {

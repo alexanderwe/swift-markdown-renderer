@@ -91,7 +91,9 @@ struct AppKitTableTests {
         try await stage.settleCompletely()
         let backgrounds = stage.view.layers.unitBackgrounds
         let order = try #require(stage.view.layers.root.sublayers)
-        #expect(order.firstIndex(of: backgrounds.root) == 1 && order.firstIndex(of: stage.view.layers.unitLines.root) == 3)
+        // The highlights of the app are between the backgrounds and the selection.
+        let layers = stage.view.layers
+        #expect(Array(order[1 ... 4]) == [backgrounds.root, layers.highlights.root, layers.selectionLayer, layers.unitLines.root])
         for y in [0, 2000, stage.view.frame.height - 400] {
             stage.scroll(to: y)
             #expect((1 ... 5).contains(backgrounds.layers.count))

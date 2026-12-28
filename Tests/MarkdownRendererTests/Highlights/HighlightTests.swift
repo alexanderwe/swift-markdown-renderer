@@ -178,8 +178,14 @@ struct HighlightTests {
         let model = Model("One two three")
         let host = HostedView(Content(model: model))
         let view = try #require(host.textView)
-        let red = MarkdownHighlight(NSRange(location: 4, length: 3), appearance: .init(background: .red, textColor: .white))
-        let blue = MarkdownHighlight(NSRange(location: 0, length: 13), appearance: .init(background: .blue, textColor: .black))
+        let red = MarkdownHighlight(
+            NSRange(location: 4, length: 3),
+            appearance: MarkdownHighlightAppearance(background: .red, textColor: .white),
+        )
+        let blue = MarkdownHighlight(
+            NSRange(location: 0, length: 13),
+            appearance: MarkdownHighlightAppearance(background: .blue, textColor: .black),
+        )
         for (highlights, last) in [([red, blue], blue), ([blue, red], red)] {
             view.highlights = highlights
             let layers = try #require(view.highlightLayers.layers.values.first?.sublayers as? [CAShapeLayer])

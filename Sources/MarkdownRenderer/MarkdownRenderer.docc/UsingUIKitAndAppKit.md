@@ -32,6 +32,10 @@ final class NoteController: MarkdownTextViewDelegate {
 }
 ```
 
+### Highlight text
+
+Set ``MarkdownTextView/highlights`` to mark ranges of the same text, and call ``MarkdownTextView/scrollRangeToVisible(_:)`` to show one of them. <doc:HighlightingText> explains how to use them for a search.
+
 ### Show text while it arrives
 
 Set each document of a ``MarkdownStream`` with an animation:

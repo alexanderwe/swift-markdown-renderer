@@ -11,13 +11,15 @@ All platforms need version 26 or later.
 | ``MarkdownView`` | Yes | Yes | Yes | Yes |
 | ``MarkdownTextView`` | Yes | Yes | Yes | No |
 | Text selection and copying | Yes | Yes | No | No |
+| Highlights, and scrolling to them | Yes | Yes | Yes | No |
+| Find bar of the system | With a `UIFindInteraction` of the app | If the view is the document view of its scroll view | No | No |
 | Wide tables scroll sideways | Yes | Yes | With the remote | Yes |
 | Wide code scrolls sideways | Yes | Yes | With the remote | No, lines wrap |
 | Streaming animations | Yes | Yes | Yes | No |
 | Your own views for blocks | Yes | Yes | Yes | Yes |
 | Formulas with the trait `Math` | Yes | Yes | LaTeX source | LaTeX source |
 
-tvOS and watchOS have no pasteboard, so there is no text selection and no button that copies code. watchOS has no text system for custom layouts. The view consists of SwiftUI texts there.
+tvOS and watchOS have no pasteboard, so there is no text selection and no button that copies code. watchOS has no text system for custom layouts. The view consists of SwiftUI texts there. The library cannot highlight text inside of your own views for blocks, because it does not know where that text is.
 
 ### Formulas
 
