@@ -140,19 +140,51 @@ final class UnitHighlightLayer: CALayer {
         reveals: [Reveal],
     ) -> [HighlightShape] {
         var shapes: [HighlightShape] = []
+        func add(_ path: CGPath, color: Color, opacity: Double) {
+            if shapes.last?.color != color || shapes.last?.opacity != opacity {
+                shapes.append(HighlightShape(color: color, opacity: opacity))
+            }
+            shapes.last?.path.addPath(path)
+        }
         for highlight in highlights {
-            for part in highlight.parts(reveals: reveals) {
-                let color = highlight.appearance.background
-                if shapes.last?.color != color || shapes.last?.opacity != part.opacity {
-                    shapes.append(HighlightShape(color: color, opacity: part.opacity))
+            let color = highlight.appearance.background
+            let parts = highlight.parts(reveals: reveals)
+            let partRects = parts.count == 1 ? [] : parts.flatMap { part in
+                content.textRects(for: part.range).map { (rect: $0, opacity: part.opacity) }
+            }
+            for rect in content.textRects(for: highlight.range) where rect.width > 0 {
+                let area = rect.insetBy(dx: -Self.padding.width, dy: -Self.padding.height)
+                let path = highlight.appearance.shape.path(in: area).cgPath
+                if parts.count == 1 {
+                    add(path, color: color, opacity: parts[0].opacity)
+                    continue
                 }
-                for rect in content.textRects(for: part.range) where rect.width > 0 {
-                    let area = rect.insetBy(dx: -Self.padding.width, dy: -Self.padding.height)
-                    shapes.last?.path.addPath(highlight.appearance.shape.path(in: area).cgPath)
+                let partsOfLine = partRects
+                    .filter { $0.rect.width > 0 && rect.contains(CGPoint(x: $0.rect.midX, y: $0.rect.midY)) }
+                for slice in slices(of: path, for: partsOfLine) {
+                    add(slice.path, color: color, opacity: slice.opacity)
                 }
             }
         }
         return shapes
+    }
+
+    /// Divides a shape between the parts of a line, so it looks like a single one while they appear one after the other.
+    private func slices(
+        of path: CGPath,
+        for parts: [(rect: CGRect, opacity: Double)],
+    ) -> [(path: CGPath, opacity: Double)] {
+        let parts = parts.sorted { $0.rect.minX < $1.rect.minX }
+        // Whatever the app draws outside of the text belongs to the first and the last part.
+        let bounds = path.boundingBoxOfPath.insetBy(dx: -1, dy: -1)
+        // Edges between two pixels would be visible as lines.
+        let edges = [bounds.minX] + parts.dropFirst()
+            .map { ($0.rect.minX * contentsScale).rounded() / contentsScale } + [bounds.maxX]
+        return zip(parts, zip(edges, edges.dropFirst())).compactMap { part, edge in
+            guard edge.0 < edge.1 else { return nil }
+            let area = CGRect(x: edge.0, y: bounds.minY, width: edge.1 - edge.0, height: bounds.height)
+            return (path.intersection(CGPath(rect: area, transform: nil)), part.opacity)
+        }
     }
 }
 

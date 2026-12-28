@@ -221,6 +221,43 @@ struct HighlightTests {
         #expect(shapes(in: view).count == 2)
     }
 
+    @Test("A highlight keeps its shape while the pieces of its text appear", arguments: [
+        ("Some highlighted words here", "highlighted words"),
+        ("Some `highlighted words` here", "highlighted words"),
+        ("| A |\n|---|\n| highlighted words |", "highlighted words"),
+        ("كلمات highlighted نص عربي هنا", "highlighted نص عربي"),
+    ])
+    func shapeWhileAppearing(source: String, text: String) throws {
+        let (_, view, range) = try host(source, highlighting: text)
+        let highlights = HighlightList([
+            MarkdownHighlight(range, appearance: MarkdownHighlightAppearance(background: .green, shape: .capsule)),
+        ])
+        let pieces = [0 ..< 4, 4 ..< 9, 9 ..< range.length].enumerated().map { index, piece in
+            Reveal(
+                range: range.location + piece.lowerBound ..< range.location + piece.upperBound,
+                appearance: MarkdownStreamingAppearance(opacity: 0.8 - 0.2 * Double(index)),
+            )
+        }
+        func paths(reveals: [Reveal]) throws -> [(path: CGPath, opacity: Float)] {
+            let layers = HighlightLayers()
+            layers.show(highlights, in: view.controller.layout, area: .infinite, reveals: reveals, displayScale: 2)
+            let unit = try #require(layers.layers.values.first)
+            return try (unit.sublayers as? [CAShapeLayer] ?? []).map { try (#require($0.path), $0.opacity) }
+        }
+        let whole = try #require(paths(reveals: []).first).path
+        let parts = try paths(reveals: pieces)
+        #expect(Set(parts.map(\.opacity)) == [0.8, 0.6, 0.4])
+        // Between the pixels, where neither the parts nor the shape have an edge.
+        let bounds = whole.boundingBoxOfPath.insetBy(dx: -4, dy: -4)
+        for x in stride(from: bounds.minX.rounded() + 0.25, to: bounds.maxX, by: 0.5) {
+            for y in stride(from: bounds.minY + 0.3, to: bounds.maxY, by: 1.3) {
+                let point = CGPoint(x: x, y: y)
+                let count = parts.count { $0.path.contains(point) }
+                try #require(count == (whole.contains(point) ? 1 : 0), "\(count) parts at \(point)")
+            }
+        }
+    }
+
     @Test("The standard highlight has another color in dark mode, the prominent one does not")
     func highlightsAdaptToTheAppearance() {
         func color(_ color: Color, _ appearance: TestAppearance) -> CGColor? {
