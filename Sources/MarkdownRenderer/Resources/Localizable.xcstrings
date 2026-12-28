@@ -73,6 +73,18 @@
         }
       }
     },
+    "Empty" : {
+      "comment" : "Spoken by VoiceOver for a cell of a table without any text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
+          }
+        }
+      }
+    },
     "Not checked" : {
       "comment" : "The state of a task in a list, spoken by VoiceOver.",
       "extractionState" : "manual",

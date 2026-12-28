@@ -107,7 +107,9 @@ final class UIKitCellElement: UIAccessibilityElement {
     }
 
     private func update() {
-        accessibilityLabel = segment.accessibilityItem.label
+        let label = segment.accessibilityItem.label
+        // Without a label, VoiceOver would stop at the cell without saying anything.
+        accessibilityLabel = label.isEmpty ? String(localized: "Empty", bundle: .module) : label
         links = segment.accessibilityTexts(isQuoteStart: false).filter { $0.link != nil }
         accessibilityTraits = links.isEmpty ? .staticText : .link
         if position.row == 0 { accessibilityTraits.insert(.header) }

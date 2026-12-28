@@ -72,7 +72,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             }
         // Whole numbers keep the units below on pixel boundaries at every display scale.
         self.size = CGSize(
-            width: isEmpty ? 0 : usage.width.rounded(.up),
+            width: isEmpty ? 0 : max(usage.width, Self.indentedWidth(of: string, lines: lines, limit: width)).rounded(.up),
             height: height.rounded(.up),
         )
         self.emptyLineRect = CGRect(
@@ -110,6 +110,17 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         } else {
             self.reusableWidths = 0 ... .infinity
         }
+    }
+
+    /// The width of the lines that are indented because they start with code, including the indentation.
+    ///
+    /// TextKit leaves the indentation out of its usage bounds. The text would wrap if it only got the space of these.
+    private static func indentedWidth(of string: NSAttributedString, lines: [TextLine], limit: CGFloat?) -> CGFloat {
+        let style = string.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        guard let indentation = style?.firstLineHeadIndent, indentation > 0 else { return 0 }
+        let width = lines.filter(\.isFirstInParagraph).map(\.frame.width).max() ?? 0
+        // A line that wraps can end with a space outside of the available width.
+        return min(width + indentation, limit ?? .infinity)
     }
 
     private static func attachments(

@@ -96,6 +96,19 @@ struct TableLayoutTests {
         #expect(widest.text.size.width.rounded(.up) + 24 == widest.frame.width)
     }
 
+    @Test("A column is wide enough for its widest cell", arguments: [
+        "`describes`", "**`describes`**", "`one` `two`", "**words**", "*words*", "[`code`](https://example.com)", "a `code` b",
+    ])
+    func columnsAreWideEnough(cell: String) {
+        // Other columns make the table too wide for the screen.
+        let row = "| " + Array(repeating: cell, count: 20).joined(separator: " | ") + " |\n"
+        let source = row + "|" + String(repeating: ":--|:-:|--:|--|", count: 5) + "\n" + row
+        for size in stride(from: 11.0, through: 24, by: 1) {
+            let cells = layout(source, style: RenderStyle(table: .automatic, font: .system(size: size))).tables.flatMap(\.cells)
+            #expect(cells.count == 40 && cells.allSatisfy { $0.text.size.height < 1.8 * size }, "size \(size)")
+        }
+    }
+
     @Test("Parts of a table follow each other without a gap")
     func partsHaveNoGap() {
         let layout = layout(TestTables.generated(rows: 40))

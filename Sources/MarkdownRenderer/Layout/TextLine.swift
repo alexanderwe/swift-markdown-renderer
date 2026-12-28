@@ -22,6 +22,7 @@ struct TextLine {
     private let paragraphStart: Int
 
     var baseline: CGFloat { frame.minY + fragment.glyphOrigin.y }
+    var isFirstInParagraph: Bool { range.location == paragraphStart }
 
     /// - Parameter equalHeight: The height of all lines if they are equally high, or `nil`.
     static func lines(

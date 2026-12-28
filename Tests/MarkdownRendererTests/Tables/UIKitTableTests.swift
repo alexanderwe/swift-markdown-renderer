@@ -53,6 +53,15 @@ struct UIKitTableTests {
         #expect(table.accessibilityFrame.contains(frame) && (10 ..< 100).contains(frame.height) && frame.width > 50)
     }
 
+    @Test("VoiceOver says that a cell is empty")
+    func emptyCells() throws {
+        let host = host("| | b |\n|---|---|\n| a | |")
+        let table = try #require(host.textView.accessibilityElement(at: 0) as? UIKitTableElement)
+        let labels = (0 ..< 4).map { (table.accessibilityElement(at: $0) as? UIKitCellElement)?.accessibilityLabel }
+        let empty = String(localized: "Empty", bundle: .module)
+        #expect(!empty.isEmpty && labels == [empty, "b", "a", empty])
+    }
+
     @Test("Activating a cell opens its link, and several links are actions")
     func linksInCells() throws {
         let links = "[one](https://example.com/1) or [two](https://example.com/2)"

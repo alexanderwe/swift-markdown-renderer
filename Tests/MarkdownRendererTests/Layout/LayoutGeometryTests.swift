@@ -27,6 +27,24 @@ struct LayoutGeometryTests {
         }
     }
 
+    @Test("Text does not wrap at the width it asks for", arguments: [
+        "Some words", "*Slanted words*", "`code`", "`code` and words", "Words and `code`", "`one` `two`",
+        "- `code`\n- `code` and words",
+        "> `code`", "Words  \n`code after a line break`", "`code before a line break`  \nWords", "`קוד`", "מילים `code` מילים",
+        "`code` מילים", "[`linked code`](https://example.com)", "1. **`strong code`**",
+    ])
+    func textDoesNotWrapAtTheWidthItAsksFor(source: String) {
+        for size in stride(from: 11.0, through: 40, by: 1) {
+            for alignment in [TextAlignment.leading, .center, .trailing] {
+                var style = RenderStyle(font: .system(size: size))
+                style.alignment = alignment
+                let natural = LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: 5000, style: style)).size
+                let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: natural.width, style: style))
+                #expect(natural.width < 1000 && layout.size.height == natural.height, "size \(size), \(alignment)")
+            }
+        }
+    }
+
     @Test("Code has the same height as the sum of its lines", arguments: ["", "a", "a\n", "a\n\n", "\n\n", "a\nb\nc", "👩‍👩‍👧\n中文"])
     func codeHasTheSameHeightAsTheSumOfItsLines(code: String) throws {
         let request = LayoutRequest("```\n\(code)\n```")
