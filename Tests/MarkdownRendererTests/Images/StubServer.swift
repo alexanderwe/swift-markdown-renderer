@@ -11,8 +11,11 @@ struct StubAnswer {
     var status = 200
     var headers: [String: String] = [:]
     var data = Data()
-    /// Sends the data again and again.
-    var isEndless = false
+    /// How often the data is sent. If it is more than once, the answer never ends.
+    ///
+    /// The number has to be limited. The session keeps everything until it is read, so it would run out of memory if the reader
+    /// had to wait. Real connections wait as well.
+    var repetitions = 1
     /// Never sends anything after the headers.
     var isStuck = false
     var redirect: URL?
@@ -32,6 +35,7 @@ final class StubServer: URLProtocol {
     private static let stopped = Mutex<Set<URL>>([])
 
     private var answer = StubAnswer()
+    private var sentCount = 0
     /// Changes on another thread than the one that sends the data.
     private let isStopped = Mutex(false)
 
@@ -79,10 +83,11 @@ final class StubServer: URLProtocol {
     private func sendData() {
         guard !isStopped.withLock(\.self) else { return }
         client?.urlProtocol(self, didLoad: answer.data)
-        if answer.isEndless {
-            perform(#selector(sendData), with: nil, afterDelay: 0)
-        } else {
+        sentCount += 1
+        if answer.repetitions == 1 {
             client?.urlProtocolDidFinishLoading(self)
+        } else if sentCount < answer.repetitions {
+            perform(#selector(sendData), with: nil, afterDelay: 0)
         }
     }
 

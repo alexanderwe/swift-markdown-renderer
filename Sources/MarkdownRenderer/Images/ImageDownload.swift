@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import UniformTypeIdentifiers
 
 /// Receives the data of an image, and stops as soon as it is clear that it cannot be shown.
@@ -17,11 +18,7 @@ struct ImageDownload {
 
         var data = Data()
         do {
-            for try await chunk in chunks {
-                // A server does not have to announce the size, and can also send more than that.
-                guard data.count + chunk.count <= maximumByteCount else { throw URLError(.dataLengthExceedsMaximum) }
-                data += chunk
-            }
+            for try await chunk in chunks { data += chunk }
         } catch let error as MarkdownImageError {
             throw error
         } catch {
@@ -45,6 +42,7 @@ struct ImageDownload {
     private final class Delegate: NSObject, URLSessionDataDelegate {
         private let download: ImageDownload
         private let continuation: AsyncThrowingStream<Data, any Error>.Continuation
+        private let byteCount = Mutex(0)
 
         init(download: ImageDownload, continuation: AsyncThrowingStream<Data, any Error>.Continuation) {
             self.download = download
@@ -78,7 +76,18 @@ struct ImageDownload {
             }
         }
 
-        func urlSession(_: URLSession, dataTask _: URLSessionDataTask, didReceive data: Data) {
+        /// A server does not have to announce the size, and can also send more than that.
+        ///
+        /// The bytes are counted as they arrive, because the task that collects them can have to wait for a free thread.
+        func urlSession(_: URLSession, dataTask task: URLSessionDataTask, didReceive data: Data) {
+            let total = byteCount.withLock { count in
+                count += data.count
+                return count
+            }
+            guard total <= download.maximumByteCount else {
+                continuation.finish(throwing: URLError(.dataLengthExceedsMaximum))
+                return task.cancel()
+            }
             continuation.yield(data)
         }
 

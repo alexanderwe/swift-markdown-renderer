@@ -155,7 +155,7 @@ struct RemoteImageLoaderTests {
     func endlessAnswersAreStopped() async throws {
         var tests = self
         tests.loader.maximumByteCount = 1_000_000
-        let endless = StubServer.url(StubAnswer(data: Data(count: 100_000), isEndless: true))
+        let endless = StubServer.url(StubAnswer(data: Data(count: 100_000), repetitions: 50))
         #expect(await tests.failure(endless) == failure(.dataLengthExceedsMaximum))
         while !StubServer.isStopped(endless) { try await Task.sleep(for: .milliseconds(5)) }
 

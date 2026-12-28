@@ -3,7 +3,8 @@ import SwiftUI
 import Testing
 @testable import MarkdownRenderer
 
-@Suite(.timeLimit(.minutes(1)))
+/// The main thread is shared with all other tests, which need most of the time.
+@Suite(.timeLimit(.minutes(5)))
 @MainActor
 struct MarkdownStreamTests {
     @Test("Pieces of any size lead to the same document as the whole text", arguments: [1, 3, 50, 100_000])

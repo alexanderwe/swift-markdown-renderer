@@ -43,8 +43,10 @@ struct UIKitMarkdownTextViewTests {
 
     @Test("SwiftUI learns the real width when the first answer was an estimate")
     func swiftUILearnsTheRealWidth() async {
-        // An estimate does not know that these letters are narrow.
-        let source = (0 ..< 3000).map { "\($0) " + String(repeating: "i", count: 55) }.joined(separator: "\n\n")
+        // An estimate does not know that these letters are narrow. The numbers prevent that a repeated test finds them in the
+        // cache.
+        let start = Int.random(in: 100_000 ..< 900_000)
+        let source = (start ..< start + 3000).map { "\($0) " + String(repeating: "i", count: 55) }.joined(separator: "\n\n")
         let view = MarkdownTextView(frame: .zero)
         view.font = .systemFont(ofSize: 17)
         view.document = MarkdownDocument(parsing: source)
@@ -54,7 +56,8 @@ struct UIKitMarkdownTextViewTests {
         window.isHidden = false
         window.layoutIfNeeded()
         #expect(!view.controller.layout.isComplete && view.bounds.width == 400)
-        for _ in 0 ..< 500 where view.bounds.width == 400 {
+        // The size can change more than once until the whole document is laid out.
+        for _ in 0 ..< 500 where !view.controller.layout.isComplete || view.bounds.size != view.controller.layout.size {
             try? await Task.sleep(for: .milliseconds(10))
             window.layoutIfNeeded()
         }
