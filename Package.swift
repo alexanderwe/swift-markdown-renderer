@@ -5,6 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "swift-markdown-renderer",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v26),
         .macOS(.v26),
@@ -47,7 +48,7 @@ let package = Package(
                 ),
             ],
             resources: [
-                .process("Resources/PrivacyInfo.xcprivacy"),
+                .process("Resources"),
             ]
         ),
         .testTarget(

@@ -53,7 +53,7 @@ extension MarkdownTheme {
         /// The font size relative to the surrounding text.
         public var scale: CGFloat = 0.92
         public var color: Color?
-        public var background: Color? = Color.secondary.opacity(0.15)
+        public var background: Color? = Color.markdownFill
 
         public init() {}
     }
@@ -62,7 +62,7 @@ extension MarkdownTheme {
         /// The font size relative to the body font.
         public var scale: CGFloat = 0.88
         public var color: Color?
-        public var background = Color.secondary.opacity(0.1)
+        public var background = Color.markdownFill
         public var cornerRadius: CGFloat = 10
         public var padding: CGFloat = 12
 
@@ -105,5 +105,16 @@ extension MarkdownTheme {
         public var markerColor: Color? = Color.secondary
 
         public init() {}
+    }
+}
+
+extension Color {
+    /// The background of code and of table rows, which is stronger with increased contrast.
+    static var markdownFill: Color {
+        #if os(iOS) || os(visionOS)
+        Color(uiColor: .tertiarySystemFill)
+        #else
+        Color.secondary.opacity(0.15)
+        #endif
     }
 }

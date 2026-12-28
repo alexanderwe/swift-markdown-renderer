@@ -10,7 +10,7 @@ public struct AutomaticMarkdownTableStyle: MarkdownTableStyle {
 
     public func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
         MarkdownTableCellAppearance(
-            background: configuration.isHeader ? .tableFill : nil,
+            background: configuration.isHeader ? .markdownFill : nil,
             fontWeight: configuration.isHeader ? .semibold : nil,
         )
     }
@@ -39,7 +39,7 @@ public struct StripedMarkdownTableStyle: MarkdownTableStyle {
 
     public func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
         MarkdownTableCellAppearance(
-            background: configuration.row.isMultiple(of: 2) && !configuration.isHeader ? .tableFill : nil,
+            background: configuration.row.isMultiple(of: 2) && !configuration.isHeader ? .markdownFill : nil,
             fontWeight: configuration.isHeader ? .semibold : nil,
         )
     }
@@ -58,17 +58,6 @@ public struct PlainMarkdownTableStyle: MarkdownTableStyle {
         if configuration.column == 0 { padding.leading = 0 }
         if configuration.column == configuration.table.columnCount - 1 { padding.trailing = 0 }
         return MarkdownTableCellAppearance(fontWeight: configuration.isHeader ? .semibold : nil, padding: padding)
-    }
-}
-
-extension Color {
-    /// Sets rows apart in light and dark appearances, and more clearly with increased contrast.
-    fileprivate static var tableFill: Color {
-        #if os(iOS) || os(visionOS)
-        Color(uiColor: .tertiarySystemFill)
-        #else
-        Color.secondary.opacity(0.15)
-        #endif
     }
 }
 
