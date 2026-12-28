@@ -14,10 +14,10 @@ struct InvoiceTableStyle: MarkdownTableStyle {
     func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance(
             background: accent.opacity(0.05),
-            border: MarkdownTableLine(color: accent, width: 2),
+            border: MarkdownStroke(color: accent, width: 2),
             cornerRadius: 14,
-            columnSeparator: MarkdownTableLine(color: accent.opacity(0.4)),
-            headerSeparator: MarkdownTableLine(color: accent, width: 2),
+            columnSeparator: MarkdownStroke(color: accent.opacity(0.4)),
+            headerSeparator: MarkdownStroke(color: accent, width: 2),
         )
     }
 

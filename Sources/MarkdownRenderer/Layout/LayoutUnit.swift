@@ -87,17 +87,20 @@ struct DrawingEnvironment {
     /// The parts of the text that are still appearing. They must not overlap.
     ///
     /// The ranges refer to the same text as those of the receiver: the whole document for ``DocumentLayout``, and a
-    /// single segment for ``UnitContent``. See ``relative(to:)``.
+    /// single segment for ``UnitContent``. See ``relative(to:codeColors:)``.
     var reveals: [Reveal] = []
+
+    /// The colors of code, or `nil` for the color of normal text. Only used for a single segment.
+    var codeColors: CodeColors?
 
     /// Draws an image or a formula. Without it, or if it returns `false`, the placeholder is drawn.
     var drawAttachment: (@MainActor (AttachmentDrawing) -> Bool)?
 
     /// The environment for drawing the content of a single segment.
-    func relative(to segment: MarkdownSegment) -> DrawingEnvironment {
-        guard !reveals.isEmpty else { return self }
+    func relative(to segment: MarkdownSegment, codeColors: CodeColors?) -> DrawingEnvironment {
         var environment = self
         environment.reveals = reveals.relative(to: segment)
+        environment.codeColors = codeColors
         return environment
     }
 }
@@ -130,6 +133,8 @@ struct LayoutUnit: Sendable, Identifiable {
     var contentOffset: CGFloat = 0
     /// Whether content that is wider than ``frame`` is drawn beyond it, instead of being cut off.
     var isOverflowing = false
+    /// The colors of code, or `nil` for the color of normal text.
+    var codeColors: CodeColors?
 
     var id: MarkdownSegment.ID { segment.id }
 
@@ -142,7 +147,14 @@ struct LayoutUnit: Sendable, Identifiable {
 struct LayoutDecoration: Sendable, Hashable {
     enum Kind: Sendable, Hashable {
         case quoteBar
-        case codeBackground
+        case codeBackground(Color, cornerRadius: CGFloat)
+        /// The background of the line above the code, which is only rounded at the top.
+        case codeHeader(Color, cornerRadius: CGFloat)
+        case codeSeparator(Color)
+        case codeBorder(MarkdownStroke, cornerRadius: CGFloat)
+        case codeLanguage(String, Color)
+        /// The place for a button that copies a code block. The views show a real one there.
+        case copyButton(MarkdownBlock.ID, Color)
         case marker(MarkdownSegment.Marker)
         case thematicBreak
     }
@@ -175,6 +187,11 @@ struct DocumentLayout: Sendable {
 
     var isComplete: Bool {
         units.allSatisfy { $0.content != nil }
+    }
+
+    /// Changes the colors of code, which does not move anything.
+    mutating func setCodeColors(_ colors: CodeColors?, at index: Int) {
+        units[index].codeColors = colors
     }
 
     /// Scrolls wide content. All chunks of a code block move together, although they differ in width.

@@ -1,6 +1,15 @@
 public import Foundation
 
 extension MarkdownDocument {
+    /// Returns the code of a block as it is written in the source, without the line break before the closing fence.
+    package func code(of block: MarkdownBlock.ID) -> String {
+        segments.lazy.compactMap { segment -> String? in
+            guard segment.id.block == block, case let .code(chunk) = segment.content else { return nil }
+            return chunk.code
+        }
+        .joined(separator: "\n")
+    }
+
     /// Creates the plain text to copy for a selection.
     ///
     /// Other than ``text``, it can be read without the rendering:

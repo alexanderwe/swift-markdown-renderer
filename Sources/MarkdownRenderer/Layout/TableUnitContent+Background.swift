@@ -60,7 +60,7 @@ extension TableUnitContent {
     /// The line above a row and the lines between its cells.
     private func lines(of cells: ArraySlice<Cell>, displayScale: CGFloat) -> [(rect: CGRect, color: Color)] {
         /// Between two pixels, a line would be blurred.
-        func thickness(_ line: MarkdownTableLine) -> CGFloat {
+        func thickness(_ line: MarkdownStroke) -> CGFloat {
             max(1, (line.width * displayScale).rounded()) / displayScale
         }
         guard let first = cells.first else { return [] }

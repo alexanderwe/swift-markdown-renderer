@@ -3,18 +3,33 @@ import MarkdownCore
 public import UIKit
 
 /// The remote moves the focus from link to link and, where there are none, from block to block. The scroll views around the
-/// view follow the focus, so the whole document can be read.
+/// view follow the focus, so the whole document can be read. Moving to the side scrolls wide content.
 extension MarkdownTextView {
     override public func focusItems(in rect: CGRect) -> [any UIFocusItem] {
         let layout = controller.layout
         let items = layout.unitIndices(in: rect).flatMap { focusItems(in: layout.units[$0], near: rect) }
-        return items + super.focusItems(in: rect)
+        let edges = focusedItem == nil ? [] : focusEdges.filter(\.canScroll)
+        return items + edges + super.focusItems(in: rect)
+    }
+
+    override public var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        focusedItem.map { [$0] } ?? super.preferredFocusEnvironments
     }
 
     override public func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
+        if let edge = context.nextFocusedItem as? UIKitFocusEdge, edge.textView === self {
+            edge.scroll()
+            // The focus returns as soon as this update is finished. Until then, the text stays highlighted.
+            DispatchQueue.main.async { [weak self] in
+                self?.setNeedsFocusUpdate()
+                self?.updateFocusIfNeeded()
+            }
+            return
+        }
         let item = context.nextFocusedItem as? UIKitFocusItem
         focusedItem = item?.textView === self ? item : nil
+        if let link = focusedItem?.link { controller.scrollContent(toShow: link.range) }
     }
 
     override public func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
@@ -91,7 +106,7 @@ final class UIKitFocusItem: NSObject, UIFocusItem {
     }
 
     private(set) weak var textView: MarkdownTextView?
-    private let position: Position
+    let position: Position
     var link: UnitLink?
 
     init(_ position: Position, textView: MarkdownTextView) {
@@ -110,7 +125,17 @@ final class UIKitFocusItem: NSObject, UIFocusItem {
         return [parts[min(position.part ?? 0, parts.count - 1)]]
     }
 
-    var frame: CGRect { highlightedFrames.first ?? .zero }
+    /// Wide content leaves space for a ``UIKitFocusEdge`` on both sides.
+    var frame: CGRect {
+        let frame = highlightedFrames.first ?? .zero
+        return link == nil && wideContent != nil ? frame.insetBy(dx: 2 * UIKitFocusEdge.width, dy: 0) : frame
+    }
+
+    /// The code or the table around this item, if it can be scrolled.
+    var wideContent: WideContent? {
+        guard let layout = textView?.controller.layout else { return nil }
+        return layout.unitIndex(forTextOffset: position.offset).flatMap(layout.wideContent(ofUnitAt:))
+    }
 
     // MARK: Focus
     let canBecomeFocused = true
@@ -128,6 +153,56 @@ final class UIKitFocusItem: NSObject, UIFocusItem {
 
     func shouldUpdateFocus(in _: UIFocusUpdateContext) -> Bool { true }
 
+    func didUpdateFocus(in _: UIFocusUpdateContext, with _: UIFocusAnimationCoordinator) {}
+}
+
+/// A place next to wide content that scrolls it, and then returns the focus.
+///
+/// While the content can be scrolled to a side, there has to be something to move to. The focus would otherwise go to another
+/// view. If there is none, or if the movement is refused, the system opens a menu.
+final class UIKitFocusEdge: NSObject, UIFocusItem {
+    enum Side {
+        case left
+        case right
+    }
+
+    static let width: CGFloat = 10
+
+    let side: Side
+    private(set) weak var textView: MarkdownTextView?
+
+    init(_ side: Side, of textView: MarkdownTextView) {
+        self.side = side
+        self.textView = textView
+    }
+
+    /// Whether the text with the focus belongs to content that can be scrolled to this side.
+    var canScroll: Bool {
+        guard let item = textView?.focusedItem, item.link == nil, let content = item.wideContent else { return false }
+        return side == .left ? content.offset > 0 : content.offset < content.maximumOffset
+    }
+
+    /// Scrolls the content by a page.
+    func scroll() {
+        guard canScroll, let textView, let item = textView.focusedItem else { return }
+        // Like on a touch screen, the content moves in the opposite direction.
+        _ = textView.scrollContent(at: item.position.offset, direction: side == .left ? .right : .left)
+    }
+
+    // MARK: Focus
+    var frame: CGRect {
+        guard let text = textView?.focusedItem?.frame else { return .zero }
+        let x = side == .left ? text.minX - 2 * Self.width : text.maxX + Self.width
+        return CGRect(x: x, y: text.minY, width: Self.width, height: text.height)
+    }
+
+    let canBecomeFocused = true
+    let preferredFocusEnvironments: [any UIFocusEnvironment] = []
+    let focusItemContainer: (any UIFocusItemContainer)? = nil
+    var parentFocusEnvironment: (any UIFocusEnvironment)? { textView }
+    func setNeedsFocusUpdate() {}
+    func updateFocusIfNeeded() {}
+    func shouldUpdateFocus(in _: UIFocusUpdateContext) -> Bool { true }
     func didUpdateFocus(in _: UIFocusUpdateContext, with _: UIFocusAnimationCoordinator) {}
 }
 #endif

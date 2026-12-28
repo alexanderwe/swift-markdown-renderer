@@ -46,7 +46,7 @@ extension MarkdownTextView {
         // Another view can lie above this one, such as a button for copying.
         let view = window?.contentView?.superview?.hitTest(event.locationInWindow)
         guard view === self else {
-            if view is NSScroller { NSCursor.arrow.set() }
+            if view is NSScroller || view is CopyButton { NSCursor.arrow.set() }
             return
         }
         cursor(at: convert(event.locationInWindow, from: nil)).set()

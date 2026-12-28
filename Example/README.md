@@ -2,9 +2,6 @@
 
 A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every feature of the library on its own screen and measures its performance.
 
-> [!NOTE]
-> The library is not finished. Screens that need something that does not work yet say so: copy buttons.
-
 ## Screens
 
 | Screen | What it shows | Where to look |
@@ -115,7 +112,3 @@ swift test
 `compare` also accepts reports of the Performance Lab. It exits with 1 if a tracked value is more than the tolerance above the baseline or is missing, and with 2 if the reports cannot be compared: Debug builds, different devices, renderers or refresh rates. Without a second report it measures the current code.
 
 A baseline only works on the same model of Mac. `Baselines` contains one for the parser as it was when the benchmarks were added. Replace it on purpose, and not because a comparison failed.
-
-## When a planned feature works
-
-Remove its case from `PlannedFeature` in `Shared/PlannedFeature.swift`. The compiler then finds every screen that says it is missing.

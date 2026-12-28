@@ -34,7 +34,7 @@ struct TableFormat: Sendable, Hashable {
     }
 
     /// The line above a row of this chunk.
-    func separator(aboveRow row: Int) -> MarkdownTableLine? {
+    func separator(aboveRow row: Int) -> MarkdownStroke? {
         appearance.separator(aboveRow: firstRow + row)
     }
 

@@ -40,7 +40,7 @@ extension DocumentLayout {
             }
             context.translateBy(x: unit.frame.minX - unit.contentOffset, y: unit.frame.minY)
             let visible = dirtyRect.offsetBy(dx: unit.contentOffset - unit.frame.minX, dy: -unit.frame.minY)
-            let environment = environment.relative(to: unit.segment)
+            let environment = environment.relative(to: unit.segment, codeColors: unit.codeColors)
             content.background(reveals: environment.reveals, displayScale: environment.displayScale).draw(in: context)
             content.draw(in: context, dirtyRect: visible, environment: environment)
             context.restoreGState()
@@ -56,14 +56,21 @@ extension LayoutDecoration {
         context.saveGState()
         defer { context.restoreGState() }
         switch kind {
-        case .quoteBar:
-            fill(theme.blockQuote.barColor, path: roundedPath(radius: frame.width / 2), in: context)
-        case .codeBackground:
-            fill(theme.codeBlock.background, path: roundedPath(radius: theme.codeBlock.cornerRadius), in: context)
-        case .thematicBreak:
-            fill(theme.separator, path: CGPath(rect: frame, transform: nil), in: context)
+        case let .codeLanguage(name, color):
+            drawLanguage(name, color: color, style: style, in: context)
+        case .copyButton:
+            // Nobody could press it, for example on paper.
+            break
         case let .marker(marker):
             draw(marker, color: theme.list.markerColor ?? theme.text.color, style: style, in: context)
+        case .quoteBar, .codeBackground, .codeHeader, .codeSeparator, .codeBorder, .thematicBreak:
+            guard let area = kind.solidArea(theme: theme) else { return }
+            if let color = area.color { fill(color, path: area.path(in: frame), in: context) }
+            if let border = area.border {
+                let inset = border.width / 2
+                let path = area.path(in: frame.insetBy(dx: inset, dy: inset), radius: area.cornerRadius - inset)
+                stroke(border.color, path: path, border.width, in: context)
+            }
         }
     }
 
@@ -131,6 +138,20 @@ extension LayoutDecoration {
             x: isRightToLeft ? frame.minX : frame.maxX - width,
             y: frame.minY + style.bodyMetrics.ascent,
         )
+        CTLineDraw(line, context)
+    }
+
+    @MainActor
+    private func drawLanguage(_ name: String, color: Color, style: ResolvedStyle, in context: CGContext) {
+        let font = CodeBlockMetrics.headerFont(for: style.style)
+        let attributes: [NSAttributedString.Key: Any] = [.font: font.platformFont, .foregroundColor: PlatformColor(color)]
+        var line = CTLineCreateWithAttributedString(NSAttributedString(string: name, attributes: attributes))
+        if CTLineGetTypographicBounds(line, nil, nil, nil) > frame.width + 1 {
+            let dots = CTLineCreateWithAttributedString(NSAttributedString(string: "\u{2026}", attributes: attributes))
+            line = CTLineCreateTruncatedLine(line, frame.width, .end, dots) ?? line
+        }
+        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
+        context.textPosition = CGPoint(x: frame.minX, y: frame.midY + (font.ascent - font.descent) / 2)
         CTLineDraw(line, context)
     }
 

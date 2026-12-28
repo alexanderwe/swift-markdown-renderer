@@ -141,7 +141,7 @@ struct UIKitWideContentTests {
     @Test("Swiping with three fingers scrolls code by a page until its edge is reached")
     func scrollingWithVoiceOver() throws {
         let unit = try #require(view.accessibilityElement(at: 1) as? UIKitUnitElement)
-        let element = try #require(unit.accessibilityElements?.first as? UIKitTextElement)
+        let element = try #require(unit.accessibilityElements?.last as? UIKitTextElement)
         #expect(!element.accessibilityScroll(.right))
         var pages = 0
         while element.accessibilityScroll(.left) { pages += 1 }

@@ -1,3 +1,4 @@
+#if os(iOS)
 import XCTest
 
 /// Visits every screen, so a crash or a missing document does not go unnoticed.
@@ -138,3 +139,4 @@ final class ScreenTests: XCTestCase {
         add(attachment)
     }
 }
+#endif

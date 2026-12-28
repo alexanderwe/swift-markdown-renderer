@@ -34,7 +34,12 @@ extension MarkdownTextView {
         prepareForLinks()
         guard isSelectable, selectionView == nil else { return }
         let view = UIKitSelectionView(textView: self)
-        addSubview(view)
+        // The buttons need the touches above them.
+        if let button = subviews.first(where: { $0 is CopyButton }) {
+            insertSubview(view, belowSubview: button)
+        } else {
+            addSubview(view)
+        }
         selectionView = view
     }
 

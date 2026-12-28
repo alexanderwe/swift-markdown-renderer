@@ -70,7 +70,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         var unused = contentLayers
         contentLayers = [:]
         var missing: [LayerContent] = []
-        for content in units(of: layout, in: area) + markers(of: layout, in: area) {
+        for content in units(of: layout, in: area) + labels(of: layout, in: area) {
             if let layer = unused[content.appearance]?.popLast() {
                 show(content, in: layer)
             } else {
@@ -178,6 +178,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
                         origin: origin,
                         frame: frame,
                         clip: clip.map { _ in unit.id },
+                        codeColors: unit.codeColors,
                         isRevealing: isRevealing,
                     )
                 }
@@ -196,16 +197,20 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         }
     }
 
-    private func markers(of layout: DocumentLayout, in area: CGRect) -> [LayerContent] {
+    /// The markers of lists and the languages of code blocks.
+    private func labels(of layout: DocumentLayout, in area: CGRect) -> [LayerContent] {
         guard let style = layout.style else { return [] }
-        return layout.decorations(in: area).compactMap { decoration in
-            guard case let .marker(marker) = decoration.kind else { return nil }
+        return layout.decorations(in: area).filter(\.kind.needsPixels).map { decoration in
+            var appearance = environment.reveals.appearance(ofSegmentAt: decoration.textOffset)
+            if case .marker = decoration.kind {} else {
+                appearance = MarkdownStreamingAppearance(opacity: appearance.opacity)
+            }
             return LayerContent(
-                source: .marker(marker, decoration, style),
+                source: .decoration(decoration, style),
                 origin: decoration.frame.origin,
                 // Glyphs can be a little larger than the space for them.
                 frame: decoration.frame.insetBy(dx: -2, dy: -2).aligned(to: environment.displayScale),
-                streamingAppearance: environment.reveals.appearance(ofSegmentAt: decoration.textOffset),
+                streamingAppearance: appearance,
             )
         }
     }
@@ -215,17 +220,13 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     private func solidAreas(of layout: DocumentLayout, in area: CGRect) -> [SolidArea] {
         guard let theme = layout.style?.style.theme else { return [] }
         return layout.decorations(in: area).compactMap { decoration in
-            let (color, radius): (UIColor, CGFloat)
-            switch decoration.kind {
-            case .quoteBar: (color, radius) = (UIColor(theme.blockQuote.barColor), decoration.frame.width / 2)
-            case .codeBackground: (color, radius) = (UIColor(theme.codeBlock.background), theme.codeBlock.cornerRadius)
-            case .thematicBreak: (color, radius) = (UIColor(theme.separator), 0)
-            case .marker: return nil
-            }
+            guard let solid = decoration.kind.solidArea(theme: theme) else { return nil }
             return SolidArea(
                 frame: decoration.frame,
-                color: color,
-                cornerRadius: radius,
+                color: solid.color.map { UIColor($0) } ?? .clear,
+                cornerRadius: solid.cornerRadius,
+                maskedCorners: solid.maskedCorners,
+                border: solid.border,
                 opacity: environment.reveals.appearance(ofSegmentAt: decoration.textOffset).opacity,
             )
             .limited(to: area)
@@ -252,6 +253,9 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             layer.frame = area.frame
             layer.backgroundColor = area.color.resolvedColor(with: traits).cgColor
             layer.cornerRadius = min(area.cornerRadius, area.frame.width / 2, area.frame.height / 2)
+            layer.maskedCorners = area.maskedCorners
+            layer.borderWidth = area.border?.width ?? 0
+            layer.borderColor = area.border.map { UIColor($0.color).resolvedColor(with: traits).cgColor }
             layer.opacity = Float(area.opacity)
         }
     }
@@ -265,8 +269,12 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             switch content.source {
             case let .unit(segment, unit):
                 let dirtyRect = context.boundingBoxOfClipPath
-                unit.draw(in: context, dirtyRect: dirtyRect, environment: environment.relative(to: segment))
-            case let .marker(_, decoration, style):
+                unit.draw(
+                    in: context,
+                    dirtyRect: dirtyRect,
+                    environment: environment.relative(to: segment, codeColors: content.codeColors),
+                )
+            case let .decoration(decoration, style):
                 context.translateBy(x: -decoration.frame.minX, y: -decoration.frame.minY)
                 decoration.draw(in: context, style: style)
             }
@@ -284,14 +292,20 @@ struct SolidArea {
     var frame: CGRect
     var color: UIColor
     var cornerRadius: CGFloat = 0
+    var maskedCorners: CACornerMask = [
+        .layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner,
+    ]
+    var border: MarkdownStroke?
     var opacity: Double = 1
 
     /// Cuts off what is far away from the visible area. Core Animation is not made for layers of any size.
     fileprivate func limited(to area: CGRect) -> SolidArea {
         var result = self
-        let minY = max(frame.minY, area.minY - 2 * cornerRadius)
+        // The cut edges must not be visible.
+        let margin = 2 * min(cornerRadius, frame.width) + (border?.width ?? 0)
+        let minY = max(frame.minY, area.minY - margin)
         result.frame.origin.y = minY
-        result.frame.size.height = max(0, min(frame.maxY, area.maxY + 2 * cornerRadius) - minY)
+        result.frame.size.height = max(0, min(frame.maxY, area.maxY + margin) - minY)
         return result
     }
 }
@@ -300,31 +314,33 @@ struct SolidArea {
 private struct LayerContent {
     enum Source {
         case unit(MarkdownSegment, any UnitContent)
-        case marker(MarkdownSegment.Marker, LayoutDecoration, ResolvedStyle)
+        case decoration(LayoutDecoration, ResolvedStyle)
     }
 
     /// Everything that determines the pixels of the layer.
     struct Appearance: Hashable {
-        /// The marker, or `nil` for a unit.
-        let marker: MarkdownSegment.Marker?
-        /// The content of the unit, or the style of the marker. Both never change, and the layer keeps them alive.
+        /// The marker or the language, or `nil` for a unit.
+        let decoration: LayoutDecoration.Kind?
+        /// The content of the unit, or the style of the decoration. Both never change, and the layer keeps them alive.
         let object: ObjectIdentifier
+        let codeColors: CodeColors?
         let isRightToLeft: Bool
         let size: CGSize
-        /// The position of the unit or the marker in the layer.
+        /// The position of the unit or the decoration in the layer.
         let origin: CGPoint
     }
 
     let source: Source
-    /// The position of the unit or the marker in the document, or 0 in a clip layer.
+    /// The position of the unit or the decoration in the document, or 0 in a clip layer.
     let origin: CGPoint
     /// The frame of the layer in the document. Its edges lie between two pixels, otherwise the text would be blurred.
     let frame: CGRect
     /// The unit whose clip layer contains the layer, if there is one.
     let clip: MarkdownSegment.ID?
+    let codeColors: CodeColors?
     /// Whether a part of the text does not have its final appearance yet.
     var isRevealing = false
-    /// The appearance of a marker, which is applied to the whole layer.
+    /// The appearance of a decoration, which is applied to the whole layer.
     var streamingAppearance = MarkdownStreamingAppearance.identity
     let appearance: Appearance
 
@@ -333,6 +349,7 @@ private struct LayerContent {
         origin: CGPoint,
         frame: CGRect,
         clip: MarkdownSegment.ID? = nil,
+        codeColors: CodeColors? = nil,
         isRevealing: Bool = false,
         streamingAppearance: MarkdownStreamingAppearance = .identity,
     ) {
@@ -340,16 +357,18 @@ private struct LayerContent {
         self.origin = origin
         self.frame = frame
         self.clip = clip
+        self.codeColors = codeColors
         self.isRevealing = isRevealing
         self.streamingAppearance = streamingAppearance
-        let (marker, object, isRightToLeft): (MarkdownSegment.Marker?, ObjectIdentifier, Bool) =
+        let (decoration, object, isRightToLeft): (LayoutDecoration.Kind?, ObjectIdentifier, Bool) =
             switch source {
             case let .unit(_, content): (nil, ObjectIdentifier(content), false)
-            case let .marker(marker, decoration, style): (marker, ObjectIdentifier(style), decoration.isRightToLeft)
+            case let .decoration(decoration, style): (decoration.kind, ObjectIdentifier(style), decoration.isRightToLeft)
             }
         self.appearance = Appearance(
-            marker: marker,
+            decoration: decoration,
             object: object,
+            codeColors: codeColors,
             isRightToLeft: isRightToLeft,
             size: CGSize(width: frame.width.rounded(toPlaces: 3), height: frame.height.rounded(toPlaces: 3)),
             origin: CGPoint(

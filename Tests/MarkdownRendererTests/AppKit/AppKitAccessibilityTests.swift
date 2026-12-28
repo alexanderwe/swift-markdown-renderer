@@ -36,10 +36,12 @@ struct AppKitAccessibilityTests {
     func everyBlockIsAnElement() throws {
         let view = TestStage(source).view
         #expect(view.isAccessibilityElement() && view.accessibilityRole() == .group)
-        let elements = try #require(view.accessibilityChildren() as? [UnitAccessibilityElement])
+        let children = try #require(view.accessibilityChildren() as? [TextAccessibilityElement])
+        #expect(children.map { $0 is CopyAccessibilityElement } == Array(repeating: false, count: 8) + [true, false, false])
+        let elements = children.compactMap { $0 as? UnitAccessibilityElement }
         #expect(elements.map { $0.accessibilityValue() as? String ?? $0.accessibilityLabel() } == [
             "First heading", "Text with a link and A cat in it.", "Checked, Done", "• Item", "1. One", "Quote, Quoted", "More",
-            "Second heading", "swift Code\nlet a = 1\nlet b = 2", "Another link",
+            "Second heading", "Swift Code\nlet a = 1\nlet b = 2", "Another link",
         ])
         #expect(elements.map(\.headingLevel) == [1, nil, nil, nil, nil, nil, nil, 2, nil, nil])
         #expect(elements.map(\.announcedHeadingLevel) == elements.map(\.headingLevel))

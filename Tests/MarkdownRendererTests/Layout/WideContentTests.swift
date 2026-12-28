@@ -31,15 +31,20 @@ struct WideContentTests {
         let lines = (0 ..< 200).map { $0 == 150 ? Self.wideLine : "line \($0)" }
         let controller = controller("Text\n\n```\n\(lines.joined(separator: "\n"))\n```\n\n```\nshort\n```")
         let layout = controller.layout
+        let style = try #require(layout.style)
         #expect(layout.units.count == 6)
         let contents = layout.wideContents(in: CGRect(origin: .zero, size: layout.size))
         let content = try #require(contents.first)
         #expect(contents.count == 1 && content.units == 1 ..< 5)
         // The widest line is in the third chunk, but it can be scrolled everywhere.
         #expect(layout.wideContents(in: CGRect(x: 0, y: layout.units[1].frame.minY + 1, width: 300, height: 1)) == contents)
-        let background = try #require(layout.decorations.first { $0.kind == .codeBackground })
-        #expect(content.frame == background.frame)
-        #expect(layout.wideContent(at: CGPoint(x: 2, y: background.frame.minY + 2)) == content)
+        // The header stays where it is. On tvOS there is none, because it would be empty.
+        let headerHeight = style.codeBlock(language: nil).header?.height ?? 0
+        #expect((headerHeight > 0) == CodeBlockMetrics.canCopy)
+        let background = try #require(layout.decorations.first { $0.kind.isCodeBackground }).frame
+        #expect(content.frame == background.divided(atDistance: headerHeight, from: .minYEdge).remainder)
+        #expect(layout.wideContent(at: CGPoint(x: 2, y: content.frame.minY - 2)) == nil)
+        #expect(layout.wideContent(at: CGPoint(x: 2, y: content.frame.minY + 2)) == content)
         #expect(layout.wideContent(at: CGPoint(x: 2, y: 2)) == nil)
         #expect(content.maximumOffset == (layout.units[3].content?.size.width ?? 0) - layout.units[3].frame.width)
     }

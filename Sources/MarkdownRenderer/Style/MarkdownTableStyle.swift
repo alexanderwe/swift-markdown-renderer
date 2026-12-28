@@ -47,38 +47,24 @@ public struct MarkdownTableCellConfiguration: Sendable, Hashable {
     public var isHeader: Bool { row == 0 }
 }
 
-/// A line drawn around a table or between its cells.
-public struct MarkdownTableLine: Sendable, Hashable {
-    /// A thin line that adapts to light and dark appearances.
-    public static let separator = MarkdownTableLine(color: Color.secondary.opacity(0.35))
-
-    public var color: Color
-    public var width: CGFloat
-
-    public init(color: Color, width: CGFloat = 1) {
-        self.color = color
-        self.width = width
-    }
-}
-
 /// The appearance of a table as a whole.
 public struct MarkdownTableAppearance: Sendable, Hashable {
     public var background: Color?
-    public var border: MarkdownTableLine?
+    public var border: MarkdownStroke?
     public var cornerRadius: CGFloat
-    public var rowSeparator: MarkdownTableLine?
-    public var columnSeparator: MarkdownTableLine?
+    public var rowSeparator: MarkdownStroke?
+    public var columnSeparator: MarkdownStroke?
 
     /// The line between the header and the body, or `nil` to use ``rowSeparator``.
-    public var headerSeparator: MarkdownTableLine?
+    public var headerSeparator: MarkdownStroke?
 
     public init(
         background: Color? = nil,
-        border: MarkdownTableLine? = nil,
+        border: MarkdownStroke? = nil,
         cornerRadius: CGFloat = 0,
-        rowSeparator: MarkdownTableLine? = nil,
-        columnSeparator: MarkdownTableLine? = nil,
-        headerSeparator: MarkdownTableLine? = nil,
+        rowSeparator: MarkdownStroke? = nil,
+        columnSeparator: MarkdownStroke? = nil,
+        headerSeparator: MarkdownStroke? = nil,
     ) {
         self.background = background
         self.border = border
@@ -91,7 +77,7 @@ public struct MarkdownTableAppearance: Sendable, Hashable {
 
 extension MarkdownTableAppearance {
     /// The line above a row. The header is row 0.
-    func separator(aboveRow row: Int) -> MarkdownTableLine? {
+    func separator(aboveRow row: Int) -> MarkdownStroke? {
         switch row {
         case 0: nil
         case 1: headerSeparator ?? rowSeparator
@@ -100,7 +86,7 @@ extension MarkdownTableAppearance {
     }
 }
 
-extension MarkdownTableLine? {
+extension MarkdownStroke? {
     /// The space a line takes between two cells. Whole numbers keep the text on pixel boundaries.
     var space: CGFloat { self.map { max(0, $0.width).rounded(.up) } ?? 0 }
 }

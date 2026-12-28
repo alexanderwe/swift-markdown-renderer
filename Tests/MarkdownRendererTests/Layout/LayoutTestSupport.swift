@@ -296,4 +296,14 @@ private struct WordGenerator {
         return Int((state >> 33) % UInt64(limit))
     }
 }
+
+extension LayoutDecoration.Kind {
+    var isCodeBackground: Bool {
+        if case .codeBackground = self { true } else { false }
+    }
+
+    var isCopyButton: Bool {
+        if case .copyButton = self { true } else { false }
+    }
+}
 #endif

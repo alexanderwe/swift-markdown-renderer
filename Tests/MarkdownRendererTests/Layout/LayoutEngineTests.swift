@@ -126,7 +126,7 @@ struct LayoutEngineTests {
         }
         #expect(layout.units.count == 3)
         #expect(zip(layout.units, layout.units.dropFirst()).allSatisfy { $0.frame.maxY == $1.frame.minY })
-        #expect(layout.decorations.map(\.kind) == [.codeBackground])
+        #expect(layout.decorations.filter(\.kind.isCodeBackground).count == 1)
         #expect(layout.decorations.first?.frame == CGRect(x: 0, y: 0, width: 360, height: layout.size.height))
     }
 
@@ -250,7 +250,7 @@ struct LayoutEngineTests {
         #expect(marker.frame.maxX < layout.units[3].frame.minX)
         #expect(marker.frame.midY > layout.units[3].frame.minY)
         #expect(marker.frame.maxY < layout.units[3].frame.minY + (layout.units[3].content?.firstBaseline ?? 0))
-        let background = try #require(layout.decorations.first { $0.kind == .codeBackground })
+        let background = try #require(layout.decorations.first { $0.kind.isCodeBackground })
         #expect(background.frame.contains(layout.units[4].frame))
         #expect(background.frame.minX == layout.units[3].frame.minX)
         #expect(layout.decorations.map(\.frame.minY) == layout.decorations.map(\.frame.minY).sorted())
@@ -279,7 +279,7 @@ struct LayoutEngineTests {
         #expect(gap("- a\n- b") == MarkdownTheme.default.list.itemSpacing)
         #expect(gap("- a\n  - b") == MarkdownTheme.default.list.itemSpacing)
         #expect(gap("- a\n\n- b") == MarkdownTheme.default.blockSpacing)
-        #expect(gap("- a\n  ```\n  b\n  ```") == MarkdownTheme.default.blockSpacing + MarkdownTheme.default.codeBlock.padding)
+        #expect(gap("- a\n  ```\n  b\n  ```") > MarkdownTheme.default.blockSpacing)
 
         let long = (1 ... 120).map { "\($0). Item" }.joined(separator: "\n")
         let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(long))

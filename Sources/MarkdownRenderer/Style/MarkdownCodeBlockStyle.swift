@@ -1,0 +1,99 @@
+public import SwiftUI
+
+/// Defines how code blocks look.
+///
+/// A style describes the appearance with values instead of views. The code is therefore still drawn natively: it takes part in
+/// the selection of the document and scrolls horizontally if it is too wide.
+///
+/// ```swift
+/// struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
+///     func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
+///         .init(
+///             background: .black,
+///             color: .green,
+///             header: .init(color: .gray, showsLanguage: configuration.language != "sh"),
+///         )
+///     }
+/// }
+/// ```
+///
+/// Styles are evaluated on background threads and are part of the layout cache key, hence `Sendable` and `Hashable`.
+/// Structures get the `Hashable` conformance for free if all their properties are hashable.
+public protocol MarkdownCodeBlockStyle: Sendable, Hashable {
+    typealias CodeBlockConfiguration = MarkdownCodeBlockConfiguration
+
+    func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance
+}
+
+/// The properties of a code block a style can base its decisions on.
+public struct MarkdownCodeBlockConfiguration: Sendable, Hashable {
+    /// The language as it is written after the opening fence, for example `swift`, or `nil` if there is none.
+    public let language: String?
+
+    /// The theme of the document.
+    ///
+    /// The colors and distances in ``MarkdownTheme/codeBlock-swift.property`` are what ``AutomaticMarkdownCodeBlockStyle``
+    /// starts with. They only have an effect on a style that uses them.
+    public let theme: MarkdownTheme
+}
+
+/// The appearance of a code block.
+///
+/// The size of the font is a part of the theme, see ``MarkdownTheme/CodeBlock-swift.struct/scale``.
+public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
+    /// The line above the code with the name of the language and a button that copies the code.
+    ///
+    /// The header is not a part of the text, so it can neither be selected nor copied. A code block has none if there is nothing
+    /// to show in it. There is no button on tvOS and watchOS.
+    public struct Header: Sendable, Hashable {
+        public var background: Color?
+        /// The color of the language and the button.
+        public var color: Color
+        public var showsLanguage: Bool
+        public var showsCopyButton: Bool
+        /// The line between the header and the code.
+        public var separator: MarkdownStroke?
+
+        public init(
+            background: Color? = nil,
+            color: Color = .secondary,
+            showsLanguage: Bool = true,
+            showsCopyButton: Bool = true,
+            separator: MarkdownStroke? = nil,
+        ) {
+            self.background = background
+            self.color = color
+            self.showsLanguage = showsLanguage
+            self.showsCopyButton = showsCopyButton
+            self.separator = separator
+        }
+    }
+
+    public var background: Color?
+    public var border: MarkdownStroke?
+    public var cornerRadius: CGFloat
+    /// The distance between the code and the edges.
+    public var padding: CGFloat
+
+    /// The color of the code, or `nil` to use the color of normal text.
+    public var color: Color?
+
+    /// The line above the code, or `nil` for code without one.
+    public var header: Header?
+
+    public init(
+        background: Color? = nil,
+        border: MarkdownStroke? = nil,
+        cornerRadius: CGFloat = 10,
+        padding: CGFloat = 12,
+        color: Color? = nil,
+        header: Header? = Header(),
+    ) {
+        self.background = background
+        self.border = border
+        self.cornerRadius = cornerRadius
+        self.padding = padding
+        self.color = color
+        self.header = header
+    }
+}

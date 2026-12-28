@@ -62,6 +62,8 @@ public final class MarkdownTextView: NSView {
     // Wide content
     /// The scroll views of wide content that was scrolled or that always shows a scroller.
     var wideContentScrollViews: [MarkdownSegment.ID: AppKitWideContentScrollView] = [:]
+    /// The buttons near the visible area.
+    var copyButtons: [MarkdownBlock.ID: CopyButton] = [:]
     var scrollerStyle = NSScroller.preferredScrollerStyle
     var scrollTarget = ScrollTarget.surroundings
     var isScrollingContent = false

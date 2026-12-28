@@ -47,7 +47,6 @@ struct ChatScreen: View {
                 ProgressView("Preparing messages…")
             }
         }
-        .notice(for: PlannedFeature.allCases)
         .navigationTitle("Chat")
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

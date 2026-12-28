@@ -37,6 +37,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
     @MainActor private var tint: PlatformColor?
     /// The color that last replaced the one of normal text.
     @MainActor private var textColor: PlatformColor?
+    /// The parts that last had colors of their own.
+    @MainActor private var colorSpans: [CodeColors.Span] = []
 
     /// - Parameter width: The available width, or `nil` if lines never wrap.
     init(_ text: ComposedText, width: CGFloat?) {
@@ -151,7 +153,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
                 context.restoreGState()
             }
         }
-        applyTextColor(environment.textColor)
+        applyColors(environment.codeColors?.base ?? environment.textColor, spans: environment.codeColors?.spans ?? [])
         applyTint(environment.tint)
 
         // Glyphs can be larger than their line.
@@ -239,15 +241,22 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         }
     }
 
-    /// Colors the text that has no color of its own without changing it, so a table can get other colors without a layout.
+    /// Colors the text that has no color of its own without changing it, so tables and code can get other colors without a
+    /// layout.
+    ///
+    /// - Parameter spans: The parts that get a different color.
     @MainActor
-    private func applyTextColor(_ color: PlatformColor?) {
-        guard textColor != color else { return }
-        textColor = color
+    private func applyColors(_ color: PlatformColor?, spans: [CodeColors.Span]) {
+        guard textColor != color || colorSpans != spans else { return }
+        (textColor, colorSpans) = (color, spans)
         let string = text.string
         string.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: string.length)) { value, range, _ in
             guard isNormalColor(value), let textRange = geometry.textRange(range) else { return }
             layoutManager.setRenderingAttributes(color.map { [.foregroundColor: $0] } ?? [:], for: textRange)
+        }
+        for span in spans {
+            guard let textRange = geometry.textRange(span.range) else { continue }
+            layoutManager.setRenderingAttributes([.foregroundColor: span.color], for: textRange)
         }
         // Links look like normal text until they are tinted.
         tint = nil

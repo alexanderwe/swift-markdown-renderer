@@ -61,6 +61,11 @@ extension MarkdownTextView {
         set { updateStyle { $0.tableLayout = newValue } }
     }
 
+    public var codeBlockStyle: any MarkdownCodeBlockStyle {
+        get { controller.style.codeBlockStyle }
+        set { updateStyle { $0.codeBlockStyle = newValue } }
+    }
+
     /// The additional space between two lines.
     public var lineSpacing: CGFloat {
         get { controller.style.lineSpacing }

@@ -12,7 +12,12 @@ extension MarkdownTextView {
     override public func accessibilityRole() -> NSAccessibility.Role? { .group }
 
     override public func accessibilityChildren() -> [Any]? {
-        blockAccessibilityElements + subviews
+        blockAccessibilityElements.flatMap { element -> [TextAccessibilityElement] in
+            // The style of the code block can hide the button.
+            guard let button = (element as? UnitAccessibilityElement)?.copyButton,
+                  controller.layout.copyButtonFrame(for: button.block) != nil else { return [element] }
+            return [button, element]
+        } + subviews.filter { !($0 is CopyButton) }
     }
 
     /// The elements in reading order. They are created when an assistive technology asks for them for the first time.
@@ -89,6 +94,12 @@ extension MarkdownTextView {
         guard let window else { return nil }
         let location = convert(window.convertPoint(fromScreen: point), from: nil)
         if let link = controller.layout.link(at: location), let element = accessibilityElement(for: link) { return element }
+        if let block = controller.layout.copyButtons(in: CGRect(origin: location, size: .zero)).first(where: {
+            $0.frame.contains(location)
+        })?.block {
+            return blockAccessibilityElements.lazy.compactMap { ($0 as? UnitAccessibilityElement)?.copyButton }
+                .first { $0.block == block }
+        }
         guard let index = controller.layout.unitIndex(closestTo: location.y) else { return nil }
         // A unit has only one element, but every cell of a table has its own.
         let offset = controller.layout.tableCell(at: controller.layout.textOffset(closestTo: location))?.range.location
@@ -154,6 +165,10 @@ extension MarkdownTextView {
         guard let cell = controller.layout.tableCell(at: offset)?.frame else { return screenRect(unit.frame) }
         let visible = cell.intersection(unit.visibleFrame)
         return screenRect(visible.isNull ? cell : visible)
+    }
+
+    func screenFrame(ofCopyButtonFor block: MarkdownBlock.ID) -> CGRect {
+        controller.layout.copyButtonFrame(for: block).map(screenRect) ?? .zero
     }
 
     func screenFrame(ofUnitsIn range: NSRange) -> CGRect {

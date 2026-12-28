@@ -37,6 +37,30 @@ struct UIKitFocusTests {
         #expect(items.map(\.frame.minY) == items.map(\.frame.minY).sorted())
     }
 
+    @Test("Wide code with the focus offers its edges as long as it can be scrolled there")
+    func wideCodeOffersItsEdges() throws {
+        let host = HostedTextView("Text\n\n```\n\(WideContentTests.wideLine)\n```")
+        let view = host.textView
+        func content() throws -> WideContent { try #require(view.controller.layout.wideContent(ofUnitAt: 1)) }
+        func edges() -> [UIKitFocusEdge] { view.focusItems(in: view.bounds).compactMap { $0 as? UIKitFocusEdge } }
+        #expect(edges().isEmpty)
+        view.focusedItem = items(view).first
+        #expect(edges().isEmpty)
+
+        view.focusedItem = items(view).last
+        #expect(edges().map(\.side) == [.right])
+        try #require(edges().first).scroll()
+        #expect(try content().offset > 100 && edges().map(\.side) == [.left, .right])
+        let frame = try #require(view.focusedItem?.frame)
+        #expect(edges()[0].frame.maxX < frame.minX && edges()[1].frame.minX > frame.maxX)
+        #expect(try edges().allSatisfy { try content().frame.contains($0.frame) })
+
+        while let right = edges().first(where: { $0.side == .right }) { right.scroll() }
+        #expect(try content().offset == content().maximumOffset && edges().map(\.side) == [.left])
+        edges().first?.scroll()
+        #expect(try content().offset < content().maximumOffset)
+    }
+
     @Test("A long table is focused in groups of whole rows")
     func aLongTableIsFocusedInGroupsOfRows() async {
         let host = HostedTextView(TestTables.generated(rows: 60))

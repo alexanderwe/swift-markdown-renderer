@@ -26,6 +26,13 @@ struct SwiftUISnapshots {
             MarkdownDocument(parsing: "# Heading `iii`\n\nText with `code iii` and **`iii`**\n\n```\niii = WWW\n```\n\n$x_iii$")
         try write(StackedDocument(document: code).fontDesign(.serif), name: "watch-serif")
         try write(StackedDocument(document: code).fontDesign(.default).bold(), name: "watch-bold")
+        let blocks = StackedDocument(document: MarkdownDocument(parsing: CodeBlockSnapshots.source))
+        try write(blocks, name: "watch-code")
+        try write(
+            blocks.markdownCodeBlockStyle(CodeBlockSnapshots.TerminalStyle()),
+            colorScheme: .dark,
+            name: "watch-code-terminal",
+        )
         let table = """
         | Product | Price | A much longer description |
         |:--------|------:|:-------------------------:|

@@ -125,7 +125,7 @@ final class DocumentLayers {
         }
         for decoration in layout.decorations {
             guard decoration.frame.minY <= area.maxY else { break }
-            guard decoration.frame.maxY >= area.minY else { continue }
+            guard decoration.frame.maxY >= area.minY, !decoration.kind.isView else { continue }
             let (frame, shape) = DecorationLayer.shape(of: decoration, displayScale: environment.displayScale)
             if let layer = available[shape]?.popLast() {
                 show(layer, decoration, frame, shape)
@@ -137,11 +137,15 @@ final class DocumentLayers {
         for (decoration, frame, shape) in added {
             let layer = unused.popLast() ?? DecorationLayer()
             show(layer, decoration, frame, shape)
-            if layer.layer.superlayer == nil {
-                decorationContainer.addSublayer(layer.layer)
-            }
         }
         remove(unused)
+        if !added.isEmpty {
+            // The header of a code block lies above its background. A `zPosition` would be ignored by views that are drawn into
+            // an image.
+            decorationContainer.sublayers = decorations
+                .sorted { ($0.shape?.kind.level ?? 0) < ($1.shape?.kind.level ?? 0) }
+                .map(\.layer)
+        }
     }
 
     private func remove(_ layers: some Sequence<DecorationLayer>) {

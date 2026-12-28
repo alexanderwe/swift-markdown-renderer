@@ -292,7 +292,7 @@ struct TableLayoutTests {
     func drawsBackgroundsAndLines() throws {
         struct ColorfulStyle: MarkdownTableStyle {
             func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
-                let line = MarkdownTableLine(color: Color(red: 0, green: 0, blue: 1), width: 3)
+                let line = MarkdownStroke(color: Color(red: 0, green: 0, blue: 1), width: 3)
                 return MarkdownTableAppearance(border: line, cornerRadius: 12, rowSeparator: line, columnSeparator: line)
             }
 
@@ -325,7 +325,7 @@ struct TableLayoutTests {
     func cellsWithTheColorOfTheTable() throws {
         struct OpaqueStyle: MarkdownTableStyle {
             func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
-                MarkdownTableAppearance(background: .black, border: MarkdownTableLine(color: .black), cornerRadius: 60)
+                MarkdownTableAppearance(background: .black, border: MarkdownStroke(color: .black), cornerRadius: 60)
             }
 
             func cellAppearance(configuration _: CellConfiguration) -> MarkdownTableCellAppearance {

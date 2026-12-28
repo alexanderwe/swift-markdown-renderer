@@ -132,11 +132,39 @@ struct AppKitLayerTests {
         }
         let kinds = decorations.compactMap { $0.shape?.kind }
         #expect(kinds.count { if case .marker = $0 { true } else { false } } == 2)
-        #expect(kinds.contains(.quoteBar) && kinds.contains(.codeBackground) && kinds.contains(.thematicBreak))
+        #expect(kinds.contains(.quoteBar) && kinds.contains(where: \.isCodeBackground) && kinds.contains(.thematicBreak))
         #expect(decorations.allSatisfy { decoration in
             if case .marker = decoration.shape?.kind { decoration.layer.contents != nil }
             else { decoration.layer.contents == nil }
         })
+    }
+
+    @Test("The header of every code block lies above its background, whatever the layers showed before")
+    func headersLieAboveTheBackground() {
+        struct RedHeaderStyle: MarkdownCodeBlockStyle {
+            func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
+                MarkdownCodeBlockAppearance(
+                    background: .black,
+                    header: MarkdownCodeBlockAppearance.Header(background: Color(red: 1, green: 0, blue: 0)),
+                )
+            }
+        }
+        let stage = TestStage("> Quote\n\n- One\n- Two\n\n---\n\n---", size: CGSize(width: 320, height: 800))
+        stage.view.codeBlockStyle = RedHeaderStyle()
+        for count in 1 ... 4 {
+            stage.view
+                .document = MarkdownDocument(parsing: Array(repeating: "```\na\n```", count: count).joined(separator: "\n\n"))
+            let image = stage.image()
+            let headers = stage.view.layers.decorations.filter {
+                if case .codeHeader = $0.shape?.kind { true } else { false }
+            }
+            #expect(headers.count == count)
+            for header in headers {
+                let frame = header.layer.frame
+                let offset = (Int(frame.midY * image.scale) * image.width + Int(100 * image.scale)) * 4
+                #expect(image.pixels[offset] > 200 && image.pixels[offset + 1] < 80)
+            }
+        }
     }
 
     // MARK: Other contexts

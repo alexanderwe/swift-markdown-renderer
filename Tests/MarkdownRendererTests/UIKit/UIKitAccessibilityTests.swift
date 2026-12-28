@@ -10,7 +10,8 @@ struct UIKitAccessibilityTests {
     private func elements(_ view: MarkdownTextView) -> [UIKitTextElement] {
         (0 ..< view.accessibilityElementCount())
             .compactMap { view.accessibilityElement(at: $0) as? UIKitUnitElement }
-            .flatMap { $0.accessibilityElements as? [UIKitTextElement] ?? [] }
+            .flatMap { $0.accessibilityElements ?? [] }
+            .compactMap { $0 as? UIKitTextElement }
     }
 
     @Test("Headings, lists, tasks, code and quotes say what they are")
@@ -21,7 +22,7 @@ struct UIKitAccessibilityTests {
             )
         let elements = elements(host.textView)
         #expect(elements.map(\.accessibilityLabel) == [
-            "Title", "• Item", "2. Two", "Done", "Open", "swift Code\nlet a = 1", "Quote, One", "Two",
+            "Title", "• Item", "2. Two", "Done", "Open", "Swift Code\nlet a = 1", "Quote, One", "Two",
         ])
         #expect(elements.map(\.accessibilityValue) == [nil, nil, nil, "Checked", "Not checked", nil, nil, nil])
         #expect(elements.map { $0.accessibilityTraits.contains(.header) } == [true] + Array(repeating: false, count: 7))

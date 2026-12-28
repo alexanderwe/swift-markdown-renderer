@@ -75,9 +75,9 @@ enum DemoTableStyle: String, CaseIterable {
 struct HighlightedColumnTableStyle: MarkdownTableStyle {
     func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance(
-            border: MarkdownTableLine(color: .orange, width: 2),
+            border: MarkdownStroke(color: .orange, width: 2),
             cornerRadius: 14,
-            columnSeparator: MarkdownTableLine(color: .orange.opacity(0.4)),
+            columnSeparator: MarkdownStroke(color: .orange.opacity(0.4)),
         )
     }
 
@@ -86,6 +86,33 @@ struct HighlightedColumnTableStyle: MarkdownTableStyle {
             background: configuration.column == 0 ? .orange.opacity(0.15) : nil,
             foreground: configuration.isHeader ? .orange : nil,
             fontWeight: configuration.column == 0 || configuration.isHeader ? .semibold : nil,
+        )
+    }
+}
+
+enum DemoCodeBlockStyle: String, CaseIterable {
+    case automatic = "Automatic"
+    case plain = "Plain"
+    case custom = "Terminal (Custom)"
+
+    var value: any MarkdownCodeBlockStyle {
+        switch self {
+        case .automatic: AutomaticMarkdownCodeBlockStyle()
+        case .plain: PlainMarkdownCodeBlockStyle()
+        case .custom: TerminalCodeBlockStyle()
+        }
+    }
+}
+
+/// A custom style that looks the same in light and dark appearances.
+struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
+    func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
+        MarkdownCodeBlockAppearance(
+            background: .black,
+            border: MarkdownStroke(color: .gray),
+            cornerRadius: 6,
+            color: .green,
+            header: MarkdownCodeBlockAppearance.Header(background: Color(white: 0.2), color: .white),
         )
     }
 }

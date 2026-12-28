@@ -19,6 +19,7 @@ public final class MarkdownTextView: UIView {
     private(set) lazy var accessibilityTree = UIKitAccessibilityTree(textView: self)
     #if os(tvOS)
     var focusItems: [UIKitFocusItem.Position: UIKitFocusItem] = [:]
+    private(set) lazy var focusEdges = [UIKitFocusEdge(.left, of: self), UIKitFocusEdge(.right, of: self)]
     var focusedItem: UIKitFocusItem? {
         didSet { if focusedItem !== oldValue { updateHighlights() } }
     }
@@ -30,6 +31,8 @@ public final class MarkdownTextView: UIView {
     var pasteboard = UIPasteboard.general
     /// The scroll views of wide content that was touched.
     var wideContentScrollViews: [MarkdownSegment.ID: UIKitWideContentScrollView] = [:]
+    /// The buttons near the visible area.
+    var copyButtons: [MarkdownBlock.ID: CopyButton] = [:]
     /// The link under the finger.
     var pressedLink: UnitLink? {
         didSet { if pressedLink != oldValue { updateHighlights() } }
@@ -277,6 +280,7 @@ public final class MarkdownTextView: UIView {
         renderer.showHighlights(highlights)
         #if !os(tvOS)
         updateWideContentScrollViews()
+        updateCopyButtons(in: area, reveals: reveals)
         #endif
 
         let isAnimating = controller.animatedUnits(at: time).intersects(integersIn: layout.unitIndices(in: area))
@@ -330,6 +334,7 @@ extension RenderStyle {
         style.alignment = other.alignment
         style.tableLayout = other.tableLayout
         style.tableStyle = other.tableStyle
+        style.codeBlockStyle = other.codeBlockStyle
         return style
     }
 }

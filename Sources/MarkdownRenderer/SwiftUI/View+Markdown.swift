@@ -5,6 +5,7 @@ extension EnvironmentValues {
     @Entry var markdownTheme = MarkdownTheme.default
     @Entry var markdownTableStyle: any MarkdownTableStyle = AutomaticMarkdownTableStyle()
     @Entry var markdownTableLayout = MarkdownTableLayout.scrolls
+    @Entry var markdownCodeBlockStyle: any MarkdownCodeBlockStyle = AutomaticMarkdownCodeBlockStyle()
     @Entry var markdownStreamingAnimation: any MarkdownStreamingAnimation = IdentityMarkdownStreamingAnimation()
     @Entry var markdownTextSelectability = MarkdownTextSelectability.enabled
     @Entry var markdownSelection: Binding<NSRange?>?
@@ -68,6 +69,18 @@ extension View {
     /// Sets what happens if a table is wider than the ``MarkdownView`` it belongs to.
     public nonisolated func markdownTableLayout(_ layout: MarkdownTableLayout) -> some View {
         environment(\.markdownTableLayout, layout)
+    }
+
+    /// Sets how the code blocks of ``MarkdownView``s within this view look.
+    public nonisolated func markdownCodeBlockStyle(_ style: some MarkdownCodeBlockStyle) -> some View {
+        environment(\.markdownCodeBlockStyle, style)
+    }
+
+    /// Sets how the code blocks of ``MarkdownView``s within this view look.
+    ///
+    /// Use this variant to choose between styles of different types. An `if` statement around the view would create it again.
+    public nonisolated func markdownCodeBlockStyle(_ style: any MarkdownCodeBlockStyle) -> some View {
+        environment(\.markdownCodeBlockStyle, style)
     }
 
     /// Sets how text appears that is appended to a ``MarkdownView`` within this view.

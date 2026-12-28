@@ -153,14 +153,11 @@ extension MarkdownTextView {
             area = area.union(overdrawArea)
         }
         let time = CACurrentMediaTime()
-        layers.show(
-            controller.layout,
-            in: area,
-            environment: layerEnvironment,
-            reveals: controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion),
-        )
+        let reveals = controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        layers.show(controller.layout, in: area, environment: layerEnvironment, reveals: reveals)
         updateSelectionHighlight()
         updateWideContentScrollViews()
+        updateCopyButtons(in: area, reveals: reveals)
         scheduleToolTipUpdate()
     }
 

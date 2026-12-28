@@ -12,5 +12,6 @@ extension RenderStyle {
         layoutDirection = environment.layoutDirection
         tableLayout = environment.markdownTableLayout
         tableStyle = environment.markdownTableStyle
+        codeBlockStyle = environment.markdownCodeBlockStyle
     }
 }

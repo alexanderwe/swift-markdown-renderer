@@ -1,3 +1,4 @@
+#if os(iOS)
 import XCTest
 
 /// Touches code blocks in the way people do, because scrolling, selecting and going back all start with the same touch.
@@ -15,6 +16,15 @@ final class CodeBlockTests: XCTestCase {
     /// The code that is wider than the screen.
     private var wideCode: XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'xcodebuild test'")).firstMatch
+    }
+
+    func testEveryBlockHasACopyButton() {
+        openCodeBlocks()
+        let buttons = app.buttons.matching(NSPredicate(format: "label == 'Copy Code'"))
+        XCTAssertEqual(buttons.count, 3)
+        for button in buttons.allElementsBoundByIndex {
+            XCTAssertTrue(button.isHittable)
+        }
     }
 
     func testDraggingScrollsWideCode() {
@@ -105,3 +115,4 @@ final class CodeBlockTests: XCTestCase {
         add(attachment)
     }
 }
+#endif

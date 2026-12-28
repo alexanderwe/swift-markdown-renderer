@@ -31,6 +31,8 @@ protocol BlockAccessibilityElement: TextAccessibilityElement {
 /// links are children. In addition, the text can be explored by character, word and line.
 final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibilityElement {
     private(set) var links: [LinkAccessibilityElement] = []
+    /// The button that copies the code, if the unit is the beginning of a code block. It comes before the unit.
+    private(set) var copyButton: CopyAccessibilityElement?
     private(set) var headingLevel: Int?
     private var isImage = false
     private(set) var spokenText: SpokenText
@@ -86,6 +88,11 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
             return element
         }
         setAccessibilityChildren(links)
+        if case let .code(chunk) = segment.content, chunk.isFirst {
+            copyButton = copyButton ?? CopyAccessibilityElement(block: segment.id.block, view: view)
+        } else {
+            copyButton = nil
+        }
     }
 
     private func documentRange(_ range: NSRange) -> NSRange {
@@ -205,6 +212,31 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
         guard action == .scrollToVisibleAction else { return super.accessibilityPerformAction(action) }
         let (view, range) = (view, segment.textRange)
         MainActor.assumeIsolated { view?.scrollUnitToVisible(at: range.location) }
+    }
+}
+
+/// Describes the button that copies a code block.
+final class CopyAccessibilityElement: TextAccessibilityElement {
+    let block: MarkdownBlock.ID
+
+    init(block: MarkdownBlock.ID, view: MarkdownTextView?) {
+        self.block = block
+        super.init()
+        self.view = view
+        setAccessibilityParent(view)
+        setAccessibilityRole(.button)
+        setAccessibilityLabel(String(localized: "Copy Code", bundle: .module))
+    }
+
+    override func accessibilityFrame() -> NSRect {
+        let (view, block) = (view, block)
+        return MainActor.assumeIsolated { view?.screenFrame(ofCopyButtonFor: block) ?? .zero }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        let (view, block) = (view, block)
+        MainActor.assumeIsolated { view?.copyCode(of: block) }
+        return view != nil
     }
 }
 

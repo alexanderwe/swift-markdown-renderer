@@ -41,13 +41,21 @@ final class UIKitAccessibilityTree {
             known?.show(table, isQuoteStart: isQuoteStart)
             element = known ?? UIKitTableElement(table, isQuoteStart: isQuoteStart, textView: textView)
         } else {
-            let known = known as? UIKitUnitElement
-            known?.show(segment, isQuoteStart: isQuoteStart)
-            element = known ?? UIKitUnitElement(segment, isQuoteStart: isQuoteStart, textView: textView)
+            let known = (known as? UIKitUnitElement) ?? UIKitUnitElement(segment, isQuoteStart: isQuoteStart, textView: textView)
+            known.show(segment, isQuoteStart: isQuoteStart)
+            element = known
         }
         elements[segment.id] = element
         return element
     }
+
+    #if !os(tvOS)
+    /// The button that copies a code block.
+    func copyElement(for block: MarkdownBlock.ID) -> UIKitCopyElement? {
+        guard let index = groups.firstIndex(where: { segments[$0.lowerBound].id.block == block }) else { return nil }
+        return (element(at: index) as? UIKitUnitElement)?.copyElement
+    }
+    #endif
 
     func index(of element: Any) -> Int {
         // The element itself, or a piece of text or a cell in it.
@@ -75,6 +83,9 @@ final class UIKitUnitElement: UIAccessibilityElement {
     private(set) var segment: MarkdownSegment
     private var isQuoteStart: Bool
     private var parts: [UIKitTextElement]?
+    #if !os(tvOS)
+    private(set) lazy var copyElement = UIKitCopyElement(block: segment.id.block, container: self, textView: textView)
+    #endif
 
     init(_ segment: MarkdownSegment, isQuoteStart: Bool, textView: MarkdownTextView) {
         self.segment = segment
@@ -93,11 +104,13 @@ final class UIKitUnitElement: UIAccessibilityElement {
 
     override var accessibilityElements: [Any]? {
         get {
-            if let parts { return parts }
-            let parts = segment.accessibilityTexts(isQuoteStart: isQuoteStart).map { text in
+            let parts = parts ?? segment.accessibilityTexts(isQuoteStart: isQuoteStart).map { text in
                 UIKitTextElement(text, container: self, textView: textView)
             }
             self.parts = parts
+            #if !os(tvOS)
+            if case let .code(chunk) = segment.content, chunk.isFirst, copyElement.isAvailable { return [copyElement] + parts }
+            #endif
             return parts
         }
         set {}
@@ -108,6 +121,40 @@ final class UIKitUnitElement: UIAccessibilityElement {
         set {}
     }
 }
+
+#if !os(tvOS)
+/// The button that copies a code block.
+final class UIKitCopyElement: UIAccessibilityElement {
+    private weak var textView: MarkdownTextView?
+    private let block: MarkdownBlock.ID
+
+    init(block: MarkdownBlock.ID, container: UIKitUnitElement, textView: MarkdownTextView?) {
+        self.block = block
+        self.textView = textView
+        super.init(accessibilityContainer: container)
+        accessibilityLabel = String(localized: "Copy Code", bundle: .module)
+        accessibilityTraits = .button
+    }
+
+    private var frame: CGRect? { textView?.controller.layout.copyButtonFrame(for: block) }
+
+    /// Whether the style of the code block shows the button, and there is something to copy.
+    var isAvailable: Bool { frame != nil }
+
+    override var accessibilityFrame: CGRect {
+        get {
+            guard let textView, let frame else { return .zero }
+            return UIAccessibility.convertToScreenCoordinates(frame, in: textView)
+        }
+        set {}
+    }
+
+    override func accessibilityActivate() -> Bool {
+        textView?.copyCode(of: block)
+        return true
+    }
+}
+#endif
 
 /// A piece of text or a link.
 final class UIKitTextElement: UIAccessibilityElement {
@@ -189,11 +236,11 @@ extension MarkdownSegment {
         switch item.role {
         case let .heading(level):
             attributes[.accessibilityTextHeadingLevel] = level
-        case let .code(language):
+        case .code:
             attributes[.UIAccessibilityTextAttributeContext] = UIAccessibilityTextualContext.sourceCode
             attributes[.accessibilitySpeechPunctuation] = true
             if case let .code(chunk) = content, chunk.isFirst {
-                prefix += [language, String(localized: "Code", bundle: .module)].compactMap(\.self).joined(separator: " ") + "\n"
+                prefix += chunk.spokenTitle + "\n"
             }
         case .text, .image, .table, .math, .separator:
             break
@@ -301,7 +348,7 @@ extension MarkdownTextView {
     /// Scrolls wide content by a page.
     ///
     /// - Returns: `false` if there is nothing to scroll, so that the views around the text scroll instead.
-    fileprivate func scrollContent(at textOffset: Int, direction: UIAccessibilityScrollDirection) -> Bool {
+    func scrollContent(at textOffset: Int, direction: UIAccessibilityScrollDirection) -> Bool {
         let layout = controller.layout
         guard let content = layout.unitIndex(forTextOffset: textOffset).flatMap(layout.wideContent(ofUnitAt:))
         else { return false }

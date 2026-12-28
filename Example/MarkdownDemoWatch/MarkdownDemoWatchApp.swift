@@ -37,10 +37,10 @@ struct WatchContentView: View {
             }
             .navigationTitle("Markdown")
             .navigationDestination(for: GalleryPage.self) { page in
-                WatchPage(title: page.title, source: page.source, notice: page.plannedFeatures.notice)
+                WatchPage(title: page.title, source: page.source)
             }
             .navigationDestination(for: TestDocument.self) { document in
-                WatchPage(title: document.title, source: document.source, notice: nil)
+                WatchPage(title: document.title, source: document.source)
             }
         }
     }
@@ -49,20 +49,12 @@ struct WatchContentView: View {
 private struct WatchPage: View {
     let title: String
     let source: String
-    let notice: String?
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if let notice {
-                    Label(notice, systemImage: "hammer")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                MarkdownView(source)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .scenePadding(.horizontal)
+            MarkdownView(source)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .scenePadding(.horizontal)
         }
         .navigationTitle(title)
     }

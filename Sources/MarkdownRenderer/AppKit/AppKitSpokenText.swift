@@ -30,8 +30,7 @@ struct SpokenText: Equatable {
         case let .paragraph(inlines), let .heading(_, inlines): append(inlines)
         case let .code(chunk):
             if chunk.isFirst {
-                let title = [chunk.language, String(localized: "Code", bundle: .module)].compactMap(\.self).joined(separator: " ")
-                append(title + "\n", insteadOf: "")
+                append(chunk.spokenTitle + "\n", insteadOf: "")
             }
             append(chunk.code)
         case let .math(latex): append(latex, insteadOf: MarkdownInline.attachmentCharacter)

@@ -38,6 +38,8 @@ struct CustomizationScreen: View {
     @State private var reply: StreamingReply?
     @State private var tableStyle = DemoTableStyle.automatic
     @State private var tableLayout = MarkdownTableLayout.scrolls
+    @State private var codeBlockStyle = LaunchArguments.value(of: "-codeBlockStyle")
+        .flatMap(DemoCodeBlockStyle.init) ?? .automatic
     @State private var isSelectable = true
     @State private var linkHandling = LinkHandling.askFirst
     @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
@@ -76,6 +78,7 @@ struct CustomizationScreen: View {
             .markdownTheme(theme.value)
             .markdownTableStyle(tableStyle.value)
             .markdownTableLayout(tableLayout)
+            .markdownCodeBlockStyle(codeBlockStyle.value)
             .markdownStreamingAnimation(animation.value)
             .markdownTextSelection(isSelectable ? .enabled : .disabled)
             .fontDesign(fontDesign.value)
@@ -116,6 +119,9 @@ struct CustomizationScreen: View {
                     Text("Overflow").tag(MarkdownTableLayout.overflows)
                     Text("Wrap").tag(MarkdownTableLayout.wraps)
                 }
+            }
+            Section("Code Blocks") {
+                OptionPicker(title: "Style", selection: $codeBlockStyle)
             }
             #if !os(tvOS)
             Section("Selection") {

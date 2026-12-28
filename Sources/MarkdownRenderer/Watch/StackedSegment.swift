@@ -32,7 +32,7 @@ struct StackedSegment: View {
         case let .heading(level, inlines):
             heading(level: level, inlines)
         case let .code(chunk):
-            code(chunk)
+            StackedCode(chunk: chunk, font: codeFont)
         case let .table(table):
             StackedTable(table: table)
                 .foregroundStyle(textColor)
@@ -70,25 +70,6 @@ struct StackedSegment: View {
             .foregroundStyle(theme.headings.color ?? textColor)
             .accessibilityAddTraits(.isHeader)
             .accessibilityHeading(AccessibilityHeadingLevel(level))
-    }
-
-    private func code(_ chunk: MarkdownSegment.CodeChunk) -> some View {
-        let padding = theme.codeBlock.padding
-        let radius = theme.codeBlock.cornerRadius
-        return Text(verbatim: chunk.code)
-            .font(codeFont)
-            .foregroundStyle(theme.codeBlock.color ?? theme.text.color)
-            .accessibilityTextContentType(.sourceCode)
-            .leftToRight()
-            .padding(.horizontal, padding)
-            .padding(.top, chunk.isFirst ? padding : 0)
-            .padding(.bottom, chunk.isLast ? padding : 0)
-            .background(theme.codeBlock.background, in: UnevenRoundedRectangle(
-                topLeadingRadius: chunk.isFirst ? radius : 0,
-                bottomLeadingRadius: chunk.isLast ? radius : 0,
-                bottomTrailingRadius: chunk.isLast ? radius : 0,
-                topTrailingRadius: chunk.isFirst ? radius : 0,
-            ))
     }
 }
 

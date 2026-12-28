@@ -26,7 +26,6 @@ final class ResolvedStyle: Sendable {
     let linkColor: PlatformColor?
     let inlineCodeColor: PlatformColor?
     let inlineCodeBackground: PlatformColor?
-    let codeColor: PlatformColor
 
     let bodyMetrics: FontMetrics
     let codeMetrics: FontMetrics
@@ -40,6 +39,7 @@ final class ResolvedStyle: Sendable {
     private let metrics = Mutex<[Int: FontMetrics]>([:])
     /// Used to estimate the widths of table columns.
     let characterWidths = Mutex<[TextTraits: CharacterWidths]>([:])
+    private let codeBlocks = Mutex<[String?: CodeBlockMetrics]>([:])
 
     init(_ style: RenderStyle, id: ID) {
         let theme = style.theme
@@ -52,7 +52,6 @@ final class ResolvedStyle: Sendable {
         self.linkColor = theme.text.linkColor.map { PlatformColor($0) }
         self.inlineCodeColor = theme.inlineCode.color.map { PlatformColor($0) }
         self.inlineCodeBackground = theme.inlineCode.background.map { PlatformColor($0) }
-        self.codeColor = PlatformColor(theme.codeBlock.color ?? theme.text.color)
         self.bodyMetrics = FontMetrics(style.bodyFont)
         self.codeMetrics = FontMetrics(Self.makeFont(for: TextTraits(role: .codeBlock), style: style).font)
         self.codeLineHeight = codeMetrics.lineHeight.rounded(.up)
@@ -72,6 +71,14 @@ final class ResolvedStyle: Sendable {
         if let known = metrics.withLock({ $0[level] }) { return known }
         let new = FontMetrics(font(for: TextTraits(role: .heading(level))).font)
         metrics.withLock { $0[level] = new }
+        return new
+    }
+
+    /// What the style for code blocks decides about blocks with a certain language.
+    func codeBlock(language: String?) -> CodeBlockMetrics {
+        if let known = codeBlocks.withLock({ $0[language] }) { return known }
+        let new = CodeBlockMetrics(language: language, style: style)
+        codeBlocks.withLock { $0[language] = new }
         return new
     }
 

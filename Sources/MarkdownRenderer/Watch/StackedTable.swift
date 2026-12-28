@@ -82,8 +82,8 @@ private struct StackedCell: View {
     let header: [MarkdownInline]?
     let appearance: MarkdownTableCellAppearance
     let alignment: MarkdownTable.Alignment?
-    let lineAbove: MarkdownTableLine?
-    let lineInFront: MarkdownTableLine?
+    let lineAbove: MarkdownStroke?
+    let lineInFront: MarkdownStroke?
 
     @Environment(\.markdownTheme) private var theme
     @Environment(\.font) private var font

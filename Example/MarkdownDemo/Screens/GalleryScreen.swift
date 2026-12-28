@@ -27,10 +27,10 @@ struct GalleryScreen: View {
         #endif
         .navigationTitle("Gallery")
         .navigationDestination(for: GalleryPage.self) { page in
-            DocumentPage(title: page.title, source: page.source, plannedFeatures: page.plannedFeatures)
+            DocumentPage(title: page.title, source: page.source)
         }
         .navigationDestination(for: TestDocument.self) { document in
-            DocumentPage(title: document.title, source: document.source, plannedFeatures: PlannedFeature.allCases)
+            DocumentPage(title: document.title, source: document.source)
         }
     }
 }
@@ -44,7 +44,6 @@ struct DocumentPage: View {
 
     let title: String
     let source: String
-    let plannedFeatures: [PlannedFeature]
 
     @State private var mode = Mode.rendered
 
@@ -66,7 +65,6 @@ struct DocumentPage: View {
             .padding()
             .readableWidth()
         }
-        .notice(for: plannedFeatures)
         .navigationTitle(title)
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
