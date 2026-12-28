@@ -13,9 +13,9 @@ extension MarkdownTextView {
     /// }
     /// ```
     ///
-    /// The available width is proposed to the view, and it decides about its height. A view without a height of its own, such as
-    /// a
-    /// chart, needs a `frame(height:)`. Wrap views of UIKit or AppKit in a `UIViewRepresentable` or `NSViewRepresentable`.
+    /// The available width is proposed to the view, and it decides about its height. A view without a height of its own, such
+    /// as a chart, needs a `frame(height:)`. Wrap views of UIKit or AppKit in a `UIViewRepresentable` or
+    /// `NSViewRepresentable`.
     ///
     /// When people select text, the block can only be selected as a whole, and copying it gives the original text.
     ///

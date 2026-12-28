@@ -69,6 +69,23 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "customization-colorful")
     }
 
+    func testCustomizationShowsAChartThatCanBeUsed() {
+        open("customization", title: "Customization")
+        // The text in the upper half and the options in the lower half scroll on their own.
+        drag(from: 0.45, to: 0.12)
+        let button = app.buttons["Show Values"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5) && button.isHittable)
+        takeScreenshot(named: "customization-chart")
+        button.tap()
+        XCTAssertTrue(app.buttons["Hide Values"].waitForExistence(timeout: 5), "The chart does not react to touches")
+        takeScreenshot(named: "customization-chart-values")
+        let toggle = app.switches["Charts"].firstMatch
+        for _ in 0 ..< 5 where !(toggle.exists && toggle.isHittable) { drag(from: 0.9, to: 0.65) }
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Hide Values"].waitForNonExistence(timeout: 5), "The chart is still there")
+        takeScreenshot(named: "customization-chart-code")
+    }
+
     func testPlatformViewAppendsText() {
         open("platform-views", title: "UIKit")
         app.buttons["MarkdownTextView"].tap()
@@ -129,6 +146,12 @@ final class ScreenTests: XCTestCase {
             app.swipeUp()
         }
         XCTAssertTrue(element.isHittable, "\(element) is not visible")
+    }
+
+    /// Scrolls what is between two heights, as fractions of the screen.
+    private func drag(from start: CGFloat, to end: CGFloat) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
     }
 
     private func takeScreenshot(named name: String) {

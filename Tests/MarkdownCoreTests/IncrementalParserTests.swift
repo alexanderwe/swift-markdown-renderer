@@ -82,6 +82,17 @@ struct IncrementalParserTests {
         #expect(Set(after.blocks.map(\.id)).count == 4)
     }
 
+    @Test("Only a document that is still being received is provisional")
+    func onlyAnUnfinishedDocumentIsProvisional() {
+        var parser = MarkdownIncrementalParser()
+        parser.append("Text")
+        #expect(parser.provisionalDocument.isProvisional && !parser.document.isProvisional)
+        // Views have to notice the end, even if the text stays the same.
+        #expect(parser.provisionalDocument.isIdentical(to: parser.document) && parser.provisionalDocument != parser.document)
+        parser.finish()
+        #expect(parser.provisionalDocument == parser.document && !parser.provisionalDocument.isProvisional)
+    }
+
     private func expectSameResult(for pieces: [String], options: MarkdownParsingOptions) {
         var parser = MarkdownIncrementalParser(options: options)
         var source = ""

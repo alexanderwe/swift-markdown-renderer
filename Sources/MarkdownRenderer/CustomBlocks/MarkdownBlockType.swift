@@ -37,6 +37,7 @@ extension MarkdownBlockType where Content == MarkdownCodeBlock {
 }
 
 extension MarkdownBlockType where Content == MarkdownTable {
+    /// All tables, however many rows they have.
     public static var table: Self {
         Self(kind: .table) { segments in
             let chunks = segments.compactMap { if case let .table(chunk) = $0.content { chunk } else { nil } }
