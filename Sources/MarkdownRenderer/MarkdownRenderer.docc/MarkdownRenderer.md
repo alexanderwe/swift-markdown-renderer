@@ -49,6 +49,12 @@ In UIKit and AppKit, use a ``MarkdownTextView``.
 - ``MarkdownCodeBlockStyle``
 - ``MarkdownStroke``
 
+### Your own views
+
+- <doc:ShowingYourOwnViews>
+- ``MarkdownBlockType``
+- ``MarkdownCustomBlock``
+
 ### Images, formulas and links
 
 - <doc:ShowingUntrustedText>
