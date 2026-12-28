@@ -65,7 +65,9 @@ struct TextLine {
     func textOffset(closestTo x: CGFloat) -> Int {
         // The reported character is only nearly correct. Where the writing direction changes, the closest insertion point
         // can be many characters away from it. The limit matters for lines of code with thousands of characters.
-        let index = fragment.characterIndex(for: CGPoint(x: x - frame.minX, y: frame.height / 2)) + paragraphStart
+        let hit = fragment.characterIndex(for: CGPoint(x: x - frame.minX, y: frame.height / 2))
+        // To the right of a line in a monospaced font, TextKit sometimes finds no character instead of the last one.
+        let index = hit == NSNotFound ? lastOffset : hit + paragraphStart
         let end = min(index + 500, lastOffset)
         var offset = boundary(before: max(index - 500, range.location))
         var closest = offset

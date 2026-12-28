@@ -138,6 +138,16 @@ struct LayoutGeometryTests {
         #expect(try self.content(of: "- ").textOffset(closestTo: CGPoint(x: 5, y: 5)) == 0)
     }
 
+    @Test("A point to the right of a line in a monospaced font returns its end")
+    func pointsToTheRightOfMonospacedText() throws {
+        // TextKit finds no character there, but only for some widths of the text.
+        for length in 1 ... 40 {
+            let html = "<\(String(repeating: "a", count: length))>"
+            let content = try content(of: html, width: 2000)
+            #expect(content.textOffset(closestTo: CGPoint(x: content.size.width + 50, y: 5)) == html.utf16.count)
+        }
+    }
+
     @Test("Selections have one area per line, and more only for mixed directions")
     func selectionsHaveOneAreaPerLine() throws {
         let plain = try content(of: "Some **bold** text and `code` that is long enough for several lines of text", width: 200)
