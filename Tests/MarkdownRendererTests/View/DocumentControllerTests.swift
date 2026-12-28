@@ -60,6 +60,19 @@ struct DocumentControllerTests {
         #expect(controller.layout.isComplete)
     }
 
+    @Test("An estimated size for another width is not used after the whole layout is known", .timeLimit(.minutes(1)))
+    func estimatedSizesAreForgotten() async throws {
+        let controller = controller((0 ..< 3000).map { "Text \($0)" }.joined(separator: "\n\n"))
+        controller.style = RenderStyle(font: .system(size: 17))
+        controller.updateLayout(width: 300)
+        // This is how a container finds out how much space would be useful.
+        let estimate = controller.size(fitting: 200)
+        #expect(!controller.layout.isComplete && estimate.height != controller.layout.size.height)
+        while !controller.layout.isComplete { try await Task.sleep(for: .milliseconds(5)) }
+        // No line is long enough for a line break.
+        #expect(controller.size(fitting: 200).height == controller.layout.size.height)
+    }
+
     @Test("A new size is only requested if the current one is wrong, and only once")
     func aNewSizeIsOnlyRequestedIfTheCurrentOneIsWrong() async {
         let controller = controller("Hello")

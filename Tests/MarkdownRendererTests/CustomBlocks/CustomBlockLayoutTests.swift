@@ -39,7 +39,7 @@ struct CustomBlockLayoutTests {
 
     @Test("Every width has a size of its own, and other widths and longer versions are estimates")
     func sizesAreEstimatedFromOtherOnes() throws {
-        let document = MarkdownDocument(parsing: "```\na\n```")
+        let document = MarkdownDocument(parsing: "```\na\n```\n\n```\nb\n```")
         let blocks = document.customBlocks(of: [.codeBlock(language: nil)])
         let id = try #require(blocks.first?.id)
         var sizes = CustomBlockSizes(blocks)
@@ -51,6 +51,9 @@ struct CustomBlockLayoutTests {
         let entry = try #require(sizes.entry(for: document.segments[0]))
         #expect(entry.metrics(width: 200).size.height == 50 && entry.metrics(width: 300).size.height == 30)
         #expect(entry.metrics(width: 100).size == CGSize(width: 100, height: 30))
+        // Other blocks of the same kind probably look like the first one.
+        let other = try #require(sizes.entry(for: document.segments[1]))
+        #expect(other.metrics(width: 300).size == CGSize(width: 200, height: 50))
     }
 
     @Test("A view is selected as a whole, with everything that was replaced")

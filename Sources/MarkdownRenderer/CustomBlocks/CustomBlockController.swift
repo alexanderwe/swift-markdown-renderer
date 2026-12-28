@@ -148,6 +148,13 @@ final class CustomBlockController {
         }
     }
 
+    /// Shows all views at once, for example for printing.
+    func showAll(_ layout: DocumentLayout, of view: PlatformView) {
+        for (unit, block) in units(of: layout, in: CGRect(origin: .zero, size: layout.size)) {
+            host(for: block).place(at: unit.frame, opacity: 1, in: view)
+        }
+    }
+
     /// Has to be called before the text view moves to another window.
     func detachViews() {
         hosts.values.forEach { $0.detach() }

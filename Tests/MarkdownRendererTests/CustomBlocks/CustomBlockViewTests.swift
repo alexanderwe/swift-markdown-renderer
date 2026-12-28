@@ -160,6 +160,10 @@ extension MarkdownTextView {
     }
 }
 
+extension CustomBlockController {
+    func isSelected(at index: Int) -> Bool { host(for: blocks[index]).isSelected }
+}
+
 extension EnvironmentValues {
     @Entry fileprivate var testValue = ""
 }

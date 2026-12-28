@@ -243,6 +243,8 @@ final class DocumentController {
             // Units that are finished before a cancellation stay in the cache.
             guard let complete = try? await engine.completeLayout(request, reusing: layout), !Task.isCancelled else { return }
             self?.completion = nil
+            // They can contain estimates that are known now. The container asks for the size again if it was wrong.
+            self?.measurements = []
             self?.replaceLayout(with: complete)
         }
     }
