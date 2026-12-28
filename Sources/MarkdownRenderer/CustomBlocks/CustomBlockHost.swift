@@ -22,10 +22,12 @@ final class CustomBlockHost {
     var lastUse = 0
 
     private let controller: HostingController<CustomBlockRoot>
+    /// The block the current content was created with.
+    private var block: AnyHashable?
     /// The sizes of the current content by the available width.
     private var sizes: [CGFloat: CGSize] = [:]
-    /// The width that is available on screen.
-    private var width: CGFloat?
+    /// The size that the text view knows.
+    private var knownSize: (size: CGSize, width: CGFloat)?
 
     init() {
         controller = HostingController(rootView: CustomBlockRoot())
@@ -40,10 +42,20 @@ final class CustomBlockHost {
 
     // MARK: Content
     /// Shows a content. As long as its type stays the same, it keeps its state.
-    func show(_ content: AnyView, environment: EnvironmentValues?) {
-        controller.rootView.content = content
-        controller.rootView.environment = environment
+    func show(_ content: CustomBlockViews.BlockView?, environment: EnvironmentValues?) {
+        // Usually only the last block of a message is different from the previous version.
+        guard content == nil || content?.block != block else { return }
+        block = content?.block
         sizes = [:]
+        var root = controller.rootView
+        root.content = content?.body ?? AnyView(EmptyView())
+        root.environment = environment
+        controller.rootView = root
+    }
+
+    /// Makes sure that the next content is shown, even if it was created with the same block.
+    func invalidate() {
+        block = nil
     }
 
     var isRightToLeft: Bool {
@@ -72,10 +84,11 @@ final class CustomBlockHost {
     }
 
     private func contentDidChangeSize(_ size: CGSize) {
-        guard let width else { return }
+        guard let (known, width) = knownSize else { return }
         let size = size.roundedUp(maximumWidth: width)
-        guard let known = sizes[width], known != size else { return }
+        guard known != size else { return }
         sizes = [width: size]
+        knownSize = (size, width)
         didChangeSize?(size, width)
     }
 
@@ -84,7 +97,7 @@ final class CustomBlockHost {
     ///
     /// - Parameter frame: The whole available width, whatever the content needs of it.
     func place(at frame: CGRect, opacity: Double, in view: PlatformView) {
-        width = frame.width
+        knownSize = (size(fitting: frame.width), frame.width)
         attach(to: view)
         if controller.view.frame != frame { controller.view.frame = frame }
         #if canImport(UIKit)
@@ -128,7 +141,9 @@ final class CustomBlockHost {
 extension CGSize {
     /// The size in whole points, like that of all other blocks.
     fileprivate func roundedUp(maximumWidth: CGFloat) -> CGSize {
-        CGSize(width: min(width.rounded(.up), maximumWidth), height: height.rounded(.up))
+        // Measuring and showing the same view can give slightly different numbers.
+        func rounded(_ length: CGFloat) -> CGFloat { length.isFinite ? max(0, (length - 0.01).rounded(.up)) : 0 }
+        return CGSize(width: width.isFinite ? min(rounded(width), maximumWidth) : maximumWidth, height: rounded(height))
     }
 }
 
@@ -158,6 +173,8 @@ private struct CustomBlockRoot: View {
             if let environment { values = environment }
             // The text decides about the direction, and not only the language of the app.
             values.layoutDirection = isRightToLeft ? .rightToLeft : .leftToRight
+            // The view can show the usual block together with something else.
+            values.markdownBlockViews = CustomBlockViews()
         }
     }
 }

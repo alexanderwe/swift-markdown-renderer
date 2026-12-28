@@ -9,7 +9,7 @@ struct AccessibleTableTests {
     func findsCells() throws {
         let document =
             MarkdownDocument(parsing: "Text\n\n\(TestTables.generated(rows: 50, columns: 3))\n\nText\n\n\(TestTables.small)")
-        #expect(document.segments.accessibilityGroups == [0 ..< 1, 1 ..< 4, 4 ..< 5, 5 ..< 6])
+        #expect(document.segments.accessibilityGroups() == [0 ..< 1, 1 ..< 4, 4 ..< 5, 5 ..< 6])
         let table = try #require(AccessibleTable(document.segments[1 ..< 4]))
         #expect(table.rowCount == 51 && table.columnCount == 3)
         let text = document.text as NSString

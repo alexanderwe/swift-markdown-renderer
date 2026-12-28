@@ -3,7 +3,10 @@ public import SwiftUI
 
 /// The views of the app and the blocks they are for.
 struct CustomBlockViews {
-    private var views: [CustomBlockKind: @MainActor (CustomBlock, MarkdownDocument) -> AnyView] = [:]
+    /// The view for a block, and the ``MarkdownCustomBlock`` it was created with.
+    typealias BlockView = (block: AnyHashable, body: AnyView)
+
+    private var views: [CustomBlockKind: @MainActor (CustomBlock, MarkdownDocument) -> BlockView?] = [:]
 
     var isEmpty: Bool { views.isEmpty }
     var kinds: Set<CustomBlockKind> { Set(views.keys) }
@@ -12,7 +15,7 @@ struct CustomBlockViews {
         _ type: MarkdownBlockType<Content>,
         to view: @escaping @MainActor (MarkdownCustomBlock<Content>) -> some View,
     ) {
-        views[type.kind] = { block, document in AnyView(document.content(of: block, as: type).map(view)) }
+        views[type.kind] = { block, document in document.content(of: block, as: type).map { ($0, AnyView(view($0))) } }
     }
 
     mutating func remove(_ kind: CustomBlockKind) {
@@ -20,8 +23,8 @@ struct CustomBlockViews {
     }
 
     @MainActor
-    func view(for block: CustomBlock, in document: MarkdownDocument) -> AnyView {
-        views[block.kind]?(block, document) ?? AnyView(EmptyView())
+    func view(for block: CustomBlock, in document: MarkdownDocument) -> BlockView? {
+        views[block.kind]?(block, document)
     }
 }
 
@@ -47,8 +50,8 @@ extension View {
     ///
     /// The available width is proposed to the view, and it decides about its height. A view without a height of its own, such as a
     /// chart, needs a `frame(height:)`. It inherits the environment of the ``MarkdownView`` and handles touches, the keyboard focus
-    /// and accessibility itself. When people select text, the block can only be selected as a whole, and copying it gives
-    /// the original text.
+    /// and accessibility itself. Another ``MarkdownView`` inside of it shows all blocks as usual. When people select text, the
+    /// block can only be selected as a whole, and copying it gives the original text.
     ///
     /// Only the views near the visible area exist. A view keeps its state while the block is still being received, but loses it
     /// when it was far away for some time.

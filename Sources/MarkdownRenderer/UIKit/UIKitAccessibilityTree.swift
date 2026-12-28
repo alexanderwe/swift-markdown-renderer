@@ -11,7 +11,7 @@ final class UIKitAccessibilityTree {
     private weak var textView: MarkdownTextView?
     /// Elements stay the same while a message grows, so VoiceOver does not lose its position.
     private var elements: [MarkdownSegment.ID: UIAccessibilityElement] = [:]
-    /// See ``Swift/Array/accessibilityGroups``.
+    /// See ``MarkdownTextView/accessibilityGroups``.
     private var knownGroups: [Range<Int>]?
 
     init(textView: MarkdownTextView) {
@@ -22,7 +22,7 @@ final class UIKitAccessibilityTree {
 
     private var groups: [Range<Int>] {
         if let knownGroups { return knownGroups }
-        let groups = segments.accessibilityGroups
+        let groups = textView?.accessibilityGroups ?? []
         knownGroups = groups
         return groups
     }
@@ -36,7 +36,11 @@ final class UIKitAccessibilityTree {
         let isQuoteStart = segment.isQuoted && !(group.lowerBound > 0 && segments[group.lowerBound - 1].isQuoted)
         let known = elements[segment.id]
         let element: UIAccessibilityElement
-        if let table = AccessibleTable(segments[group]) {
+        if textView.controller.customBlocks.isReplacing(segment) {
+            let known = known as? CustomBlockElement
+            known?.show(segment, isQuoteStart: isQuoteStart)
+            element = known ?? CustomBlockElement(segment, isQuoteStart: isQuoteStart, textView: textView)
+        } else if let table = AccessibleTable(segments[group]) {
             let known = known as? UIKitTableElement
             known?.show(table, isQuoteStart: isQuoteStart)
             element = known ?? UIKitTableElement(table, isQuoteStart: isQuoteStart, textView: textView)
@@ -55,6 +59,7 @@ final class UIKitAccessibilityTree {
         let candidates = [element, element?.accessibilityContainer as? UIAccessibilityElement]
         let segment = candidates.lazy.compactMap { element in
             (element as? UIKitUnitElement)?.segment ?? (element as? UIKitTableElement)?.table.first
+                ?? (element as? CustomBlockElement)?.segment
         }.first
         guard let location = segment?.textRange.location else { return NSNotFound }
         return groups.partitioningIndex { segments[$0.lowerBound].textRange.location >= location }

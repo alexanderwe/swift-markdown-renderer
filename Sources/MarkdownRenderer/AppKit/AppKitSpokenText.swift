@@ -21,11 +21,7 @@ struct SpokenText: Equatable {
     private var renderedLength = 0
 
     init(_ segment: MarkdownSegment, isQuoteStart: Bool) {
-        let item = segment.accessibilityItem
-        if isQuoteStart {
-            append(String(localized: "Quote", bundle: .module) + ", ", insteadOf: "")
-        }
-        append(item.marker?.spokenPrefix ?? "", insteadOf: "")
+        append(Self.prefix(of: segment, isQuoteStart: isQuoteStart), insteadOf: "")
         switch segment.content {
         case let .paragraph(inlines), let .heading(_, inlines): append(inlines)
         case let .code(chunk):
@@ -39,6 +35,12 @@ struct SpokenText: Equatable {
         // The cells of a table have elements of their own.
         case .table, .thematicBreak: break
         }
+    }
+
+    /// What is read before the text: the beginning of a quote and the marker of a list item.
+    static func prefix(of segment: MarkdownSegment, isQuoteStart: Bool) -> String {
+        let marker = segment.accessibilityItem.marker?.spokenPrefix ?? ""
+        return isQuoteStart ? String(localized: "Quote", bundle: .module) + ", " + marker : marker
     }
 
     // MARK: Conversion

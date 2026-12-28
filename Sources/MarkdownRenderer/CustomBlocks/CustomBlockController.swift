@@ -47,6 +47,7 @@ final class CustomBlockController {
         self.views = views
         self.environment = environment
         if isChanged { findBlocks(replacing: document) }
+        hosts.values.forEach { $0.invalidate() }
         outdated = Set(hosts.keys)
         // Usually nothing but a color or a closure is different. If a size changes, the view reports it.
         for block in blocks where hosts[block.id]?.view.superview != nil { _ = host(for: block) }
@@ -115,9 +116,21 @@ final class CustomBlockController {
         }
     }
 
-    private func block(at offset: Int) -> CustomBlock? {
+    /// The block that contains an offset, or that begins or ends there.
+    func block(at offset: Int) -> CustomBlock? {
         let index = blocks.partitioningIndex { $0.textRange.location > offset }
-        return index > 0 ? blocks[index - 1] : nil
+        guard index > 0, offset <= NSMaxRange(blocks[index - 1].textRange) else { return nil }
+        return blocks[index - 1]
+    }
+
+    /// Whether a view is shown instead of a segment and the ones that continue it.
+    func isReplacing(_ segment: MarkdownSegment) -> Bool {
+        block(at: segment.textRange.location)?.id == segment.id
+    }
+
+    /// Whether a subview of the text view belongs to a block.
+    func contains(_ view: PlatformView) -> Bool {
+        hosts.values.contains { $0.view === view }
     }
 
     /// Shows the views in an area, and removes all others from the text view.
@@ -140,17 +153,22 @@ final class CustomBlockController {
         hosts.values.forEach { $0.detach() }
     }
 
+    #if canImport(UIKit)
+    /// Whether the view in a unit contains something that can get the focus.
+    func hasFocusItems(in unit: LayoutUnit) -> Bool {
+        guard unit.key.identity.customBlock != nil, let view = hosts[unit.id]?.view else { return false }
+        return !view.focusItems(in: view.bounds).isEmpty
+    }
+
     /// Moves the views in front of others that were added in the meantime.
     func bringToFront() {
-        for case let view in hosts.values.map(\.view) {
-            #if canImport(UIKit)
-            view.superview?.bringSubviewToFront(view)
-            #endif
-        }
+        for view in hosts.values.map(\.view) { view.superview?.bringSubviewToFront(view) }
     }
+    #endif
 
     // MARK: Selection
     func showSelection(_ range: NSRange?) {
+        guard !hosts.isEmpty else { return }
         for block in blocks {
             hosts[block.id]?.isSelected = range.map { NSIntersectionRange($0, block.textRange).length > 0 } ?? false
         }

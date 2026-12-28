@@ -75,6 +75,8 @@ public final class MarkdownTextView: NSView {
     // Links
     var focusedLink: UnitLink?
     var isToolTipUpdateScheduled = false
+    /// Whether the pointer is over the text, and not over another view above it.
+    var isTextPointerVisible = false
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     // Others
     var pasteboard = NSPasteboard.general

@@ -12,7 +12,8 @@ extension MarkdownTextView {
     override public func accessibilityRole() -> NSAccessibility.Role? { .group }
 
     override public func accessibilityChildren() -> [Any]? {
-        blockAccessibilityElements + subviews
+        // The views in custom blocks are children of the elements for these blocks.
+        blockAccessibilityElements + subviews.filter { !controller.customBlocks.contains($0) }
     }
 
     /// The elements in reading order. They are created when an assistive technology asks for them for the first time.
@@ -20,13 +21,20 @@ extension MarkdownTextView {
         if let accessibilityElements { return accessibilityElements }
         var isInQuote = false
         var elements: [any BlockAccessibilityElement] = []
-        for group in document.segments.accessibilityGroups {
+        for group in accessibilityGroups {
             let segment = document.segments[group.lowerBound]
             let isQuoted = segment.containers.contains { if case .blockQuote = $0 { true } else { false } }
             defer { isInQuote = isQuoted }
             let isQuoteStart = isQuoted && !isInQuote
             // VoiceOver keeps its position if the same element describes a paragraph that is still growing.
             let known = knownAccessibilityElements[segment.id]
+            if controller.customBlocks.isReplacing(segment) {
+                let element = known as? CustomBlockElement ?? CustomBlockElement(segment, isQuoteStart: isQuoteStart, view: self)
+                element.show(segment, isQuoteStart: isQuoteStart)
+                elements.append(element)
+                knownAccessibilityElements[segment.id] = element
+                continue
+            }
             if let table = AccessibleTable(document.segments[group]) {
                 let element = known as? TableAccessibilityElement
                     ?? TableAccessibilityElement(table, isQuoteStart: isQuoteStart, view: self)
@@ -85,9 +93,12 @@ extension MarkdownTextView {
         return result
     }
 
-    private func accessibilityElement(atScreenPoint point: NSPoint) -> TextAccessibilityElement? {
+    private func accessibilityElement(atScreenPoint point: NSPoint) -> Any? {
         guard let window else { return nil }
         let location = convert(window.convertPoint(fromScreen: point), from: nil)
+        if let content = subviews.last(where: { controller.customBlocks.contains($0) && $0.frame.contains(location) }) {
+            return content.accessibilityHitTest(point)
+        }
         if let link = controller.layout.link(at: location), let element = accessibilityElement(for: link) { return element }
         guard let index = controller.layout.unitIndex(closestTo: location.y) else { return nil }
         // A unit has only one element, but every cell of a table has its own.
