@@ -24,6 +24,7 @@ final class ResolvedStyle: Sendable {
     let quoteColor: PlatformColor
     let headingColor: PlatformColor?
     let linkColor: PlatformColor?
+    let underlinesLinks: Bool
     let inlineCodeColor: PlatformColor?
     let inlineCodeBackground: PlatformColor?
 
@@ -50,6 +51,7 @@ final class ResolvedStyle: Sendable {
         self.quoteColor = PlatformColor(theme.blockQuote.color ?? theme.text.color)
         self.headingColor = theme.headings.color.map { PlatformColor($0) }
         self.linkColor = theme.text.linkColor.map { PlatformColor($0) }
+        self.underlinesLinks = theme.text.linkUnderline.isVisible(automatic: style.underlinesLinks)
         self.inlineCodeColor = theme.inlineCode.color.map { PlatformColor($0) }
         self.inlineCodeBackground = theme.inlineCode.background.map { PlatformColor($0) }
         self.bodyMetrics = FontMetrics(style.bodyFont)

@@ -19,8 +19,12 @@ struct LayoutDrawingTests {
 
         // The same pixels are covered, and the text is dark in one image and bright in the other.
         // Soft edges can be a pixel wider in one of them.
-        #expect(light.inkBounds.insetBy(dx: -0.5, dy: -0.5).contains(dark.inkBounds))
-        #expect(dark.inkBounds.insetBy(dx: -0.5, dy: -0.5).contains(light.inkBounds))
+        // Backgrounds count too, although they are much fainter in the light appearance.
+        let lightBounds = light.bounds { _, _, _, alpha in alpha > 10 }
+        let darkBounds = dark.bounds { _, _, _, alpha in alpha > 10 }
+        #expect(lightBounds.width > 350)
+        #expect(lightBounds.insetBy(dx: -0.5, dy: -0.5).contains(darkBounds))
+        #expect(darkBounds.insetBy(dx: -0.5, dy: -0.5).contains(lightBounds))
         let isBlack = { (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) in alpha > 200 && max(red, green, blue) < 40 }
         let isWhite = { (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8) in alpha > 200 && min(red, green, blue) > 190 }
         #expect(!light.bounds(where: isBlack).isNull && light.bounds(where: isWhite).isNull)
@@ -41,6 +45,27 @@ struct LayoutDrawingTests {
             #expect(!colored.isNull)
             #expect(linkRect.insetBy(dx: -1, dy: -1).contains(colored))
         }
+    }
+
+    @Test("Links are underlined in their color if the theme or the user wants that", arguments: [
+        (.automatic, false, false), (.automatic, true, true), (.always, false, true), (.never, true, false),
+    ] as [(MarkdownTheme.LinkUnderline, Bool, Bool)])
+    func underlinesLinks(theme: MarkdownTheme.LinkUnderline, user: Bool, expected: Bool) throws {
+        var style = RenderStyle(font: .system(size: 17))
+        style.theme.text.linkUnderline = theme
+        style.underlinesLinks = user
+        // Letters without parts below the baseline.
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("xx [xxxx](https://example.com) xx", style: style))
+        let content = try #require(layout.units.first?.content)
+        let link = try #require(content.links().first)
+        let rect = try #require(content.textRects(for: link.range).first)
+        let drawing = image(of: layout, tint: .red)
+        let isRed = { (red: UInt8, green: UInt8, _: UInt8, alpha: UInt8) in alpha > 120 && red > 120 && green < 100 }
+        #expect((drawing.bounds(where: isRed).maxY > content.firstBaseline + 1) == expected)
+        #expect(rect.insetBy(dx: -1, dy: 0).contains(drawing.bounds(where: isRed)))
+        // The text around the link has no line.
+        let isBlack = { (red: UInt8, _: UInt8, _: UInt8, alpha: UInt8) in alpha > 120 && red < 100 }
+        #expect(drawing.bounds(where: isBlack).maxY <= content.firstBaseline + 1)
     }
 
     @Test("A theme color for links wins over the tint")

@@ -105,6 +105,7 @@ public final class MarkdownTextView: UIView {
         registerForTraitChanges(textTraits) { (view: Self, _: UITraitCollection) in
             view.applyTextTraits()
         }
+        SystemLinkUnderline.addObserver(self, selector: #selector(applyTextTraits))
         let colorTraits = UITraitCollection.systemTraitsAffectingColorAppearance + [UITraitDisplayScale.self]
         registerForTraitChanges(colorTraits) { (view: Self, _: UITraitCollection) in
             view.applyColorTraits()
@@ -117,7 +118,8 @@ public final class MarkdownTextView: UIView {
     }
 
     // MARK: Traits
-    /// Adopts the text size and the writing direction, which need another layout.
+    /// Adopts the text size, the writing direction and the look of links, which need another layout.
+    @objc
     private func applyTextTraits() {
         // SwiftUI replaces the whole style, and does that again when its environment changes.
         let isReplaced = automaticStyle.map { $0.adoptingAppearance(of: controller.style) != controller.style } ?? false
@@ -128,6 +130,7 @@ public final class MarkdownTextView: UIView {
         var style = RenderStyle(fontContext: environment.fontResolutionContext)
         style.bodyFont = ResolvedFont(ctFont: font ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection))
         style.layoutDirection = effectiveUserInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
+        style.underlinesLinks = SystemLinkUnderline.isPreferredByUser
         automaticStyle = style
         updateStyle { $0 = style.adoptingAppearance(of: $0) }
     }

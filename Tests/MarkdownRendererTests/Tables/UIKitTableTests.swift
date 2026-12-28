@@ -22,7 +22,7 @@ struct UIKitTableTests {
 
     // MARK: Accessibility
     @Test("VoiceOver finds one table with rows, columns and headers")
-    func dataTable() throws {
+    func dataTable() async throws {
         let host = host("Text\n\n\(TestTables.generated(rows: 100))\n\nText")
         #expect(host.textView.accessibilityElementCount() == 3)
         let table = try #require(host.textView.accessibilityElement(at: 1) as? UIKitTableElement)
@@ -39,7 +39,18 @@ struct UIKitTableTests {
         #expect(table.index(ofAccessibilityElement: cell) == 402 && host.textView.index(ofAccessibilityElement: cell) == 1)
         let header = try #require(table.accessibilityHeaderElements(forColumn: 2)?.first as? UIKitCellElement)
         #expect(header.accessibilityLabel == "Column 2" && header.accessibilityTraits.contains(.header))
-        #expect(table.accessibilityFrame.contains(cell.accessibilityFrame) && cell.accessibilityFrame.height > 10)
+
+        // Until the row is laid out, a cell has the frame of the rows around it.
+        let controller = host.textView.controller
+        let offset = range(of: "Delta and more 79", in: host).location
+        await host.wait { controller.layout.tableCell(at: offset) != nil }
+        // With a large font, the column is only visible after scrolling.
+        let index = try #require(controller.layout.unitIndex(forTextOffset: offset))
+        let content = try #require(controller.layout.wideContent(ofUnitAt: index))
+        let laidOut = try #require(controller.layout.tableCell(at: offset))
+        controller.scroll(content.id, to: laidOut.frame.minX)
+        let frame = cell.accessibilityFrame
+        #expect(table.accessibilityFrame.contains(frame) && (10 ..< 100).contains(frame.height) && frame.width > 50)
     }
 
     @Test("Activating a cell opens its link, and several links are actions")

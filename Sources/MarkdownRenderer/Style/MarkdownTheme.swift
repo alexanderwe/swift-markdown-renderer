@@ -31,7 +31,19 @@ extension MarkdownTheme {
         /// The color of links, or `nil` to use the tint of the view.
         public var linkColor: Color?
 
+        /// Whether links are underlined.
+        public var linkUnderline = LinkUnderline.automatic
+
         public init() {}
+    }
+
+    /// Defines when links are underlined.
+    public enum LinkUnderline: Sendable, Hashable {
+        /// Only if the user has turned on Button Shapes or Differentiate Without Color in the accessibility settings, and always
+        /// on tvOS.
+        case automatic
+        case always
+        case never
     }
 
     public struct Headings: Sendable, Hashable {

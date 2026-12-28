@@ -19,6 +19,8 @@ struct RenderStyle: Sendable, Hashable {
     var lineSpacing: CGFloat = 0
     var alignment = TextAlignment.leading
     var layoutDirection = LayoutDirection.leftToRight
+    /// Whether links are underlined if the theme does not decide it, see ``SystemLinkUnderline``.
+    var underlinesLinks = SystemLinkUnderline.isStandard
     var tableLayout = MarkdownTableLayout.scrolls
     var tableStyle: any MarkdownTableStyle = AutomaticMarkdownTableStyle()
     var codeBlockStyle: any MarkdownCodeBlockStyle = AutomaticMarkdownCodeBlockStyle()
@@ -47,6 +49,7 @@ struct RenderStyle: Sendable, Hashable {
             && lhs.lineSpacing == rhs.lineSpacing
             && lhs.alignment == rhs.alignment
             && lhs.layoutDirection == rhs.layoutDirection
+            && lhs.underlinesLinks == rhs.underlinesLinks
             && lhs.tableLayout == rhs.tableLayout
             && AnyHashable(lhs.tableStyle) == AnyHashable(rhs.tableStyle)
             && AnyHashable(lhs.codeBlockStyle) == AnyHashable(rhs.codeBlockStyle)
@@ -59,6 +62,7 @@ struct RenderStyle: Sendable, Hashable {
         hasher.combine(lineSpacing)
         hasher.combine(alignment)
         hasher.combine(layoutDirection)
+        hasher.combine(underlinesLinks)
         hasher.combine(tableLayout)
         hasher.combine(AnyHashable(tableStyle))
         hasher.combine(AnyHashable(codeBlockStyle))

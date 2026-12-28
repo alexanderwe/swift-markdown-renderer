@@ -98,6 +98,8 @@ public final class MarkdownTextView: NSView {
         focusRingType = .exterior
         updateFont()
         updateLayoutDirection()
+        updateLinks()
+        SystemLinkUnderline.addObserver(self, selector: #selector(updateLinks))
         _ = Self.registersServices
     }
 
@@ -141,6 +143,11 @@ public final class MarkdownTextView: NSView {
     private func updateFont() {
         let font = font ?? .preferredFont(forTextStyle: .body)
         updateStyle { $0.bodyFont = ResolvedFont(ctFont: font) }
+    }
+
+    @objc
+    private func updateLinks() {
+        updateStyle { $0.underlinesLinks = SystemLinkUnderline.isPreferredByUser }
     }
 
     /// The direction of text without letters, such as numbers. Otherwise the text itself decides.

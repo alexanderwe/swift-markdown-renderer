@@ -17,9 +17,12 @@ struct StackedDocument: View {
     @Environment(\.lineSpacing) private var lineSpacing
     @Environment(\.multilineTextAlignment) private var alignment
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.underlinesLinks) private var underlinesLinks
 
     var body: some View {
         let bodyFont = RenderStyle(font: font, fontContext: fontContext).bodyFont
+        var theme = theme
+        theme.text.linkUnderline = theme.text.linkUnderline.isVisible(automatic: underlinesLinks) ? .always : .never
         let rows = StackedRow.rows(
             for: document.segments,
             theme: theme,
@@ -30,7 +33,7 @@ struct StackedDocument: View {
         let isRightToLeft = rows.first?.isRightToLeft ?? false
         // Rows can only be aligned to different edges, or to the center, if they all fill the width.
         let fillsWidth = alignment != .leading || rows.contains { $0.isRightToLeft != isRightToLeft }
-        Group {
+        return Group {
             if rows.count < Self.lazyRowCount {
                 VStack(alignment: .leading, spacing: 0) { rowViews(rows, fillsWidth: fillsWidth) }
             } else {
@@ -38,6 +41,7 @@ struct StackedDocument: View {
             }
         }
         .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
+        .environment(\.markdownTheme, theme)
         // A design that was set with `fontDesign(_:)` would also replace the one of code. The resolved font contains it.
         .font(Font(bodyFont.ctFont))
         .fontDesign(nil)

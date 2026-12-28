@@ -129,6 +129,9 @@ extension AttributedString {
             if let color = theme.text.linkColor {
                 self.swiftUI.foregroundColor = color
             }
+            if theme.text.linkUnderline == .always {
+                self.swiftUI.underlineStyle = .single
+            }
         case let .image(image):
             // A `Text` cannot load images, so those within a line are represented by their description.
             let name = image.source.split(separator: "/").last.map(String.init)

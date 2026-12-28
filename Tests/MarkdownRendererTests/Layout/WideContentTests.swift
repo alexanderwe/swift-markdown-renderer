@@ -147,9 +147,10 @@ struct WideContentTests {
             let image = TestImage(size: layout.size) { context in
                 layout.draw(in: context, dirtyRect: CGRect(origin: .zero, size: layout.size), environment: .test)
             }
-            // Characters have some space around them.
-            #expect(offset == 0 ? image.inkBounds.minX > 11 : image.inkBounds.minX < 6)
-            #expect(image.inkBounds.maxX > 294)
+            // The background fills the whole width, but only characters are opaque. They have some space around them.
+            let characters = image.bounds { _, _, _, alpha in alpha > 150 }
+            #expect(offset == 0 ? characters.minX > 11 : characters.minX < 6)
+            #expect(characters.maxX > 294)
             let rect = try #require(layout.selectionRects(for: range).first)
             #expect(rect.minX == (offset == 0 ? 12 : 0) && rect.maxX == 300)
         }

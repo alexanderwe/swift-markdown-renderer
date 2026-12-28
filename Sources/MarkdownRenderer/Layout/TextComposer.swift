@@ -131,6 +131,7 @@ struct InlineBuilder {
     private var traits: TextTraits
     private var color: PlatformColor
     private var isStruckThrough = false
+    private var isUnderlined = false
     /// Whether there is no text next to the images, so that they can be as large as the theme permits.
     var hasOnlyImages = false
 
@@ -201,6 +202,9 @@ struct InlineBuilder {
         if isStruckThrough {
             attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
         }
+        if isUnderlined, string != MarkdownInline.attachmentCharacter {
+            attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
+        }
         runs.append(Run(range: range, attributes: attributes.merging(extra) { $1 }))
     }
 
@@ -225,8 +229,10 @@ struct InlineBuilder {
 
     private mutating func append(_ link: MarkdownLink) {
         let start = length
-        let linkColor = composer.style.linkColor
-        with(\.color, linkColor ?? color) { $0.append(link.content) }
+        let (linkColor, isUnderlined) = (composer.style.linkColor, composer.style.underlinesLinks)
+        with(\.color, linkColor ?? color) { builder in
+            builder.with(\.isUnderlined, isUnderlined) { $0.append(link.content) }
+        }
         guard length > start else { return }
         let range = NSRange(location: start, length: length - start)
         links.append(UnitLink(destination: link.destination, range: range))
