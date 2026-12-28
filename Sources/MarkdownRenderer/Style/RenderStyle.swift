@@ -21,6 +21,7 @@ struct RenderStyle: Sendable, Hashable {
     var layoutDirection = LayoutDirection.leftToRight
     var tableLayout = MarkdownTableLayout.scrolls
     var tableStyle: any MarkdownTableStyle = AutomaticMarkdownTableStyle()
+    var codeBlockStyle: any MarkdownCodeBlockStyle = AutomaticMarkdownCodeBlockStyle()
 
     init(font: Font? = nil, fontContext: Font.Context) {
         self.fontContext = fontContext
@@ -48,6 +49,7 @@ struct RenderStyle: Sendable, Hashable {
             && lhs.layoutDirection == rhs.layoutDirection
             && lhs.tableLayout == rhs.tableLayout
             && AnyHashable(lhs.tableStyle) == AnyHashable(rhs.tableStyle)
+            && AnyHashable(lhs.codeBlockStyle) == AnyHashable(rhs.codeBlockStyle)
     }
 
     func hash(into hasher: inout Hasher) {
@@ -59,5 +61,6 @@ struct RenderStyle: Sendable, Hashable {
         hasher.combine(layoutDirection)
         hasher.combine(tableLayout)
         hasher.combine(AnyHashable(tableStyle))
+        hasher.combine(AnyHashable(codeBlockStyle))
     }
 }

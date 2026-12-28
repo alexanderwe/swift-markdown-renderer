@@ -19,6 +19,8 @@ struct DocumentArranger {
         let spacingBefore: CGFloat
         /// The distance between the content and the background around it.
         let padding: LayoutUnit.Padding
+        /// The style of a code block, or `nil` for everything else.
+        let codeBlock: CodeBlockMetrics?
         var content: (any UnitContent)?
         var estimate: HeightEstimator.Estimate?
 
@@ -62,7 +64,14 @@ struct DocumentArranger {
                 return allowed
             }
             let leading = indentations.reduce(0, +)
-            let padding = padding(of: segment)
+            let codeBlock: CodeBlockMetrics?
+            let padding: LayoutUnit.Padding
+            if case let .code(chunk) = segment.content {
+                let metrics = style.codeBlock(language: chunk.language)
+                (codeBlock, padding) = (metrics, metrics.padding(of: chunk))
+            } else {
+                (codeBlock, padding) = (nil, LayoutUnit.Padding())
+            }
             let isTable = if case .table = segment.content { true } else { false }
             slots.append(Slot(
                 segment: segment,
@@ -82,6 +91,7 @@ struct DocumentArranger {
                     theme.spacing(between: $0.segment, and: segment, lineSpacing: style.style.lineSpacing)
                 } ?? 0,
                 padding: padding,
+                codeBlock: codeBlock,
             ))
         }
     }
@@ -103,12 +113,6 @@ struct DocumentArranger {
         }
     }
 
-    private func padding(of segment: MarkdownSegment) -> LayoutUnit.Padding {
-        guard case let .code(chunk) = segment.content else { return LayoutUnit.Padding() }
-        let padding = theme.codeBlock.padding
-        return LayoutUnit.Padding(horizontal: padding, top: chunk.isFirst ? padding : 0, bottom: chunk.isLast ? padding : 0)
-    }
-
     private static func knownSizes(
         of content: MarkdownSegment.Content,
         style: ResolvedStyle,
@@ -125,16 +129,18 @@ struct DocumentArranger {
         units.reserveCapacity(slots.count)
         var decorations: [LayoutDecoration] = []
         var quotes: [(id: MarkdownBlock.ID, decoration: Int)] = []
-        var codeStart: (y: CGFloat, textOffset: Int) = (0, 0)
+        var codeStart: (y: CGFloat, textOffset: Int, isEmpty: Bool) = (0, 0, true)
         var usedWidth: CGFloat = 0
         var y: CGFloat = 0
 
         for slot in slots {
             y += slot.spacingBefore
             let top = y
+            let isCodeStart = if case let .code(chunk) = slot.segment.content { chunk.isFirst } else { false }
+            let header = isCodeStart ? slot.codeBlock?.header : nil
             let frame = CGRect(
                 x: slot.isRightToLeft ? width - slot.leading - slot.key.width : slot.leading,
-                y: top + slot.padding.top,
+                y: top + (header?.height ?? 0) + slot.padding.top,
                 width: slot.key.width,
                 height: slot.height,
             )
@@ -147,9 +153,11 @@ struct DocumentArranger {
                 state: slot.content.map { .ready($0) } ?? .estimated,
             )
             unit.contentOffset = unit.startsAtRightEdge ? unit.hiddenWidth : 0
+            unit.codeColors = slot.codeBlock?.colors
             units.append(unit)
             let contentWidth = slot.content?.size.width ?? slot.estimate?.size.width ?? 0
             usedWidth = max(usedWidth, slot.leading + slot.padding.horizontal + min(contentWidth, slot.key.width))
+            usedWidth = max(usedWidth, slot.leading - slot.padding.horizontal + (header?.width ?? 0))
 
             let textOffset = slot.segment.textRange.location
             func add(
@@ -201,16 +209,22 @@ struct DocumentArranger {
 
             switch slot.segment.content {
             case let .code(chunk):
-                codeStart = chunk.isFirst ? (top, textOffset) : codeStart
+                guard let style = slot.codeBlock else { break }
+                if chunk.isFirst { codeStart = (top, textOffset, chunk.code.isEmpty) }
                 guard chunk.isLast else { break }
-                add(
-                    .codeBackground,
-                    leading: leading,
-                    y: codeStart.y,
-                    width: width - leading,
-                    height: y - codeStart.y,
-                    textOffset: codeStart.textOffset,
-                )
+                for part in style.decorations(
+                    size: CGSize(width: width - leading, height: y - codeStart.y),
+                    copying: codeStart.isEmpty ? nil : slot.segment.id.block,
+                ) {
+                    add(
+                        part.kind,
+                        leading: leading + part.frame.minX,
+                        y: codeStart.y + part.frame.minY,
+                        width: part.frame.width,
+                        height: part.frame.height,
+                        textOffset: codeStart.textOffset,
+                    )
+                }
             case .thematicBreak:
                 add(.thematicBreak, leading: leading, y: frame.minY, width: slot.key.width, height: frame.height)
             default:
@@ -222,7 +236,9 @@ struct DocumentArranger {
             width: width,
             size: CGSize(width: min(usedWidth, width), height: y),
             units: units,
-            decorations: decorations.sorted { $0.frame.minY < $1.frame.minY },
+            decorations: decorations.sorted { first, second in
+                (first.frame.minY, first.kind.level) < (second.frame.minY, second.kind.level)
+            },
             style: style,
         )
     }

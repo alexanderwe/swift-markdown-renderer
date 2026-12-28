@@ -114,7 +114,7 @@ final class DocumentLayers {
         }
         for decoration in layout.decorations {
             guard decoration.frame.minY <= area.maxY else { break }
-            guard decoration.frame.maxY >= area.minY else { continue }
+            guard decoration.frame.maxY >= area.minY, !decoration.kind.isView else { continue }
             let (frame, shape) = DecorationLayer.shape(of: decoration, displayScale: environment.displayScale)
             if let layer = available[shape]?.popLast() {
                 show(layer, decoration, frame, shape)

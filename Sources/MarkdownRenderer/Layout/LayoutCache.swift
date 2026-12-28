@@ -202,9 +202,10 @@ extension RenderStyle {
         style.theme.blockQuote.barColor = defaults.blockQuote.barColor
         style.theme.blockQuote.barWidth = defaults.blockQuote.barWidth
         style.theme.blockQuote.indentation = defaults.blockQuote.indentation
-        style.theme.codeBlock.background = defaults.codeBlock.background
-        style.theme.codeBlock.cornerRadius = defaults.codeBlock.cornerRadius
-        style.theme.codeBlock.padding = defaults.codeBlock.padding
+        // Only the size of the font influences the text. Its color is applied when it is drawn.
+        style.codeBlockStyle = AutomaticMarkdownCodeBlockStyle()
+        style.theme.codeBlock = defaults.codeBlock
+        style.theme.codeBlock.scale = theme.codeBlock.scale
         return style
     }
 }

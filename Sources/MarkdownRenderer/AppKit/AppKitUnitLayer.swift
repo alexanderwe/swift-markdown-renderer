@@ -63,6 +63,7 @@ final class UnitLayer: NSObject {
     private var content: (any UnitContent)?
     private var key: UnitKey?
     private var environment: LayerEnvironment?
+    private var codeColors: CodeColors?
     private var reveals: [Reveal] = []
 
     init(attachments: AttachmentController) {
@@ -87,8 +88,9 @@ final class UnitLayer: NSObject {
     ) {
         let isUnchanged = self.environment == environment && layer.bounds == tile.rect
             // Most units share their content with the previous layout, which is much faster to compare than the keys.
-            && (self.content === content || key == unit.key)
+            && (self.content === content || key == unit.key) && codeColors == unit.codeColors
         self.content = content
+        codeColors = unit.codeColors
         key = unit.key
         let scale = environment.displayScale
         // Text is only sharp if its layer starts at a pixel.
@@ -119,6 +121,7 @@ final class UnitLayer: NSObject {
         content = nil
         key = nil
         environment = nil
+        codeColors = nil
         reveals = []
     }
 }
@@ -131,6 +134,7 @@ extension UnitLayer: CALayerDelegate {
             tint: environment.tint,
             displayScale: environment.displayScale,
             reveals: reveals,
+            codeColors: codeColors,
             drawAttachment: attachments.draw,
         )
         context.draw(with: environment.appearance) {
@@ -162,7 +166,7 @@ final class DecorationLayer: NSObject {
     /// The frame of the layer that shows a decoration, and what it shows.
     static func shape(of decoration: LayoutDecoration, displayScale: CGFloat) -> (frame: CGRect, shape: Shape) {
         var frame = decoration.frame
-        if case .marker = decoration.kind {
+        if decoration.kind.needsPixels {
             // Digits can extend beyond the frame, and only a layer that starts at a pixel is sharp.
             let area = frame.insetBy(dx: -2, dy: -2)
             let minX = (area.minX * displayScale).rounded(.down) / displayScale
@@ -182,15 +186,21 @@ final class DecorationLayer: NSObject {
         guard self.shape != shape || self.style !== style || self.environment != environment else { return }
         (self.shape, self.style, self.environment) = (shape, style, environment)
         layer.contentsScale = environment.displayScale
-        if let fill = shape.fill(theme: style.style.theme) {
+        // The layers are used again in any order.
+        layer.zPosition = CGFloat(shape.kind.level)
+        if let area = shape.kind.solidArea(theme: style.style.theme) {
             // A bar can be as high as the document. A plain color needs no memory, whatever its size is.
             environment.appearance.performAsCurrentDrawingAppearance {
-                layer.backgroundColor = NSColor(fill.color).cgColor
+                layer.backgroundColor = area.color.map { NSColor($0).cgColor }
+                layer.borderColor = area.border.map { NSColor($0.color).cgColor }
             }
-            layer.cornerRadius = min(fill.cornerRadius, frame.width / 2, frame.height / 2)
+            layer.borderWidth = area.border?.width ?? 0
+            layer.cornerRadius = min(area.cornerRadius, frame.width / 2, frame.height / 2)
+            layer.maskedCorners = area.maskedCorners
             layer.contents = nil
         } else {
             layer.backgroundColor = nil
+            layer.borderWidth = 0
             layer.cornerRadius = 0
             layer.setNeedsDisplay()
         }
@@ -207,7 +217,7 @@ final class DecorationLayer: NSObject {
 
 extension DecorationLayer: CALayerDelegate {
     func draw(_: CALayer, in context: CGContext) {
-        guard let shape, let environment, let style, shape.fill(theme: style.style.theme) == nil else { return }
+        guard let shape, let environment, let style, shape.kind.needsPixels else { return }
         let decoration = LayoutDecoration(
             kind: shape.kind,
             frame: shape.frame,
@@ -216,18 +226,6 @@ extension DecorationLayer: CALayerDelegate {
         )
         context.draw(with: environment.appearance) {
             decoration.draw(in: context, style: style)
-        }
-    }
-}
-
-extension DecorationLayer.Shape {
-    /// The color and the corner radius of a decoration that is only a filled rectangle.
-    fileprivate func fill(theme: MarkdownTheme) -> (color: Color, cornerRadius: CGFloat)? {
-        switch kind {
-        case .quoteBar: (theme.blockQuote.barColor, .infinity)
-        case .codeBackground: (theme.codeBlock.background, theme.codeBlock.cornerRadius)
-        case .thematicBreak: (theme.separator, 0)
-        case .marker: nil
         }
     }
 }

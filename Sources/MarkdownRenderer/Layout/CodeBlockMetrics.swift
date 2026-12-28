@@ -1,0 +1,96 @@
+#if !os(watchOS)
+import CoreGraphics
+import CoreText
+import Foundation
+import MarkdownCore
+import SwiftUI
+
+/// The appearance of a code block together with everything the layout needs to know about it.
+struct CodeBlockMetrics: Sendable {
+    let appearance: MarkdownCodeBlockAppearance
+    /// The colors of the code, or `nil` if it looks like normal text.
+    let colors: CodeColors?
+    /// The line above the code, or `nil` if there is nothing to show in it.
+    let header: Header?
+
+    struct Header: Sendable {
+        let appearance: MarkdownCodeBlockAppearance.Header
+        /// The name to show, or `nil` if there is none.
+        let language: String?
+        let languageWidth: CGFloat
+        let height: CGFloat
+        /// The width of the area with the copy button at the trailing edge, or 0 without a button.
+        let buttonWidth: CGFloat
+        /// The distance between the edges and the language.
+        let padding: CGFloat
+        /// Whether the header looks like an area of its own, so the code needs the full distance to it.
+        var isSeparate: Bool { appearance.background != nil || appearance.separator != nil }
+        /// The width with which nothing is cut off.
+        var width: CGFloat { padding + languageWidth + max(buttonWidth, padding) }
+    }
+
+    #if os(tvOS)
+    /// There is no pasteboard.
+    static let canCopy = false
+    #else
+    static let canCopy = true
+    #endif
+
+    init(language: String?, style: RenderStyle) {
+        let configuration = MarkdownCodeBlockConfiguration(language: language, theme: style.theme)
+        self.appearance = style.codeBlockStyle.codeBlockAppearance(configuration: configuration)
+        self.colors = appearance.color.map { CodeColors(base: PlatformColor($0)) }
+
+        guard let header = appearance.header else {
+            self.header = nil
+            return
+        }
+        let name = header.showsLanguage ? language.map(CodeLanguage.displayName) : nil
+        let hasButton = header.showsCopyButton && Self.canCopy
+        guard name != nil || hasButton else {
+            self.header = nil
+            return
+        }
+        let font = Self.headerFont(for: style)
+        let lineHeight = font.lineHeight.rounded(.up)
+        // Without a padding, the header would still need some air.
+        let padding = max(6, appearance.padding)
+        self.header = Header(
+            appearance: header,
+            language: name,
+            languageWidth: name.map { font.width(of: $0).rounded(.up) } ?? 0,
+            height: lineHeight + (padding * 4 / 3).rounded(),
+            buttonWidth: hasButton ? lineHeight + 2 * padding : 0,
+            padding: appearance.padding,
+        )
+    }
+
+    static func headerFont(for style: RenderStyle) -> ResolvedFont {
+        style.bodyFont.withSize(style.bodyFont.pointSize * 0.8)
+    }
+
+    /// The distance between the code of a chunk and the edges of the background, or the header.
+    func padding(of chunk: MarkdownSegment.CodeChunk) -> LayoutUnit.Padding {
+        let hasSpace = header?.isSeparate ?? true
+        return LayoutUnit.Padding(
+            horizontal: appearance.padding,
+            top: chunk.isFirst && hasSpace ? appearance.padding : 0,
+            bottom: chunk.isLast ? appearance.padding : 0,
+        )
+    }
+}
+
+/// The colors of code. They never influence its layout, so they can change or arrive later without moving anything.
+struct CodeColors: Sendable, Hashable {
+    /// A piece of code with a color of its own.
+    struct Span: Sendable, Hashable {
+        /// The range relative to the beginning of the segment.
+        let range: NSRange
+        let color: PlatformColor
+    }
+
+    /// The color of everything else, or `nil` for the color of normal text.
+    var base: PlatformColor?
+    var spans: [Span] = []
+}
+#endif

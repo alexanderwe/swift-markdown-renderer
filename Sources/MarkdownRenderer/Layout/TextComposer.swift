@@ -73,7 +73,8 @@ struct TextComposer {
         paragraph.defaultTabInterval = 4 * style.codeMetrics.averageAdvance
         let string = NSAttributedString(string: code, attributes: [
             .font: style.font(for: TextTraits(role: .codeBlock)).font.platformFont,
-            .foregroundColor: style.codeColor,
+            // The style for code blocks can replace it, see ``CodeColors``.
+            .foregroundColor: style.textColor,
             .paragraphStyle: paragraph,
         ])
         return ComposedText(string: string, emptyLineHeight: style.codeLineHeight, hasEqualLineHeights: true)

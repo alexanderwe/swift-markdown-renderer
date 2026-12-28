@@ -332,6 +332,7 @@ extension RenderStyle {
         style.alignment = other.alignment
         style.tableLayout = other.tableLayout
         style.tableStyle = other.tableStyle
+        style.codeBlockStyle = other.codeBlockStyle
         return style
     }
 }

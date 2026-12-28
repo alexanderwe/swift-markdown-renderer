@@ -34,6 +34,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
     /// The tint the links were last drawn with.
     @MainActor private var tint: PlatformColor?
+    /// The colors the code was last drawn with.
+    @MainActor private var codeColors: CodeColors?
 
     /// - Parameter width: The available width, or `nil` if lines never wrap.
     init(_ text: ComposedText, width: CGFloat?) {
@@ -147,6 +149,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             }
         }
         applyTint(environment.tint)
+        applyCodeColors(environment.codeColors)
 
         // Glyphs can be larger than their line.
         let visible = dirtyRect.insetBy(dx: 0, dy: -text.emptyLineHeight)
@@ -230,6 +233,21 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         for range in text.tintedRanges {
             guard let textRange = geometry.textRange(range) else { continue }
             layoutManager.setRenderingAttributes([.foregroundColor: color], for: textRange)
+        }
+    }
+
+    /// Colors code without changing the text, so the same layout fits all colors.
+    @MainActor
+    private func applyCodeColors(_ colors: CodeColors?) {
+        guard codeColors != colors else { return }
+        codeColors = colors
+        layoutManager.removeRenderingAttribute(.foregroundColor, for: contentStorage.documentRange)
+        if let base = colors?.base {
+            layoutManager.addRenderingAttribute(.foregroundColor, value: base, for: contentStorage.documentRange)
+        }
+        for span in colors?.spans ?? [] {
+            guard let range = geometry.textRange(span.range) else { continue }
+            layoutManager.addRenderingAttribute(.foregroundColor, value: span.color, for: range)
         }
     }
 
