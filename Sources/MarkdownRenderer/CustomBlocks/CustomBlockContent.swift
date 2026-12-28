@@ -14,22 +14,28 @@ struct CustomBlockSizes: Sendable {
         fileprivate(set) var measurements: [(width: CGFloat, size: CGSize)] = []
 
         /// What to assume without a measurement.
-        fileprivate var estimate = CGSize(width: 300, height: 200)
+        fileprivate var estimatedHeight: CGFloat = 200
 
         func metrics(width: CGFloat) -> CustomBlockMetrics {
-            let known = measurements.first { $0.width == width } ?? measurements.first
-            let size = known?.size ?? estimate
-            return CustomBlockMetrics(size: CGSize(width: min(size.width, width), height: size.height), textLength: textLength)
+            var size = CGSize(width: width.isUnlimited ? 300 : width, height: estimatedHeight)
+            if let known = measurements.first(where: { $0.width == width }) ?? measurements.first {
+                // A view that has used all of the available width probably does so again.
+                size = CGSize(
+                    width: known.size.width < known.width ? min(known.size.width, width) : width,
+                    height: known.size.height,
+                )
+            }
+            return CustomBlockMetrics(size: size, textLength: textLength)
         }
     }
 
     private(set) var entries: [MarkdownSegment.ID: Entry] = [:]
-    /// The first size of every kind, because the views for the same kind often look alike.
-    private var typicalSizes: [CustomBlockKind: CGSize] = [:]
+    /// The first height of every kind, because the views for the same kind often look alike.
+    private var typicalHeights: [CustomBlockKind: CGFloat] = [:]
 
     /// - Parameter previous: The sizes for a shorter version of the same document, which are good estimates.
     init(_ blocks: [CustomBlock] = [], previous: CustomBlockSizes? = nil) {
-        typicalSizes = previous?.typicalSizes ?? [:]
+        typicalHeights = previous?.typicalHeights ?? [:]
         for block in blocks {
             let measurements = previous?.entries[block.id]?.measurements ?? []
             entries[block.id] = Entry(kind: block.kind, textLength: block.textRange.length, measurements: measurements)
@@ -39,23 +45,31 @@ struct CustomBlockSizes: Sendable {
     mutating func set(_ size: CGSize, width: CGFloat, for id: MarkdownSegment.ID) {
         guard let entry = entries[id] else { return }
         entries[id]?.measurements = [(width, size)] + entry.measurements.filter { $0.width != width }.prefix(2)
-        if typicalSizes[entry.kind] == nil { typicalSizes[entry.kind] = size }
+        if typicalHeights[entry.kind] == nil { typicalHeights[entry.kind] = size.height }
     }
 
     mutating func remove(_ id: MarkdownSegment.ID) {
         entries[id] = nil
     }
 
+    /// Whether there are views without any measurement.
+    var containsEstimates: Bool { entries.values.contains(where: \.measurements.isEmpty) }
+
     /// The space for a segment, or `nil` if it is not replaced.
     func entry(for segment: MarkdownSegment) -> Entry? {
         guard !entries.isEmpty, var entry = entries[segment.blockStart] else { return nil }
         guard segment.id == segment.blockStart else {
             // The view is in the place of the first segment, and all others disappear.
-            return Entry(kind: entry.kind, textLength: segment.textRange.length, measurements: [(0, .zero)])
+            return Entry(kind: entry.kind, textLength: segment.textRange.length, measurements: [(.infinity, .zero)])
         }
-        entry.estimate = typicalSizes[entry.kind] ?? entry.estimate
+        entry.estimatedHeight = typicalHeights[entry.kind] ?? entry.estimatedHeight
         return entry
     }
+}
+
+extension CGFloat {
+    /// Whether a width in the layout is the very large one that stands in for infinity.
+    var isUnlimited: Bool { self >= 100_000 }
 }
 
 /// Everything about the view of a block that influences the layout.

@@ -134,10 +134,12 @@ final class DocumentController {
     /// The size the document needs if a certain width is available. Can be an estimate for long documents.
     func size(fitting width: CGFloat) -> CGSize {
         let measured = measuredLayout(fitting: width)
-        hasEstimatedSize = !measured.isComplete
+        hasEstimatedSize = !measured.isComplete || customBlocks.sizes.containsEstimates
         // The width that text needs grows with every line. A code block or a formula in the center would move all the time while
-        // a message is received.
-        let fillsWidth = width < .infinity && document.segments.contains(where: \.content.fillsWidth)
+        // a message is received. The views of the app are on the side where the text starts.
+        let fillsWidth = width < .infinity && document.segments.contains { segment in
+            segment.content.fillsWidth && customBlocks.sizes.entry(for: segment) == nil
+        }
         return CGSize(width: fillsWidth ? max(width, measured.size.width) : measured.size.width, height: measured.size.height)
     }
 

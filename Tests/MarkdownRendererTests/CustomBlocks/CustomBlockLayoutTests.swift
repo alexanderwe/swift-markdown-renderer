@@ -47,17 +47,21 @@ struct CustomBlockLayoutTests {
         let blocks = document.customBlocks(of: [.codeBlock(language: nil)])
         let id = try #require(blocks.first?.id)
         var sizes = CustomBlockSizes(blocks)
-        let unknown = try #require(sizes.entry(for: document.segments[0])).metrics(width: 250)
-        #expect(unknown.size.height > 0 && unknown.size.width == 250)
+        let unknown = try #require(sizes.entry(for: document.segments[0])).metrics(width: 350)
+        #expect(sizes.containsEstimates && unknown.size.height > 0 && unknown.size.width == 350)
         sizes.set(CGSize(width: 200, height: 50), width: 200, for: id)
-        sizes.set(CGSize(width: 300, height: 30), width: 300, for: id)
+        // Until now, the view was always as wide as possible.
+        let wider = try #require(sizes.entry(for: document.segments[0])).metrics(width: 250)
+        #expect(wider.size.width == 250)
+        sizes.set(CGSize(width: 260, height: 30), width: 300, for: id)
         sizes = CustomBlockSizes(blocks, previous: sizes)
         let entry = try #require(sizes.entry(for: document.segments[0]))
         #expect(entry.metrics(width: 200).size.height == 50 && entry.metrics(width: 300).size.height == 30)
         #expect(entry.metrics(width: 100).size == CGSize(width: 100, height: 30))
+        #expect(entry.metrics(width: 400).size == CGSize(width: 260, height: 30))
         // Other blocks of the same kind probably look like the first one.
         let other = try #require(sizes.entry(for: document.segments[1]))
-        #expect(other.metrics(width: 300).size == CGSize(width: 200, height: 50))
+        #expect(other.metrics(width: 300).size == CGSize(width: 300, height: 50))
     }
 
     @Test("A view is selected as a whole, with everything that was replaced")
@@ -139,6 +143,38 @@ struct CustomBlockLayoutTests {
         }
         #expect(log.created.filter { $0 == "1" }.count == 1 + 3)
         #expect(log.created.filter { $0 == "2" }.count == 1)
+    }
+
+    @Test("A bubble is only as wide as the view in it, other than for code")
+    func aBubbleIsAsWideAsItsView() {
+        for code in ["1", Self.longCode] {
+            let controller = controller("```a\n\(code)\n```", Log())
+            #expect(controller.size(fitting: 300) == CGSize(width: 100, height: 100))
+        }
+        let controller = controller("```a\n1\n```", Log())
+        controller.use(CustomBlockViews())
+        #expect(controller.size(fitting: 300).width == 300)
+    }
+
+    @Test("A bubble with an estimated width gets the real one, even if the height was right")
+    func anEstimatedWidthIsCorrected() {
+        let controller = controller("One\n\nTwo\n\n```a\n1\n```", Log())
+        controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 1))
+        #expect(controller.size(fitting: 300).width == 300)
+        controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 400))
+        controller.updateLayout(width: 300)
+        let size = controller.layout.size
+        #expect(size.width == 100 && controller.needsNewSize(insteadOf: CGSize(width: 300, height: size.height)))
+    }
+
+    @Test("Nothing is created without any space")
+    func nothingIsCreatedWithoutSpace() {
+        let log = Log()
+        let controller = controller("```a\n1\n```", log)
+        controller.updateLayout(width: 0)
+        #expect(log.created.isEmpty)
+        controller.updateLayout(width: 300)
+        #expect(log.created == ["1"])
     }
 
     @Test("A selection never ends inside of a view")

@@ -139,6 +139,22 @@ struct CustomBlockViewTests {
         #expect(units(host).map(\.frame.height) == [10, 40, 20])
     }
 
+    @Test("The text view is as wide as its views, which can use the whole available width", arguments: [
+        (100, 100), (nil, 400),
+    ] as [(CGFloat?, CGFloat)])
+    func textViewIsAsWideAsItsViews(width: CGFloat?, expected: CGFloat) {
+        for source in ["```a\n1\n```", "Text\n\n| a |\n|---|\n| 1 |", "| a |\n|---|\n| 1 |\n\n```a\n1\n```"] {
+            // The height is the one that is assumed without a measurement, so only the width can turn out to be wrong.
+            let host = HostedView(
+                MarkdownView(source)
+                    .markdownBlockView(for: .codeBlock) { _ in Color.red.frame(width: width, height: 200) }
+                    .markdownBlockView(for: .table) { _ in Color.red.frame(width: width, height: 200) },
+            )
+            host.layOut()
+            #expect(host.textView?.frame.width == expected)
+        }
+    }
+
     @Test("Strange sizes do not break the layout")
     func strangeSizesDoNotBreakTheLayout() {
         let host = HostedView(

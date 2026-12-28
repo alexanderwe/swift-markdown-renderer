@@ -76,8 +76,8 @@ final class CustomBlockHost {
     /// The size the content chooses for a width. It cannot be wider.
     func size(fitting width: CGFloat) -> CGSize {
         if let size = sizes[width] { return size }
-        // The layout stands in for an infinite width with a very large one, which would become the size of flexible views.
-        let proposal = CGSize(width: width < 100_000 ? width : .infinity, height: .infinity)
+        // The large width that stands in for infinity would become the size of flexible views.
+        let proposal = CGSize(width: width.isUnlimited ? .infinity : width, height: .infinity)
         let size = controller.sizeThatFits(in: proposal).roundedUp(maximumWidth: width)
         sizes[width] = size
         return size

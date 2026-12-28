@@ -95,7 +95,8 @@ final class CustomBlockController {
     ///
     /// - Returns: Whether a size is different from the one in the layout.
     func measure(_ layout: DocumentLayout, near area: CGRect) -> Bool {
-        guard !blocks.isEmpty else { return false }
+        // Without any space, a view has no useful size. AppKit begins like that.
+        guard !blocks.isEmpty, layout.width > 0 else { return false }
         var isChanged = false
         // The next views have to be ready before they are visible, so that the text does not move then.
         for (unit, block) in units(of: layout, in: area.insetBy(dx: 0, dy: -area.height / 2)) {
