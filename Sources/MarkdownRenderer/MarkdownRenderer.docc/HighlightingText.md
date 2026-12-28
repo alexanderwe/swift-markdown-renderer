@@ -101,7 +101,7 @@ struct Conversation: View {
 
 > Important: Call `scrollTo(_:)` without an anchor, and do not use a `ScrollPosition` for this. On iOS, SwiftUI then keeps returning to the edge of the row instead of staying at the text.
 
-If a conversation contains messages that are many screens high next to very short ones, a `LazyVStack` can miss a row that is far away, whatever is in it. A `List` does not have this problem.
+If a conversation contains messages that are many screens high next to very short ones, a `LazyVStack` can miss a row that is far away, whatever is in it. A `List` does not have this problem. On tvOS, the text can also move away again if a message is more than a hundred screens high.
 
 ### Use the find bar of the system
 

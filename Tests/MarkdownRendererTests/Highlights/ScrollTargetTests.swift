@@ -22,10 +22,18 @@ struct ScrollTargetTests {
         var scrollTarget: Target?
         @ObservationIgnored var rows: Set<Int> = []
 
+        #if os(tvOS)
+        /// The lazy stack of tvOS puts rows on top of each other if some are more than a hundred screens high. When the hidden
+        /// one gets its real height, the text on screen moves.
+        private static let longMessageLength = 40
+        #else
+        /// So long that a view with a string parses it in the background.
+        private static let longMessageLength = 400
+        #endif
+
         init(count: Int) {
             sources = (0 ..< count).map { index in
-                // Some are so long that a view with a string parses them in the background.
-                let paragraphs = (0 ..< (index % 5 == 0 ? 400 : 5 + index * 7 % 40)).map {
+                let paragraphs = (0 ..< (index % 5 == 0 ? Self.longMessageLength : 5 + index * 7 % 40)).map {
                     "Paragraph \($0) of message \(index). " + String(repeating: "word ", count: 30)
                 }
                 return paragraphs.joined(separator: "\n\n") + "\n\nThe needle of message \(index)."
