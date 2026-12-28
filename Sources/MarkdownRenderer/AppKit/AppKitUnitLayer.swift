@@ -79,6 +79,7 @@ final class UnitLayer: NSObject {
     private(set) var drawingCount = 0
 
     private let attachments: AttachmentController
+    private var segment: MarkdownSegment?
     private var content: (any UnitContent)?
     private var key: UnitKey?
     private var environment: LayerEnvironment?
@@ -108,6 +109,7 @@ final class UnitLayer: NSObject {
         let isUnchanged = self.environment == environment && layer.bounds == tile.rect
             // Most units share their content with the previous layout, which is much faster to compare than the keys.
             && (self.content === content || key == unit.key) && codeColors == unit.codeColors
+        segment = unit.segment
         self.content = content
         codeColors = unit.codeColors
         key = unit.key
@@ -123,11 +125,17 @@ final class UnitLayer: NSObject {
         layer.contentsScale = scale
         layer.bounds = tile.rect
         layer.setNeedsDisplay()
-        fadeInIfAppearing(unit.segment)
+        fadeInIfAppearing()
     }
 
-    private func fadeInIfAppearing(_ segment: MarkdownSegment) {
-        guard let content, attachments.isAppearing(segment, content: content) else { return }
+    /// Draws the same content again, because an image or a formula in it has arrived.
+    func redraw() {
+        layer.setNeedsDisplay()
+        fadeInIfAppearing()
+    }
+
+    private func fadeInIfAppearing() {
+        guard let segment, let content, attachments.isAppearing(segment, content: content) else { return }
         layer.fadeIn()
     }
 
@@ -144,6 +152,7 @@ final class UnitLayer: NSObject {
         layer.removeFromSuperlayer()
         layer.removeAllAnimations()
         layer.contents = nil
+        segment = nil
         content = nil
         key = nil
         environment = nil
@@ -166,6 +175,14 @@ extension UnitLayer: CALayerDelegate {
         context.draw(with: environment.appearance) {
             content.draw(in: context, dirtyRect: layer.bounds, environment: drawing)
         }
+    }
+
+    /// Prevents that Core Animation blends the previous pixels with the new ones.
+    ///
+    /// It would stretch them to the new size, so a line that grows while a message is received would wobble. Turning off the
+    /// actions of a transaction is not enough, because a layer is drawn when that transaction is already over.
+    func action(for _: CALayer, forKey _: String) -> (any CAAction)? {
+        NSNull()
     }
 }
 
@@ -251,6 +268,11 @@ extension DecorationLayer: CALayerDelegate {
         context.draw(with: environment.appearance) {
             decoration.draw(in: context, style: style)
         }
+    }
+
+    /// Prevents that Core Animation blends a marker with the one the layer has shown before.
+    func action(for _: CALayer, forKey _: String) -> (any CAAction)? {
+        NSNull()
     }
 }
 

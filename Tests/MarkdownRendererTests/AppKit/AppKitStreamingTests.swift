@@ -42,6 +42,30 @@ struct AppKitStreamingTests {
         #expect(drawingCounts(view) == final)
     }
 
+    @Test(
+        "A line that grows does not blend with a stretched image of its previous width",
+        arguments: [.identity, .fade] as [any MarkdownStreamingAnimation],
+    )
+    func growingTextIsNotStretched(animation: any MarkdownStreamingAnimation) {
+        let stage = TestStage("- One\n\nTwo")
+        let view = stage.view
+        view.streamingAnimation = animation
+        let widths = ["- One\n- Two\n\nTwo and", "1. One\n2. Two\n\nTwo and three"].map { source in
+            view.setDocument(MarkdownDocument(parsing: source), animated: true)
+            stage.settle()
+            view.showNextFrame()
+            CATransaction.flush()
+            // Core Animation adds its own animations while the layers are drawn, which is later than the update.
+            #expect(implicitAnimations(view.layers.root) == [])
+            return view.layers.units.values.map(\.layer.bounds.width).max() ?? 0
+        }
+        #expect(widths[0] < widths[1])
+    }
+
+    private func implicitAnimations(_ layer: CALayer) -> [String] {
+        (layer.animationKeys() ?? []) + (layer.sublayers ?? []).flatMap(implicitAnimations)
+    }
+
     @Test("Without an animation, no display link runs")
     func withoutAnAnimationNoDisplayLinkRuns() {
         let stage = TestStage("One")

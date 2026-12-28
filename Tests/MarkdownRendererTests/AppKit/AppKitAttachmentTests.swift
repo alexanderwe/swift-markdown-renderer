@@ -22,15 +22,21 @@ struct AppKitAttachmentTests {
         #expect(stage.view.frame.height > height + 150)
     }
 
-    @Test("Draws a unit again if only the pixels were missing")
+    @Test("Draws a unit again if only the pixels were missing, and fades the image in")
     func drawsAUnitAgainIfOnlyThePixelsWereMissing() async throws {
         let loader = StubImageLoader()
         let store = AttachmentStore(costLimit: 0)
         let stage = TestStage("![A cat](cat.png)")
         let controller = AttachmentController(store: store)
         controller.imageLoader = loader
+        controller.reducesMotion = { false }
+        controller.fadeDuration = .seconds(60)
         let layers = DocumentLayers(attachments: controller)
-        controller.didLoad = { layers.redraw($0) }
+        var animations: [String]?
+        controller.didLoad = { sources in
+            layers.redraw(sources)
+            animations = layers.units.values.first?.layer.animationKeys()
+        }
         let sizes = [UnitAttachment.Source.image("cat.png"): AttachmentMetrics(size: CGSize(width: 40, height: 20))]
         let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("![A cat](cat.png)", attachments: sizes))
         layers.show(
@@ -42,10 +48,12 @@ struct AppKitAttachmentTests {
         let unit = try #require(layers.units.values.first)
         unit.layer.displayIfNeeded()
         #expect(unit.drawingCount == 1 && loader.requests.count <= 1)
+        #expect(unit.layer.animationKeys() == nil)
         while !unit.layer.needsDisplay() {
             try await Task.sleep(for: .milliseconds(1))
         }
         #expect(loader.requests.count == 1)
+        #expect(animations == ["fadeIn"])
     }
 
     private func redArea(in stage: TestStage) -> CGRect {

@@ -102,7 +102,7 @@ final class DocumentLayers {
     /// Draws the units again that contain certain images or formulas.
     func redraw(_ sources: Set<UnitAttachment.Source>) {
         for unit in units.values where unit.contains(sources) {
-            unit.layer.setNeedsDisplay()
+            unit.redraw()
         }
     }
 
