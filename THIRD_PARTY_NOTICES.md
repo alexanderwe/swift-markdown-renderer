@@ -8,6 +8,7 @@ Apps with MarkdownRenderer also contain code from the projects below. Their lice
 | [SwiftMath](https://github.com/mgriebling/SwiftMath) | MIT | Only with the trait `Math` |
 | Fonts in SwiftMath | OFL-1.1, GUST Font License | Only with the trait `Math` |
 | [GitHub Flavored Markdown specification](https://github.github.com/gfm/) | CC-BY-SA-4.0 | Never, only in the tests |
+| Agent skills by Antoine van der Lee | MIT | Never, only in the repository |
 
 The notices belong to swift-cmark 0.9.0 and SwiftMath 1.8.1, the exact versions in [Package.swift](Package.swift).
 
@@ -115,3 +116,31 @@ The app contains the fonts in `mathFonts.bundle`, together with the texts of bot
 [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) contains the examples of the specification, version 0.29. It is based on the CommonMark specification, Copyright (C) 2014-15 John MacFarlane, and has the license [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). The file only contains the Markdown sources, without the explanations and the HTML.
 
 Only the tests use it. It is not a part of the library.
+
+## Agent skills
+
+The folder `.agents/skills` contains instructions for coding agents that work on this repository: [Swift Concurrency](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill), [Swift Testing](https://github.com/AvdLee/Swift-Testing-Agent-Skill) and [SwiftUI](https://github.com/AvdLee/SwiftUI-Agent-Skill). `skills-lock.json` contains their versions. They are not a part of the library.
+
+```text
+MIT License
+
+Copyright (c) 2026 Antoine van der Lee
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
