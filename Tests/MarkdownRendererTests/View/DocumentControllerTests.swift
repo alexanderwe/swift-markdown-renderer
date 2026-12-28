@@ -31,6 +31,18 @@ struct DocumentControllerTests {
         #expect(changes == 1)
     }
 
+    @Test("Blocks do not move sideways while more text arrives", arguments: ["```\na\n```", "$$\nx\n$$", "---"])
+    func blocksDoNotMoveSidewaysWhileMoreTextArrives(block: String) {
+        let controller = controller(block)
+        #expect(controller.size(fitting: 300).width == 300)
+        controller.show(MarkdownDocument(parsing: block + "\n\nSome text"), isAnimated: false)
+        #expect(controller.size(fitting: 300).width == 300)
+        // This is how a container finds out how much space would be useful.
+        #expect(controller.size(fitting: .infinity).width < 300)
+        // A bubble around plain text is only as wide as the text.
+        #expect(self.controller("Some text").size(fitting: 300).width < 100)
+    }
+
     @Test("Long documents are completed in the background")
     func longDocumentsAreCompletedInTheBackground() async {
         let controller = controller(TestDocuments.long(paragraphs: 2000))

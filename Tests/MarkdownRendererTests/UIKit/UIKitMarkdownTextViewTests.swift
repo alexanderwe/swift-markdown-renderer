@@ -43,7 +43,8 @@ struct UIKitMarkdownTextViewTests {
 
     @Test("SwiftUI learns the real width when the first answer was an estimate")
     func swiftUILearnsTheRealWidth() async {
-        let source = (0 ..< 3000).map { "```\nshort \($0)\n```" }.joined(separator: "\n\n")
+        // An estimate does not know that these letters are narrow.
+        let source = (0 ..< 3000).map { "\($0) " + String(repeating: "i", count: 55) }.joined(separator: "\n\n")
         let view = MarkdownTextView(frame: .zero)
         view.document = MarkdownDocument(parsing: source)
         let window = UIWindow.withoutScene()
@@ -56,7 +57,7 @@ struct UIKitMarkdownTextViewTests {
             try? await Task.sleep(for: .milliseconds(10))
             window.layoutIfNeeded()
         }
-        #expect(view.bounds.width < 200 && view.bounds.size == view.controller.layout.size)
+        #expect(view.bounds.width < 350 && view.bounds.size == view.controller.layout.size)
     }
 
     @Test("Many short lines are as wide as the longest one, however long the text is")

@@ -111,7 +111,10 @@ final class DocumentController {
     func size(fitting width: CGFloat) -> CGSize {
         let measured = measuredLayout(fitting: width)
         hasEstimatedSize = !measured.isComplete
-        return measured.size
+        // The width that text needs grows with every line. A code block or a formula in the center would move all the time while
+        // a message is received.
+        let fillsWidth = width < .infinity && document.segments.contains(where: \.content.fillsWidth)
+        return CGSize(width: fillsWidth ? max(width, measured.size.width) : measured.size.width, height: measured.size.height)
     }
 
     private func measuredLayout(fitting width: CGFloat) -> DocumentLayout {

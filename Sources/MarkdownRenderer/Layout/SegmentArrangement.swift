@@ -78,6 +78,14 @@ extension MarkdownSegment.Container {
 }
 
 extension MarkdownSegment.Content {
+    /// Whether the position or the size of the content depends on the width of the document and not only on its own.
+    var fillsWidth: Bool {
+        switch self {
+        case .code, .math, .thematicBreak: true
+        case .paragraph, .heading, .html, .table: false
+        }
+    }
+
     /// Whether the content has edges of its own and therefore needs more space around it than text.
     fileprivate var isBox: Bool {
         switch self {
