@@ -172,6 +172,23 @@ struct CustomBlockViewTests {
         #expect(36 ... 60 ~= heights[2])
         #expect(units(host).allSatisfy { $0.frame.width == 400 })
     }
+
+    @Test("A view without a finite size gets no height instead of an endless layout", arguments: [CGFloat.infinity, .nan])
+    func viewsWithoutAFiniteSizeGetNoHeight(length: CGFloat) {
+        struct Endless: Layout {
+            let length: CGFloat
+
+            func sizeThatFits(proposal _: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
+                CGSize(width: length, height: length)
+            }
+
+            func placeSubviews(in _: CGRect, proposal _: ProposedViewSize, subviews _: Subviews, cache _: inout ()) {}
+        }
+        let host = HostedView(
+            MarkdownView("```a\n1\n```\n\nEnd").markdownBlockView(for: .codeBlock) { _ in Endless(length: length) { Color.red } },
+        )
+        #expect(units(host).first?.frame.height == 0)
+    }
 }
 
 extension MarkdownTextView {
