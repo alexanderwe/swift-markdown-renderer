@@ -174,21 +174,19 @@ extension MarkdownTextView {
     }
 
     /// Scrolls to a range that can be laid out now.
-    ///
-    /// - Returns: Whether the range is visible, or nothing can be done about it.
-    func scrollToLaidOutRange(_ range: NSRange) -> Bool {
+    func scrollToLaidOutRange(_ range: NSRange) -> ScrollRequest.Result {
         defer { needsLayout = true }
         // The scroll view has to know the real height of the text before it can scroll to its end.
         let height = clipViews.last?.bounds.height ?? bounds.height
         for _ in 0 ..< 3 {
-            guard controller.area(of: range, visibleHeight: height) != nil else { return true }
+            guard controller.area(of: range, visibleHeight: height) != nil else { return .finished }
             window?.layoutIfNeeded()
             // That can move the text once more.
-            guard let area = controller.area(of: range, visibleHeight: height) else { return true }
+            guard let area = controller.area(of: range, visibleHeight: height) else { return .finished }
             guard scrollToVisible(area.insetBy(dx: -10, dy: -20)) else { break }
         }
-        guard let area = controller.area(of: range, visibleHeight: height) else { return true }
-        return area.minY >= visibleRect.minY - 1 && area.maxY <= visibleRect.maxY + 1
+        guard let area = controller.area(of: range, visibleHeight: height) else { return .finished }
+        return area.minY >= visibleRect.minY - 1 && area.maxY <= visibleRect.maxY + 1 ? .finished : .hidden
     }
 
     /// Scrolls so that the text on screen stays where it is although something above it got another height.

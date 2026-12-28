@@ -16,6 +16,15 @@ struct ScrollRequest {
     var completion: (() -> Void)?
     /// How many layouts the views around the text get to adopt its real height, without which they cannot scroll far enough.
     var remainingAttempts = 5
+
+    enum Result {
+        /// The range is visible, or nothing can be done about it.
+        case finished
+        /// The range is visible, but could move away when the real heights of the text are known.
+        case provisional
+        /// The views around the text have to adopt its real height first.
+        case hidden
+    }
 }
 
 extension MarkdownTextView {
@@ -54,13 +63,16 @@ extension MarkdownTextView {
         guard var request = scrollRequest, window != nil, bounds.width > 0, !controller.needsLayout else { return }
         // Scrolling leads to another layout, which must not start again.
         scrollRequest = nil
-        let isVisible = scrollToLaidOutRange(request.range)
-        request.remainingAttempts -= 1
-        if isVisible || request.remainingAttempts == 0 {
-            request.completion?()
-        } else {
+        switch scrollToLaidOutRange(request.range) {
+        case .provisional:
+            // The next layout gets here again.
+            scrollRequest = request
+        case .hidden where request.remainingAttempts > 1:
+            request.remainingAttempts -= 1
             scrollRequest = request
             setNeedsScrolling()
+        case .finished, .hidden:
+            request.completion?()
         }
     }
 }

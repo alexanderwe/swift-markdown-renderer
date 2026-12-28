@@ -54,8 +54,9 @@ struct ScrollRangeToVisibleTests {
                 host.layOut()
             }
             #expect(try visibleArea.contains(frame(of: range, in: host)), "Needle \(index)")
-            #expect(view.scrollRequest == nil)
         }
+        await host.wait { view.scrollRequest == nil }
+        #expect(view.scrollRequest == nil)
     }
 
     @Test("Does not move if the text is visible already")
