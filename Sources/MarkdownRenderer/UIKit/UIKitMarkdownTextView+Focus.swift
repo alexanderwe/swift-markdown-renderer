@@ -41,7 +41,9 @@ extension MarkdownTextView {
     }
 
     private func focusItems(in unit: LayoutUnit, near rect: CGRect) -> [UIKitFocusItem] {
-        guard unit.segment.textRange.length > 0 else { return [] }
+        guard unit.segment.textRange.length > 0, !unit.isHidden else { return [] }
+        // The remote also has to reach a view in which nothing can get the focus, because the scroll view follows it.
+        guard !controller.customBlocks.hasFocusItems(in: unit) else { return [] }
         let links = (unit.content?.links() ?? []).map { link in
             let link = unit.documentLink(link)
             return focusItem(UIKitFocusItem.Position(offset: link.range.location, part: nil), link: link)

@@ -105,6 +105,37 @@ struct CopyButtonTests {
         #expect(view.copyButtons.count == 1)
     }
 
+    @Test("A block with a view of the app has no button, but the others keep theirs")
+    func customBlocksHaveNoButton() {
+        show("```a\ndiagram\n```\n\n```swift\ncode\n```")
+        #expect(view.copyButtons.count == 2)
+        view.setBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 50) }
+        layOut()
+        let (diagram, code) = (view.document.segments[0].id.block, view.document.segments[1].id.block)
+        #expect(Set(view.copyButtons.keys) == [code])
+        #expect(view.subviews.count { $0 is CopyButton } == 1)
+        // Not even the space for the header is left.
+        #expect(view.controller.layout.units[0].frame == CGRect(x: 0, y: 0, width: view.bounds.width, height: 50))
+        #expect(!view.controller.layout.decorations.contains { $0.frame.minY < 50 })
+        #expect(spokenButtonCount == 1)
+
+        view.removeBlockView(for: .codeBlock(language: "a"))
+        layOut()
+        #expect(Set(view.copyButtons.keys) == [diagram, code] && spokenButtonCount == 2)
+    }
+
+    /// How many buttons for copying assistive technologies find in a short document.
+    private var spokenButtonCount: Int {
+        #if canImport(UIKit)
+        (0 ..< view.accessibilityElementCount())
+            .compactMap { view.accessibilityElement(at: $0) as? UIAccessibilityElement }
+            .flatMap { $0.accessibilityElements ?? [] }
+            .count { $0 is UIKitCopyElement }
+        #else
+        view.accessibilityChildren()?.count { $0 is CopyAccessibilityElement } ?? 0
+        #endif
+    }
+
     #if canImport(UIKit)
     @Test("The button receives the touches in front of the text, in an area that is large enough for a finger")
     func theButtonReceivesTouches() throws {

@@ -155,6 +155,7 @@ extension MarkdownTextView {
         let time = CACurrentMediaTime()
         let reveals = controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         layers.show(controller.layout, in: area, environment: layerEnvironment, reveals: reveals)
+        controller.customBlocks.show(controller.layout, in: area, of: self, reveals: reveals)
         updateSelectionHighlight()
         updateWideContentScrollViews()
         updateCopyButtons(in: area, reveals: reveals)

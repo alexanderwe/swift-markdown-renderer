@@ -10,7 +10,7 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Chat | An answer that arrives piece by piece, with several animations for new text. The history can have 10,000 messages | `ChatScreen`, `StreamingReply` |
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
 | Selection | Selecting text from code, and reading what the user has selected. Not on tvOS | `SelectionScreen` |
-| Customization | Themes, table styles, a streaming animation of its own, links and images | `CustomizationScreen`, `CustomizationOptions` |
+| Customization | Themes, table styles, a streaming animation of its own, links, images, and a chart instead of a code block | `CustomizationScreen`, `CustomizationOptions`, `ChartBlock` |
 | UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout and a delegate | `MessageTable`, `TextViewExample` |
 | Performance Lab | See below | `PerformanceRunner` |
 

@@ -158,7 +158,8 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         let left = min(0, area.minX - Self.tileLength / 2)
         let right = max(layout.width, area.maxX + Self.tileLength / 2)
         return layout.units[layout.unitIndices(in: area)].flatMap { unit in
-            guard let content = unit.content, unit.segment.textRange.length > 0 else { return [LayerContent]() }
+            guard let content = unit.content, unit.segment.textRange.length > 0, !content.drawingBounds.isEmpty
+            else { return [LayerContent]() }
             let isRevealing = environment.reveals.contains { reveal in
                 Range(unit.segment.textRange).map(reveal.range.overlaps) ?? false
             }

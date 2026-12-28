@@ -25,6 +25,9 @@ public struct MarkdownDocument: Sendable, Hashable {
     /// The options the source was parsed with, which are needed to relate the text to the source.
     let options: MarkdownParsingOptions
 
+    /// Whether more text is expected, so that the last block can still change.
+    package internal(set) var isProvisional = false
+
     /// Creates a document from already parsed blocks.
     package init(source: String, blocks: [MarkdownBlock]) {
         var builder = SegmentBuilder()
@@ -59,7 +62,7 @@ public struct MarkdownDocument: Sendable, Hashable {
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.source == rhs.source && lhs.blocks == rhs.blocks
+        lhs.source == rhs.source && lhs.blocks == rhs.blocks && lhs.isProvisional == rhs.isProvisional
     }
 
     public func hash(into hasher: inout Hasher) {

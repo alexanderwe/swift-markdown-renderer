@@ -63,6 +63,11 @@ final class HostedView<Content: View> {
     }
 
     #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+    var appearance: NSAppearance? {
+        get { window.appearance }
+        set { window.appearance = newValue }
+    }
+
     /// Writes what the view looks like to a file.
     func writeSnapshot(to url: URL) throws {
         layOut()

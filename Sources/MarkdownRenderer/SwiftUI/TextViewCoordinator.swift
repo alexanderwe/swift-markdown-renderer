@@ -56,7 +56,15 @@ final class TextViewCoordinator {
         if isNewDocument {
             view.setDocument(document, animated: isAnimated)
         }
+        updateCustomBlocks(of: view, environment: environment)
         updateSelection(of: view, from: previousSelection, binding: environment.markdownSelection, isNewDocument: isNewDocument)
+    }
+
+    // MARK: Custom blocks
+    private func updateCustomBlocks(of view: MarkdownTextView, environment: EnvironmentValues) {
+        let views = environment.markdownBlockViews
+        guard !views.isEmpty || !view.controller.customBlocks.views.isEmpty else { return }
+        view.useBlockViews(views, environment: environment)
     }
 
     // MARK: Selection

@@ -44,13 +44,7 @@ struct WideContent: Identifiable, Equatable {
 
 extension LayoutUnit {
     /// Identifies everything that scrolls together with this unit.
-    var wideContentID: MarkdownSegment.ID {
-        switch segment.content {
-        // Only the chunks of a block belong together, and not a paragraph and a formula in the middle of it.
-        case .code, .table: MarkdownSegment.ID(block: segment.id.block)
-        default: segment.id
-        }
-    }
+    var wideContentID: MarkdownSegment.ID { segment.blockStart }
 
     /// How much wider the content is than the space for it, or 0 if it fits.
     var excessWidth: CGFloat {

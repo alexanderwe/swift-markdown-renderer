@@ -46,9 +46,12 @@ extension MarkdownTextView {
         // Another view can lie above this one, such as a button for copying.
         let view = window?.contentView?.superview?.hitTest(event.locationInWindow)
         guard view === self else {
-            if view is NSScroller || view is CopyButton { NSCursor.arrow.set() }
+            // The view of a custom block decides about the pointer, but not all views change the one for text.
+            if view is NSScroller || view is CopyButton || isTextPointerVisible { NSCursor.arrow.set() }
+            isTextPointerVisible = false
             return
         }
+        isTextPointerVisible = true
         cursor(at: convert(event.locationInWindow, from: nil)).set()
     }
 

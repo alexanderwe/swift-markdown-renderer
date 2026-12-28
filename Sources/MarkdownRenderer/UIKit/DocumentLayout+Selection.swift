@@ -19,7 +19,7 @@ extension DocumentLayout {
         }
 
         let neighbors = isBelow ? Array(units[(index + 1)...].prefix(10)) : units[..<index].suffix(10).reversed()
-        guard let unit = neighbors.first(where: { $0.segment.textRange.length > 0 }) else {
+        guard let unit = neighbors.first(where: { $0.segment.textRange.length > 0 && !$0.isHidden }) else {
             return isBelow ? units.last.map { NSMaxRange($0.segment.textRange) } ?? offset : 0
         }
         return textOffset(closestTo: CGPoint(x: caret.minX, y: isBelow ? unit.frame.minY + 1 : unit.frame.maxY - 1))

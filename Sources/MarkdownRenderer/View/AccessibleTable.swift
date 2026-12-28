@@ -79,10 +79,15 @@ extension MarkdownSegment {
 
 extension [MarkdownSegment] {
     /// The segments that assistive technologies see as one element: all parts of a table, or a single segment.
-    var accessibilityGroups: [Range<Int>] {
+    ///
+    /// - Parameter blocks: More segments that belong together, because a view of the app is shown instead.
+    func accessibilityGroups(joining blocks: [CustomBlock] = []) -> [Range<Int>] {
+        let continuations = Set(blocks.flatMap { $0.segments.dropFirst() })
         var groups: [Range<Int>] = []
         for (index, segment) in enumerated() {
-            if case let .table(chunk) = segment.content, !chunk.isFirst, let last = groups.popLast() {
+            let isContinuation = if case let .table(chunk) = segment.content { !chunk.isFirst }
+            else { continuations.contains(index) }
+            if isContinuation, let last = groups.popLast() {
                 groups.append(last.lowerBound ..< index + 1)
             } else {
                 groups.append(index ..< index + 1)

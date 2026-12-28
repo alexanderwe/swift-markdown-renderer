@@ -35,7 +35,8 @@ extension DocumentLayout {
         for unit in units[first...] {
             let unitRange = unit.segment.textRange
             guard unitRange.location < NSMaxRange(range) else { break }
-            let continues = NSMaxRange(range) > NSMaxRange(unitRange)
+            let length = (unit.content as? CustomBlockContent)?.textLength ?? unitRange.length
+            let continues = NSMaxRange(range) > unitRange.location + length
             guard let content = unit.content else {
                 result.append(unit.frame)
                 continue

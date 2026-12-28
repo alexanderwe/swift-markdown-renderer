@@ -19,7 +19,7 @@ extension MarkdownTextView {
     private static let selectedViews = NSHashTable<MarkdownTextView>.weakObjects()
 
     var navigator: TextNavigator {
-        TextNavigator(document: controller.document, layout: controller.layout)
+        TextNavigator(document: controller.document, layout: controller.layout, customBlocks: controller.customBlocks)
     }
 
     func select(_ selection: TextSelection?, byUser: Bool) {
@@ -81,6 +81,7 @@ extension MarkdownTextView {
             color: isActive ? .selectedTextBackgroundColor : .unemphasizedSelectedTextBackgroundColor,
             environment: layerEnvironment,
         )
+        controller.customBlocks.showSelection(selectedRange)
     }
 
     // MARK: Focus

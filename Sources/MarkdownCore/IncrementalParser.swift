@@ -43,6 +43,13 @@ public struct MarkdownIncrementalParser: Sendable {
     /// with its syntax and jump as soon as the rest arrives. Equals ``document`` after ``finish()``.
     public var provisionalDocument: MarkdownDocument {
         guard !isFinished else { return document }
+        var document = closedDocument
+        document.isProvisional = true
+        return document
+    }
+
+    /// The document with all markup closed.
+    private var closedDocument: MarkdownDocument {
         let tail = source.utf8.withContiguousStorageIfAvailable { utf8 in
             ProvisionalClosing.parse(
                 UnsafeBufferPointer(rebasing: utf8[finished.context.offset...]),

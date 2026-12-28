@@ -41,6 +41,8 @@ extension MarkdownTextView {
             addSubview(view)
         }
         selectionView = view
+        // Otherwise the new view would get their touches.
+        controller.customBlocks.bringToFront()
     }
 
     func selectabilityDidChange() {

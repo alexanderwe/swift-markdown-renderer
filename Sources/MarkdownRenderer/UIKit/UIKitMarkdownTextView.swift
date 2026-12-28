@@ -229,6 +229,12 @@ public final class MarkdownTextView: UIView {
     }
 
     // MARK: Layout and drawing
+    override public func willMove(toWindow newWindow: UIWindow?) {
+        super.willMove(toWindow: newWindow)
+        // Their view controllers belong to the one of the previous window. The next layout adds them again.
+        controller.customBlocks.detachViews()
+    }
+
     override public func didMoveToWindow() {
         super.didMoveToWindow()
         if window == nil {
@@ -280,7 +286,8 @@ public final class MarkdownTextView: UIView {
         shownArea = area
         let reveals = controller.reveals(at: time, reducesMotion: UIAccessibility.isReduceMotionEnabled)
         renderer.show(layout, in: area, reveals: reveals)
-        renderer.showHighlights(highlights)
+        controller.customBlocks.show(layout, in: area, of: self, reveals: reveals)
+        updateHighlights()
         #if !os(tvOS)
         updateWideContentScrollViews()
         updateCopyButtons(in: area, reveals: reveals)
@@ -301,6 +308,7 @@ public final class MarkdownTextView: UIView {
 
     func updateHighlights() {
         renderer.showHighlights(highlights)
+        controller.customBlocks.showSelection(selectedRange)
     }
 
     /// The areas behind the text: a selection that the system does not show, and the touched link.

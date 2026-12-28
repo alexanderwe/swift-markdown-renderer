@@ -12,6 +12,7 @@ struct StackedDocument: View {
     let document: MarkdownDocument
 
     @Environment(\.markdownTheme) private var theme
+    @Environment(\.markdownBlockViews) private var blockViews
     @Environment(\.font) private var font
     @Environment(\.fontResolutionContext) private var fontContext
     @Environment(\.lineSpacing) private var lineSpacing
@@ -23,8 +24,9 @@ struct StackedDocument: View {
         let bodyFont = RenderStyle(font: font, fontContext: fontContext).bodyFont
         var theme = theme
         theme.text.linkUnderline = theme.text.linkUnderline.isVisible(automatic: underlinesLinks) ? .always : .never
+        let customBlocks = document.customBlocks(of: blockViews.kinds)
         let rows = StackedRow.rows(
-            for: document.segments,
+            for: document.segments.joiningParts(of: customBlocks),
             theme: theme,
             fontSize: bodyFont.pointSize,
             lineSpacing: lineSpacing,
@@ -33,11 +35,12 @@ struct StackedDocument: View {
         let isRightToLeft = rows.first?.isRightToLeft ?? false
         // Rows can only be aligned to different edges, or to the center, if they all fill the width.
         let fillsWidth = alignment != .leading || rows.contains { $0.isRightToLeft != isRightToLeft }
+        let rowViews = rowViews(rows, customBlocks: customBlocks, fillsWidth: fillsWidth)
         return Group {
             if rows.count < Self.lazyRowCount {
-                VStack(alignment: .leading, spacing: 0) { rowViews(rows, fillsWidth: fillsWidth) }
+                VStack(alignment: .leading, spacing: 0) { rowViews }
             } else {
-                LazyVStack(alignment: .leading, spacing: 0) { rowViews(rows, fillsWidth: fillsWidth) }
+                LazyVStack(alignment: .leading, spacing: 0) { rowViews }
             }
         }
         .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
@@ -47,9 +50,10 @@ struct StackedDocument: View {
         .fontDesign(nil)
     }
 
-    private func rowViews(_ rows: [StackedRow], fillsWidth: Bool) -> some View {
-        ForEach(rows) { row in
-            StackedRowView(row: row)
+    private func rowViews(_ rows: [StackedRow], customBlocks: [CustomBlock], fillsWidth: Bool) -> some View {
+        let customBlocks = Dictionary(uniqueKeysWithValues: customBlocks.map { ($0.id, $0) })
+        return ForEach(rows) { row in
+            StackedRowView(row: row, customView: customBlocks[row.id].flatMap { blockViews.view(for: $0, in: document)?.body })
                 .frame(
                     maxWidth: fillsWidth ? .infinity : nil,
                     alignment: Alignment(horizontal: alignment.horizontal, vertical: .top),
@@ -128,6 +132,12 @@ struct StackedRow: Identifiable {
 }
 
 extension [MarkdownSegment] {
+    /// Removes all but the first part of every custom block.
+    fileprivate func joiningParts(of blocks: [CustomBlock]) -> [MarkdownSegment] {
+        let continuations = Set(blocks.flatMap { $0.segments.dropFirst() })
+        return continuations.isEmpty ? self : indices.filter { !continuations.contains($0) }.map { self[$0] }
+    }
+
     /// Joins the parts of long tables, because only a single grid can align the columns of all rows.
     fileprivate var joiningTables: [MarkdownSegment] {
         reduce(into: []) { result, segment in
@@ -163,11 +173,24 @@ extension MarkdownSegment.Marker {
 
 struct StackedRowView: View {
     let row: StackedRow
+    /// The view of the app that replaces the segment.
+    var customView: AnyView?
 
     @Environment(\.markdownTheme) private var theme
 
+    @ViewBuilder private var content: some View {
+        if let customView {
+            // Several views become a single one.
+            VStack(alignment: .leading) { customView }
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.markdownBlockViews, CustomBlockViews())
+        } else {
+            StackedSegment(segment: row.segment, isQuoted: row.isQuoted)
+        }
+    }
+
     var body: some View {
-        StackedSegment(segment: row.segment, isQuoted: row.isQuoted)
+        content
             .padding(.leading, row.indentation)
             .overlay(alignment: .leadingFirstTextBaseline) {
                 ForEach(row.markers, id: \.trailing) { marker in
@@ -190,7 +213,7 @@ struct StackedRowView: View {
                     }
                 }
             }
-            .accessibilityElement(children: row.markers.isEmpty ? .contain : .combine)
+            .accessibilityElement(children: row.markers.isEmpty || customView != nil ? .contain : .combine)
     }
 }
 

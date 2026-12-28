@@ -43,6 +43,7 @@ struct DocumentArranger {
         width: CGFloat,
         style: ResolvedStyle,
         attachmentSizes: AttachmentSizes,
+        customBlocks: CustomBlockSizes = CustomBlockSizes(),
         cache: LayoutCache = .shared,
     ) {
         self.width = width
@@ -72,9 +73,10 @@ struct DocumentArranger {
                 return allowed
             }
             let leading = indentations.reduce(0, +)
+            let customBlock = customBlocks.entry(for: segment)
             let codeBlock: CodeBlockMetrics?
             let padding: LayoutUnit.Padding
-            if case let .code(chunk) = segment.content {
+            if customBlock == nil, case let .code(chunk) = segment.content {
                 let metrics = style.codeBlock(language: chunk.language)
                 (codeBlock, padding) = (metrics, metrics.padding(of: chunk))
             } else {
@@ -83,7 +85,7 @@ struct DocumentArranger {
             let unitWidth = max(minimumWidth, width - leading - 2 * padding.horizontal)
             let isQuoted = segment.containers.contains(where: \.isBlockQuote)
             var tableFormat: TableFormat?
-            if case let .table(chunk) = segment.content {
+            if customBlock == nil, case let .table(chunk) = segment.content {
                 if chunk.isFirst {
                     let factory = UnitContentFactory(style: style, attachmentSizes: attachmentSizes, cache: cache)
                     tableFormats = factory.tableFormats(
@@ -94,6 +96,7 @@ struct DocumentArranger {
                 }
                 tableFormat = tableFormats[segment.id.part]
             }
+            let metrics = customBlock?.metrics(width: unitWidth)
             slots.append(Slot(
                 segment: segment,
                 key: UnitKey(
@@ -104,6 +107,7 @@ struct DocumentArranger {
                         attachments: segment.content.knownSizes(style: style, in: attachmentSizes),
                         style: style.id.text,
                         table: tableFormat,
+                        customBlock: metrics,
                     ),
                     width: unitWidth,
                 ),
@@ -114,6 +118,14 @@ struct DocumentArranger {
                 } ?? 0,
                 padding: padding,
                 codeBlock: codeBlock,
+                content: metrics.map { metrics in
+                    CustomBlockContent(
+                        metrics,
+                        width: unitWidth,
+                        isRightToLeft: directions[index],
+                        firstBaseline: style.bodyMetrics.ascent,
+                    )
+                },
             ))
         }
     }
@@ -223,6 +235,7 @@ struct DocumentArranger {
 
             switch slot.segment.content {
             case let .code(chunk):
+                // Blocks with a view of the app have no style.
                 guard let style = slot.codeBlock else { break }
                 if chunk.isFirst { codeStart = (top, textOffset, chunk.code.isEmpty) }
                 guard chunk.isLast else { break }

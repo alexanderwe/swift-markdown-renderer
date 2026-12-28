@@ -77,6 +77,8 @@ public final class MarkdownTextView: NSView {
     // Links
     var focusedLink: UnitLink?
     var isToolTipUpdateScheduled = false
+    /// Whether the pointer is over the text, and not over another view above it.
+    var isTextPointerVisible = false
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     // Others
     var pasteboard = NSPasteboard.general
@@ -177,6 +179,8 @@ public final class MarkdownTextView: NSView {
     override public func knowsPageRange(_ range: NSRangePointer) -> Bool {
         finishLayout(in: CGRect(x: 0, y: 0, width: bounds.width, height: .greatestFiniteMagnitude))
         window?.layoutIfNeeded()
+        // Afterwards, the views that are far away disappear with the next change of the visible area.
+        controller.customBlocks.showAll(controller.layout, of: self)
         return super.knowsPageRange(range)
     }
 
