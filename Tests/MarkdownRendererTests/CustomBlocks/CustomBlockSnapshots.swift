@@ -39,7 +39,11 @@ struct CustomBlockSnapshots {
     After all of it.
     """
 
-    @Test("Writes snapshots of documents with custom blocks", .enabled(if: LayoutSnapshots.directory != nil), .timeLimit(.minutes(1)))
+    @Test(
+        "Writes snapshots of documents with custom blocks",
+        .enabled(if: LayoutSnapshots.directory != nil),
+        .timeLimit(.minutes(1)),
+    )
     func writesSnapshotsOfDocumentsWithCustomBlocks() async throws {
         let size = CGSize(width: 380, height: 640)
         try await write(Picture(text: MarkdownView(Self.source)), size: size, name: "custom-light")

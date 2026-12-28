@@ -33,7 +33,8 @@ struct StackedCustomBlockTests {
         let document = StackedDocument(document: MarkdownDocument(parsing: "```a\n1\n```\n\nText"))
         let usual = try height(document)
         #expect(try height(document.markdownBlockView(for: .table) { _ in Color.red }) == usual)
-        let nested = document.markdownBlockView(for: .codeBlock) { StackedDocument(document: MarkdownDocument(parsing: $0.source)) }
+        let nested = document
+            .markdownBlockView(for: .codeBlock) { StackedDocument(document: MarkdownDocument(parsing: $0.source)) }
         #expect(try height(nested) == usual)
     }
 }

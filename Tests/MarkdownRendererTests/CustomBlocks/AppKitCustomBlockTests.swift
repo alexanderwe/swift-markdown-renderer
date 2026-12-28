@@ -9,8 +9,10 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct AppKitCustomBlockTests {
-    /// Text and diagrams of 100 points in turn.
-    private static let diagrams = (0 ..< 100).map { "Text \($0)\n\n```a\ndiagram \($0)\n```" }.joined(separator: "\n\n")
+    /// Text of two lines and diagrams of 100 points in turn.
+    private static let diagrams = (0 ..< 100)
+        .map { "Text \($0) with more words than there is space for in one line\n\n```a\ndiagram \($0)\n```" }
+        .joined(separator: "\n\n")
 
     private func stage(_ source: String, height: CGFloat = 100) -> TestStage {
         let stage = TestStage(source, font: .systemFont(ofSize: 17))
@@ -31,7 +33,9 @@ struct AppKitCustomBlockTests {
             #expect(stage.view.customBlockViews.count < 12)
             let visible = stage.view.visibleRect
             // Every view on screen has its place in the layout.
-            for unit in stage.view.controller.layout.units where unit.key.identity.customBlock != nil && unit.frame.intersects(visible) {
+            for unit in stage.view.controller.layout.units
+                where unit.key.identity.customBlock != nil && unit.frame.intersects(visible)
+            {
                 #expect(stage.view.customBlockViews.contains { $0.frame == unit.frame })
                 #expect(unit.frame.height == 100)
             }
@@ -48,7 +52,7 @@ struct AppKitCustomBlockTests {
             ResizableDiagram(model: model, isFirst: block.content.code == "diagram 0")
         }
         try await stage.settleCompletely()
-        stage.scroll(to: 140)
+        stage.scroll(to: 170)
         stage.settle()
         func position() -> CGFloat { stage.view.convert(stage.point(at: "Text 2"), to: nil).y }
         let before = position()

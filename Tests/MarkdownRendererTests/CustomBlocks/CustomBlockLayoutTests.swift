@@ -24,7 +24,11 @@ struct CustomBlockLayoutTests {
     func aBlockTakesTheSpaceOfItsView() throws {
         let source = "Before\n\n```a\n\(Self.longCode)\n```\n\nAfter"
         let engine = LayoutEngine.isolated()
-        let layout = engine.finishedLayout(request(source, kinds: [.codeBlock(language: "a")], size: CGSize(width: 120, height: 80)))
+        let layout = engine.finishedLayout(request(
+            source,
+            kinds: [.codeBlock(language: "a")],
+            size: CGSize(width: 120, height: 80),
+        ))
         let units = layout.units
         #expect(units.count > 3 && layout.decorations.isEmpty)
         #expect(units[1].frame.height == 80 && units[1].frame.width == 300)
@@ -57,7 +61,7 @@ struct CustomBlockLayoutTests {
     }
 
     @Test("A view is selected as a whole, with everything that was replaced")
-    func aViewIsSelectedAsAWhole() throws {
+    func aViewIsSelectedAsAWhole() {
         let source = "Before\n\n```a\n\(Self.longCode)\n```\n\nAfter"
         let request = request(source, kinds: [.codeBlock(language: "a")], size: CGSize(width: 120, height: 80))
         let layout = LayoutEngine.isolated().finishedLayout(request)

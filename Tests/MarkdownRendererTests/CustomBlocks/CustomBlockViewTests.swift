@@ -107,7 +107,8 @@ struct CustomBlockViewTests {
         let host = HostedView(content("שלום\n\n- שלום\n\n  ```a\n  1\n  ```", model))
         #expect(model.layoutDirection == .rightToLeft)
         let unit = try #require(units(host).last)
-        #expect(unit.frame.maxX < 400 && unit.content?.textRects(for: NSRange(location: 0, length: 1)).first?.maxX == unit.frame.width)
+        #expect(unit.frame.maxX < 400 && unit.content?.textRects(for: NSRange(location: 0, length: 1)).first?.maxX == unit.frame
+            .width)
     }
 
     @Test("A Markdown view inside of the view shows the usual block")
@@ -128,23 +129,27 @@ struct CustomBlockViewTests {
 
     @Test("A specific type wins over a general one, and the innermost modifier over the others")
     func theMostSpecificViewWins() {
-        let host = HostedView(MarkdownView("```a\n1\n```\n\n```b\n1\n```\n\n```c\n1\n```")
-            .markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 10) }
-            .markdownBlockView(for: .codeBlock) { _ in Color.red.frame(height: 20) }
-            .markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 30) }
-            .markdownBlockView(for: .codeBlock(language: "b")) { _ in Color.red.frame(height: 40) })
+        let host = HostedView(
+            MarkdownView("```a\n1\n```\n\n```b\n1\n```\n\n```c\n1\n```")
+                .markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 10) }
+                .markdownBlockView(for: .codeBlock) { _ in Color.red.frame(height: 20) }
+                .markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 30) }
+                .markdownBlockView(for: .codeBlock(language: "b")) { _ in Color.red.frame(height: 40) },
+        )
         #expect(units(host).map(\.frame.height) == [10, 40, 20])
     }
 
     @Test("Strange sizes do not break the layout")
     func strangeSizesDoNotBreakTheLayout() {
-        let host = HostedView(MarkdownView("```a\n1\n```\n\n```b\n1\n```\n\n```c\n1\n```\n\nEnd")
-            .markdownBlockView(for: .codeBlock(language: "a")) { _ in EmptyView() }
-            .markdownBlockView(for: .codeBlock(language: "b")) { _ in Color.red.frame(width: 5000, height: 20.3) }
-            .markdownBlockView(for: .codeBlock(language: "c")) { _ in
-                Text("One").font(.system(size: 17))
-                Text("Two").font(.system(size: 17))
-            })
+        let host = HostedView(
+            MarkdownView("```a\n1\n```\n\n```b\n1\n```\n\n```c\n1\n```\n\nEnd")
+                .markdownBlockView(for: .codeBlock(language: "a")) { _ in EmptyView() }
+                .markdownBlockView(for: .codeBlock(language: "b")) { _ in Color.red.frame(width: 5000, height: 20.3) }
+                .markdownBlockView(for: .codeBlock(language: "c")) { _ in
+                    Text("One").font(.system(size: 17))
+                    Text("Two").font(.system(size: 17))
+                },
+        )
         let heights = units(host).map(\.frame.height)
         #expect(heights[0] == 0 && heights[1] == 21)
         // Two lines below each other

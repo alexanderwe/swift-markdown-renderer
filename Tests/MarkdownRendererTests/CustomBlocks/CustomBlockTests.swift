@@ -12,10 +12,11 @@ struct CustomBlockTests {
         document.customBlocks(of: [type.kind]).compactMap { document.content(of: $0, as: type) }
     }
 
-    private func isComplete(_ type: MarkdownBlockType<some Any>, whileReceiving source: String) -> Bool? {
+    /// Whether every block of a type is complete.
+    private func completeness(_ type: MarkdownBlockType<some Any>, whileReceiving source: String) -> [Bool] {
         var parser = MarkdownIncrementalParser()
         parser.append(source)
-        return found(type, in: parser.provisionalDocument).last?.isComplete
+        return found(type, in: parser.provisionalDocument).map(\.isComplete)
     }
 
     @Test("Finds code by its language, whatever the case, and all code without one")
@@ -25,7 +26,10 @@ struct CustomBlockTests {
         #expect(found(.codeBlock(language: "MERMAID"), in: document).map(\.content.language) == ["Mermaid", "mermaid"])
         #expect(found(.codeBlock, in: document).map(\.content.code) == ["a", "b", "c", "d"])
         let both = document.customBlocks(of: [.codeBlock(language: nil), .codeBlock(language: "swift")])
-        #expect(both.map(\.kind) == [.codeBlock(language: nil), .codeBlock(language: "swift")] + [.codeBlock(language: nil), .codeBlock(language: nil)])
+        #expect(both.map(\.kind) == [.codeBlock(language: nil), .codeBlock(language: "swift")] + [
+            .codeBlock(language: nil),
+            .codeBlock(language: nil),
+        ])
     }
 
     @Test("Finds tables, images and formulas on their own")
@@ -53,7 +57,7 @@ struct CustomBlockTests {
     }
 
     @Test("Long blocks are one block with everything in it")
-    func longBlocksAreOneBlock() throws {
+    func longBlocksAreOneBlock() {
         let code = (0 ..< 500).map { "line \($0)" }.joined(separator: "\n")
         let document = MarkdownDocument(parsing: "Text\n\n```\n\(code)\n```\n\n\(TestTables.generated(rows: 120))\n\nText")
         let blocks = document.customBlocks(of: [.codeBlock(language: nil), .table])
@@ -68,7 +72,10 @@ struct CustomBlockTests {
     @Test("The source is what was written, also in lists, quotes and footnotes")
     func theSourceIsWhatWasWritten() {
         let code = "```a\n1\n```"
-        let document = MarkdownDocument(parsing: "é [^1]\n\n\(code)\n\n- Text\n\n  ```a\n  2\n  ```\n\n[^1]: Note\n\n    ```a\n    3\n    ```\n")
+        let document =
+            MarkdownDocument(
+                parsing: "é [^1]\n\n\(code)\n\n- Text\n\n  ```a\n  2\n  ```\n\n[^1]: Note\n\n    ```a\n    3\n    ```\n",
+            )
         let blocks = found(.codeBlock, in: document)
         #expect(blocks.map(\.content.code) == ["1", "2", "3"])
         #expect(blocks[0].source == code)
@@ -84,23 +91,23 @@ struct CustomBlockTests {
         ("```a", false), ("```a\n1\n```\n\nText", true),
     ])
     func codeIsCompleteWhenItIsClosed(source: String, isComplete: Bool) {
-        #expect(self.isComplete(.codeBlock, whileReceiving: source) == isComplete)
+        #expect(completeness(.codeBlock, whileReceiving: source) == [isComplete])
         #expect(found(.codeBlock, in: MarkdownDocument(parsing: source)).allSatisfy { $0.isComplete })
     }
 
     @Test("A table can grow until something else follows, and a formula until it is closed")
     func otherBlocksAreCompleteWhenTheyAreClosed() {
         let table = "| a |\n|---|\n| 1 |"
-        #expect(isComplete(.table, whileReceiving: table) == false)
-        #expect(isComplete(.table, whileReceiving: table + "\n\n") == false)
-        #expect(isComplete(.table, whileReceiving: table + "\n\nText") == true)
-        #expect(isComplete(.table, whileReceiving: "- a\n\n  | a |\n  |---|\n  | 1 |\n\n  Text") == true)
+        #expect(completeness(.table, whileReceiving: table) == [false])
+        #expect(completeness(.table, whileReceiving: table + "\n\n") == [false])
+        #expect(completeness(.table, whileReceiving: table + "\n\nText") == [true])
+        #expect(completeness(.table, whileReceiving: "- a\n\n  | a |\n  |---|\n  | 1 |\n\n  Text") == [true])
         // The note is shown below the table, but it was received before.
-        #expect(isComplete(.table, whileReceiving: "Text[^1]\n\n[^1]: Note\n\n" + table) == false)
-        #expect(isComplete(.table, whileReceiving: "Text[^1]\n\n" + table + "\n\n[^1]: Note") == true)
-        #expect(isComplete(.math, whileReceiving: "$$\nx + ") == false)
-        #expect(isComplete(.math, whileReceiving: "$$\nx + y\n$$") == true)
-        #expect(isComplete(.image, whileReceiving: "![A cat](cat.png)") == true)
+        #expect(completeness(.table, whileReceiving: "Text[^1]\n\n[^1]: Note\n\n" + table) == [false])
+        #expect(completeness(.table, whileReceiving: "Text[^1]\n\n" + table + "\n\n[^1]: Note") == [true])
+        #expect(completeness(.math, whileReceiving: "$$\nx + ") == [false])
+        #expect(completeness(.math, whileReceiving: "$$\nx + y\n$$") == [true])
+        #expect(completeness(.image, whileReceiving: "![A cat](cat.png)") == [true])
     }
 
     @Test("Everything is complete when the message is, even without a closing fence")

@@ -27,6 +27,18 @@ struct MessageListMeasurements {
 
     @Test("Measures scrolling through 2,000 messages without custom views")
     func measuresScrollingThroughMessages() throws {
+        try measure { $0 }
+    }
+
+    @Test("Measures the same messages if there are views for blocks that none of them contains")
+    func measuresScrollingWithUnusedViews() throws {
+        try measure { list in
+            list.markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red }
+                .markdownBlockView(for: .table) { _ in Color.red }
+        }
+    }
+
+    private func measure(_ modify: (MessageList) -> some View) throws {
         // Every message has a text of its own, so that the cache does not make later ones faster.
         let messages = (0 ..< 2000).map { index in
             MarkdownDocument(
@@ -37,7 +49,7 @@ struct MessageListMeasurements {
         var medians: [Duration] = []
         for _ in 0 ..< 5 {
             LayoutCache.shared.removeAll()
-            let host = HostedView(MessageList(messages: messages), size: CGSize(width: 500, height: 800))
+            let host = HostedView(modify(MessageList(messages: messages)), size: CGSize(width: 500, height: 800))
             let scrollView = try #require(host.textView?.enclosingScrollView)
             let steps = (0 ..< 400).map { _ in
                 ContinuousClock().measure {

@@ -141,7 +141,7 @@ final class CustomBlockHost {
 extension CGSize {
     /// The size in whole points, like that of all other blocks.
     fileprivate func roundedUp(maximumWidth: CGFloat) -> CGSize {
-        // Measuring and showing the same view can give slightly different numbers.
+        /// Measuring and showing the same view can give slightly different numbers.
         func rounded(_ length: CGFloat) -> CGFloat { length.isFinite ? max(0, (length - 0.01).rounded(.up)) : 0 }
         return CGSize(width: width.isFinite ? min(rounded(width), maximumWidth) : maximumWidth, height: rounded(height))
     }

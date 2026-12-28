@@ -85,7 +85,8 @@ extension [MarkdownSegment] {
         let continuations = Set(blocks.flatMap { $0.segments.dropFirst() })
         var groups: [Range<Int>] = []
         for (index, segment) in enumerated() {
-            let isContinuation = if case let .table(chunk) = segment.content { !chunk.isFirst } else { continuations.contains(index) }
+            let isContinuation = if case let .table(chunk) = segment.content { !chunk.isFirst }
+            else { continuations.contains(index) }
             if isContinuation, let last = groups.popLast() {
                 groups.append(last.lowerBound ..< index + 1)
             } else {

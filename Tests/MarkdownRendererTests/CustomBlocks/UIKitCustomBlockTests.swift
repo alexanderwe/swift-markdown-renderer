@@ -113,14 +113,15 @@ struct UIKitCustomBlockTests {
 
     // MARK: Accessibility
     @Test("The view is read at its place between the text")
-    func theViewIsReadAtItsPlace() throws {
+    func theViewIsReadAtItsPlace() {
         let code = (0 ..< 500).map { "line \($0)" }.joined(separator: "\n")
         let host = host("Before\n\n- ```a\n  one\n  ```\n\nBetween\n\n```a\n\(code)\n```\n\nAfter")
         let view = host.textView
         #expect(view.accessibilityElementCount() == 5)
         let elements = (0 ..< 5).map { view.accessibilityElement(at: $0) }
         let blocks = elements.compactMap { $0 as? CustomBlockElement }
-        #expect(blocks.count == 2 && elements[1] as? CustomBlockElement === blocks[0] && elements[3] as? CustomBlockElement === blocks[1])
+        #expect(blocks
+            .count == 2 && elements[1] as? CustomBlockElement === blocks[0] && elements[3] as? CustomBlockElement === blocks[1])
         #expect(blocks.map(\.accessibilityLabel) == ["•", nil])
         #expect(blocks.map { $0.accessibilityElements?.first as? UIView } == view.customBlockViews)
         #expect(blocks.allSatisfy { $0.accessibilityFrame.height == 100 })
@@ -139,6 +140,7 @@ struct UIKitCustomBlockTests {
     }
 
     #if os(tvOS)
+
     // MARK: Focus
     @Test("The remote reaches a view as a whole if nothing in it can get the focus")
     func theRemoteReachesTheView() {
@@ -151,6 +153,7 @@ struct UIKitCustomBlockTests {
         #expect(items.count > 2)
     }
     #else
+
     // MARK: Selection
     @Test("A selection contains the whole view or nothing of it")
     func aSelectionContainsTheWholeView() throws {
@@ -160,7 +163,10 @@ struct UIKitCustomBlockTests {
         let frame = try #require(host.textView.customBlockViews.first?.frame)
         func select(to y: CGFloat) -> NSRange? {
             let end = selectionView.closestPosition(to: CGPoint(x: 30, y: y))
-            selectionView.selectedTextRange = end.flatMap { selectionView.textRange(from: selectionView.beginningOfDocument, to: $0) }
+            selectionView.selectedTextRange = end.flatMap { selectionView.textRange(
+                from: selectionView.beginningOfDocument,
+                to: $0,
+            ) }
             return host.textView.selectedRange
         }
         #expect(select(to: frame.minY + 10) == NSRange(location: 0, length: 7))

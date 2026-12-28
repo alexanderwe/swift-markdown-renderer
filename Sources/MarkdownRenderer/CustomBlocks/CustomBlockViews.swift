@@ -48,8 +48,10 @@ extension View {
     ///     }
     /// ```
     ///
-    /// The available width is proposed to the view, and it decides about its height. A view without a height of its own, such as a
-    /// chart, needs a `frame(height:)`. It inherits the environment of the ``MarkdownView`` and handles touches, the keyboard focus
+    /// The available width is proposed to the view, and it decides about its height. A view without a height of its own, such as
+    /// a
+    /// chart, needs a `frame(height:)`. It inherits the environment of the ``MarkdownView`` and handles touches, the keyboard
+    /// focus
     /// and accessibility itself. Another ``MarkdownView`` inside of it shows all blocks as usual. When people select text, the
     /// block can only be selected as a whole, and copying it gives the original text.
     ///
