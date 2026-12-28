@@ -8,7 +8,7 @@ import Testing
 /// Measures how long the main thread needs to scroll through a chat. Only release builds give meaningful numbers.
 ///
 /// ```sh
-/// MARKDOWN_MEASURE=1 swift test -c release -Xswiftc -enable-testing --filter MessageListMeasurements
+/// MARKDOWN_MEASURE=1 swift test -c release -Xswiftc -enable-testing -Xswiftc -DDEBUG --filter MessageListMeasurements
 /// ```
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["MARKDOWN_MEASURE"] != nil))
 @MainActor

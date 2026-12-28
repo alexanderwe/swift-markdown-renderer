@@ -74,6 +74,9 @@ final class AttachmentStore {
 
     static let shared = AttachmentStore()
 
+    /// How many formulas are measured before the main thread learns their sizes.
+    private static let measuredCount = 64
+
     private let costLimit: Int
     private let countLimit: Int
     private var entries: [Key: Entry] = [:]
@@ -94,7 +97,7 @@ final class AttachmentStore {
         self.countLimit = countLimit
         self.memoryPressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
         memoryPressure.setEventHandler { [weak self] in
-            Task { @MainActor in self?.removePixels(downTo: 0) }
+            Task { @MainActor in self?.releasePixels() }
         }
         memoryPressure.activate()
     }
@@ -113,6 +116,10 @@ final class AttachmentStore {
         clock += 1
         entries[key]?.lastUse = clock
         return pixels
+    }
+
+    func hasPixels(for key: Key) -> Bool {
+        entries[key]?.pixels != nil
     }
 
     /// Whether another attempt would fail as well.
@@ -175,6 +182,37 @@ final class AttachmentStore {
         }
     }
 
+    /// Renders formulas in the background to find out their sizes.
+    ///
+    /// Stops when the task is cancelled. What is finished until then stays known.
+    func measure(_ keys: [Key]) async {
+        for start in stride(from: 0, to: keys.count, by: Self.measuredCount) {
+            let keys = keys[start ..< min(start + Self.measuredCount, keys.count)].filter { entries[$0] == nil }
+            let results = await Self.attachments(for: keys)
+            for (key, attachment) in results.attachments where entries[key] == nil {
+                // Pixels that nobody needs yet must not replace others.
+                insert(attachment, for: key, keepsPixels: cost < costLimit / 4)
+            }
+            for (key, failure) in results.failures { insert(failure, for: key) }
+            guard !Task.isCancelled else { return }
+        }
+    }
+
+    @concurrent
+    private static func attachments(for keys: [Key]) async -> (attachments: [Key: Attachment], failures: [Key: Failure]) {
+        var results: (attachments: [Key: Attachment], failures: [Key: Failure]) = ([:], [:])
+        for key in keys where !Task.isCancelled {
+            do throws(Failure) {
+                results.attachments[key] = try await attachment(for: key)
+            } catch where error == .invalid {
+                results.failures[key] = error
+            } catch {
+                // The next attempt can be successful.
+            }
+        }
+        return results
+    }
+
     private func finish(_ key: Key, with failure: Failure? = nil) {
         for observer in loads.removeValue(forKey: key)?.observers.values.map(\.self) ?? [] {
             observer(failure)
@@ -202,10 +240,11 @@ final class AttachmentStore {
     }
 
     // MARK: Memory
-    private func insert(_ attachment: Attachment, for key: Key) {
+    private func insert(_ attachment: Attachment, for key: Key, keepsPixels: Bool = true) {
         clock += 1
-        cost += attachment.pixels.cost - (entries[key]?.pixels?.cost ?? 0)
-        entries[key] = Entry(metrics: attachment.metrics, pixels: attachment.pixels, lastUse: clock)
+        let pixels = keepsPixels ? attachment.pixels : nil
+        cost += (pixels?.cost ?? 0) - (entries[key]?.pixels?.cost ?? 0)
+        entries[key] = Entry(metrics: attachment.metrics, pixels: pixels, lastUse: clock)
         unavailableKeys.remove(key)
         if cost > costLimit {
             // Making more room than necessary avoids sorting again for every new image.
@@ -220,6 +259,11 @@ final class AttachmentStore {
         let keys = failure == .invalid ? \AttachmentStore.invalidKeys : \.unavailableKeys
         if self[keyPath: keys].count >= countLimit { self[keyPath: keys] = [] }
         self[keyPath: keys].insert(key)
+    }
+
+    /// Forgets everything that can be loaded again. The sizes stay known.
+    func releasePixels() {
+        removePixels(downTo: 0)
     }
 
     private func removePixels(downTo limit: Int) {

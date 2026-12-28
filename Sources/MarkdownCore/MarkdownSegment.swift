@@ -86,11 +86,23 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
     /// The attributed string built for a segment must have exactly this length.
     package let textRange: NSRange
 
-    package init(id: ID, content: Content, containers: [Container], textRange: NSRange) {
+    /// Whether there can be images or formulas in the content.
+    ///
+    /// Long documents have thousands of segments, and most of them contain none. This is known without searching them.
+    package let mayContainAttachments: Bool
+
+    package init(
+        id: ID,
+        content: Content,
+        containers: [Container],
+        textRange: NSRange,
+        mayContainAttachments: Bool = true,
+    ) {
         self.id = id
         self.content = content
         self.containers = containers
         self.textRange = textRange
+        self.mayContainAttachments = mayContainAttachments
     }
 }
 
@@ -198,6 +210,7 @@ struct SegmentBuilder: Sendable {
                     content: segments[position].content,
                     containers: nested,
                     textRange: segments[position].textRange,
+                    mayContainAttachments: segments[position].mayContainAttachments,
                 )
             }
         }
@@ -281,6 +294,7 @@ struct SegmentBuilder: Sendable {
             content: content,
             containers: containers,
             textRange: NSRange(location: length, length: segmentLength),
+            mayContainAttachments: segmentText.utf8.containsAttachmentCharacter,
         ))
         text += segmentText
         length += segmentLength
@@ -333,5 +347,17 @@ extension MarkdownSegment.TableChunk {
         rows
             .map { row in row.map(\.renderedText).joined(separator: "\t") }
             .joined(separator: "\n")
+    }
+}
+
+extension String.UTF8View {
+    private static let attachmentCharacter = Array(MarkdownInline.attachmentCharacter.utf8)
+
+    /// Much faster than `contains(_:)`, which matters for documents with a megabyte of text.
+    fileprivate var containsAttachmentCharacter: Bool {
+        withContiguousStorageIfAvailable { text in
+            guard let start = text.baseAddress else { return false }
+            return memmem(start, text.count, Self.attachmentCharacter, Self.attachmentCharacter.count) != nil
+        } ?? true
     }
 }

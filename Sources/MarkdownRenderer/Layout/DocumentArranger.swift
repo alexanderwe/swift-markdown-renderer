@@ -104,7 +104,9 @@ struct DocumentArranger {
                         content: segment.content.normalized,
                         isQuoted: isQuoted,
                         isRightToLeft: directions[index],
-                        attachments: segment.content.knownSizes(style: style, in: attachmentSizes),
+                        attachments: segment.mayContainAttachments
+                            ? segment.content.knownSizes(style: style, in: attachmentSizes)
+                            : [],
                         style: style.id.text,
                         table: tableFormat,
                         customBlock: metrics,

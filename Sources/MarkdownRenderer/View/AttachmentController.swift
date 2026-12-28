@@ -25,6 +25,8 @@ final class AttachmentController {
     /// Up to this length, formulas are rendered before the first drawing. More than that would take too long.
     private static let maximumImmediateLength = 20000
     private static let immediateBudget = Duration.milliseconds(4)
+    /// How many formulas to measure ahead. With more of them, the store would forget the first ones.
+    private static let maximumMeasuredCount = 5000
 
     var imageLoader: (any MarkdownImageLoader)? = MarkdownRemoteImageLoader()
     var mathRenderer: (any MarkdownMathRenderer)?
@@ -85,16 +87,18 @@ final class AttachmentController {
     func sizes(in document: MarkdownDocument, style: ResolvedStyle) -> AttachmentSizes {
         let previous = shown
         var sizes: AttachmentSizes = [:]
+        var sources: Set<UnitAttachment.Source> = []
         shown = [:]
         substitutes = [:]
         missing = []
-        if imageLoader != nil || mathRenderer != nil, document.containsAttachments {
+        if imageLoader != nil || mathRenderer != nil {
             let clock = ContinuousClock()
             let isShort = document.text.utf8.count <= Self.maximumImmediateLength
             let deadline = clock.now + (isShort ? Self.immediateBudget : .zero)
-            for segment in document.segments {
+            for segment in document.segments where segment.mayContainAttachments {
                 for (index, source) in segment.content.attachmentSources(style: style).enumerated() {
                     guard let key = key(for: source) else { continue }
+                    sources.insert(source)
                     if store.metrics(for: key) == nil, !store.isInvalid(key), clock.now < deadline {
                         _ = store.renderImmediately(key)
                     }
@@ -116,7 +120,8 @@ final class AttachmentController {
                 }
             }
         }
-        store.cancelLoads(of: self) { !missing.contains($0.source) }
+        // Something whose size is known can still be loading, because its pixels were released.
+        store.cancelLoads(of: self) { !sources.contains($0.source) }
         expiredSubstitutes.formIntersection(missing)
         expireSubstitutesLater()
         return sizes
@@ -147,17 +152,49 @@ final class AttachmentController {
     // MARK: Loading
     /// Requests the missing images and formulas of units that are visible or will soon be.
     func load(_ units: some Sequence<LayoutUnit>) {
-        guard !missing.isEmpty else { return }
         for unit in units {
-            for attachment in unit.content?.attachments ?? [] where missing.contains(attachment.source) {
-                guard let key = key(for: attachment.source), store.metrics(for: key) == nil else {
-                    // Another view has loaded it in the meantime.
-                    arrive([attachment.source])
-                    continue
+            for attachment in unit.content?.attachments ?? [] {
+                guard let key = key(for: attachment.source) else { continue }
+                let isKnown = store.metrics(for: key) != nil
+                if missing.contains(attachment.source) {
+                    // Another view can have loaded it in the meantime.
+                    if isKnown { arrive([attachment.source]) } else { load(attachment.source, key: key) }
+                } else if isKnown, case .math = attachment.source, !store.hasPixels(for: key) {
+                    // Only the size was kept, see `measureFormulas()`. Images wait until they are drawn, because a few large ones
+                    // could replace each other again and again.
+                    load(attachment.source, key: key)
                 }
-                load(attachment.source, key: key)
             }
         }
+    }
+
+    /// The formulas that are not near the visible area and have no size yet.
+    ///
+    /// Only the renderer of this library is asked for them. Another one could be slow or need a network.
+    private var unmeasuredFormulas: [AttachmentStore.Key] {
+        guard !missing.isEmpty, mathRenderer is any ImmediateMathRenderer else { return [] }
+        return missing.compactMap { source in
+            guard case .math = source, let key = key(for: source), store.metrics(for: key) == nil,
+                  !store.isInvalid(key), !failed.contains(key) else { return nil }
+            return key
+        }
+    }
+
+    /// Whether ``measureFormulas()`` has something to do.
+    var canMeasureFormulas: Bool {
+        let count = unmeasuredFormulas.count
+        return count > 0 && count <= Self.maximumMeasuredCount
+    }
+
+    /// Finds out the size of all formulas in the background, so that they are known before the text around them is laid out.
+    ///
+    /// Otherwise a long document would need another layout for every formula that somebody scrolls to.
+    ///
+    /// - Returns: Whether there are new sizes.
+    func measureFormulas() async -> Bool {
+        guard canMeasureFormulas else { return false }
+        await store.measure(unmeasuredFormulas)
+        return true
     }
 
     private func load(_ source: UnitAttachment.Source, key: AttachmentStore.Key) {
@@ -253,18 +290,6 @@ extension AttachmentDrawing {
             width: frame.width,
             height: frame.height,
         )
-    }
-}
-
-extension MarkdownDocument {
-    /// Whether there can be images or formulas. Much faster than looking at all segments of a long document.
-    fileprivate var containsAttachments: Bool {
-        let character = Array(MarkdownInline.attachmentCharacter.utf8)
-        // `contains(_:)` takes more than 100 milliseconds for a megabyte of text.
-        return text.utf8.withContiguousStorageIfAvailable { text in
-            guard let start = text.baseAddress else { return false }
-            return memmem(start, text.count, character, character.count) != nil
-        } ?? true
     }
 }
 #endif

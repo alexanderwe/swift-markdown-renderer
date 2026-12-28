@@ -178,6 +178,62 @@ struct AttachmentControllerTests {
         #expect(attachments(in: controller).first?.isPlaceholder == true)
     }
 
+    /// Too long to render all formulas before the first drawing. Every formula is another one.
+    private static let longSource = (100 ..< 500)
+        .map { "Paragraph with $x_{\($0)}$ and some more words, so that it needs a second line somewhere." }
+        .joined(separator: "\n\n")
+
+    private func waitUntilComplete(_ controller: DocumentController) async throws {
+        controller.didLoadAttachments = { [weak controller] _ in controller?.updateLayout(width: 300) }
+        while !controller.layout.isComplete || controller.attachments.canMeasureFormulas {
+            try await Task.sleep(for: .milliseconds(1))
+        }
+    }
+
+    @Test("Scrolling to the formulas of a long document needs no other layout")
+    func scrollingToFormulasNeedsNoOtherLayout() async throws {
+        let controller = controller(Self.longSource, formulas: StubMathRenderer())
+        #expect(!controller.layout.isComplete && attachments(in: controller).contains(where: \.isPlaceholder))
+        try await waitUntilComplete(controller)
+        #expect(attachments(in: controller).count == 400)
+        #expect(attachments(in: controller).allSatisfy { !$0.isPlaceholder })
+        var changes = 0
+        controller.didChangeLayout = { _ in changes += 1 }
+        for y in stride(from: 0, to: controller.layout.size.height, by: 500) {
+            controller.showArea(CGRect(x: 0, y: y, width: 300, height: 600))
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        #expect(changes == 0)
+    }
+
+    @Test("A renderer of the app is only asked for formulas that are visible soon")
+    func otherRenderersAreOnlyAskedForVisibleFormulas() async throws {
+        let store = AttachmentStore()
+        let controller = controller(Self.longSource, store: store, formulas: SlowMathRenderer())
+        controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 400))
+        try await waitUntilComplete(controller)
+        try await Task.sleep(for: .milliseconds(50))
+        let known = attachments(in: controller).count { !$0.isPlaceholder }
+        #expect(known > 5 && known < 60)
+    }
+
+    @Test("Formulas whose pixels were not kept get them before they are visible")
+    func formulasGetTheirPixelsBeforeTheyAreVisible() async throws {
+        // Enough for the formulas of three screens, but not for all of them.
+        let store = AttachmentStore(costLimit: 1_500_000)
+        let controller = controller(Self.longSource, store: store, formulas: StubMathRenderer())
+        try await waitUntilComplete(controller)
+        #expect(store.cost < 1_500_000)
+        let last = try #require(attachments(in: controller).last)
+        let provider = AttachmentStore.Provider.formulas(StubMathRenderer(), displayScale: controller.displayScale)
+        let key = AttachmentStore.Key(source: last.source, provider: provider)
+        #expect(store.metrics(for: key) != nil && !store.hasPixels(for: key))
+        // One screen above the end.
+        controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 700, width: 300, height: 400))
+        while !store.hasPixels(for: key) { try await Task.sleep(for: .milliseconds(1)) }
+        #expect(!controller.needsLayout)
+    }
+
     // MARK: Drawing
     @Test("Draws images upright and formulas in the color of the text")
     func drawsImagesUprightAndFormulasInTheColorOfTheText() async {
@@ -210,6 +266,26 @@ struct AttachmentControllerTests {
     }
 
     // MARK: Memory
+    @Test("All images that were released are loaded again, and not only the first one that arrives")
+    func allReleasedImagesAreLoadedAgain() async throws {
+        let (store, loader) = (AttachmentStore(), StaggeredImageLoader())
+        let source = (0 ..< 4).map { "![](\($0).png)" }.joined(separator: "\n\n")
+        let first = controller(source, store: store, images: loader)
+        while attachments(in: first).contains(where: \.isPlaceholder) { await waitForAttachments(first) }
+        store.releasePixels()
+
+        let second = controller(source, store: store, images: loader)
+        var environment = DrawingEnvironment(tint: .red, displayScale: 2)
+        environment.drawAttachment = second.attachments.draw
+        let layout = second.layout
+        _ = TestImage(size: layout.size) {
+            layout.draw(in: $0, dirtyRect: CGRect(origin: .zero, size: layout.size), environment: environment)
+        }
+        let keys = attachments(in: second).map { AttachmentStore.Key(source: $0.source, provider: .images(loader)) }
+        #expect(keys.count == 4)
+        while !keys.allSatisfy(store.hasPixels) { try await Task.sleep(for: .milliseconds(1)) }
+    }
+
     @Test("Releases the pixels that were not used for the longest time, but keeps the sizes")
     func releasesPixelsButKeepsTheSizes() async {
         let store = AttachmentStore(costLimit: 3 * 80 * 40 * 4)
@@ -282,6 +358,14 @@ final class StubImageLoader: MarkdownImageLoader {
             context.fill(CGRect(x: 0, y: height / 2, width: width, height: height / 2))
         }
         return MarkdownLoadedImage(cgImage: image, scale: 2)
+    }
+}
+
+/// Returns one image after the other, in the order of the numbers they are named after.
+private struct StaggeredImageLoader: MarkdownImageLoader {
+    func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
+        let number = Int(url.deletingPathExtension().lastPathComponent) ?? 0
+        return try await StubImageLoader(delay: .milliseconds(20 * (number + 1))).image(for: url)
     }
 }
 

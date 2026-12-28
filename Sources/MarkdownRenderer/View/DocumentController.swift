@@ -240,8 +240,11 @@ final class DocumentController {
     private func completeLayout() {
         completion?.cancel()
         completion = nil
-        guard !layout.isComplete else { return }
-        completion = Task { [engine, layout, request = request(width: layout.width), weak self] in
+        guard !layout.isComplete || attachments.canMeasureFormulas else { return }
+        completion = Task { [engine, layout, attachments, weak self] in
+            if await attachments.measureFormulas() { self?.attachmentSizes = nil }
+            // After a cancellation, the next layout does the same again for what is still missing.
+            guard !Task.isCancelled, let request = self?.request(width: layout.width) else { return }
             // Units that are finished before a cancellation stay in the cache.
             guard let complete = try? await engine.completeLayout(request, reusing: layout), !Task.isCancelled else { return }
             self?.completion = nil
