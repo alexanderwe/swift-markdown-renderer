@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 100;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -66,26 +66,20 @@
 /* Begin PBXFrameworksBuildPhase section */
 		A5C0DE000000000000000041 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				A5C0DE000000000000000053 /* MarkdownRenderer in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5C0DE000000000000000044 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				A5C0DE000000000000000054 /* MarkdownRenderer in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5C0DE000000000000000047 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -124,8 +118,6 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				A5C0DE000000000000000030 /* MarkdownDemo */,
 				A5C0DE000000000000000033 /* Shared */,
@@ -147,8 +139,6 @@
 				A5C0DE000000000000000045 /* Resources */,
 			);
 			buildRules = (
-			);
-			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
 				A5C0DE000000000000000031 /* MarkdownDemoWatch */,
@@ -179,8 +169,6 @@
 				A5C0DE000000000000000032 /* MarkdownDemoUITests */,
 			);
 			name = MarkdownDemoUITests;
-			packageProductDependencies = (
-			);
 			productName = MarkdownDemoUITests;
 			productReference = A5C0DE000000000000000022 /* MarkdownDemoUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -234,48 +222,36 @@
 /* Begin PBXResourcesBuildPhase section */
 		A5C0DE000000000000000042 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5C0DE000000000000000045 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5C0DE000000000000000048 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A5C0DE000000000000000040 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5C0DE000000000000000043 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5C0DE000000000000000046 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -288,7 +264,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		A5C0DE000000000000000080 /* Debug */ = {
+		A5C0DE000000000000000080 /* Debug configuration for PBXProject "MarkdownDemo" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -362,7 +338,7 @@
 			};
 			name = Debug;
 		};
-		A5C0DE000000000000000081 /* Release */ = {
+		A5C0DE000000000000000081 /* Release configuration for PBXProject "MarkdownDemo" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -428,7 +404,7 @@
 			};
 			name = Release;
 		};
-		A5C0DE000000000000000082 /* Debug */ = {
+		A5C0DE000000000000000082 /* Debug configuration for PBXNativeTarget "MarkdownDemo" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -458,7 +434,7 @@
 			};
 			name = Debug;
 		};
-		A5C0DE000000000000000083 /* Release */ = {
+		A5C0DE000000000000000083 /* Release configuration for PBXNativeTarget "MarkdownDemo" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -488,7 +464,7 @@
 			};
 			name = Release;
 		};
-		A5C0DE000000000000000084 /* Debug */ = {
+		A5C0DE000000000000000084 /* Debug configuration for PBXNativeTarget "MarkdownDemoWatch" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -509,7 +485,7 @@
 			};
 			name = Debug;
 		};
-		A5C0DE000000000000000085 /* Release */ = {
+		A5C0DE000000000000000085 /* Release configuration for PBXNativeTarget "MarkdownDemoWatch" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -530,7 +506,7 @@
 			};
 			name = Release;
 		};
-		A5C0DE000000000000000086 /* Debug */ = {
+		A5C0DE000000000000000086 /* Debug configuration for PBXNativeTarget "MarkdownDemoUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -548,7 +524,7 @@
 			};
 			name = Debug;
 		};
-		A5C0DE000000000000000087 /* Release */ = {
+		A5C0DE000000000000000087 /* Release configuration for PBXNativeTarget "MarkdownDemoUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -572,37 +548,33 @@
 		A5C0DE000000000000000070 /* Build configuration list for PBXProject "MarkdownDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A5C0DE000000000000000080 /* Debug */,
-				A5C0DE000000000000000081 /* Release */,
+				A5C0DE000000000000000080 /* Debug configuration for PBXProject "MarkdownDemo" */,
+				A5C0DE000000000000000081 /* Release configuration for PBXProject "MarkdownDemo" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		A5C0DE000000000000000071 /* Build configuration list for PBXNativeTarget "MarkdownDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A5C0DE000000000000000082 /* Debug */,
-				A5C0DE000000000000000083 /* Release */,
+				A5C0DE000000000000000082 /* Debug configuration for PBXNativeTarget "MarkdownDemo" */,
+				A5C0DE000000000000000083 /* Release configuration for PBXNativeTarget "MarkdownDemo" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		A5C0DE000000000000000072 /* Build configuration list for PBXNativeTarget "MarkdownDemoWatch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A5C0DE000000000000000084 /* Debug */,
-				A5C0DE000000000000000085 /* Release */,
+				A5C0DE000000000000000084 /* Debug configuration for PBXNativeTarget "MarkdownDemoWatch" */,
+				A5C0DE000000000000000085 /* Release configuration for PBXNativeTarget "MarkdownDemoWatch" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		A5C0DE000000000000000073 /* Build configuration list for PBXNativeTarget "MarkdownDemoUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A5C0DE000000000000000086 /* Debug */,
-				A5C0DE000000000000000087 /* Release */,
+				A5C0DE000000000000000086 /* Debug configuration for PBXNativeTarget "MarkdownDemoUITests" */,
+				A5C0DE000000000000000087 /* Release configuration for PBXNativeTarget "MarkdownDemoUITests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
