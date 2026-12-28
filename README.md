@@ -1,22 +1,71 @@
 # swift-markdown-renderer
 
-**MarkdownRenderer** renders Markdown natively on all Apple platforms. It is made for chat screens with long, streaming messages, and works in SwiftUI, UIKit and AppKit.
+**MarkdownRenderer** shows Markdown natively on all Apple platforms. It is made for chat screens with long messages that are still being written, and works in SwiftUI, UIKit and AppKit.
 
-> The library is under development and not ready to use yet.
+> The library is under development. Its API can still change.
 
-## Requirements
+## Features
 
-iOS 26, macOS 26, tvOS 26, watchOS 26 or visionOS 26.
+- **Text like in the system:** one selection across paragraphs, tables and code, with the handles, menus and shortcuts people know. The selection can also be read and set by the app.
+- **Fast:** layouts are created away from the main thread, and only visible parts are drawn.
+- **Streaming:** only new text is parsed and laid out. It can fade in, rise, or use your own animation.
+- **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images and, if you like, LaTeX formulas.
+- **Accessible:** VoiceOver with headings, links and real tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
+- **Adaptable:** standard modifiers such as `font(_:)`, themes, styles for tables and code blocks, and your own loaders for images and formulas.
+- Written for Swift 6 with strict concurrency.
 
-## Formulas
+## Usage
 
-LaTeX formulas are optional, because the engine adds several megabytes of fonts. Enable them with the `Math` package trait:
+```swift
+import MarkdownRenderer
+import SwiftUI
+
+struct MessageView: View {
+    let text: String
+    let isComplete: Bool
+
+    var body: some View {
+        MarkdownView(text, isComplete: isComplete)
+            .font(.callout)
+            .markdownTableStyle(.striped)
+            .markdownStreamingAnimation(.fade)
+    }
+}
+```
+
+In UIKit and AppKit, use a `MarkdownTextView`:
+
+```swift
+let textView = MarkdownTextView(frame: .zero)
+textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
+```
+
+The documentation explains [conversations](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingConversations.md), [styles](Sources/MarkdownRenderer/MarkdownRenderer.docc/StylingDocuments.md), [text you do not trust](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingUntrustedText.md) and [UIKit and AppKit](Sources/MarkdownRenderer/MarkdownRenderer.docc/UsingUIKitAndAppKit.md). To read all of it, choose *Product › Build Documentation* in Xcode.
+
+> [!IMPORTANT]
+> Images are loaded from any server by default. Turn them off with `.markdownImageLoader(nil)` for the output of a language model, because the URL of an image can send parts of a conversation to somebody else.
+
+## Installation
+
+```swift
+.package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0")
+```
+
+iOS 26, macOS 26, tvOS 26, watchOS 26 or visionOS 26 is required. Text can be selected on iOS, macOS and visionOS. See [all differences](Sources/MarkdownRenderer/MarkdownRenderer.docc/PlatformDifferences.md) between the platforms.
+
+### Formulas
+
+LaTeX formulas are optional, because [SwiftMath](https://github.com/mgriebling/SwiftMath) adds several megabytes of fonts. Turn them on with the package trait `Math`:
 
 ```swift
 .package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0", traits: ["Math"])
 ```
 
-The engine supports iOS, macOS and visionOS. On tvOS and watchOS formulas are shown as LaTeX source.
+SwiftMath supports iOS, macOS and visionOS. On tvOS and watchOS, formulas are shown as LaTeX source.
+
+## Sample app
+
+`Example/MarkdownDemo.xcodeproj` shows every feature on all platforms. Its Performance Lab measures frames, hitches and the time on the main thread. See its [README](Example/README.md).
 
 ## Development
 
@@ -24,6 +73,7 @@ The engine supports iOS, macOS and visionOS. On tvOS and watchOS formulas are sh
 mise run format   # Format the sources
 mise run lint     # Check the code style
 swift test        # Run the tests on macOS
+swift test --traits Math
 ```
 
 ## License

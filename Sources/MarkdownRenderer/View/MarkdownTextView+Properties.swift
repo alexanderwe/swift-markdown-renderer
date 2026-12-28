@@ -38,8 +38,9 @@ extension MarkdownTextView {
 
     /// Replaces the document.
     ///
-    /// - Parameter animated: Whether text that was not part of the previous document appears with the
-    ///   ``streamingAnimation``.
+    /// - Parameters:
+    ///   - document: The new document. Layouts of the parts that did not change are used again.
+    ///   - animated: Whether text that was not part of the previous document appears with the ``streamingAnimation``.
     public func setDocument(_ document: MarkdownDocument, animated: Bool) {
         controller.show(document, isAnimated: animated)
         documentOrStyleDidChange()

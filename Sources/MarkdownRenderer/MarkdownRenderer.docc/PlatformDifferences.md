@@ -1,0 +1,29 @@
+# Platform differences
+
+Find out what works on which platform.
+
+## Overview
+
+All platforms need version 26 or later.
+
+| | iOS, iPadOS, visionOS | macOS | tvOS | watchOS |
+|---|---|---|---|---|
+| ``MarkdownView`` | Yes | Yes | Yes | Yes |
+| ``MarkdownTextView`` | Yes | Yes | Yes | No |
+| Text selection and copying | Yes | Yes | No | No |
+| Wide tables scroll sideways | Yes | Yes | With the remote | Yes |
+| Wide code scrolls sideways | Yes | Yes | With the remote | No, lines wrap |
+| Streaming animations | Yes | Yes | Yes | No |
+| Formulas with the trait `Math` | Yes | Yes | LaTeX source | LaTeX source |
+
+tvOS and watchOS have no pasteboard, so there is no text selection and no button that copies code. watchOS has no text system for custom layouts. The view consists of SwiftUI texts there.
+
+### Formulas
+
+SwiftMath draws the formulas. It is not part of the package by default, because it contains several megabytes of fonts. Turn on the trait `Math` where you declare the dependency:
+
+```
+.package(url: "…", from: "…", traits: ["Math"])
+```
+
+SwiftMath does not support tvOS and watchOS. You can show formulas there, or draw them differently on all platforms, with your own ``MarkdownMathRenderer``.

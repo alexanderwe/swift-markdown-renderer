@@ -168,7 +168,7 @@ public final class MarkdownTextView: NSView {
     }
 
     // MARK: Drawing
-    /// The pixels come from ``layers``, so the view itself needs no memory for them.
+    /// The pixels come from the layers of the text, so the view itself needs no memory for them.
     override public var wantsUpdateLayer: Bool { true }
 
     override public func updateLayer() {}
