@@ -166,7 +166,7 @@ private struct CustomBlockRoot: View {
                 .onGeometryChange(for: CGSize.self, of: \.size, action: didChangeSize)
                 .overlay {
                     // The highlight behind the text would be invisible.
-                    if isSelected { Rectangle().fill(.tint.opacity(0.25)).allowsHitTesting(false) }
+                    if isSelected { Rectangle().fill(.tint.opacity(0.15)).allowsHitTesting(false) }
                 }
         }
         .transformEnvironment(\.self) { [environment, isRightToLeft] values in

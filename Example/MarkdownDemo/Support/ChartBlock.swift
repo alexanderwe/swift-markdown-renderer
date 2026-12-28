@@ -28,7 +28,7 @@ struct ChartBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Chart(entries) { entry in
-                BarMark(x: .value("Name", entry.name), y: .value("Value", entry.value), width: .ratio(0.5))
+                BarMark(x: .value("Name", entry.name), y: .value("Value", entry.value), width: .fixed(24))
                     .clipShape(.rect(topLeadingRadius: 4, topTrailingRadius: 4))
             }
             .frame(height: 160)
