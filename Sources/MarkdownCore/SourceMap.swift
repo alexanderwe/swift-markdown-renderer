@@ -153,7 +153,8 @@ extension MarkdownBlock.ID {
 }
 
 extension MarkdownBlock {
-    fileprivate var children: [MarkdownBlock] {
+    /// The blocks directly inside of this one.
+    package var children: [MarkdownBlock] {
         switch kind {
         case let .blockQuote(blocks): blocks
         case let .list(list): list.items.flatMap(\.blocks)

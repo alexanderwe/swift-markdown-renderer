@@ -152,13 +152,9 @@ extension MarkdownTextView {
         if overdrawArea.intersects(area) {
             area = area.union(overdrawArea)
         }
-        let time = CACurrentMediaTime()
-        layers.show(
-            controller.layout,
-            in: area,
-            environment: layerEnvironment,
-            reveals: controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion),
-        )
+        let reveals = controller.reveals(reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        layers.show(controller.layout, in: area, environment: layerEnvironment, reveals: reveals)
+        controller.customBlocks.show(controller.layout, in: area, of: self, reveals: reveals)
         updateSelectionHighlight()
         updateWideContentScrollViews()
         scheduleToolTipUpdate()

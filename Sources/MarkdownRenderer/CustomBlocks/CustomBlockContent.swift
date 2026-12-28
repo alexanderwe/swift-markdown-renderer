@@ -1,0 +1,109 @@
+#if !os(watchOS)
+import CoreGraphics
+import Foundation
+import MarkdownCore
+
+/// The sizes of the views that replace blocks. The layout only needs these values, so it can run on any thread.
+struct CustomBlockSizes: Sendable {
+    /// What is known about a block.
+    struct Entry: Sendable {
+        /// The length of the text of the whole block.
+        let textLength: Int
+        /// The most recent sizes with the width that was available for them, starting with the last one.
+        fileprivate(set) var measurements: [(width: CGFloat, size: CGSize)] = []
+
+        func metrics(width: CGFloat) -> CustomBlockMetrics {
+            let known = measurements.first { $0.width == width } ?? measurements.first
+            let size = known?.size ?? CGSize(width: 300, height: 200)
+            return CustomBlockMetrics(size: CGSize(width: min(size.width, width), height: size.height), textLength: textLength)
+        }
+    }
+
+    private(set) var entries: [MarkdownSegment.ID: Entry] = [:]
+
+    /// - Parameter previous: The sizes for a shorter version of the same document, which are good estimates.
+    init(_ blocks: [CustomBlock] = [], previous: CustomBlockSizes? = nil) {
+        for block in blocks {
+            let measurements = previous?.entries[block.id]?.measurements ?? []
+            entries[block.id] = Entry(textLength: block.textRange.length, measurements: measurements)
+        }
+    }
+
+    mutating func set(_ size: CGSize, width: CGFloat, for id: MarkdownSegment.ID) {
+        let others = entries[id]?.measurements.filter { $0.width != width }.prefix(2) ?? []
+        entries[id]?.measurements = [(width, size)] + others
+    }
+
+    mutating func remove(_ id: MarkdownSegment.ID) {
+        entries[id] = nil
+    }
+
+    /// The space for a segment, or `nil` if it is not replaced.
+    func entry(for segment: MarkdownSegment) -> Entry? {
+        guard !entries.isEmpty, let entry = entries[segment.blockStart] else { return nil }
+        // The view is in the place of the first segment, and all others disappear.
+        return segment.id == segment.blockStart ? entry : Entry(
+            textLength: segment.textRange.length,
+            measurements: [(0, .zero)],
+        )
+    }
+}
+
+/// Everything about the view of a block that influences the layout.
+struct CustomBlockMetrics: Sendable, Hashable {
+    let size: CGSize
+    let textLength: Int
+}
+
+extension LayoutUnit {
+    /// Whether the unit is replaced by a view that is in the place of another one.
+    var isHidden: Bool { key.identity.customBlock != nil && segment.id != segment.blockStart }
+}
+
+/// The space for a view of the app. In a selection, it behaves like a single large character.
+final class CustomBlockContent: UnitContent {
+    let size: CGSize
+    let firstBaseline: CGFloat
+    let drawingBounds = CGRect.zero
+    let reusableWidths: ClosedRange<CGFloat>
+    let attachments: [UnitAttachment] = []
+    private let textLength: Int
+    private let isRightToLeft: Bool
+    private let frame: CGRect
+
+    /// - Parameters:
+    ///   - width: The available width.
+    ///   - firstBaseline: The baseline of a first line of text, next to which the marker of a list item is.
+    init(_ metrics: CustomBlockMetrics, width: CGFloat, isRightToLeft: Bool, firstBaseline: CGFloat) {
+        self.size = metrics.size
+        self.textLength = metrics.textLength
+        self.isRightToLeft = isRightToLeft
+        self.firstBaseline = firstBaseline
+        self.reusableWidths = width ... width
+        self.frame = CGRect(origin: CGPoint(x: isRightToLeft ? width - metrics.size.width : 0, y: 0), size: metrics.size)
+    }
+
+    func draw(in _: CGContext, dirtyRect _: CGRect, environment _: DrawingEnvironment) {}
+
+    func textOffset(closestTo point: CGPoint) -> Int {
+        point.y < size.height / 2 ? 0 : textLength
+    }
+
+    func selectionRects(for range: NSRange) -> [CGRect] {
+        textRects(for: range)
+    }
+
+    func textRects(for _: NSRange) -> [CGRect] {
+        frame.isEmpty ? [] : [frame]
+    }
+
+    func caretRect(at offset: Int) -> CGRect {
+        let isLeft = (offset <= 0) != isRightToLeft
+        return CGRect(x: isLeft ? frame.minX : frame.maxX, y: 0, width: 0, height: size.height)
+    }
+
+    func link(at _: CGPoint) -> UnitLink? { nil }
+
+    func links() -> [UnitLink] { [] }
+}
+#endif

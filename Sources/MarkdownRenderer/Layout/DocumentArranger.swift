@@ -41,6 +41,7 @@ struct DocumentArranger {
         width: CGFloat,
         style: ResolvedStyle,
         attachmentSizes: AttachmentSizes,
+        customBlocks: CustomBlockSizes = CustomBlockSizes(),
         cache: LayoutCache = .shared,
     ) {
         self.width = width
@@ -70,11 +71,12 @@ struct DocumentArranger {
                 return allowed
             }
             let leading = indentations.reduce(0, +)
-            let padding = padding(of: segment)
+            let customBlock = customBlocks.entry(for: segment)
+            let padding = customBlock == nil ? padding(of: segment) : LayoutUnit.Padding()
             let unitWidth = max(minimumWidth, width - leading - 2 * padding.horizontal)
             let isQuoted = segment.containers.contains(where: \.isBlockQuote)
             var tableFormat: TableFormat?
-            if case let .table(chunk) = segment.content {
+            if customBlock == nil, case let .table(chunk) = segment.content {
                 if chunk.isFirst {
                     let factory = UnitContentFactory(style: style, attachmentSizes: attachmentSizes, cache: cache)
                     tableFormats = factory.tableFormats(
@@ -85,6 +87,7 @@ struct DocumentArranger {
                 }
                 tableFormat = tableFormats[segment.id.part]
             }
+            let metrics = customBlock?.metrics(width: unitWidth)
             slots.append(Slot(
                 segment: segment,
                 key: UnitKey(
@@ -95,6 +98,7 @@ struct DocumentArranger {
                         attachments: segment.content.knownSizes(style: style, in: attachmentSizes),
                         style: style.id.text,
                         table: tableFormat,
+                        customBlock: metrics,
                     ),
                     width: unitWidth,
                 ),
@@ -104,6 +108,14 @@ struct DocumentArranger {
                     theme.spacing(between: $0.segment, and: segment, lineSpacing: style.style.lineSpacing)
                 } ?? 0,
                 padding: padding,
+                content: metrics.map { metrics in
+                    CustomBlockContent(
+                        metrics,
+                        width: unitWidth,
+                        isRightToLeft: directions[index],
+                        firstBaseline: style.bodyMetrics.ascent,
+                    )
+                },
             ))
         }
     }
@@ -214,7 +226,7 @@ struct DocumentArranger {
             quotes.removeSubrange(quoteCount...)
 
             switch slot.segment.content {
-            case let .code(chunk):
+            case let .code(chunk) where slot.key.identity.customBlock == nil:
                 codeStart = chunk.isFirst ? (top, textOffset) : codeStart
                 guard chunk.isLast else { break }
                 add(

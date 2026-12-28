@@ -13,6 +13,8 @@ struct LayoutRequest: Sendable {
     var style: RenderStyle
     /// The sizes of all images and formulas that are known so far.
     var attachments: AttachmentSizes = [:]
+    /// The blocks that are replaced by views of the app.
+    var customBlocks = CustomBlockSizes()
     /// The part of the document that is visible, in the coordinate system of the layout. It is laid out first.
     var visibleRect: CGRect
 }
@@ -137,11 +139,12 @@ private struct LayoutPass {
             width: min(max(0, request.width), 1_000_000),
             style: style,
             attachmentSizes: request.attachments,
+            customBlocks: request.customBlocks,
             cache: cache,
         )
 
         var unknown: [Int] = []
-        for (index, slot) in arranger.slots.enumerated() {
+        for (index, slot) in arranger.slots.enumerated() where slot.content == nil {
             let unit = index < previous.units.count ? previous.units[index] : nil
             if let content = unit?.content, unit?.key == slot.key {
                 arranger.setContent(content, at: index)

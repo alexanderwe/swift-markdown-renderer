@@ -47,6 +47,7 @@ struct TextNavigator {
 
     let document: MarkdownDocument
     let layout: DocumentLayout
+    var customBlocks: CustomBlockController?
 
     var length: Int {
         document.segments.last.map { NSMaxRange($0.textRange) } ?? 0
@@ -141,9 +142,21 @@ struct TextNavigator {
     }
 
     func position(moving movement: Movement, from position: Position, pageHeight: CGFloat) -> Position {
+        let isForward = isForward(movement.direction, at: position.offset)
+        let result = self.position(moving: movement.distance, isForward: isForward, from: position, pageHeight: pageHeight)
+        // There is no text in the view of an app that the insertion point could be in.
+        guard let block = customBlocks?.blockAround(result.offset) else { return result }
+        return Position(offset: isForward ? NSMaxRange(block) : block.location)
+    }
+
+    private func position(
+        moving distance: Movement.Distance,
+        isForward: Bool,
+        from position: Position,
+        pageHeight: CGFloat,
+    ) -> Position {
         let offset = position.offset
-        let isForward = isForward(movement.direction, at: offset)
-        switch movement.distance {
+        switch distance {
         case .character: return Position(offset: character(after: offset, isForward: isForward))
         case .word: return Position(offset: word(after: offset, isForward: isForward))
         case .lineBoundary: return lineBoundary(of: position, isEnd: isForward)
@@ -223,7 +236,7 @@ struct TextNavigator {
                     guard layout.units.indices.contains(index) else {
                         return Position(offset: isForward ? length : 0, column: column)
                     }
-                } while layout.units[index].isRule
+                } while layout.units[index].isRule || layout.units[index].isHidden
                 y = isForward ? layout.units[index].frame.minY + 1 : layout.units[index].frame.maxY - 1
             }
         }

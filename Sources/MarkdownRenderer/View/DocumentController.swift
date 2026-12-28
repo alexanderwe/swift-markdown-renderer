@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import MarkdownCore
 import QuartzCore
+import SwiftUI
 
 /// The state of a view that shows a document, independent of UIKit and AppKit.
 ///
@@ -27,16 +28,22 @@ final class DocumentController {
 
     /// The images and formulas of the document.
     let attachments: AttachmentController
+    /// The views of the app that replace blocks.
+    let customBlocks: CustomBlockController
     /// The sizes that ``layout`` was created with, or `nil` if the document or the style has changed since then.
     private var attachmentSizes: AttachmentSizes?
 
     /// Called after images or formulas have arrived. The view has to draw them, and to lay out again if
-    /// ``needsLayout`` is `true`.
+    /// ``needsLayout`` is `true`. Without any, only the size of a view in ``customBlocks`` has changed.
     var didLoadAttachments: ((Set<UnitAttachment.Source>) -> Void)?
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     var selectedRange: NSRange? {
-        didSet { selectedRange = selectedRange.flatMap(clamped) }
+        didSet {
+            selectedRange = selectedRange.flatMap(clamped)
+                .map { customBlocks.selectableRange(for: $0, previous: oldValue) }
+                .flatMap(clamped)
+        }
     }
 
     /// Whether ``layout`` belongs to an older document, style or attachment.
@@ -77,9 +84,14 @@ final class DocumentController {
         self.style = style
         self.engine = engine
         self.attachments = AttachmentController(store: attachmentStore)
+        self.customBlocks = CustomBlockController(document: document)
         self.timeline = RevealTimeline(showing: document, animation: .identity)
         attachments.mathRenderer = mathRenderer
         attachments.didLoad = { [weak self] in self?.attachmentsDidLoad($0) }
+        customBlocks.didChangeSize = { [weak self] in
+            self?.invalidate()
+            self?.didLoadAttachments?([])
+        }
     }
 
     deinit {
@@ -94,6 +106,7 @@ final class DocumentController {
         guard document != self.document else { return }
         let previous = self.document
         self.document = document
+        customBlocks.show(document)
         if isAnimated {
             timeline.update(to: document, at: time)
         } else {
@@ -131,7 +144,7 @@ final class DocumentController {
     private func measuredLayout(fitting width: CGFloat) -> DocumentLayout {
         if !needsLayout, layout.width == width { return layout }
         if let measured = measurements.first(where: { $0.width == width }) { return measured }
-        let measured = engine.layout(request(width: width), reusing: layout, budget: Self.budget)
+        let measured = makeLayout(width: width, reusing: layout, budget: Self.budget)
         measurements = [measured] + measurements.prefix(2)
         return measured
     }
@@ -162,7 +175,6 @@ final class DocumentController {
     ///   on the main thread.
     func updateLayout(width: CGFloat, budget: Duration = DocumentController.budget) {
         guard needsLayout || layout.width != width else { return }
-        let request = request(width: width)
         let measured = measurements.first { $0.width == width }
         needsLayout = false
         measurements = []
@@ -170,14 +182,25 @@ final class DocumentController {
             // Measuring has already used up the time for the main thread.
             replaceLayout(with: measured)
         } else {
-            replaceLayout(with: engine.layout(request, reusing: measured ?? layout, budget: budget))
+            replaceLayout(with: makeLayout(width: width, reusing: measured ?? layout, budget: budget))
         }
-        completeLayout(request)
+        completeLayout()
+    }
+
+    /// Lays out the visible part, and asks the views of the app in it for their size.
+    private func makeLayout(width: CGFloat, reusing previous: DocumentLayout, budget: Duration) -> DocumentLayout {
+        var layout = engine.layout(request(width: width), reusing: previous, budget: budget)
+        // Real sizes replace estimates, so other views can become visible.
+        while customBlocks.measure(layout, near: visibleArea) {
+            layout = engine.layout(request(width: width), reusing: layout, budget: budget)
+        }
+        return layout
     }
 
     /// Whether the visible part of a layout contains no estimates.
     private func isReady(_ layout: DocumentLayout) -> Bool {
         layout.units[layout.unitIndices(in: visibleArea)].allSatisfy { $0.content != nil }
+            && !customBlocks.measure(layout, near: visibleArea)
     }
 
     /// Tells the controller which part is visible. Call this whenever the view was scrolled.
@@ -185,16 +208,22 @@ final class DocumentController {
         visibleArea = area
         loadAttachments()
         guard !needsLayout, !isReady(layout) else { return }
-        let request = request(width: layout.width)
-        replaceLayout(with: engine.layout(request, reusing: layout, budget: Self.budget))
+        replaceLayout(with: makeLayout(width: layout.width, reusing: layout, budget: Self.budget))
         // The background task has to continue with the units around the new position.
-        completeLayout(request)
+        completeLayout()
     }
 
     private func request(width: CGFloat) -> LayoutRequest {
         let sizes = attachmentSizes ?? attachments.sizes(in: document, style: engine.cache.resolvedStyle(for: style))
         attachmentSizes = sizes
-        return LayoutRequest(document: document, width: width, style: style, attachments: sizes, visibleRect: visibleArea)
+        return LayoutRequest(
+            document: document,
+            width: width,
+            style: style,
+            attachments: sizes,
+            customBlocks: customBlocks.sizes,
+            visibleRect: visibleArea,
+        )
     }
 
     private func invalidate() {
@@ -206,11 +235,11 @@ final class DocumentController {
         completion = nil
     }
 
-    private func completeLayout(_ request: LayoutRequest) {
+    private func completeLayout() {
         completion?.cancel()
         completion = nil
         guard !layout.isComplete else { return }
-        completion = Task { [engine, layout, weak self] in
+        completion = Task { [engine, layout, request = request(width: layout.width), weak self] in
             // Units that are finished before a cancellation stay in the cache.
             guard let complete = try? await engine.completeLayout(request, reusing: layout), !Task.isCancelled else { return }
             self?.completion = nil
@@ -285,6 +314,18 @@ final class DocumentController {
             attachmentSizes = sizes
         }
         didLoadAttachments?(sources)
+    }
+
+    // MARK: Custom blocks
+    /// Shows certain blocks with views of the app.
+    ///
+    /// - Parameter environment: The environment for these views, or `nil` if they inherit the one of the platform view.
+    func use(_ views: CustomBlockViews, environment: EnvironmentValues? = nil) {
+        guard customBlocks.use(views, environment: environment) else { return }
+        invalidate()
+        // A block that is partly selected can have become a single view.
+        let range = selectedRange
+        selectedRange = range
     }
 
     // MARK: Wide content

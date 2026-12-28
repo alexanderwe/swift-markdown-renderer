@@ -17,6 +17,8 @@ struct UnitKey: Sendable, Hashable {
         let style: Int
         /// The columns and the evaluated style of a table.
         var table: TableFormat?
+        /// The view that replaces the content.
+        var customBlock: CustomBlockMetrics?
     }
 
     let identity: Identity
