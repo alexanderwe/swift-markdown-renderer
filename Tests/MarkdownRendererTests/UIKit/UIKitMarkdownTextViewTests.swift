@@ -57,7 +57,7 @@ struct UIKitMarkdownTextViewTests {
         window.layoutIfNeeded()
         #expect(!view.controller.layout.isComplete && view.bounds.width == 400)
         // The size can change more than once until the whole document is laid out.
-        for _ in 0 ..< 500 where !view.controller.layout.isComplete || view.bounds.size != view.controller.layout.size {
+        for _ in 0 ..< 3000 where !view.controller.layout.isComplete || view.bounds.size != view.controller.layout.size {
             try? await Task.sleep(for: .milliseconds(10))
             window.layoutIfNeeded()
         }

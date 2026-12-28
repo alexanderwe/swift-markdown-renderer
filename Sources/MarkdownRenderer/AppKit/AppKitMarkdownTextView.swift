@@ -96,6 +96,10 @@ public final class MarkdownTextView: NSView {
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         controller.didChangeLayout = { [weak self] in self?.layoutDidChange(from: $0) }
         controller.didScrollContent = { [weak self] _ in self?.updateLayers() }
+        controller.didMeasureSize = { [weak self] in
+            self?.measuredIdealWidth = nil
+            self?.requestSizeIfNeeded()
+        }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
         focusRingType = .exterior
         updateFont()
@@ -128,12 +132,16 @@ public final class MarkdownTextView: NSView {
 
     private func layoutDidChange(from previous: DocumentLayout) {
         userSelection?.layoutDidChange()
-        if controller.needsNewSize(insteadOf: bounds.size) {
-            invalidateIntrinsicContentSize()
-        }
+        requestSizeIfNeeded()
         keepTextInPlace(since: previous)
         updateLayers()
         updateAnimation()
+    }
+
+    /// Asks the container for more or less space if the layout does not have the size of the view.
+    private func requestSizeIfNeeded() {
+        guard controller.needsNewSize(insteadOf: bounds.size) else { return }
+        invalidateIntrinsicContentSize()
     }
 
     private func attachmentsDidLoad(_ sources: Set<UnitAttachment.Source>) {

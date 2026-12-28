@@ -61,12 +61,16 @@ final class DocumentController {
     /// Called after ``didChangeLayout``, which belongs to the view itself. This one is for whoever embeds the view.
     var didFinishLayoutChange: (() -> Void)?
 
+    /// Called when the container got an estimate before, and ``size(fitting:)`` returns the real size now.
+    var didMeasureSize: (() -> Void)?
+
     private let engine: LayoutEngine
     private var completion: Task<Void, Never>?
     /// The size of the last layout the container of the view was told about.
     private var requestedSize: CGSize?
     /// Layouts for widths the view only asked about. SwiftUI tries several ones before it decides.
     private var measurements: [DocumentLayout] = []
+    private var measuredSizes = MeasuredSizes()
     /// How far wide content was scrolled away from the edge at which it starts.
     private var scrollDistances: [MarkdownSegment.ID: CGFloat] = [:]
     /// What has to become visible in wide content as soon as there is a layout.
@@ -133,14 +137,23 @@ final class DocumentController {
     // MARK: Layout
     /// The size the document needs if a certain width is available. Can be an estimate for long documents.
     func size(fitting width: CGFloat) -> CGSize {
-        let measured = measuredLayout(fitting: width)
-        hasEstimatedSize = !measured.isComplete || customBlocks.sizes.containsEstimates
+        let measured = measuredSize(fitting: width)
+        hasEstimatedSize = measuredSizes.exactSize(for: width) == nil || customBlocks.sizes.containsEstimates
         // The width that text needs grows with every line. A code block or a formula in the center would move all the time while
         // a message is received. The views of the app are on the side where the text starts.
         let fillsWidth = width < .infinity && document.segments.contains { segment in
             segment.content.fillsWidth && customBlocks.sizes.entry(for: segment) == nil
         }
-        return CGSize(width: fillsWidth ? max(width, measured.size.width) : measured.size.width, height: measured.size.height)
+        return CGSize(width: fillsWidth ? max(width, measured.width) : measured.width, height: measured.height)
+    }
+
+    private func measuredSize(fitting width: CGFloat) -> CGSize {
+        if let size = measuredSizes.exactSize(for: width) { return size }
+        let measured = measuredLayout(fitting: width)
+        measuredSizes.insert(measured, for: width)
+        // The view can have another width, so finishing its own layout would never answer this question.
+        if !measured.isComplete, !needsLayout, completion == nil { completeLayout() }
+        return measured.size
     }
 
     private func measuredLayout(fitting width: CGFloat) -> DocumentLayout {
@@ -193,7 +206,7 @@ final class DocumentController {
     private func makeLayout(width: CGFloat, reusing previous: DocumentLayout, budget: Duration) -> DocumentLayout {
         var layout = engine.layout(request(width: width), reusing: previous, budget: budget)
         // Real sizes replace estimates, so other views can become visible.
-        while customBlocks.measure(layout, near: visibleArea) {
+        while measureCustomBlocks(layout) {
             layout = engine.layout(request(width: width), reusing: layout, budget: budget)
         }
         return layout
@@ -202,7 +215,14 @@ final class DocumentController {
     /// Whether the visible part of a layout contains no estimates.
     private func isReady(_ layout: DocumentLayout) -> Bool {
         layout.units[layout.unitIndices(in: visibleArea)].allSatisfy { $0.content != nil }
-            && !customBlocks.measure(layout, near: visibleArea)
+            && !measureCustomBlocks(layout)
+    }
+
+    /// Asks the views of the app that are visible for their size. Returns `true` if a layout with the new sizes is necessary.
+    private func measureCustomBlocks(_ layout: DocumentLayout) -> Bool {
+        guard customBlocks.measure(layout, near: visibleArea) else { return false }
+        measuredSizes.removeAll()
+        return true
     }
 
     /// Tells the controller which part is visible. Call this whenever the view was scrolled.
@@ -233,6 +253,7 @@ final class DocumentController {
         attachmentSizes = nil
         needsLayout = true
         measurements = []
+        measuredSizes.removeAll()
         completion?.cancel()
         completion = nil
     }
@@ -240,23 +261,49 @@ final class DocumentController {
     private func completeLayout() {
         completion?.cancel()
         completion = nil
-        guard !layout.isComplete || attachments.canMeasureFormulas else { return }
+        guard !layout.isComplete || attachments.canMeasureFormulas || !measuredSizes.estimatedWidths.isEmpty else { return }
         completion = Task { [engine, layout, attachments, weak self] in
-            if await attachments.measureFormulas() { self?.attachmentSizes = nil }
+            let hasNewSizes = await attachments.measureFormulas()
+            if hasNewSizes { self?.formulasWereMeasured() }
             // After a cancellation, the next layout does the same again for what is still missing.
-            guard !Task.isCancelled, let request = self?.request(width: layout.width) else { return }
-            // Units that are finished before a cancellation stay in the cache.
-            guard let complete = try? await engine.completeLayout(request, reusing: layout), !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return }
+            var complete = layout
+            if hasNewSizes || !layout.isComplete {
+                guard let request = self?.request(width: layout.width) else { return }
+                // Units that are finished before a cancellation stay in the cache.
+                guard let result = try? await engine.completeLayout(request, reusing: layout), !Task.isCancelled else { return }
+                complete = result
+                // They can contain estimates that are known now. The container asks for the size again if it was wrong.
+                self?.measurements = []
+                self?.replaceLayout(with: complete)
+            }
+            // The container got an estimate for these widths.
+            var hasNewSize = false
+            while let width = self?.measuredSizes.estimatedWidths.last, let request = self?.request(width: width) {
+                guard let result = try? await engine.completeLayout(request, reusing: complete), !Task.isCancelled else { return }
+                self?.learnSize(of: result, for: width)
+                hasNewSize = true
+            }
             self?.completion = nil
-            // They can contain estimates that are known now. The container asks for the size again if it was wrong.
-            self?.measurements = []
-            self?.replaceLayout(with: complete)
+            if hasNewSize { self?.didMeasureSize?() }
         }
+    }
+
+    private func learnSize(of layout: DocumentLayout, for width: CGFloat) {
+        // The container could not decide correctly with an estimate, so the view can ask for the same size again.
+        if measuredSizes.insert(layout, for: width) { requestedSize = nil }
+    }
+
+    private func formulasWereMeasured() {
+        attachmentSizes = nil
+        measurements = []
+        measuredSizes.removeAll()
     }
 
     private func replaceLayout(with layout: DocumentLayout) {
         let previous = self.layout
         self.layout = layout
+        if layout.isComplete { learnSize(of: layout, for: layout.width) }
         applyScrollDistances()
         didChangeLayout?(previous)
         if let range = rangeToShow {

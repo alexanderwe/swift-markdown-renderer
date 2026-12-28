@@ -5,6 +5,7 @@ import SwiftUI
 import Testing
 @testable import MarkdownRenderer
 
+@Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct DocumentControllerTests {
     private func controller(_ source: String) -> DocumentController {
@@ -28,6 +29,87 @@ struct DocumentControllerTests {
         #expect(cache.statistics.layouts == statistics.layouts && cache.statistics.hits == statistics.hits)
         controller.updateLayout(width: 300)
         #expect(changes == 1)
+    }
+
+    /// Lines that are narrower than an estimate expects, and too many of them to lay out immediately.
+    private static let longListOfShortLines = (0 ..< 3000)
+        .map { "\($0) " + String(repeating: "i", count: 55) }
+        .joined(separator: "\n\n")
+
+    private func waitUntilMeasured(_ controller: DocumentController, _ action: () -> Void) async {
+        await withCheckedContinuation { continuation in
+            controller.didMeasureSize = { continuation.resume() }
+            action()
+        }
+        controller.didMeasureSize = nil
+    }
+
+    @Test("A container that got an estimate learns the real size, also for a width the view does not have")
+    func containersLearnTheRealSize() async {
+        let controller = controller(Self.longListOfShortLines)
+        let exact = LayoutEngine.isolated()
+            .finishedLayout(LayoutRequest(Self.longListOfShortLines, width: 400, style: controller.style)).size
+        #expect(controller.size(fitting: 400) != exact)
+        await waitUntilMeasured(controller) { controller.updateLayout(width: 300) }
+        #expect(controller.layout.width == 300 && controller.layout.isComplete)
+        #expect(controller.size(fitting: 400) == exact)
+        // The view is allowed to ask for this size, even if it did so when the answer was still an estimate.
+        #expect(controller.needsNewSize(insteadOf: CGSize(width: 300, height: exact.height + 20)))
+        #expect(!controller.needsNewSize(insteadOf: CGSize(width: 300, height: exact.height + 20)))
+
+        // The same without a running task, because the layout of the view is complete. Every line needs a second one now.
+        let narrow = LayoutEngine.isolated()
+            .finishedLayout(LayoutRequest(Self.longListOfShortLines, width: 150, style: controller.style)).size
+        #expect(controller.size(fitting: 150) != narrow)
+        await waitUntilMeasured(controller) {}
+        #expect(controller.size(fitting: 150) == narrow)
+        #expect(controller.layout.width == 300)
+    }
+
+    @Test("A view asks again if the container got an estimate for the width it has chosen")
+    func viewsAskAgainAfterAnEstimate() async throws {
+        let cache = LayoutCache()
+        let controller = DocumentController(
+            document: MarkdownDocument(parsing: Self.longListOfShortLines),
+            engine: LayoutEngine(cache: cache),
+        )
+        let estimate = controller.size(fitting: 400)
+        controller.updateLayout(width: 400)
+        while !controller.layout.isComplete { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(controller.needsNewSize(insteadOf: estimate))
+        let exact = controller.size(fitting: 400)
+        // SwiftUI asks once more, now with the width of the text. Something else has replaced the layouts in the cache.
+        cache.removeAll()
+        let width = exact.width.rounded(.up)
+        let secondEstimate = controller.size(fitting: width)
+        #expect(secondEstimate.height != exact.height)
+        controller.updateLayout(width: width)
+        while !controller.layout.isComplete { try await Task.sleep(for: .milliseconds(5)) }
+        // It is the size that was requested before, but this time the answer was wrong.
+        #expect(controller.layout.size == exact)
+        #expect(controller.needsNewSize(insteadOf: secondEstimate))
+        #expect(!controller.needsNewSize(insteadOf: secondEstimate))
+    }
+
+    @Test("A size is not remembered for another document")
+    func sizesBelongToTheDocument() async {
+        let controller = controller(Self.longListOfShortLines)
+        _ = controller.size(fitting: 400)
+        await waitUntilMeasured(controller) { controller.updateLayout(width: 300) }
+        let height = controller.size(fitting: 400).height
+        controller.show(MarkdownDocument(parsing: "Short"), isAnimated: false)
+        #expect(controller.size(fitting: 400).height < 100 && height > 10000)
+        controller.style.bodyFont = ResolvedFont(ctFont: CTFont(.system, size: 60))
+        #expect(controller.size(fitting: 400).height > 60)
+    }
+
+    @Test("Only measuring a document starts no work in the background")
+    func measuringStartsNoWork() async throws {
+        let controller = controller(Self.longListOfShortLines)
+        let estimate = controller.size(fitting: 400)
+        controller.didMeasureSize = { Issue.record("Nobody shows this document") }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(controller.layout.units.isEmpty && controller.size(fitting: 400) == estimate)
     }
 
     @Test("Blocks do not move sideways while more text arrives", arguments: ["```\na\n```", "$$\nx\n$$", "---"])
