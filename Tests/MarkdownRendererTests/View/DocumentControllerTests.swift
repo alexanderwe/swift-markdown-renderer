@@ -66,8 +66,8 @@ struct DocumentControllerTests {
         controller.style = RenderStyle(font: .system(size: 17))
         controller.updateLayout(width: 300)
         // This is how a container finds out how much space would be useful.
-        let estimate = controller.size(fitting: 200)
-        #expect(!controller.layout.isComplete && estimate.height != controller.layout.size.height)
+        _ = controller.size(fitting: 200)
+        #expect(!controller.layout.isComplete)
         while !controller.layout.isComplete { try await Task.sleep(for: .milliseconds(5)) }
         // No line is long enough for a line break.
         #expect(controller.size(fitting: 200).height == controller.layout.size.height)

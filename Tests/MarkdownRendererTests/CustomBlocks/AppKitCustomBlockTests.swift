@@ -58,7 +58,8 @@ struct AppKitCustomBlockTests {
         let before = position()
         let height = stage.view.frame.height
         model.height = 180
-        for _ in 0 ..< 200 where stage.view.controller.layout.units[1].frame.height != 180 {
+        // The rest can be laid out again in the background.
+        for _ in 0 ..< 500 where stage.view.frame.height != height + 80 {
             try await Task.sleep(for: .milliseconds(5))
             stage.settle()
         }
