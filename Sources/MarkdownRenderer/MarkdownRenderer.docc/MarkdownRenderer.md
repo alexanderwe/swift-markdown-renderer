@@ -65,6 +65,10 @@ In UIKit and AppKit, use a ``MarkdownTextView``.
 ### Selection and highlights
 
 - <doc:HighlightingText>
+- <doc:ExtendingTheSelectionMenu>
 - ``MarkdownTextSelectability``
+- ``MarkdownTextSelection``
+- ``MarkdownMenuButton``
+- ``MarkdownMenu``
 - ``MarkdownHighlight``
 - ``MarkdownHighlightAppearance``

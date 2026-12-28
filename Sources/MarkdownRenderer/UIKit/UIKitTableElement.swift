@@ -113,10 +113,20 @@ final class UIKitCellElement: UIAccessibilityElement {
         links = segment.accessibilityTexts(isQuoteStart: false).filter { $0.link != nil }
         accessibilityTraits = links.isEmpty ? .staticText : .link
         if position.row == 0 { accessibilityTraits.insert(.header) }
-        // One link can be opened with a double tap, but more of them need names.
-        accessibilityCustomActions = links.count < 2 ? nil : links.map { link in
-            UIAccessibilityCustomAction(name: link.label.string) { [weak self] _ in self?.open(link) ?? false }
+    }
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get {
+            // One link can be opened with a double tap, but more of them need names.
+            var actions = links.count < 2 ? [] : links.map { link in
+                UIAccessibilityCustomAction(name: link.label.string) { [weak self] _ in self?.open(link) ?? false }
+            }
+            #if !os(tvOS)
+            actions += textView?.menuAccessibilityActions(for: segment.textRange) ?? []
+            #endif
+            return actions
         }
+        set {}
     }
 
     override var accessibilityFrame: CGRect {

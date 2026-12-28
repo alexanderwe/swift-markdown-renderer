@@ -18,7 +18,6 @@ final class UIKitSelectionView: UIView, UITextInput {
     /// The end of the selection that stays in place when the other one is moved with the arrow keys.
     private var anchor: Int?
     private let displayLink = UIKitDisplayLink()
-    private lazy var menu = UIEditMenuInteraction(delegate: self)
     private lazy var outsideRecognizer = UIKitPassiveTapRecognizer(target: self, action: #selector(handleTapInWindow))
 
     init(textView: MarkdownTextView) {
@@ -33,7 +32,6 @@ final class UIKitSelectionView: UIView, UITextInput {
         let interaction = UITextInteraction(for: .nonEditable)
         interaction.textInput = self
         addInteraction(interaction)
-        addInteraction(menu)
         displayLink.onFrame = { [weak self] in self?.scrollAtEdge() }
         // The interaction for text that cannot be edited only knows two taps.
         let recognizer = UIKitPassiveTapRecognizer(target: self, action: #selector(selectParagraph))
@@ -171,6 +169,10 @@ final class UIKitSelectionView: UIView, UITextInput {
         DispatchQueue.main.async { [self] in
             let area = selectedArea
             let point = CGPoint(x: area.midX, y: area.minY)
+            // It only exists as long as its menu. It would also react to a secondary click with a pointer, and often before the
+            // interaction for text, which selects the word that was clicked.
+            let menu = UIEditMenuInteraction(delegate: self)
+            addInteraction(menu)
             menu.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: point))
         }
     }
@@ -183,9 +185,15 @@ final class UIKitSelectionView: UIView, UITextInput {
         return visible.isNull ? bounds : visible
     }
 
+    /// The menu for all ways to open it: touches, a pointer and the third tap, which selects a paragraph.
     func editMenu(for textRange: UITextRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
-        let linkActions = textView?.linkActions(for: nsRange(textRange)) ?? []
-        return linkActions.isEmpty ? nil : UIMenu(children: linkActions + suggestedActions)
+        let range = nsRange(textRange)
+        // Without a selection, there is nothing that an app could offer commands for.
+        guard let textView, range.length > 0 else { return nil }
+        let linkActions = textView.linkActions(for: range)
+        let actions = linkActions + suggestedActions
+        let menu = textView.delegate?.markdownTextView(textView, editMenuForTextIn: range, suggestedActions: actions)
+        return menu ?? (linkActions.isEmpty ? nil : UIMenu(children: actions))
     }
 
     // MARK: Keyboard
@@ -452,6 +460,14 @@ extension UIKitSelectionView: UIEditMenuInteractionDelegate {
         suggestedActions: [UIMenuElement],
     ) -> UIMenu? {
         controller.selectedRange.flatMap { editMenu(for: UIKitTextRange($0), suggestedActions: suggestedActions) }
+    }
+
+    func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        willDismissMenuFor _: UIEditMenuConfiguration,
+        animator: any UIEditMenuInteractionAnimating,
+    ) {
+        animator.addCompletion { [weak self] in self?.removeInteraction(interaction) }
     }
 }
 #endif

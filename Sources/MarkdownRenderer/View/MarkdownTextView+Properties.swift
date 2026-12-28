@@ -2,6 +2,11 @@
 public import CoreGraphics
 public import Foundation
 public import MarkdownCore
+#if canImport(UIKit) && !os(tvOS)
+public import UIKit
+#elseif canImport(AppKit)
+public import AppKit
+#endif
 
 /// Receives events of a ``MarkdownTextView``.
 @MainActor
@@ -14,11 +19,85 @@ public protocol MarkdownTextViewDelegate: AnyObject {
 
     /// Called after the user or the app changed ``MarkdownTextView/selectedRange``.
     func markdownTextViewDidChangeSelection(_ textView: MarkdownTextView)
+
+    #if canImport(UIKit) && !os(tvOS)
+    /// Asks for the menu that appears when people select text.
+    ///
+    /// The method works like `textView(_:editMenuForTextIn:suggestedActions:)` of a `UITextViewDelegate`:
+    ///
+    /// ```swift
+    /// func markdownTextView(
+    ///     _ textView: MarkdownTextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement],
+    /// ) -> UIMenu? {
+    ///     let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
+    ///         self?.quote(textView.document.copyText(in: range))
+    ///     }
+    ///     return UIMenu(children: suggestedActions + [quote])
+    /// }
+    /// ```
+    ///
+    /// People who use VoiceOver do not select text. VoiceOver offers the actions of the menu for each paragraph instead, and
+    /// asks for them with the range of the whole paragraph and without suggested actions. Therefore use the range, and not
+    /// ``MarkdownTextView/selectedRange``.
+    ///
+    /// - Parameters:
+    ///   - textView: The view that shows the menu.
+    ///   - range: The position of the text in ``MarkdownDocument/text``, in UTF-16 code units.
+    ///   - suggestedActions: The commands of the system, after those for a link if the text belongs to one.
+    /// - Returns: The menu to show, or `nil` for the one with the suggested actions.
+    func markdownTextView(
+        _ textView: MarkdownTextView,
+        editMenuForTextIn range: NSRange,
+        suggestedActions: [UIMenuElement],
+    ) -> UIMenu?
+    #elseif canImport(AppKit)
+    /// Asks for the context menu that appears after a secondary click.
+    ///
+    /// The method works like `textView(_:menu:for:at:)` of an `NSTextViewDelegate`:
+    ///
+    /// ```swift
+    /// func markdownTextView(
+    ///     _ textView: MarkdownTextView, menu: NSMenu, for event: NSEvent, at characterIndex: Int,
+    /// ) -> NSMenu? {
+    ///     guard textView.selectedRange != nil else { return menu }
+    ///     let quote = NSMenuItem(title: "Quote", action: #selector(quoteSelection), keyEquivalent: "")
+    ///     quote.target = self
+    ///     menu.insertItem(quote, at: 0)
+    ///     return menu
+    /// }
+    /// ```
+    ///
+    /// The word under the pointer is already selected at this point if nothing else was. The method is not called if the view
+    /// has a `menu` of its own.
+    ///
+    /// - Parameters:
+    ///   - textView: The view that shows the menu.
+    ///   - menu: The menu that the view would show. It is created for every click, so it can be changed.
+    ///   - event: The click.
+    ///   - characterIndex: The position of the character under the pointer in ``MarkdownDocument/text``, in UTF-16 code units.
+    /// - Returns: The menu to show, or `nil` for none.
+    func markdownTextView(
+        _ textView: MarkdownTextView,
+        menu: NSMenu,
+        for event: NSEvent,
+        at characterIndex: Int,
+    ) -> NSMenu?
+    #endif
 }
 
 extension MarkdownTextViewDelegate {
     public func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool { url.isOpenedByDefault }
     public func markdownTextViewDidChangeSelection(_: MarkdownTextView) {}
+
+    #if canImport(UIKit) && !os(tvOS)
+    public func markdownTextView(
+        _: MarkdownTextView,
+        editMenuForTextIn _: NSRange,
+        suggestedActions _: [UIMenuElement],
+    ) -> UIMenu? { nil }
+    #elseif canImport(AppKit)
+    public func markdownTextView(_: MarkdownTextView, menu: NSMenu, for _: NSEvent, at _: Int) -> NSMenu? { menu }
+    #endif
 }
 
 extension URL {

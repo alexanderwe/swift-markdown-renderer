@@ -8,6 +8,8 @@ final class TextViewCoordinator {
     private var openURL: OpenURLAction?
     private var opensFileLinks = false
     private weak var contentObserver: (any MarkdownContentObserver)?
+    private var editMenu: MarkdownEditMenu?
+    private var locale = Locale.current
 
     private var selection: Binding<NSRange?>?
     /// The value of the binding that was applied to the view, which can only select the part that exists.
@@ -38,6 +40,8 @@ final class TextViewCoordinator {
         openURL = environment.isEnabled ? environment.openURL : nil
         opensFileLinks = environment.markdownOpensFileLinks
         contentObserver = environment.markdownContentObserver
+        editMenu = environment.markdownEditMenu
+        locale = environment.locale
         view.streamingAnimation = environment.markdownStreamingAnimation
         let isSelectable = environment.isEnabled && environment.markdownTextSelectability == .enabled
         if view.isSelectable != isSelectable {
@@ -140,6 +144,44 @@ extension TextViewCoordinator: MarkdownTextViewDelegate {
         appliedSelection = view.selectedRange
         selection.wrappedValue = view.selectedRange
     }
+
+    // MARK: Menu
+    #if canImport(UIKit) && !os(tvOS)
+    func markdownTextView(
+        _ view: MarkdownTextView,
+        editMenuForTextIn range: NSRange,
+        suggestedActions: [UIMenuElement],
+    ) -> UIMenu? {
+        let items = menuItems(for: range, in: view)
+        guard !items.isEmpty else { return nil }
+        // The commands belong next to Copy. Those that look something up or share it come later.
+        let edit = suggestedActions.firstIndex { ($0 as? UIMenu)?.identifier == .standardEdit }
+        var actions = suggestedActions
+        actions.insert(
+            UIMenu(options: .displayInline, children: items.map { $0.element(in: locale) }),
+            at: edit.map { $0 + 1 } ?? actions.endIndex,
+        )
+        return UIMenu(children: actions)
+    }
+    #elseif canImport(AppKit)
+    func markdownTextView(_ view: MarkdownTextView, menu: NSMenu, for _: NSEvent, at _: Int) -> NSMenu? {
+        guard let range = view.selectedRange,
+              let copy = menu.items.firstIndex(where: { $0.action == #selector(MarkdownTextView.copy(_:)) }) else { return menu }
+        let items = menuItems(for: range, in: view)
+        guard !items.isEmpty else { return menu }
+        // The commands belong next to Copy, in a group of their own.
+        for (index, item) in ([.separator()] + items.map { $0.menuItem(in: locale) }).enumerated() {
+            menu.insertItem(item, at: copy + 1 + index)
+        }
+        return menu
+    }
+    #endif
+
+    #if !os(tvOS)
+    private func menuItems(for range: NSRange, in view: MarkdownTextView) -> [MarkdownMenuContent.Item] {
+        editMenu?.content(MarkdownTextSelection(document: view.document, range: range)).items ?? []
+    }
+    #endif
 }
 
 extension MarkdownTextView {

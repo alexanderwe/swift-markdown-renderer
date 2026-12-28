@@ -7,7 +7,7 @@ private let introduction = """
 This is the view for apps without SwiftUI. It has the *same* features:
 
 - Auto Layout determines its height
-- A delegate decides about [links](https://example.com)
+- A delegate decides about [links](https://example.com) and adds a command to the menu for selected text
 - `setDocument(_:animated:)` shows new text with an animation
 
 """
@@ -108,6 +108,11 @@ final class TextViewController: UIViewController {
         (findInteraction.activeFindSession as? TextFindSession)?.update()
         #endif
     }
+
+    private func appendQuote(_ text: String) {
+        parser.append("\n\(text.asQuote)\n")
+        textView.setDocument(parser.document, animated: true)
+    }
 }
 
 #if !os(tvOS)
@@ -161,6 +166,20 @@ extension TextViewController: MarkdownTextViewDelegate {
         present(alert, animated: true)
         return false
     }
+
+    #if !os(tvOS)
+    func markdownTextView(
+        _ textView: MarkdownTextView,
+        editMenuForTextIn range: NSRange,
+        suggestedActions: [UIMenuElement],
+    ) -> UIMenu? {
+        let text = textView.document.copyText(in: range)
+        let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
+            self?.appendQuote(text)
+        }
+        return UIMenu(children: [quote] + suggestedActions)
+    }
+    #endif
 }
 #else
 import AppKit
@@ -222,6 +241,13 @@ final class TextViewController: NSViewController {
         parser.append("\nParagraph \(paragraphCount) was appended with **an animation**.\n")
         textView.setDocument(parser.document, animated: true)
     }
+
+    @objc
+    private func quoteSelection() {
+        guard let range = textView.selectedRange else { return }
+        parser.append("\n\(textView.document.copyText(in: range).asQuote)\n")
+        textView.setDocument(parser.document, animated: true)
+    }
 }
 
 extension TextViewController: MarkdownTextViewDelegate {
@@ -233,5 +259,22 @@ extension TextViewController: MarkdownTextViewDelegate {
         alert.addButton(withTitle: "Cancel")
         return alert.runModal() == .alertFirstButtonReturn
     }
+
+    func markdownTextView(_ textView: MarkdownTextView, menu: NSMenu, for _: NSEvent, at _: Int) -> NSMenu? {
+        guard textView.selectedRange != nil else { return menu }
+        let quote = NSMenuItem(title: "Quote", action: #selector(quoteSelection), keyEquivalent: "")
+        quote.image = NSImage(systemSymbolName: "text.quote", accessibilityDescription: nil)
+        quote.target = self
+        menu.insertItem(quote, at: 0)
+        menu.insertItem(.separator(), at: 1)
+        return menu
+    }
 }
 #endif
+
+extension String {
+    /// The text as a block quote in Markdown.
+    fileprivate var asQuote: String {
+        split(separator: "\n", omittingEmptySubsequences: false).map { "> \($0)" }.joined(separator: "\n")
+    }
+}

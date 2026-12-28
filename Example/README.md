@@ -9,10 +9,10 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Gallery | Every Markdown feature on its own page, and long test documents. Each page can also show its source | `GalleryScreen` |
 | Chat | An answer that arrives piece by piece, with several animations for new text. The history can have 10,000 messages | `ChatScreen`, `StreamingReply` |
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
-| Selection | Selecting text from code, and reading what the user has selected. Not on tvOS | `SelectionScreen` |
+| Selection | Selecting text from code, reading what the user has selected, and commands of the app in the menu for it. Not on tvOS | `SelectionScreen` |
 | Find | Finding text in a whole conversation, also in messages that are not on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
-| Customization | Themes, table styles, a streaming animation of its own, highlights, links, images, and a chart instead of a code block | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock` |
-| UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
+| Customization | Themes, table styles, a streaming animation of its own, highlights, commands in the menu for selected text, links, images, and a chart instead of a code block | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock` |
+| UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate, a command in the menu for selected text and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
 | Performance Lab | See below | `PerformanceRunner` |
 
 The watchOS app shows the pages of the gallery, the test documents and a streaming answer.

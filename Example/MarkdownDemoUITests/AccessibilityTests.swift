@@ -43,6 +43,19 @@ final class AccessibilityTests: XCTestCase {
         }
     }
 
+    func testSelectionScreen() throws {
+        app.launchArguments = ["-screen", "selection"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Selection"].waitForExistence(timeout: 10))
+        try audit("selection") { issue in
+            guard let element = issue.element else { return false }
+            // The buttons of the screen look like the system wants it.
+            let isSystemButton = element.elementType == .button && element.label != "Copy Code"
+            // Text with commands counts as a control, but nobody has to touch it: VoiceOver has its own menu for them.
+            return isSystemButton || issue.auditType == .hitRegion && element.elementType == .staticText
+        }
+    }
+
     private func audit(pages: [String]) throws {
         for page in pages {
             app.launchArguments = ["-screen", "gallery", "-page", page]
@@ -52,9 +65,12 @@ final class AccessibilityTests: XCTestCase {
         }
     }
 
-    private func audit(_ name: String) throws {
+    private func audit(
+        _ name: String,
+        ignoring isIgnored: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false },
+    ) throws {
         try app.performAccessibilityAudit { issue in
-            guard !self.isExpected(issue) else { return true }
+            guard !self.isExpected(issue), !isIgnored(issue) else { return true }
             XCTFail("\(name): \(issue.compactDescription) – \(issue.element?.debugDescription.prefix(300) ?? "no element")")
             return true
         }

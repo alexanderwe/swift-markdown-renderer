@@ -113,6 +113,21 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "customization-highlights-custom")
     }
 
+    func testCustomizationAddsCommandsToTheMenu() {
+        open("customization", title: "Customization")
+        chooseFromMenu("Quote", for: "Text with", screenshot: "customization-menu")
+        let quote = text(containing: "Last quote")
+        for _ in 0 ..< 8 where !(quote.exists && quote.isHittable) {
+            drag(from: 0.9, to: 0.65)
+        }
+        XCTAssertEqual(quote.label, "Last quote, Text")
+        takeScreenshot(named: "customization-quote")
+        choose("None", for: "Commands in the menu")
+        selectFirstWord(of: "Text with")
+        XCTAssertTrue(menuItem("Copy").waitForExistence(timeout: 5))
+        XCTAssertFalse(menuItem("Quote").exists)
+    }
+
     func testPlatformViewAppendsText() {
         open("platform-views", title: "UIKit")
         app.buttons["Text View"].tap()
@@ -130,6 +145,41 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "selection-heading")
         app.buttons["Nothing"].tap()
         XCTAssertTrue(text(containing: "Selected range, None").waitForExistence(timeout: 5))
+    }
+
+    func testSelectionMenuHasCommandsOfTheApp() {
+        open("selection", title: "Selection")
+        chooseFromMenu("Quote", for: "The last paragraph.")
+        XCTAssertTrue(app.staticTexts["quote-0"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["quote-0"].label, "The")
+        chooseFromMenu("Highlight", for: "The last paragraph.", screenshot: "selection-menu")
+        // The commands depend on what is highlighted by now.
+        chooseFromMenu("Remove Highlight", for: "The last paragraph.", screenshot: "selection-menu-highlighted")
+        chooseFromMenu("Highlight", for: "The last paragraph.")
+    }
+
+    func testSelectionMenuOpensAfterThreeTaps() {
+        open("selection", title: "Selection")
+        text(containing: "The last paragraph.").tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        chooseQuote(expecting: "The last paragraph.", at: 0)
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        // This menu belongs to the library, and must not get in the way of the one of the system.
+        clickWithPointer(on: "Text selection")
+        chooseQuote(expecting: "Text", at: 1)
+    }
+
+    func testSelectionMenuOpensWithAPointer() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only an iPad has a pointer")
+        open("selection", title: "Selection")
+        clickWithPointer(on: "The last paragraph.")
+        chooseQuote(expecting: "The", at: 0)
+    }
+
+    func testPlatformViewAddsACommandToTheMenu() {
+        open("platform-views", title: "UIKit")
+        app.buttons["Text View"].tap()
+        chooseFromMenu("Quote", for: "This is the view for apps without SwiftUI", screenshot: "platform-view-menu")
+        XCTAssertTrue(app.staticTexts["Quote, This"].waitForExistence(timeout: 5))
     }
 
     func testFindGoesToMatchesInAllMessages() {
@@ -228,6 +278,51 @@ final class ScreenTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
+    /// Selects the first word of a paragraph, which opens the menu.
+    private func selectFirstWord(of paragraph: String) {
+        let element = text(containing: paragraph)
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
+        element.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 12, dy: 10)).press(forDuration: 1)
+    }
+
+    /// Makes a secondary click on the first word of a paragraph.
+    private func clickWithPointer(on paragraph: String) {
+        let word = text(containing: paragraph)
+            .coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 12, dy: 10))
+        // A real pointer cannot click on a text without moving there first.
+        word.hover()
+        word.rightClick()
+    }
+
+    /// Chooses the command from the open menu, and checks the quote it adds.
+    private func chooseQuote(expecting quote: String, at index: Int) {
+        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Quote'")).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+        let label = app.staticTexts["quote-\(index)"]
+        XCTAssertTrue(label.waitForExistence(timeout: 5))
+        XCTAssertEqual(label.label, quote)
+    }
+
+    private func menuItem(_ command: String) -> XCUIElement {
+        app.menuItems[command].firstMatch
+    }
+
+    /// Selects the first word of a paragraph and chooses a command from the menu that appears.
+    private func chooseFromMenu(_ command: String, for paragraph: String, screenshot: String? = nil) {
+        selectFirstWord(of: paragraph)
+        // The rest of the menu consists of buttons, but not the first part.
+        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", command)).firstMatch
+        if !item.waitForExistence(timeout: 2) {
+            // There is only room for a few commands. The arrow at the end opens the rest.
+            app.buttons["Next Page"].tap()
+        }
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "The menu does not contain \(command)")
+        if let screenshot { takeScreenshot(named: screenshot) }
+        item.tap()
+        XCTAssertTrue(item.waitForNonExistence(timeout: 5), "The menu is still open")
+    }
+
     /// Chooses from a menu in the options, which are in the lower half of the screen.
     private func choose(_ value: String, for title: String) {
         let row = option(title)
@@ -254,8 +349,10 @@ final class ScreenTests: XCTestCase {
 
     /// Scrolls what is between two heights, as fractions of the screen.
     private func drag(from start: CGFloat, to end: CGFloat) {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
-            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+        // On an iPad, the options are next to the text and not below it.
+        let x = UIDevice.current.userInterfaceIdiom == .pad ? 0.85 : 0.5
+        app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: start))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: end)))
     }
 
     private func takeScreenshot(named name: String) {

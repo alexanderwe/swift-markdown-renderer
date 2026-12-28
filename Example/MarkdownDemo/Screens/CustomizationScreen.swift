@@ -1,7 +1,7 @@
 import MarkdownRenderer
 import SwiftUI
 
-/// Changes how a document looks, how its text appears and what happens when a link is opened.
+/// Changes how a document looks, how its text appears, and what people can do with links and selected text.
 struct CustomizationScreen: View {
     private static let source = """
     ## Customization
@@ -58,6 +58,8 @@ struct CustomizationScreen: View {
     @State private var highlightShape = HighlightShape.capsule
     @State private var showsCharts = true
     @State private var isSelectable = true
+    @State private var selectionMenu = DemoSelectionMenu.submenu
+    @State private var quote: String?
     @State private var linkHandling = LinkHandling.askFirst
     @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
     @State private var openedLink: URL?
@@ -98,6 +100,7 @@ struct CustomizationScreen: View {
             .markdownCodeBlockStyle(codeBlockStyle.value)
             .markdownStreamingAnimation(animation.value)
             .markdownTextSelection(isSelectable ? .enabled : .disabled)
+            .markdownEditMenu(menu: menuItems)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
     }
@@ -139,6 +142,22 @@ struct CustomizationScreen: View {
                 appearance.background = highlightColor.value
             }
             return appearance
+        }
+    }
+
+    /// The commands of this app in the menu for selected text.
+    @MarkdownMenuBuilder
+    private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
+        if selectionMenu != .system {
+            MarkdownMenuButton("Quote", systemImage: "text.quote") { quote = selection.text }
+        }
+        if selectionMenu == .submenu {
+            MarkdownMenu("Quote As", systemImage: "textformat") {
+                MarkdownMenuButton("Markdown") { quote = selection.markdown }
+                MarkdownMenuButton("Uppercase") { quote = selection.text.localizedUppercase }
+            }
+            MarkdownMenuButton("Clear Quote", systemImage: "trash", role: .destructive) { quote = nil }
+                .disabled(quote == nil)
         }
     }
 
@@ -187,8 +206,16 @@ struct CustomizationScreen: View {
                 Text("Any range of the text can be highlighted. This app chooses a few words.")
             }
             #if !os(tvOS)
-            Section("Selection") {
+            Section {
                 Toggle("Text can be selected", isOn: $isSelectable)
+                if isSelectable {
+                    OptionPicker(title: "Commands in the menu", selection: $selectionMenu)
+                    LabeledContent("Last quote", value: quote ?? "None")
+                }
+            } header: {
+                Text("Selection")
+            } footer: {
+                Text("Select a part of the text to see the commands of this app next to those of the system.")
             }
             #endif
             Section("Links") {

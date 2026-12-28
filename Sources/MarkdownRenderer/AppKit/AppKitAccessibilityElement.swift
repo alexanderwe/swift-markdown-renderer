@@ -191,6 +191,19 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
         accessibilityString(for: accessibilitySelectedTextRange())
     }
 
+    // MARK: Menu
+    /// Shows the menu for the selected part of the text, or for all of it.
+    override func accessibilityPerformShowMenu() -> Bool {
+        let (view, range) = (view, segment.textRange)
+        guard let view, MainActor.assumeIsolated({ view.isSelectable }) else { return false }
+        // The menu stays open until somebody chooses a command, but the assistive technology expects an answer at once. The
+        // main queue would stand still in the meantime, unlike the run loop.
+        RunLoop.main.perform { [weak view] in
+            MainActor.assumeIsolated { view?.showMenu(for: range) }
+        }
+        return true
+    }
+
     // MARK: Attributes without a property
     @available(macOS, deprecated: 10.10, message: "The only way to provide the level of a heading.")
     override func accessibilityAttributeNames() -> [NSAccessibility.Attribute] {

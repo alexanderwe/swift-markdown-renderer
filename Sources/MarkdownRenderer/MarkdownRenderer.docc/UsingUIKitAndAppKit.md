@@ -32,6 +32,10 @@ final class NoteController: MarkdownTextViewDelegate {
 }
 ```
 
+### Add commands to the menu for selected text
+
+The delegate can also change the menu, with a method like the one of a `UITextViewDelegate` or an `NSTextViewDelegate`. <doc:ExtendingTheSelectionMenu> shows both.
+
 ### Highlight text
 
 Set ``MarkdownTextView/highlights`` to mark ranges of the same text, and call ``MarkdownTextView/scrollRangeToVisible(_:)`` to show one of them. <doc:HighlightingText> explains how to use them for a search.

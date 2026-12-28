@@ -150,6 +150,24 @@ enum LinkHandling: String, CaseIterable {
     case ignore = "Never"
 }
 
+/// The commands that this app adds to the menu for selected text.
+enum DemoSelectionMenu: String, CaseIterable {
+    case system = "None"
+    case quote = "Quote"
+    case submenu = "With a submenu"
+}
+
+extension MarkdownTextSelection {
+    /// The source of the selected text, with its formatting.
+    var markdown: String {
+        let source = document.source.utf8
+        let range = document.sourceRange(forTextRange: range)
+        let start = source.index(source.startIndex, offsetBy: range.lowerBound)
+        let end = source.index(source.startIndex, offsetBy: range.upperBound)
+        return String(document.source[start ..< end])
+    }
+}
+
 enum DemoImageSource: String, CaseIterable {
     case standard = "Standard"
     case off = "Never load"

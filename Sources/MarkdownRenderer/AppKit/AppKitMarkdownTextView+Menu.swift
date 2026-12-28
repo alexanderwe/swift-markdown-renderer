@@ -46,7 +46,18 @@ extension MarkdownTextView {
             }
             addSelectionItems(to: menu)
         }
-        return menu.items.isEmpty ? super.menu(for: event) : menu
+        guard let delegate else { return menu.items.isEmpty ? super.menu(for: event) : menu }
+        let result = delegate.markdownTextView(self, menu: menu, for: event, at: navigator.character(at: point))
+        return result?.items.isEmpty == true ? super.menu(for: event) : result
+    }
+
+    /// Shows the menu for a text, as if somebody had selected it and clicked on it.
+    func showMenu(for range: NSRange) {
+        // A part of the text that is already selected is what the menu should refer to.
+        if selectedRange.map({ NSIntersectionRange($0, range) == $0 }) != true {
+            selectForAccessibility(range)
+        }
+        showContextMenuForSelection(nil)
     }
 
     private func addSelectionItems(to menu: NSMenu) {
@@ -60,7 +71,10 @@ extension MarkdownTextView {
             self?.showDefinitionOfSelection()
         })
         menu.addItem(.separator())
-        menu.addItem(ActionItem(.systemText("Copy")) { [weak self] in self?.copy(nil) })
+        // Apps can find the item by its action, to add their own items next to it.
+        let copy = NSMenuItem(title: .systemText("Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+        copy.target = self
+        menu.addItem(copy)
         menu.addItem(.separator())
         menu.addItem(NSSharingServicePicker(items: [selectedText]).standardShareMenuItem)
     }
@@ -155,6 +169,19 @@ extension MarkdownTextView {
     }
 }
 
+extension MarkdownTextView: NSViewContentSelectionInfo {
+    /// Where the menu appears that is opened with the keyboard or by an assistive technology.
+    ///
+    /// AppKit asks for the menu at the center of this area. It is a single line, because the center of several lines does not
+    /// have to be on the selected text, and the menu would then select something else.
+    public var selectionAnchorRect: NSRect {
+        guard let selectedRange else { return .null }
+        let layout = controller.layout
+        let rects = layout.selectionRects(for: layout.visiblePart(of: selectedRange, in: shownArea))
+        return rects.lazy.map { $0.intersection(self.shownArea) }.first { !$0.isEmpty } ?? .null
+    }
+}
+
 extension MarkdownTextView: NSMenuItemValidation {
     public func validateMenuItem(_ item: NSMenuItem) -> Bool {
         if let action = item.action, Self.findCommands.contains(action) { return canPerformFindCommand(item) }
@@ -177,10 +204,12 @@ private final class TextDraggingSource: NSObject, NSDraggingSource {
 }
 
 /// A menu item that performs a closure.
-private final class ActionItem: NSMenuItem {
+final class ActionItem: NSMenuItem {
+    private let isAvailable: Bool
     private let handler: () -> Void
 
-    init(_ title: String, handler: @escaping () -> Void) {
+    init(_ title: String, isAvailable: Bool = true, handler: @escaping () -> Void) {
+        self.isAvailable = isAvailable
         self.handler = handler
         super.init(title: title, action: #selector(performHandler), keyEquivalent: "")
         target = self
@@ -195,6 +224,10 @@ private final class ActionItem: NSMenuItem {
     private func performHandler() {
         handler()
     }
+}
+
+extension ActionItem: NSMenuItemValidation {
+    func validateMenuItem(_: NSMenuItem) -> Bool { isAvailable }
 }
 
 extension String {

@@ -1,0 +1,288 @@
+public import DeveloperToolsSupport
+public import MarkdownCore
+public import SwiftUI
+
+/// The text that is selected in a ``MarkdownView`` when somebody opens the menu for it.
+public struct MarkdownTextSelection: Sendable, Hashable {
+    /// The document the text belongs to, as it was when the menu was opened.
+    public let document: MarkdownDocument
+    /// The position in ``MarkdownDocument/text``, in UTF-16 code units.
+    public let range: NSRange
+
+    public init(document: MarkdownDocument, range: NSRange) {
+        self.document = document
+        self.range = range
+    }
+
+    /// The selected text, in the same form in which it is copied.
+    ///
+    /// List items have their markers, for example. Use ``MarkdownDocument/sourceRange(forTextRange:)`` to find the Markdown.
+    public var text: String { document.copyText(in: range) }
+}
+
+/// A command in the menu for selected text, see ``SwiftUICore/View/markdownEditMenu(menu:)``.
+///
+/// It is created in the same way as a `Button`.
+public struct MarkdownMenuButton: Sendable {
+    var item: MarkdownMenuContent.Item
+
+    private init(
+        _ title: MarkdownMenuContent.Title,
+        image: MarkdownMenuContent.Image?,
+        role: ButtonRole?,
+        action: @escaping @MainActor () -> Void,
+    ) {
+        item = MarkdownMenuContent.Item(title: title, image: image, kind: .button(role: role, action: action))
+    }
+
+    /// Creates a command with a localized title and a symbol of the system.
+    public init(
+        _ title: LocalizedStringResource,
+        systemImage: String? = nil,
+        role: ButtonRole? = nil,
+        action: @escaping @MainActor () -> Void,
+    ) {
+        self.init(.localized(title), image: systemImage.map(MarkdownMenuContent.Image.system), role: role, action: action)
+    }
+
+    /// Creates a command with a localized title and an image of the app.
+    public init(
+        _ title: LocalizedStringResource,
+        image: ImageResource,
+        role: ButtonRole? = nil,
+        action: @escaping @MainActor () -> Void,
+    ) {
+        self.init(.localized(title), image: .resource(image), role: role, action: action)
+    }
+
+    /// Creates a command with a title that is not localized, and a symbol of the system.
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol,
+        systemImage: String? = nil,
+        role: ButtonRole? = nil,
+        action: @escaping @MainActor () -> Void,
+    ) {
+        self.init(.verbatim(String(title)), image: systemImage.map(MarkdownMenuContent.Image.system), role: role, action: action)
+    }
+
+    /// Creates a command with a title that is not localized, and an image of the app.
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol,
+        image: ImageResource,
+        role: ButtonRole? = nil,
+        action: @escaping @MainActor () -> Void,
+    ) {
+        self.init(.verbatim(String(title)), image: .resource(image), role: role, action: action)
+    }
+
+    /// Controls whether people can choose the command. It stays visible if they cannot.
+    public func disabled(_ isDisabled: Bool = true) -> Self {
+        var button = self
+        // Like for a view, a command that is disabled once cannot be enabled again.
+        button.item.isDisabled = item.isDisabled || isDisabled
+        return button
+    }
+}
+
+/// A submenu in the menu for selected text, see ``SwiftUICore/View/markdownEditMenu(menu:)``.
+///
+/// It is created in the same way as a `Menu`, and is not shown if it is empty.
+public struct MarkdownMenu: Sendable {
+    let item: MarkdownMenuContent.Item
+
+    private init(_ title: MarkdownMenuContent.Title, image: MarkdownMenuContent.Image?, content: MarkdownMenuContent) {
+        item = MarkdownMenuContent.Item(title: title, image: image, kind: .menu(content.items))
+    }
+
+    /// Creates a submenu with a localized title and a symbol of the system.
+    public init(
+        _ title: LocalizedStringResource,
+        systemImage: String? = nil,
+        @MarkdownMenuBuilder content: () -> MarkdownMenuContent,
+    ) {
+        self.init(.localized(title), image: systemImage.map(MarkdownMenuContent.Image.system), content: content())
+    }
+
+    /// Creates a submenu with a localized title and an image of the app.
+    public init(
+        _ title: LocalizedStringResource,
+        image: ImageResource,
+        @MarkdownMenuBuilder content: () -> MarkdownMenuContent,
+    ) {
+        self.init(.localized(title), image: .resource(image), content: content())
+    }
+
+    /// Creates a submenu with a title that is not localized, and a symbol of the system.
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol,
+        systemImage: String? = nil,
+        @MarkdownMenuBuilder content: () -> MarkdownMenuContent,
+    ) {
+        self.init(.verbatim(String(title)), image: systemImage.map(MarkdownMenuContent.Image.system), content: content())
+    }
+
+    /// Creates a submenu with a title that is not localized, and an image of the app.
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol,
+        image: ImageResource,
+        @MarkdownMenuBuilder content: () -> MarkdownMenuContent,
+    ) {
+        self.init(.verbatim(String(title)), image: .resource(image), content: content())
+    }
+}
+
+/// The items that a ``MarkdownMenuBuilder`` has collected.
+///
+/// Use it as the result of your own functions and properties:
+///
+/// ```swift
+/// @MarkdownMenuBuilder
+/// private func highlightItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
+///     MarkdownMenuButton("Highlight", systemImage: "highlighter") { highlight(selection.range) }
+/// }
+/// ```
+public struct MarkdownMenuContent: Sendable {
+    struct Item: Sendable {
+        var title: Title
+        var image: Image?
+        var kind: Kind
+        var isDisabled = false
+    }
+
+    enum Kind: Sendable {
+        case button(role: ButtonRole?, action: @MainActor () -> Void)
+        case menu([Item])
+    }
+
+    enum Title: Sendable {
+        case localized(LocalizedStringResource)
+        case verbatim(String)
+
+        func string(in locale: Locale) -> String {
+            switch self {
+            case var .localized(resource):
+                resource.locale = locale
+                return String(localized: resource)
+            case let .verbatim(string):
+                return string
+            }
+        }
+    }
+
+    enum Image: Sendable {
+        case system(String)
+        case resource(ImageResource)
+    }
+
+    /// All items except empty submenus.
+    var items: [Item] = []
+}
+
+/// Collects the items of a menu for selected text. It supports conditions, loops and checks for availability.
+@resultBuilder
+public enum MarkdownMenuBuilder {
+    public static func buildExpression(_ button: MarkdownMenuButton) -> MarkdownMenuContent {
+        MarkdownMenuContent(items: [button.item])
+    }
+
+    public static func buildExpression(_ menu: MarkdownMenu) -> MarkdownMenuContent {
+        if case let .menu(items) = menu.item.kind, items.isEmpty { return MarkdownMenuContent() }
+        return MarkdownMenuContent(items: [menu.item])
+    }
+
+    public static func buildExpression(_ content: MarkdownMenuContent) -> MarkdownMenuContent {
+        content
+    }
+
+    public static func buildBlock(_ contents: MarkdownMenuContent...) -> MarkdownMenuContent {
+        buildArray(contents)
+    }
+
+    public static func buildOptional(_ content: MarkdownMenuContent?) -> MarkdownMenuContent {
+        content ?? MarkdownMenuContent()
+    }
+
+    public static func buildEither(first content: MarkdownMenuContent) -> MarkdownMenuContent {
+        content
+    }
+
+    public static func buildEither(second content: MarkdownMenuContent) -> MarkdownMenuContent {
+        content
+    }
+
+    public static func buildArray(_ contents: [MarkdownMenuContent]) -> MarkdownMenuContent {
+        MarkdownMenuContent(items: contents.flatMap(\.items))
+    }
+
+    public static func buildLimitedAvailability(_ content: MarkdownMenuContent) -> MarkdownMenuContent {
+        content
+    }
+}
+
+// MARK: Environment
+/// Holds the closure of an app that creates the menu.
+///
+/// Closures cannot be compared, so SwiftUI would update all ``MarkdownView``s whenever the view around them changes. The holder
+/// stays the same instead, and always contains the latest closure.
+@MainActor
+final class MarkdownEditMenu {
+    var content: (MarkdownTextSelection) -> MarkdownMenuContent = { _ in MarkdownMenuContent() }
+
+    nonisolated init() {}
+}
+
+extension EnvironmentValues {
+    @Entry var markdownEditMenu: MarkdownEditMenu?
+}
+
+private struct MarkdownEditMenuModifier: ViewModifier {
+    let menu: @MainActor (MarkdownTextSelection) -> MarkdownMenuContent
+
+    @State private var holder = MarkdownEditMenu()
+
+    nonisolated init(menu: @escaping @MainActor (MarkdownTextSelection) -> MarkdownMenuContent) {
+        self.menu = menu
+    }
+
+    func body(content: Content) -> some View {
+        // Nobody observes the holder, so changing it does not cause another update.
+        holder.content = menu
+        return content.environment(\.markdownEditMenu, holder)
+    }
+}
+
+extension View {
+    /// Adds commands to the menu that appears when people select text in ``MarkdownView``s within this view.
+    ///
+    /// The commands appear next to those of the system, such as Copy, which are always there.
+    ///
+    /// ```swift
+    /// MarkdownView(message.text)
+    ///     .markdownEditMenu { selection in
+    ///         MarkdownMenuButton("Quote", systemImage: "text.quote") {
+    ///             draft.quote(selection.text)
+    ///         }
+    ///         MarkdownMenu("Rewrite", systemImage: "wand.and.sparkles") {
+    ///             for tone in Tone.allCases {
+    ///                 MarkdownMenuButton(tone.name) { rewrite(selection.text, tone) }
+    ///             }
+    ///         }
+    ///     }
+    /// ```
+    ///
+    /// Apply this modifier to a single view or to a whole screen. The innermost one wins if there are several. It has no effect
+    /// on tvOS and watchOS, where people cannot select text.
+    ///
+    /// - Parameter menu: Creates the commands for a selection. It is called whenever the menu opens. On iOS, VoiceOver also
+    /// offers
+    ///   the commands as actions of each paragraph, and calls the closure for the whole text of it.
+    public nonisolated func markdownEditMenu(
+        @MarkdownMenuBuilder menu: @escaping @MainActor (MarkdownTextSelection) -> MarkdownMenuContent,
+    ) -> some View {
+        modifier(MarkdownEditMenuModifier(menu: menu))
+    }
+}

@@ -203,6 +203,13 @@ final class UIKitTextElement: UIAccessibilityElement {
         return true
     }
 
+    #if !os(tvOS)
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get { textView?.menuAccessibilityActions(for: text.range) }
+        set {}
+    }
+    #endif
+
     override func accessibilityElementDidBecomeFocused() {
         super.accessibilityElementDidBecomeFocused()
         // A whole block stays where it is, because only a part of it is visible anyway.

@@ -1,7 +1,7 @@
 import MarkdownRenderer
 import SwiftUI
 
-/// Selects text with buttons and shows what is selected.
+/// Selects text with buttons, shows what is selected and adds commands to the menu for selected text.
 ///
 /// The ranges refer to the rendered text of the document and not to the Markdown source.
 struct SelectionScreen: View {
@@ -37,15 +37,20 @@ struct SelectionScreen: View {
     ]
 
     @State private var selection: NSRange?
+    @State private var highlights: [NSRange] = []
+    @State private var quotes: [String] = []
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 MarkdownView(Self.document)
                     .markdownSelection($selection)
+                    .markdownHighlights(highlights.map { MarkdownHighlight($0) })
+                    .markdownEditMenu(menu: menuItems)
                 Divider()
                 controls
                 status
+                quoteList
             }
             .padding()
             .readableWidth()
@@ -54,6 +59,27 @@ struct SelectionScreen: View {
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+    }
+
+    /// The commands next to those of the system. They can depend on the selection and on the state of the screen.
+    @MarkdownMenuBuilder
+    private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
+        MarkdownMenuButton("Quote", systemImage: "text.quote") {
+            quotes.append(selection.text)
+        }
+        if highlights.contains(where: { NSIntersectionRange($0, selection.range).length > 0 }) {
+            MarkdownMenuButton("Remove Highlight", systemImage: "eraser", role: .destructive) {
+                highlights.removeAll { NSIntersectionRange($0, selection.range).length > 0 }
+            }
+        } else {
+            MarkdownMenuButton("Highlight", systemImage: "highlighter") {
+                highlights.append(selection.range)
+            }
+        }
+        MarkdownMenu("Quote As", systemImage: "textformat") {
+            MarkdownMenuButton("Uppercase") { quotes.append(selection.text.localizedUppercase) }
+            MarkdownMenuButton("Lowercase") { quotes.append(selection.text.localizedLowercase) }
+        }
     }
 
     private var controls: some View {
@@ -75,6 +101,19 @@ struct SelectionScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
                     .background(.quaternary, in: .rect(cornerRadius: 8))
+            }
+        }
+    }
+
+    @ViewBuilder private var quoteList: some View {
+        if quotes.isEmpty {
+            Text("Select text and choose “Quote” or “Highlight” in the menu.")
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(quotes.indices, id: \.self) { index in
+                    Label(quotes[index], systemImage: "text.quote")
+                        .accessibilityIdentifier("quote-\(index)")
+                }
             }
         }
     }
