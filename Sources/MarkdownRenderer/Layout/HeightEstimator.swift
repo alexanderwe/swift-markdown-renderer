@@ -42,7 +42,7 @@ struct HeightEstimator {
             }
             return estimate(lines, metrics: style.codeMetrics)
         case let .table(chunk):
-            return key.identity.table.map { table(chunk, format: $0) } ?? Estimate(size: .zero, firstBaseline: 0)
+            return key.identity.table.map { table(chunk, format: $0) } ?? unmeasuredTable(chunk, width: width)
         case let .math(latex):
             return text(
                 [.math(latex)],
@@ -53,6 +53,22 @@ struct HeightEstimator {
         case .thematicBreak:
             return Estimate(size: CGSize(width: 0, height: RuleUnitContent.height), firstBaseline: 0)
         }
+    }
+
+    /// Without the width of the columns, nobody knows which cells need several lines.
+    private func unmeasuredTable(_ chunk: MarkdownSegment.TableChunk, width: CGFloat) -> Estimate {
+        let appearance = style.style.tableStyle.cellAppearance(configuration: MarkdownTableCellConfiguration(
+            row: 1,
+            column: 0,
+            table: MarkdownTableConfiguration(rowCount: chunk.rows.count, columnCount: chunk.alignments.count),
+            alignment: chunk.alignments.first ?? nil,
+        ))
+        let metrics = style.bodyMetrics
+        let rowHeight = (metrics.lineHeight + appearance.padding.top + appearance.padding.bottom).rounded(.up)
+        return Estimate(
+            size: CGSize(width: width, height: CGFloat(chunk.rows.count) * rowHeight),
+            firstBaseline: appearance.padding.top + metrics.ascent,
+        )
     }
 
     private func table(_ chunk: MarkdownSegment.TableChunk, format: TableFormat) -> Estimate {

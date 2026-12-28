@@ -190,10 +190,25 @@ struct AttachmentControllerTests {
         }
     }
 
+    @Test("A long document shows the formulas at its beginning and at its end immediately")
+    func longDocumentsShowVisibleFormulasImmediately() throws {
+        let controller = controller(Self.longSource, formulas: StubMathRenderer())
+        controller.showArea(CGRect(x: 0, y: 0, width: 300, height: 400))
+        let first = try #require(controller.layout.units.first?.content?.attachments.first)
+        #expect(!first.isPlaceholder)
+        // More text arrives, and the view shows the end of it.
+        controller.show(MarkdownDocument(parsing: Self.longSource + "\n\nThe sum is $s+t$"), isAnimated: true)
+        controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 400, width: 300, height: 400))
+        controller.updateLayout(width: 300)
+        controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 400, width: 300, height: 400))
+        let last = try #require(controller.layout.units.last?.content?.attachments.first)
+        #expect(!last.isPlaceholder)
+    }
+
     @Test("Scrolling to the formulas of a long document needs no other layout")
     func scrollingToFormulasNeedsNoOtherLayout() async throws {
         let controller = controller(Self.longSource, formulas: StubMathRenderer())
-        #expect(!controller.layout.isComplete && attachments(in: controller).contains(where: \.isPlaceholder))
+        #expect(!controller.layout.isComplete && controller.attachments.canMeasureFormulas)
         try await waitUntilComplete(controller)
         #expect(attachments(in: controller).count == 400)
         #expect(attachments(in: controller).allSatisfy { !$0.isPlaceholder })
@@ -224,12 +239,14 @@ struct AttachmentControllerTests {
         let controller = controller(Self.longSource, store: store, formulas: StubMathRenderer())
         try await waitUntilComplete(controller)
         #expect(store.cost < 1_500_000)
-        let last = try #require(attachments(in: controller).last)
+        // The first and the last formulas were visible at some point, but not this one.
+        let unit = controller.layout.units[250]
+        let formula = try #require(unit.content?.attachments.first)
         let provider = AttachmentStore.Provider.formulas(StubMathRenderer(), displayScale: controller.displayScale)
-        let key = AttachmentStore.Key(source: last.source, provider: provider)
+        let key = AttachmentStore.Key(source: formula.source, provider: provider)
         #expect(store.metrics(for: key) != nil && !store.hasPixels(for: key))
-        // One screen above the end.
-        controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 700, width: 300, height: 400))
+        // It is still below the visible area.
+        controller.showArea(CGRect(x: 0, y: unit.frame.minY - 500, width: 300, height: 400))
         while !store.hasPixels(for: key) { try await Task.sleep(for: .milliseconds(1)) }
         #expect(!controller.needsLayout)
     }

@@ -102,13 +102,27 @@ struct MeasuredTable: Sendable {
 
 extension UnitContentFactory {
     /// Returns the formats of all chunks of a table for an available width.
-    func tableFormats(for segments: ArraySlice<MarkdownSegment>, width: CGFloat, isQuoted: Bool) -> [TableFormat] {
+    ///
+    /// - Parameter measures: Whether to measure the table if it is not known yet. Otherwise the result is `nil`.
+    func tableFormats(
+        for segments: ArraySlice<MarkdownSegment>,
+        width: CGFloat,
+        isQuoted: Bool,
+        measures: Bool,
+    ) -> [TableFormat]? {
         let chunks = segments.compactMap { segment in
             if case let .table(chunk) = segment.content { chunk } else { nil }
         }
-        let attachments = segments.map { $0.content.knownSizes(style: style, in: attachmentSizes) }
-        return cache.tables.table(chunks, attachments: attachments, isQuoted: isQuoted, factory: self)
-            .formats(for: chunks, width: width, style: style)
+        let key = TableCache.Key(
+            chunks: chunks,
+            style: style.id,
+            attachments: segments.map { segment in
+                segment.mayContainAttachments ? segment.content.knownSizes(style: style, in: attachmentSizes) : []
+            },
+        )
+        let table = cache.tables.table(for: key)
+            ?? (measures ? cache.tables.insert(MeasuredTable(chunks, isQuoted: isQuoted, factory: self), for: key) : nil)
+        return table?.formats(for: chunks, width: width, style: style)
     }
 }
 
@@ -140,8 +154,25 @@ extension MeasuredTable {
     }
 }
 
-/// Remembers the last tables, because a layout is usually calculated for several widths in a row.
+/// Remembers tables, because a layout is usually calculated for several widths in a row, and again for every change.
 final class TableCache: Sendable {
+    /// Everything that influences the width of the columns and the format of the cells.
+    struct Key: Sendable, Hashable {
+        let chunks: [MarkdownSegment.TableChunk]
+        let style: ResolvedStyle.ID
+        let attachments: [[AttachmentMetrics?]]
+
+        func hash(into hasher: inout Hasher) {
+            // While a table is received, only its last chunk changes. Comparing the others is faster than hashing them.
+            hasher.combine(chunks.count)
+            hasher.combine(chunks.last)
+            hasher.combine(style)
+        }
+    }
+
+    /// The number of cells of all tables. This is enough for a megabyte of text with many tables.
+    private static let cellLimit = 50000
+
     private struct FormatKey: Hashable {
         let style: Int
         let appearance: MarkdownTableCellAppearance
@@ -149,45 +180,41 @@ final class TableCache: Sendable {
     }
 
     private struct Entry {
-        let chunks: [MarkdownSegment.TableChunk]
-        let style: ResolvedStyle.ID
-        let attachments: [[AttachmentMetrics?]]
         let table: MeasuredTable
-
-        func matches(
-            _ chunks: [MarkdownSegment.TableChunk],
-            style: ResolvedStyle.ID,
-            attachments: [[AttachmentMetrics?]],
-        ) -> Bool {
-            // While a table is received, only its last chunk changes.
-            self.style == style && self.chunks.count == chunks.count && self.chunks.last == chunks.last
-                && self.attachments == attachments && self.chunks == chunks
-        }
+        var lastUse: Int
     }
 
     private struct State {
-        var tables: [Entry] = []
+        var tables: [Key: Entry] = [:]
+        var cellCount = 0
+        var clock = 0
         var formats: [FormatKey: TableCellFormat] = [:]
         var styles: [TableCellFormat.TextFormat: ResolvedStyle] = [:]
     }
 
     private let state = Mutex(State())
 
-    func table(
-        _ chunks: [MarkdownSegment.TableChunk],
-        attachments: [[AttachmentMetrics?]],
-        isQuoted: Bool,
-        factory: UnitContentFactory,
-    ) -> MeasuredTable {
-        let style = factory.style.id
-        let known = state.withLock { state in
-            state.tables.first { $0.matches(chunks, style: style, attachments: attachments) }?.table
-        }
-        if let known { return known }
-        let table = MeasuredTable(chunks, isQuoted: isQuoted, factory: factory)
+    func table(for key: Key) -> MeasuredTable? {
         state.withLock { state in
-            let entry = Entry(chunks: chunks, style: style, attachments: attachments, table: table)
-            state.tables = [entry] + state.tables.prefix(3)
+            state.clock += 1
+            state.tables[key]?.lastUse = state.clock
+            return state.tables[key]?.table
+        }
+    }
+
+    func insert(_ table: MeasuredTable, for key: Key) -> MeasuredTable {
+        state.withLock { state in
+            state.clock += 1
+            state.cellCount += table.cells.count - (state.tables[key]?.table.cells.count ?? 0)
+            state.tables[key] = Entry(table: table, lastUse: state.clock)
+            guard state.cellCount > Self.cellLimit else { return }
+            // Sorting only pays off if there is room for some more tables afterwards.
+            for (oldKey, entry) in state.tables.sorted(by: { $0.value.lastUse < $1.value.lastUse })
+                where oldKey != key && state.cellCount > Self.cellLimit / 2
+            {
+                state.tables[oldKey] = nil
+                state.cellCount -= entry.table.cells.count
+            }
         }
         return table
     }

@@ -6,6 +6,43 @@ import Testing
 @testable import MarkdownRenderer
 
 struct LayoutEngineTests {
+    @Test("A layout that continues where another one stopped is the same as one from the beginning")
+    func continuedLayoutsAreTheSame() {
+        let source = TestDocuments.everything + "\n\n" + TestDocuments.long(paragraphs: 400) + "\n\n" + TestDocuments.everything
+        let engine = LayoutEngine.isolated()
+        var request = LayoutRequest(source)
+        // A view is measured before it knows what is visible.
+        request.visibleRect = .null
+        let measured = engine.layout(request, budget: .nanoseconds(1))
+        #expect(!measured.isComplete && measured.continuation != nil)
+        request.visibleRect = CGRect(x: 0, y: measured.size.height / 2, width: 360, height: 800)
+        let continued = engine.layout(request, reusing: measured, budget: .seconds(60))
+        let expected = LayoutEngine.isolated().finishedLayout(request)
+        #expect(continued.isComplete && continued.continuation == nil)
+        #expect(continued.units.map(\.key) == expected.units.map(\.key))
+        #expect(continued.units.map(\.frame) == expected.units.map(\.frame) && continued.size == expected.size)
+        #expect(continued.decorations.map(\.frame) == expected.decorations.map(\.frame))
+    }
+
+    @Test("Only the visible area can change when a layout is continued")
+    func changesStartFromTheBeginning() {
+        let source = TestDocuments.long(paragraphs: 400)
+        let engine = LayoutEngine.isolated()
+        let first = engine.layout(LayoutRequest(source), budget: .nanoseconds(1))
+        let requests = [
+            LayoutRequest(source, width: 200),
+            LayoutRequest(source, style: RenderStyle(font: .system(size: 30))),
+            LayoutRequest("Other text\n\n" + source),
+        ]
+        for request in requests {
+            let layout = engine.layout(request, reusing: first, budget: .seconds(60))
+            let expected = LayoutEngine.isolated().finishedLayout(request)
+            // Every cache numbers its styles on its own, so the keys can be different.
+            #expect(layout.size == expected.size && layout.units.map(\.frame) == expected.units.map(\.frame))
+            #expect(layout.units.map(\.segment) == expected.units.map(\.segment))
+        }
+    }
+
     @Test("Layouts from background threads are identical to those from the main thread", arguments: TestDocuments.all)
     func layoutsFromBackgroundThreadsAreIdenticalToThoseFromTheMainThread(source: String) async throws {
         let request = LayoutRequest(source)

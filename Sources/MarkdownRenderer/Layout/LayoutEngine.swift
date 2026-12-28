@@ -53,29 +53,38 @@ struct LayoutEngine: Sendable {
         reusing previous: DocumentLayout = .empty,
         budget: Duration,
     ) -> DocumentLayout {
-        var pass = LayoutPass(request, previous: previous, cache: cache)
-        var layout = pass.arranger.arrange()
+        var pass: LayoutPass
+        var layout: DocumentLayout
+        if let continued = previous.continuation?.pass(for: request) {
+            // Only the visible area is different, for example because the view was measured before it is laid out.
+            (pass, layout) = (continued, previous)
+        } else {
+            pass = LayoutPass(request, previous: previous, cache: cache, measuresTables: false)
+            layout = pass.arranger.arrange()
+        }
         let clock = ContinuousClock()
         let start = clock.now
         while !pass.missing.isEmpty {
             // Real heights replace estimates, so other units can become visible.
             let visible = layout.unitIndices(in: request.visibleRect).filter { pass.arranger.slots[$0].content == nil }
             guard !visible.isEmpty else { break }
-            guard budget > .zero else { return layout }
+            guard budget > .zero else { return pass.result(layout, for: request) }
             for index in visible {
                 pass.layOut(index)
-                guard clock.now - start < budget else { return pass.arranger.arrange() }
+                guard clock.now - start < budget else { return pass.result(pass.arranger.arrange(), for: request) }
             }
             layout = pass.arranger.arrange()
         }
 
         let remaining = pass.missingIndices(startingAt: layout.unitIndices(in: request.visibleRect))
-        guard !remaining.isEmpty else { return layout }
+        guard !remaining.isEmpty else { return pass.result(layout, for: request) }
+        var hasNewContents = false
         for index in remaining {
             guard pass.canFinish(within: budget, after: clock.now - start) else { break }
             pass.layOut(index)
+            hasNewContents = true
         }
-        return pass.arranger.arrange()
+        return pass.result(hasNewContents ? pass.arranger.arrange() : layout, for: request)
     }
 
     /// Lays out all units without blocking the caller, the visible ones first.
@@ -86,7 +95,7 @@ struct LayoutEngine: Sendable {
         _ request: LayoutRequest,
         reusing previous: DocumentLayout = .empty,
     ) async throws(CancellationError) -> DocumentLayout {
-        var pass = LayoutPass(request, previous: previous, cache: cache)
+        var pass = LayoutPass(request, previous: previous, cache: cache, measuresTables: true)
         let visible = pass.arranger.arrange().unitIndices(in: request.visibleRect)
         let jobs = pass.missingIndices(startingAt: visible).map { ($0, pass.arranger.slots[$0]) }
         let factory = pass.factory
@@ -121,17 +130,46 @@ struct LayoutEngine: Sendable {
     }
 }
 
+/// The state of a layout that is not complete.
+///
+/// Preparing a document with a million characters takes some milliseconds. That is only necessary once, although a view asks
+/// several times: for its size, for the first drawing, and whenever estimates become visible.
+final class LayoutContinuation: Sendable {
+    private let request: LayoutRequest
+    private let pass: LayoutPass
+
+    fileprivate init(request: LayoutRequest, pass: LayoutPass) {
+        self.request = request
+        self.pass = pass
+    }
+
+    /// Returns `nil` if the request differs in more than the visible area.
+    fileprivate func pass(for request: LayoutRequest) -> LayoutPass? {
+        // The sizes of views change independently of the document.
+        guard request.width == self.request.width, request.customBlocks.isEmpty, self.request.customBlocks.isEmpty,
+              request.style == self.request.style, request.attachments == self.request.attachments,
+              request.document == self.request.document
+        else { return nil }
+        return pass
+    }
+}
+
 /// The state of a single call to the ``LayoutEngine``.
 private struct LayoutPass {
     var arranger: DocumentArranger
     let factory: UnitContentFactory
+    private var previous: DocumentLayout
+    private let estimator: HeightEstimator
     /// The indices of the units without a content.
     private(set) var missing: Set<Int> = []
     private var missingEffort = 0
     private var finishedEffort = 0
 
-    init(_ request: LayoutRequest, previous: DocumentLayout, cache: LayoutCache) {
+    /// - Parameter measuresTables: Whether to measure all tables immediately, and not only when one of their units is laid out.
+    init(_ request: LayoutRequest, previous: DocumentLayout, cache: LayoutCache, measuresTables: Bool) {
         let style = cache.resolvedStyle(for: request.style)
+        self.previous = previous
+        self.estimator = HeightEstimator(style: style, attachmentSizes: request.attachments)
         self.factory = UnitContentFactory(style: style, attachmentSizes: request.attachments, cache: cache)
         self.arranger = DocumentArranger(
             document: request.document,
@@ -141,16 +179,43 @@ private struct LayoutPass {
             attachmentSizes: request.attachments,
             customBlocks: request.customBlocks,
             cache: cache,
+            measuresTables: measuresTables,
         )
+        let units = arranger.slots.indices.filter { arranger.slots[$0].content == nil }
+        for index in findContents(for: units) {
+            missing.insert(index)
+            missingEffort += arranger.slots[index].effort
+        }
+    }
 
+    /// Adds what the next call needs in order to continue.
+    func result(_ layout: DocumentLayout, for request: LayoutRequest) -> DocumentLayout {
+        var layout = layout
+        layout.continuation = nil
+        guard !missing.isEmpty else { return layout }
+        var next = self
+        // Otherwise every layout would keep all earlier ones alive.
+        next.previous = .empty
+        next.finishedEffort = 0
+        layout.continuation = LayoutContinuation(request: request, pass: next)
+        return layout
+    }
+
+    /// Uses what was laid out before, and estimates the size of the other units.
+    ///
+    /// - Returns: The units without a content.
+    private mutating func findContents(for units: some Sequence<Int>) -> [Int] {
+        let cache = factory.cache
         var unknown: [Int] = []
-        for (index, slot) in arranger.slots.enumerated() where slot.content == nil {
+        for index in units {
+            let slot = arranger.slots[index]
             let unit = index < previous.units.count ? previous.units[index] : nil
             if let content = unit?.content, unit?.key == slot.key {
                 arranger.setContent(content, at: index)
             } else {
                 unknown.append(index)
-                if let unit, unit.id == slot.segment.id, unit.segment.content != slot.segment.content {
+                // A table without a format comes here again after it was measured.
+                if !slot.needsMeasuredTable, let unit, unit.id == slot.segment.id, unit.segment.content != slot.segment.content {
                     // The unit received more text, and nobody will ask for the shorter version again.
                     cache.remove(unit.key)
                     if case let .table(chunk) = slot.segment.content, let content = unit.content as? TableUnitContent {
@@ -160,26 +225,36 @@ private struct LayoutPass {
             }
         }
 
-        let estimator = HeightEstimator(style: style, attachmentSizes: request.attachments)
+        var missing: [Int] = []
         let cached = cache.contents(for: unknown.map { arranger.slots[$0].key })
         for (index, content) in zip(unknown, cached) {
             if let content {
                 arranger.setContent(content, at: index)
             } else {
-                let slot = arranger.slots[index]
-                arranger.setEstimate(estimator.estimate(slot.key), at: index)
-                missing.insert(index)
-                missingEffort += slot.effort
+                arranger.setEstimate(estimator.estimate(arranger.slots[index].key), at: index)
+                missing.append(index)
             }
         }
+        return missing
     }
 
     mutating func layOut(_ index: Int) {
+        guard missing.contains(index) else { return }
+        if arranger.slots[index].needsMeasuredTable {
+            let units = arranger.measureTable(at: index)
+            let remaining = Set(findContents(for: units))
+            for unit in units where !remaining.contains(unit) { finish(unit) }
+            guard remaining.contains(index) else { return }
+        }
+        arranger.setContent(factory.makeContent(for: arranger.slots[index]), at: index)
+        finish(index)
+    }
+
+    private mutating func finish(_ index: Int) {
         guard missing.remove(index) != nil else { return }
-        let slot = arranger.slots[index]
-        arranger.setContent(factory.makeContent(for: slot), at: index)
-        missingEffort -= slot.effort
-        finishedEffort += slot.effort
+        let effort = arranger.slots[index].effort
+        missingEffort -= effort
+        finishedEffort += effort
     }
 
     /// Whether the missing units are probably done in time if they take as long as the previous ones.

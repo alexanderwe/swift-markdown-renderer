@@ -1,11 +1,12 @@
 import os
 import SwiftUI
 
-/// Runs all scenarios without any interaction, writes the report and quits the app.
+/// Runs scenarios without any interaction, writes the report and quits the app.
 ///
 /// The exit code is 0 for a complete report, 1 if it could not be written and 2 if a scenario failed.
 struct UnattendedRunView: View {
     let output: LaunchOptions.Output
+    let scenarios: [PerformanceScenario]
 
     @State private var runner = PerformanceRunner(showsLiveDisplay: false)
 
@@ -13,7 +14,7 @@ struct UnattendedRunView: View {
         PerformanceStageView(runner: runner)
             .task {
                 await prepareWindow()
-                let report = await runner.run(PerformanceScenario.all)
+                let report = await runner.run(scenarios)
                 do {
                     try write(report)
                 } catch {

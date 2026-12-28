@@ -49,6 +49,8 @@ xcrun simctl launch --console-pty <udid> com.test.MarkdownDemo -perf-run /tmp/re
 xcrun devicectl device process launch --console --device <device> com.test.MarkdownDemo -perf-run stdout
 ```
 
+Add `-perf-scenarios first-display,scrolling-list` to run only some of them, for example while working on a certain problem. The names are the IDs in the report.
+
 The exit code is 0 for a complete report, 1 if it could not be written and 2 if a scenario failed. A failed scenario has a `note` instead of metrics.
 
 **For numbers that count:** use a Release build on a real device, without a debugger, with a charged battery and Low Power Mode turned off. Do not touch the device, and do not take screenshots during a run. A simulator uses the processor of the Mac, so its numbers say nothing about a device.

@@ -22,8 +22,10 @@ final class AttachmentController {
         let index: Int
     }
 
-    /// Up to this length, formulas are rendered before the first drawing. More than that would take too long.
-    private static let maximumImmediateLength = 20000
+    /// Formulas of longer documents are only rendered immediately if they are probably visible.
+    private static let shortLength = 6000
+    /// The length of the text at the beginning that can be visible first, and of the one at the end that was just received.
+    private static let (beginningLength, endLength) = (3000, 1500)
     private static let immediateBudget = Duration.milliseconds(4)
     /// How many formulas to measure ahead. With more of them, the store would forget the first ones.
     private static let maximumMeasuredCount = 5000
@@ -50,6 +52,8 @@ final class AttachmentController {
     private let store: AttachmentStore
     /// What the document contains, but the layout does not know the size of.
     private var missing: Set<UnitAttachment.Source> = []
+    /// The formulas in ``missing`` in reading order.
+    private var missingFormulas: [UnitAttachment.Source] = []
     /// What was shown last at each place.
     private var shown: [Position: UnitAttachment.Source] = [:]
     /// The previous version of formulas that are not ready or, because they are still being received, not valid.
@@ -81,7 +85,7 @@ final class AttachmentController {
     }
 
     // MARK: Sizes
-    /// Returns all sizes that are known. Renders formulas of short documents if there is time for it.
+    /// Returns all sizes that are known. Renders formulas that are probably visible if there is time for it.
     ///
     /// Stops to load what is not a part of the document anymore.
     func sizes(in document: MarkdownDocument, style: ResolvedStyle) -> AttachmentSizes {
@@ -91,15 +95,18 @@ final class AttachmentController {
         shown = [:]
         substitutes = [:]
         missing = []
+        missingFormulas = []
         if imageLoader != nil || mathRenderer != nil {
             let clock = ContinuousClock()
-            let isShort = document.text.utf8.count <= Self.maximumImmediateLength
-            let deadline = clock.now + (isShort ? Self.immediateBudget : .zero)
+            let deadline = clock.now + Self.immediateBudget
+            let length = document.segments.last.map { NSMaxRange($0.textRange) } ?? 0
             for segment in document.segments where segment.mayContainAttachments {
+                let isImmediate = length <= Self.shortLength || segment.textRange.location < Self.beginningLength
+                    || NSMaxRange(segment.textRange) > length - Self.endLength
                 for (index, source) in segment.content.attachmentSources(style: style).enumerated() {
                     guard let key = key(for: source) else { continue }
                     sources.insert(source)
-                    if store.metrics(for: key) == nil, !store.isInvalid(key), clock.now < deadline {
+                    if isImmediate, store.metrics(for: key) == nil, !store.isInvalid(key), clock.now < deadline {
                         _ = store.renderImmediately(key)
                     }
                     let position = Position(segment: segment.id, index: index)
@@ -108,7 +115,7 @@ final class AttachmentController {
                         shown[position] = source
                         continue
                     }
-                    missing.insert(source)
+                    if missing.insert(source).inserted, case .math = source { missingFormulas.append(source) }
                     if case .image = source, !failed.contains(key), !store.isInvalid(key), !store.hasFailed(key) {
                         sizes[source] = .loading
                     }
@@ -172,9 +179,9 @@ final class AttachmentController {
     ///
     /// Only the renderer of this library is asked for them. Another one could be slow or need a network.
     private var unmeasuredFormulas: [AttachmentStore.Key] {
-        guard !missing.isEmpty, mathRenderer is any ImmediateMathRenderer else { return [] }
-        return missing.compactMap { source in
-            guard case .math = source, let key = key(for: source), store.metrics(for: key) == nil,
+        guard !missingFormulas.isEmpty, mathRenderer is any ImmediateMathRenderer else { return [] }
+        return missingFormulas.compactMap { source in
+            guard missing.contains(source), let key = key(for: source), store.metrics(for: key) == nil,
                   !store.isInvalid(key), !failed.contains(key) else { return nil }
             return key
         }

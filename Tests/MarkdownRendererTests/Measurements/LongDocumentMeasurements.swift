@@ -50,23 +50,36 @@ struct LongDocumentMeasurements {
         }
     }
 
-    @Test("Measures the first screen of a megabyte of text")
-    func measuresLargeDocument() async {
+    @Test("Measures the first screen of documents with different contents", arguments: [20000, 1_000_000], [
+        "text", "formulas", "tables",
+    ])
+    func measuresFirstScreen(bytes: Int, content: String) async {
         let paragraph = "The calm river follows a narrow bridge, and the old lantern stays bright. "
-        let source = (0 ..< 4000).map { index in
-            "Paragraph \(index)\(index.isMultiple(of: 8) ? " with $n = \(index)$" : ""): " + String(
-                repeating: paragraph,
-                count: 3,
-            )
-        }.joined(separator: "\n\n")
+        var source = ""
+        var index = 0
+        while source.utf8.count < bytes {
+            index += 1
+            source += "Paragraph \(index)\(content == "formulas" ? " with $n = \(index)$" : ""): "
+                + String(repeating: paragraph, count: 3) + "\n\n"
+            if content == "tables", index.isMultiple(of: 6) {
+                source += "| Name | Value |\n|---|--:|\n"
+                    + (0 ..< 5).map { "| Row \($0) of \(index) | \(index * $0) |\n" }.joined() + "\n"
+            }
+        }
         let document = await MarkdownDocument.parse(source)
-        for _ in 0 ..< 3 {
+        var firsts: [Double] = []
+        var rests: [Double] = []
+        for _ in 0 ..< 7 {
             let controller = makeController(document)
             controller.showArea(CGRect(x: 0, y: 0, width: 400, height: 800))
-            let first = await mainThreadTime { controller.updateLayout(width: 400) }
-            let rest = await mainThreadTime { try? await Task.sleep(for: .milliseconds(1000)) }
-            report("\(source.utf8.count) bytes: first \(format(first)), completing \(format(rest))")
+            await firsts.append(mainThreadTime {
+                // SwiftUI measures the view before it lays it out.
+                _ = controller.size(fitting: 400)
+                controller.updateLayout(width: 400)
+            })
+            await rests.append(mainThreadTime { try? await Task.sleep(for: .milliseconds(500)) })
         }
+        report("\(bytes) bytes with \(content): first \(format(firsts.sorted()[3])), completing \(format(rests.sorted()[3]))")
     }
 
     /// A controller without anything in its caches.

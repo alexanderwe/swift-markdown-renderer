@@ -52,6 +52,8 @@ struct CustomBlockSizes: Sendable {
         entries[id] = nil
     }
 
+    var isEmpty: Bool { entries.isEmpty }
+
     /// Whether there are views without any measurement.
     var containsEstimates: Bool { entries.values.contains(where: \.measurements.isEmpty) }
 

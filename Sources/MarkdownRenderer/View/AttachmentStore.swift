@@ -190,8 +190,8 @@ final class AttachmentStore {
             let keys = keys[start ..< min(start + Self.measuredCount, keys.count)].filter { entries[$0] == nil }
             let results = await Self.attachments(for: keys)
             for (key, attachment) in results.attachments where entries[key] == nil {
-                // Pixels that nobody needs yet must not replace others.
-                insert(attachment, for: key, keepsPixels: cost < costLimit / 4)
+                // The first ones are visible soon. The pixels of the others would only take up memory.
+                insert(attachment, for: key, keepsPixels: cost < costLimit / 16)
             }
             for (key, failure) in results.failures { insert(failure, for: key) }
             guard !Task.isCancelled else { return }

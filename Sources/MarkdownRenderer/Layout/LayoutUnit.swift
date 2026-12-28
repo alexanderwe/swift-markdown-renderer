@@ -182,6 +182,8 @@ struct DocumentLayout: Sendable {
     let decorations: [LayoutDecoration]
     /// The fonts and colors for ``decorations``, or `nil` for an empty layout.
     let style: ResolvedStyle?
+    /// Where the next call to ``LayoutEngine/layout(_:reusing:budget:)`` goes on, or `nil` if the layout is complete.
+    var continuation: LayoutContinuation?
 
     static let empty = DocumentLayout(width: 0, size: .zero, units: [], decorations: [], style: nil)
 

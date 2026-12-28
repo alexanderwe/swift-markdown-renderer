@@ -13,7 +13,7 @@ struct MarkdownDemoApp: App {
     var body: some Scene {
         WindowGroup {
             if let output = launchOptions.performanceOutput {
-                UnattendedRunView(output: output)
+                UnattendedRunView(output: output, scenarios: launchOptions.performanceScenarios)
             } else {
                 ContentView(initialScreen: launchOptions.screen)
             }

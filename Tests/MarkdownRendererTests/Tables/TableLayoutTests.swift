@@ -16,6 +16,48 @@ struct TableLayoutTests {
         LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: width, style: style))
     }
 
+    // MARK: Many tables
+    /// Sixty tables with text between them, so that most of them are far below the visible area.
+    private static let manyTables = (0 ..< 60)
+        .map { "Text \($0)\n\n" + TestTables.generated(rows: 6).replacing("Alpha", with: "Table\($0)") }
+        .joined(separator: "\n\n")
+
+    @Test("Only visible tables are measured on the main thread, and the others in the background")
+    func onlyVisibleTablesAreMeasuredOnTheMainThread() async throws {
+        let engine = LayoutEngine.isolated()
+        var request = LayoutRequest(Self.manyTables, style: RenderStyle(table: .automatic))
+        func unmeasured(_ layout: DocumentLayout) -> [Int] {
+            layout.units.indices.filter { index in
+                guard case .table = layout.units[index].segment.content else { return false }
+                return layout.units[index].key.identity.table == nil
+            }
+        }
+        // Repeated calls lay out everything that is visible, also with a budget that is far too short.
+        var first = engine.layout(request, budget: .nanoseconds(1))
+        while first.units[first.unitIndices(in: request.visibleRect)].contains(where: { $0.content == nil }) {
+            first = engine.layout(request, reusing: first, budget: .nanoseconds(1))
+        }
+        #expect(unmeasured(first).count > 50 && !first.tables.isEmpty)
+        // The estimate is good enough for a scroll bar.
+        let complete = try await engine.completeLayout(request, reusing: first)
+        #expect(unmeasured(complete).isEmpty && complete.isComplete)
+        #expect(abs(first.size.height / complete.size.height - 1) < 0.2)
+
+        // From now on, all tables are known, also after a change.
+        request = LayoutRequest(Self.manyTables + "\n\nMore", style: request.style)
+        #expect(unmeasured(engine.layout(request, reusing: complete, budget: .zero)).isEmpty)
+    }
+
+    @Test("A table that becomes visible gets the same layout as in the background")
+    func tablesThatBecomeVisibleGetTheSameLayout() async throws {
+        let complete = try await LayoutEngine.isolated()
+            .completeLayout(LayoutRequest(Self.manyTables, style: RenderStyle(table: .automatic)))
+        let request = LayoutRequest(Self.manyTables, style: RenderStyle(table: .automatic))
+        let layout = LayoutEngine.isolated().finishedLayout(request)
+        #expect(layout.isComplete && layout.size == complete.size)
+        #expect(layout.units.map(\.key) == complete.units.map(\.key) && layout.units.map(\.frame) == complete.units.map(\.frame))
+    }
+
     // MARK: Columns
     @Test("A small table is only as wide as its content, and its text stays on one line")
     func aSmallTableIsAsWideAsItsContent() throws {

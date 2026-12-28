@@ -11,7 +11,8 @@ import SwiftUI
 struct DocumentArranger {
     struct Slot {
         let segment: MarkdownSegment
-        let key: UnitKey
+        /// Contains no format for a table that was not measured yet.
+        fileprivate(set) var key: UnitKey
         /// The distance from the leading edge of the document to the content.
         let leading: CGFloat
         /// The indentation added by each of the surrounding containers.
@@ -27,6 +28,12 @@ struct DocumentArranger {
         var height: CGFloat { content?.size.height ?? estimate?.size.height ?? 0 }
         var firstBaseline: CGFloat { content?.firstBaseline ?? estimate?.firstBaseline ?? 0 }
         var isRightToLeft: Bool { key.identity.isRightToLeft }
+
+        /// Whether ``DocumentArranger/measureTable(at:)`` is necessary before this unit can be laid out.
+        var needsMeasuredTable: Bool {
+            guard key.identity.table == nil, key.identity.customBlock == nil, case .table = segment.content else { return false }
+            return true
+        }
     }
 
     /// The part of the width that containers can use, so there is room for text even in deeply nested lists.
@@ -34,10 +41,13 @@ struct DocumentArranger {
 
     let width: CGFloat
     let style: ResolvedStyle
+    private let factory: UnitContentFactory
     private(set) var slots: [Slot] = []
 
     private var theme: MarkdownTheme { style.style.theme }
 
+    /// - Parameter measuresTables: Whether to find out the width of the columns of all tables. Otherwise only those are known
+    ///   that were measured before. This takes much longer than everything else, because it looks at every cell.
     init(
         document: MarkdownDocument,
         width: CGFloat,
@@ -45,9 +55,11 @@ struct DocumentArranger {
         attachmentSizes: AttachmentSizes,
         customBlocks: CustomBlockSizes = CustomBlockSizes(),
         cache: LayoutCache = .shared,
+        measuresTables: Bool = true,
     ) {
         self.width = width
         self.style = style
+        self.factory = UnitContentFactory(style: style, attachmentSizes: attachmentSizes, cache: cache)
         slots.reserveCapacity(document.segments.count)
 
         let directions = document.segments.areRightToLeft(default: style.style.layoutDirection == .rightToLeft)
@@ -55,7 +67,7 @@ struct DocumentArranger {
         // SwiftUI sometimes asks for the size at a width of zero, and a line for every letter would be very slow.
         let minimumWidth = 2 * style.bodyMetrics.pointSize
         // All chunks of a table have columns of the same width, so their formats are found together.
-        var tableFormats: [TableFormat] = []
+        var tableFormats: [TableFormat]?
         for (index, segment) in document.segments.enumerated() {
             let previous = slots.last
             var remainingIndentation = width * Self.maximumIndentation
@@ -87,14 +99,14 @@ struct DocumentArranger {
             var tableFormat: TableFormat?
             if customBlock == nil, case let .table(chunk) = segment.content {
                 if chunk.isFirst {
-                    let factory = UnitContentFactory(style: style, attachmentSizes: attachmentSizes, cache: cache)
                     tableFormats = factory.tableFormats(
                         for: document.segments[index...].prefix { $0.id.block == segment.id.block },
                         width: unitWidth,
                         isQuoted: isQuoted,
+                        measures: measuresTables,
                     )
                 }
-                tableFormat = tableFormats[segment.id.part]
+                tableFormat = tableFormats?[segment.id.part]
             }
             let metrics = customBlock?.metrics(width: unitWidth)
             slots.append(Slot(
@@ -130,6 +142,28 @@ struct DocumentArranger {
                 },
             ))
         }
+    }
+
+    /// Finds out the width of the columns of a table.
+    ///
+    /// - Parameter index: The index of any unit of the table.
+    /// - Returns: The indices of all units of the table.
+    mutating func measureTable(at index: Int) -> Range<Int> {
+        let slot = slots[index]
+        let start = index - slot.segment.id.part
+        let units = start ..< start + slots[start...].prefix { $0.segment.id.block == slot.segment.id.block }.count
+        let formats = factory.tableFormats(
+            for: slots[units].map(\.segment)[...],
+            width: slot.key.width,
+            isQuoted: slot.key.identity.isQuoted,
+            measures: true,
+        ) ?? []
+        for (index, format) in zip(units, formats) {
+            var identity = slots[index].key.identity
+            identity.table = format
+            slots[index].key = UnitKey(identity: identity, width: slots[index].key.width)
+        }
+        return units
     }
 
     mutating func setContent(_ content: any UnitContent, at index: Int) {
