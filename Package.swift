@@ -24,8 +24,9 @@ let package = Package(
         .trait(name: "Math", description: "Renders LaTeX formulas with SwiftMath on iOS, macOS and visionOS."),
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftlang/swift-cmark.git", from: "0.9.0"),
-        .package(url: "https://github.com/mgriebling/SwiftMath.git", from: "1.8.1"),
+        // THIRD_PARTY_NOTICES.md contains the licenses of exactly these versions.
+        .package(url: "https://github.com/swiftlang/swift-cmark.git", exact: "0.9.0"),
+        .package(url: "https://github.com/mgriebling/SwiftMath.git", exact: "1.8.1"),
     ],
     targets: [
         // Parsing and the document model. Contains no user interface code.
