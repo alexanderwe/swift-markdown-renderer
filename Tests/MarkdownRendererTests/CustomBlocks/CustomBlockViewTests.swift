@@ -1,0 +1,166 @@
+#if !os(watchOS)
+import MarkdownCore
+import SwiftUI
+import Testing
+@testable import MarkdownRenderer
+
+/// Views of the app in a ``MarkdownView``.
+@Suite(.timeLimit(.minutes(1)))
+@MainActor
+struct CustomBlockViewTests {
+    /// Changes the view of a block, and knows what it was shown with.
+    @Observable
+    final class Model {
+        var height: CGFloat = 80
+        @ObservationIgnored var blocks: [MarkdownCustomBlock<MarkdownCodeBlock>] = []
+        @ObservationIgnored var environmentValues: [String] = []
+        @ObservationIgnored var layoutDirection: LayoutDirection?
+        /// How often the state of a view was created.
+        @ObservationIgnored var appearances = 0
+    }
+
+    private struct Diagram: View {
+        let block: MarkdownCustomBlock<MarkdownCodeBlock>
+        let model: Model
+        @Environment(\.testValue) private var environmentValue
+        @Environment(\.layoutDirection) private var layoutDirection
+        @State private var hasAppeared = false
+
+        var body: some View {
+            model.blocks.append(block)
+            model.environmentValues.append(environmentValue)
+            model.layoutDirection = layoutDirection
+            return Color.orange.frame(width: 120, height: model.height)
+                .onAppear { model.appearances += hasAppeared ? 0 : 1 }
+        }
+    }
+
+    private func content(_ source: String, _ model: Model, isComplete: Bool = true, value: String = "") -> some View {
+        MarkdownView(source, isComplete: isComplete)
+            .markdownBlockView(for: .codeBlock(language: "a")) { Diagram(block: $0, model: model) }
+            .environment(\.testValue, value)
+            .font(.system(size: 17))
+    }
+
+    private func units(_ host: HostedView<some View>) -> [LayoutUnit] {
+        host.textView?.controller.layout.units ?? []
+    }
+
+    @Test("Shows the view instead of the block, with the environment around the text")
+    func showsTheViewWithItsEnvironment() throws {
+        let model = Model()
+        let host = HostedView(content("Before\n\n```A\n1\n2\n```\n\nAfter", model, value: "one"))
+        #expect(units(host).map(\.frame.height)[1] == 80)
+        #expect(model.blocks.last?.content.code == "1\n2" && Set(model.environmentValues) == ["one"])
+        let view = try #require(host.textView?.customBlockViews.first)
+        #expect(view.frame == units(host)[1].frame && view.superview === host.textView)
+
+        host.content = content("Before\n\n```A\n1\n2\n```\n\nAfter", model, value: "two")
+        #expect(model.environmentValues.last == "two")
+    }
+
+    @Test("The text below follows when a view changes its size")
+    func theTextFollowsAChangedSize() async {
+        let model = Model()
+        let host = HostedView(content("Before\n\n```a\n1\n```\n\nAfter", model))
+        let previous = units(host).map(\.frame)
+        let height = host.textView?.frame.height ?? 0
+        model.height = 200
+        await host.wait { units(host)[1].frame.height == 200 }
+        #expect(units(host)[1].frame.height == 200 && units(host)[0].frame == previous[0])
+        #expect(units(host)[2].frame.minY == previous[2].minY + 120)
+        #expect(host.textView?.frame.height == height + 120)
+    }
+
+    @Test("A view keeps its state while its block grows, but not for another message")
+    func aViewKeepsItsState() async {
+        let model = Model()
+        let host = HostedView(content("```a\n1", model, isComplete: false))
+        await host.wait { model.appearances == 1 }
+        for source in ["```a\n1\n2", "```a\n1\n2\n```", "```a\n1\n2\n```\n\nText"] {
+            host.content = content(source, model, isComplete: false)
+        }
+        await host.wait { model.blocks.last?.isComplete == true }
+        #expect(model.appearances == 1)
+        #expect(model.blocks.last?.content.code == "1\n2" && model.blocks.last?.isComplete == true)
+        #expect(model.blocks.first?.isComplete == false)
+
+        host.content = content("```a\nother\n```", model)
+        await host.wait { model.appearances == 2 }
+        #expect(model.appearances == 2 && model.blocks.last?.content.code == "other")
+    }
+
+    @Test("Finishing a message completes its last block")
+    func finishingAMessageCompletesItsLastBlock() async {
+        let model = Model()
+        let host = HostedView(content("```a\n1", model, isComplete: false))
+        await host.wait { model.blocks.last?.isComplete == false }
+        #expect(model.blocks.last?.isComplete == false)
+        host.content = content("```a\n1", model, isComplete: true)
+        await host.wait { model.blocks.last?.isComplete == true }
+        #expect(model.blocks.last?.isComplete == true)
+    }
+
+    @Test("The text decides about the direction, and the view is on the side where a line starts")
+    func theTextDecidesAboutTheDirection() throws {
+        let model = Model()
+        let host = HostedView(content("שלום\n\n- שלום\n\n  ```a\n  1\n  ```", model))
+        #expect(model.layoutDirection == .rightToLeft)
+        let unit = try #require(units(host).last)
+        #expect(unit.frame.maxX < 400 && unit.content?.textRects(for: NSRange(location: 0, length: 1)).first?.maxX == unit.frame.width)
+    }
+
+    @Test("A Markdown view inside of the view shows the usual block")
+    func aNestedMarkdownViewShowsTheUsualBlock() throws {
+        let host = HostedView(MarkdownView("```a\n1\n```").markdownBlockView(for: .codeBlock) { block in
+            VStack {
+                Text("Title")
+                MarkdownView(block.source)
+            }
+        })
+        let nested = try #require(host.textView?.customBlockViews.first)
+        func texts(in view: PlatformView) -> [MarkdownTextView] {
+            (view as? MarkdownTextView).map { [$0] } ?? view.subviews.flatMap(texts)
+        }
+        let text = try #require(texts(in: nested).first)
+        #expect(text.controller.layout.units.first?.key.identity.customBlock == nil && text.document.text == "1")
+    }
+
+    @Test("A specific type wins over a general one, and the innermost modifier over the others")
+    func theMostSpecificViewWins() {
+        let host = HostedView(MarkdownView("```a\n1\n```\n\n```b\n1\n```\n\n```c\n1\n```")
+            .markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 10) }
+            .markdownBlockView(for: .codeBlock) { _ in Color.red.frame(height: 20) }
+            .markdownBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(height: 30) }
+            .markdownBlockView(for: .codeBlock(language: "b")) { _ in Color.red.frame(height: 40) })
+        #expect(units(host).map(\.frame.height) == [10, 40, 20])
+    }
+
+    @Test("Strange sizes do not break the layout")
+    func strangeSizesDoNotBreakTheLayout() {
+        let host = HostedView(MarkdownView("```a\n1\n```\n\n```b\n1\n```\n\n```c\n1\n```\n\nEnd")
+            .markdownBlockView(for: .codeBlock(language: "a")) { _ in EmptyView() }
+            .markdownBlockView(for: .codeBlock(language: "b")) { _ in Color.red.frame(width: 5000, height: 20.3) }
+            .markdownBlockView(for: .codeBlock(language: "c")) { _ in
+                Text("One").font(.system(size: 17))
+                Text("Two").font(.system(size: 17))
+            })
+        let heights = units(host).map(\.frame.height)
+        #expect(heights[0] == 0 && heights[1] == 21)
+        // Two lines below each other
+        #expect(36 ... 60 ~= heights[2])
+        #expect(units(host).allSatisfy { $0.frame.width == 400 })
+    }
+}
+
+extension MarkdownTextView {
+    /// The views of the app that are on screen, from top to bottom.
+    var customBlockViews: [PlatformView] {
+        subviews.filter(controller.customBlocks.contains).sorted { $0.frame.minY < $1.frame.minY }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry fileprivate var testValue = ""
+}
+#endif
