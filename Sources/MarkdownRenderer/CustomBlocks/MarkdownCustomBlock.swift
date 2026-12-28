@@ -52,28 +52,33 @@ extension MarkdownDocument {
     }
 
     func content<Content>(of block: CustomBlock, as type: MarkdownBlockType<Content>) -> MarkdownCustomBlock<Content>? {
-        type.content(segments[block.segments]).map { content in
-            let source = source(of: block)
-            return MarkdownCustomBlock(
-                content: content,
-                source: source.text,
-                isComplete: !isProvisional || !source.isAtEnd || block.kind.isClosed(source.text),
-            )
-        }
+        guard let content = type.content(segments[block.segments]), let parsed = self.block(block.id.block) else { return nil }
+        let source = source(of: block, in: parsed)
+        return MarkdownCustomBlock(
+            content: content,
+            source: source,
+            isComplete: !isProvisional || hasContent(after: block, in: parsed) || block.kind.isClosed(source),
+        )
     }
 
     // MARK: Source
-    /// - Returns: The source, and whether nothing comes after it.
-    private func source(of block: CustomBlock) -> (text: String, isAtEnd: Bool) {
-        guard let parent = self.block(block.id.block) else { return ("", false) }
-        let utf8 = source.utf8
-        let end = utf8.index(utf8.startIndex, offsetBy: parent.sourceRange.upperBound)
-        let isAtEnd = utf8[end...].allSatisfy { " \t\r\n".utf8.contains($0) }
-        if case .paragraph = parent.kind, case let .math(latex) = segments[block.segments.lowerBound].content {
+    private func source(of block: CustomBlock, in parsed: MarkdownBlock) -> String {
+        if case .paragraph = parsed.kind, case let .math(latex) = segments[block.segments.lowerBound].content {
             // Next to text in the same paragraph, only the formula itself is known.
-            return ("$$\(latex)$$", isAtEnd && block.segments.upperBound == segments.count)
+            return "$$\(latex)$$"
         }
-        return (String(source[utf8.index(utf8.startIndex, offsetBy: parent.sourceRange.lowerBound) ..< end]), isAtEnd)
+        let utf8 = source.utf8
+        let start = utf8.index(utf8.startIndex, offsetBy: parsed.sourceRange.lowerBound)
+        return String(source[start ..< utf8.index(utf8.startIndex, offsetBy: parsed.sourceRange.upperBound)])
+    }
+
+    /// Whether something else has been received after a block. The source alone does not tell, because it can end with the
+    /// beginning of a closing fence.
+    private func hasContent(after block: CustomBlock, in parsed: MarkdownBlock) -> Bool {
+        let next = block.segments.upperBound < segments.count ? segments[block.segments.upperBound] : nil
+        // Footnotes are always at the end of the document, but not always at the end of the source.
+        return next?.id.block.path.first == block.id.block.path.first
+            || blocks.contains { $0.sourceRange.lowerBound >= parsed.sourceRange.upperBound }
     }
 
     private func block(_ id: MarkdownBlock.ID) -> MarkdownBlock? {

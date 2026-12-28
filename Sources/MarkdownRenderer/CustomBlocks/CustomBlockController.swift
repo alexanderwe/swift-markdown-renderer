@@ -181,12 +181,13 @@ final class CustomBlockController {
         guard !blocks.isEmpty else { return range }
         var (start, end) = (range.location, NSMaxRange(range))
         if let block = blockAround(start) {
-            start = start > block.location && previous?.location == block.location ? NSMaxRange(block) : block.location
+            guard end > NSMaxRange(block) else { return block }
+            start = previous?.location == block.location ? NSMaxRange(block) : block.location
         }
         if let block = blockAround(end) {
             end = previous.map(NSMaxRange) == NSMaxRange(block) && start < block.location ? block.location : NSMaxRange(block)
         }
-        return NSRange(location: start, length: max(0, end - start))
+        return NSRange(location: start, length: end - start)
     }
 
     /// The text of the block that contains an offset, unless it is one of its ends.

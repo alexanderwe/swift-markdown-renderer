@@ -67,7 +67,8 @@ final class CustomBlockContent: UnitContent {
     let drawingBounds = CGRect.zero
     let reusableWidths: ClosedRange<CGFloat>
     let attachments: [UnitAttachment] = []
-    private let textLength: Int
+    /// The length of the text of the whole block, which can be longer than that of the unit.
+    let textLength: Int
     private let isRightToLeft: Bool
     private let frame: CGRect
 
