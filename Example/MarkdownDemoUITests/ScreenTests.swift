@@ -10,6 +10,10 @@ final class ScreenTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    override func tearDown() async throws {
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     func testGalleryShowsTextPages() {
         visitGalleryPages([
             "page-headings", "page-paragraphs", "page-emphasis", "page-inline-code", "page-links", "page-unordered-lists",
@@ -75,7 +79,7 @@ final class ScreenTests: XCTestCase {
     }
 
     func testCustomizationReceivesTheTextAgain() {
-        open("customization", title: "Customization")
+        openCustomization()
         let button = app.buttons["Receive the Text Again"]
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()
@@ -86,7 +90,7 @@ final class ScreenTests: XCTestCase {
     }
 
     func testCustomizationShowsAChartThatCanBeUsed() {
-        open("customization", title: "Customization")
+        openCustomization()
         // The text in the upper half and the options in the lower half scroll on their own.
         drag(from: 0.45, to: 0.12)
         let button = app.buttons["Show Values"]
@@ -103,7 +107,7 @@ final class ScreenTests: XCTestCase {
     }
 
     func testCustomizationHighlightsWords() {
-        open("customization", title: "Customization")
+        openCustomization()
         choose("Automatic", for: "Highlighted words")
         takeScreenshot(named: "customization-highlights-automatic")
         XCTAssertFalse(option("Text color").exists, "Only a custom highlight has a text color to choose")
@@ -114,7 +118,7 @@ final class ScreenTests: XCTestCase {
     }
 
     func testCustomizationAddsCommandsToTheMenu() {
-        open("customization", title: "Customization")
+        openCustomization()
         chooseFromMenu("Quote", for: "Text with", screenshot: "customization-menu")
         let quote = text(containing: "Last quote")
         for _ in 0 ..< 8 where !(quote.exists && quote.isHittable) {
@@ -129,7 +133,7 @@ final class ScreenTests: XCTestCase {
     }
 
     func testCustomizationRemovesCommandsOfTheSystem() {
-        open("customization", title: "Customization")
+        openCustomization()
         choose("Only Copy", for: "System commands")
         selectFirstWord(of: "Text with")
         XCTAssertTrue(command("Copy").waitForExistence(timeout: 5))
@@ -151,6 +155,45 @@ final class ScreenTests: XCTestCase {
         selectFirstWord(of: "Text with")
         XCTAssertFalse(command("Copy").waitForExistence(timeout: 2))
         takeScreenshot(named: "customization-menu-empty")
+    }
+
+    func testCustomizationOptionsCanBeClosed() {
+        openCustomization()
+        let option = app.buttons["Receive the Text Again"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        app.buttons["Options"].tap()
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5), "The options are still open")
+        takeScreenshot(named: "customization-without-options")
+        app.buttons["Options"].tap()
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "The options did not open again")
+    }
+
+    func testCustomizationOptionsDoNotCoverTheTextOfAnUprightTablet() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "An iPhone shows the options in a sheet")
+        open("customization", title: "Customization")
+        let option = app.buttons["Receive the Text Again"]
+        XCTAssertFalse(option.waitForExistence(timeout: 2), "The options cover the text")
+        takeScreenshot(named: "customization-portrait")
+        app.buttons["Options"].tap()
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5), "The options cover the text again")
+    }
+
+    func testCustomizationKeepsTheOptionsAfterALink() {
+        openCustomization()
+        // The link can continue on the next line, and then there is nothing in the middle of its frame.
+        app.links["a link"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.25)).tap()
+        let open = app.buttons["Open"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "The app does not ask before it opens the link")
+        takeScreenshot(named: "customization-link")
+        // Outside of the dialog
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        XCTAssertTrue(open.waitForNonExistence(timeout: 5), "The dialog is still open")
+        let option = app.buttons["Receive the Text Again"]
+        XCTAssertTrue(option.exists && option.isHittable, "The dialog closed the options")
     }
 
     func testPlatformViewAppendsText() {
@@ -285,6 +328,12 @@ final class ScreenTests: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.navigationBars["Gallery"].waitForExistence(timeout: 5))
         }
+    }
+
+    /// An iPad only has room for the text and the options next to the list of screens in landscape.
+    private func openCustomization() {
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+        open("customization", title: "Customization")
     }
 
     private func open(_ screen: String, title: String) {

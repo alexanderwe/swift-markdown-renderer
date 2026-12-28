@@ -35,15 +35,18 @@ struct CustomizationScreen: View {
 
     private static let document = MarkdownDocument(parsing: source)
 
-    #if os(tvOS)
+    #if os(iOS)
+    /// Depends on the size of the screen.
+    @State private var showsOptions = false
+    #elseif os(macOS)
+    @State private var showsOptions = true
+    #elseif os(tvOS)
     private static let optionsWidth: CGFloat = 700
     #else
     private static let optionsWidth: CGFloat = 380
     #endif
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.openURL) private var openURL
-
     @State private var theme = DemoTheme.standard
     @State private var fontDesign = DemoFontDesign.standard
     @State private var animation = DemoStreamingAnimation.fade
@@ -67,31 +70,70 @@ struct CustomizationScreen: View {
     @State private var isAskingForLink = false
 
     var body: some View {
-        let layout = horizontalSizeClass == .compact ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
-        layout {
-            ScrollView {
-                preview
-                    .padding()
-                    .readableWidth()
+        previewWithOptions
+            .navigationTitle("Customization")
+            #if !os(macOS) && !os(tvOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .task(id: reply.map(ObjectIdentifier.init)) {
+                await reply?.stream { 60 }
             }
-            Divider()
+    }
+
+    #if os(iOS) || os(macOS)
+    private var previewWithOptions: some View {
+        ScrollView {
+            preview.padding().readableWidth()
+            if isSheetOpen {
+                // Without this space, the end of the text would stay behind the sheet.
+                Color.clear.containerRelativeFrame(.vertical) { height, _ in height * 0.6 }
+            }
+        }
+        .linkDialog(for: openedLink, isPresented: $isAskingForLink, isActive: !isSheetOpen)
+        .inspector(isPresented: $showsOptions) {
             options
-                .frame(maxWidth: horizontalSizeClass == .compact ? .infinity : Self.optionsWidth)
+                // The first heading would be too close to the top edge of the sheet.
+                .contentMargins(.top, isSheetOpen ? 28 : nil, for: .scrollContent)
+                // From the text behind it, the dialog would close the sheet.
+                .linkDialog(for: openedLink, isPresented: $isAskingForLink, isActive: isSheetOpen)
+                .inspectorColumnWidth(min: 280, ideal: 320, max: 480)
+                .presentationDetents([.medium, .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                .presentationContentInteraction(.scrolls)
+                // Otherwise it fills the whole screen of an iPhone in landscape, without a visible way to close it.
+                .presentationCompactAdaptation(horizontal: .sheet, vertical: .sheet)
         }
-        .navigationTitle("Customization")
-        #if !os(macOS) && !os(tvOS)
-        .navigationBarTitleDisplayMode(.inline)
+        #if os(iOS)
+        .onAppear {
+            if horizontalSizeClass == .compact { showsOptions = true }
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 640 } action: { hasRoom in
+            // Without enough room, the column would cover the text. One example is an upright iPad with the list of screens.
+            if horizontalSizeClass == .regular { showsOptions = hasRoom }
+        }
         #endif
-        .task(id: reply.map(ObjectIdentifier.init)) {
-            await reply?.stream { 60 }
-        }
-        .confirmationDialog("Open this link?", isPresented: $isAskingForLink, presenting: openedLink) { url in
-            // The action from outside of the preview is the one of the system.
-            Button("Open") { openURL(url) }
-        } message: { url in
-            Text(url.absoluteString)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Options", systemImage: "slider.horizontal.3") { showsOptions.toggle() }
+            }
         }
     }
+
+    /// Where there is no room for a column, the inspector is a sheet over the lower half of the text.
+    private var isSheetOpen: Bool {
+        showsOptions && horizontalSizeClass == .compact
+    }
+    #else
+    /// There is no inspector on visionOS and tvOS.
+    private var previewWithOptions: some View {
+        HStack(spacing: 0) {
+            ScrollView { preview.padding().readableWidth() }
+            Divider()
+            options.frame(maxWidth: Self.optionsWidth)
+        }
+        .linkDialog(for: openedLink, isPresented: $isAskingForLink)
+    }
+    #endif
 
     private var preview: some View {
         previewWithCharts
@@ -252,6 +294,31 @@ struct CustomizationScreen: View {
             return .handled
         case .ignore:
             return .discarded
+        }
+    }
+}
+
+extension View {
+    fileprivate func linkDialog(for url: URL?, isPresented: Binding<Bool>, isActive: Bool = true) -> some View {
+        modifier(LinkDialog(url: url, isPresented: isPresented, isActive: isActive))
+    }
+}
+
+/// Asks before it opens a link.
+private struct LinkDialog: ViewModifier {
+    let url: URL?
+    @Binding var isPresented: Bool
+    let isActive: Bool
+
+    /// The action from outside of the preview is the one of the system.
+    @Environment(\.openURL) private var openURL
+
+    func body(content: Content) -> some View {
+        let isPresented = Binding { isPresented && isActive } set: { isPresented = $0 }
+        content.confirmationDialog("Open this link?", isPresented: isPresented, presenting: url) { url in
+            Button("Open") { openURL(url) }
+        } message: { url in
+            Text(url.absoluteString)
         }
     }
 }

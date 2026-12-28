@@ -11,7 +11,7 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
 | Selection | Selecting text from code, reading what the user has selected, and commands of the app in the menu for it. Not on tvOS | `SelectionScreen` |
 | Find | Finding text in a whole conversation, also in messages that are not on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
-| Customization | Themes, table styles, a streaming animation of its own, highlights, the commands of the app and of the system in the menu for selected text, links, images, and a chart instead of a code block | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock` |
+| Customization | Themes, table styles, a streaming animation of its own, highlights, the commands of the app and of the system in the menu for selected text, links, images, and a chart instead of a code block. The options are in an inspector, which is a sheet on an iPhone | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock` |
 | UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate, a command in the menu for selected text and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
 | Performance Lab | See below | `PerformanceRunner` |
 

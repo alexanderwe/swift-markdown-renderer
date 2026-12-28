@@ -21,5 +21,8 @@ struct MarkdownDemoApp: App {
         #if os(macOS)
         .defaultSize(width: 1000, height: 760)
         #endif
+        #if os(macOS) || os(iOS)
+        .commands { InspectorCommands() }
+        #endif
     }
 }
