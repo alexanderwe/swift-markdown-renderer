@@ -79,4 +79,6 @@ swift test --traits Math
 
 ## License
 
-MIT, see [LICENSE.md](LICENSE.md).
+MIT, see [LICENSE.md](LICENSE.md), unless a file says otherwise. The only exception is [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) with the examples of the GitHub Flavored Markdown specification ([CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt)). Only the tests use it, so it never becomes a part of your app.
+
+Your app also contains swift-cmark and, with the trait `Math`, SwiftMath. Their licenses ask for a notice in the app, which you can copy from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

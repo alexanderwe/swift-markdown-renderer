@@ -1,6 +1,14 @@
+// SPDX-FileCopyrightText: 2014-2015 John MacFarlane
+// SPDX-License-Identifier: CC-BY-SA-4.0
+//
+// This file does not have the MIT license of the package, see LICENSES/CC-BY-SA-4.0.txt and
+// <https://creativecommons.org/licenses/by-sa/4.0/>.
+//
+// Source: GitHub Flavored Markdown specification 0.29, <https://github.github.com/gfm/>, which GitHub based on the
+// CommonMark specification.
+// Changes: contains only the Markdown sources of the examples, without the explanations and the HTML.
+
 /// The Markdown sources of all examples in the GitHub Flavored Markdown specification, version 0.29.
-///
-/// Taken from <https://github.github.com/gfm/>, which is published under the Creative Commons license CC-BY-SA 4.0.
 enum SpecificationExamples {
     static let sources: [String] = combined.split(separator: "␞\n", omittingEmptySubsequences: false).map {
         // Like in the specification, arrows make tabs visible.
