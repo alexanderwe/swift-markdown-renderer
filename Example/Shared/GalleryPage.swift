@@ -64,5 +64,19 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    #if os(watchOS)
+    /// Every cell is a view on watchOS, so the large table would need about 300 MB there.
     var source: String { markdown(named: "gallery-\(rawValue)") }
+    #else
+    var source: String {
+        let source = markdown(named: "gallery-\(rawValue)")
+        return self == .tables ? source + Self.largeTable : source
+    }
+
+    /// A table that is much larger than any screen, to see how it scrolls in both directions.
+    private static let largeTable: String = {
+        var generator = DocumentGenerator()
+        return "\nThis table has 50 rows and 50 columns:\n\n\(generator.largeTable(rowCount: 50, columnCount: 50))\n"
+    }()
+    #endif
 }

@@ -40,6 +40,20 @@ struct TestDocumentTests {
         #expect(list.items.count == 1000)
     }
 
+    @Test
+    func largeTableHasTheRequestedSize() throws {
+        var generator = DocumentGenerator()
+        let document = MarkdownDocument(parsing: generator.largeTable(rowCount: 50, columnCount: 40))
+        #expect(document.blocks.count == 1)
+        guard case let .table(table) = try #require(document.blocks.first).kind else {
+            Issue.record("The document does not contain a table.")
+            return
+        }
+        #expect(table.rows.count == 50)
+        #expect(table.alignments.count == 40)
+        #expect(table.rows.allSatisfy { $0.count == 40 })
+    }
+
     @Test(arguments: TestDocument.allCases)
     func documentHasContent(_ document: TestDocument) {
         #expect(MarkdownDocument(parsing: document.source).blocks.count > 5)

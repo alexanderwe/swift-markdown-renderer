@@ -82,6 +82,34 @@ struct LongDocumentMeasurements {
         report("\(bytes) bytes with \(content): first \(format(firsts.sorted()[3])), completing \(format(rests.sorted()[3]))")
     }
 
+    @Test("Measures a single large table", arguments: [10, 50, 200])
+    func measuresLargeTable(size: Int) async {
+        let rows = (0 ... size).map { row in
+            "|" + (0 ..< size).map { column in
+                switch column % 3 {
+                case 0: "**row \(row)**|"
+                case 1: "\(row * column)|"
+                default: "`value` \(row + column)|"
+                }
+            }.joined()
+        }
+        let delimiter = "|" + String(repeating: "---|", count: size)
+        let source = ([rows[0], delimiter] + rows.dropFirst()).joined(separator: "\n")
+        let document = await MarkdownDocument.parse(source)
+        var firsts: [Double] = []
+        var rests: [Double] = []
+        for _ in 0 ..< 7 {
+            let controller = makeController(document)
+            controller.showArea(CGRect(x: 0, y: 0, width: 400, height: 800))
+            await firsts.append(mainThreadTime {
+                _ = controller.size(fitting: 400)
+                controller.updateLayout(width: 400)
+            })
+            await rests.append(mainThreadTime { try? await Task.sleep(for: .milliseconds(700)) })
+        }
+        report("table \(size) × \(size): first \(format(firsts.sorted()[3])), completing \(format(rests.sorted()[3]))")
+    }
+
     /// A controller without anything in its caches.
     private func makeController(_ document: MarkdownDocument) -> DocumentController {
         let controller = DocumentController(document: document, engine: .isolated(), attachmentStore: AttachmentStore())

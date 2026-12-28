@@ -38,6 +38,30 @@ struct DocumentGenerator {
         return lines.joined(separator: "\n")
     }
 
+    /// Returns a table with a title for every row and column. The kind of content changes from column to column.
+    mutating func largeTable(rowCount: Int, columnCount: Int) -> String {
+        let columns = 1 ..< columnCount
+        var lines = [
+            "| | " + columns.map { "Column \($0 + 1)" }.joined(separator: " | ") + " |",
+            "|:--|" + columns.map { [":--", "--:", ":-:"][$0 % 3] }.joined(separator: "|") + "|",
+        ]
+        lines.reserveCapacity(rowCount + 2)
+        for row in 1 ... rowCount {
+            let cells = columns.map { column in
+                switch column % 6 {
+                case 0: "*\(pick(Self.adjectives))*"
+                case 1: "\(number())"
+                case 2: "\(pick(Self.adjectives)) \(pick(Self.nouns))"
+                case 3: "**\(pick(Self.nouns))**"
+                case 4: "\(number()) %"
+                default: "`\(pick(Self.verbs))`"
+                }
+            }
+            lines.append("| **Row \(row)** | " + cells.joined(separator: " | ") + " |")
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// Returns a question as a person would write it.
     mutating func question() -> String {
         pick(["How does this work: ", "Quick question. ", "Can you explain this? ", "I am stuck. ", ""]) + sentence()

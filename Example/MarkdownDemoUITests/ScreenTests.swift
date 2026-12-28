@@ -46,6 +46,21 @@ final class ScreenTests: XCTestCase {
         }
     }
 
+    func testLargeTableScrollsInBothDirections() {
+        app.launchArguments = ["-screen", "gallery", "-page", "tables"]
+        app.launch()
+        let row = app.staticTexts["Row 20"].firstMatch
+        scrollUntilVisible(row)
+        takeScreenshot(named: "large-table-rows")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+        for _ in 0 ..< 12 {
+            start.press(forDuration: 0.02, thenDragTo: end, withVelocity: 4000, thenHoldForDuration: 0)
+        }
+        XCTAssertFalse(row.isHittable, "The table did not scroll to the side")
+        takeScreenshot(named: "large-table-columns")
+    }
+
     func testChatStreamsReply() {
         open("chat", title: "Chat")
         let stream = app.buttons["Stream Reply"]
