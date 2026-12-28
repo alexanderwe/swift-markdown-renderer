@@ -84,6 +84,7 @@ final class UnitLayer: NSObject {
     private var key: UnitKey?
     private var environment: LayerEnvironment?
     private var codeColors: CodeColors?
+    private var highlightColors: [TextColorSpan] = []
     private var reveals: [Reveal] = []
 
     init(attachments: AttachmentController) {
@@ -105,13 +106,16 @@ final class UnitLayer: NSObject {
         content: any UnitContent,
         environment: LayerEnvironment,
         reveals: [Reveal],
+        highlightColors: [TextColorSpan],
     ) {
         let isUnchanged = self.environment == environment && layer.bounds == tile.rect
             // Most units share their content with the previous layout, which is much faster to compare than the keys.
             && (self.content === content || key == unit.key) && codeColors == unit.codeColors
+            && self.highlightColors == highlightColors
         segment = unit.segment
         self.content = content
         codeColors = unit.codeColors
+        self.highlightColors = highlightColors
         key = unit.key
         let scale = environment.displayScale
         // Text is only sharp if its layer starts at a pixel.
@@ -157,6 +161,7 @@ final class UnitLayer: NSObject {
         key = nil
         environment = nil
         codeColors = nil
+        highlightColors = []
         reveals = []
     }
 }
@@ -170,6 +175,7 @@ extension UnitLayer: CALayerDelegate {
             displayScale: environment.displayScale,
             reveals: reveals,
             codeColors: codeColors,
+            highlightColors: highlightColors,
             drawAttachment: attachments.draw,
         )
         context.draw(with: environment.appearance) {

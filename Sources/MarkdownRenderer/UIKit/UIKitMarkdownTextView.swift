@@ -78,6 +78,7 @@ public final class MarkdownTextView: UIView {
 
     /// The range the delegate knows about.
     var reportedRange: NSRange?
+    var scrollRequest: ScrollRequest?
     /// The style that was derived from the traits of this view.
     private var automaticStyle: RenderStyle?
     /// The visible area the layers were last updated for.
@@ -264,6 +265,10 @@ public final class MarkdownTextView: UIView {
         selectionView?.frame = bounds
         if isSystemShowingSelection { selectionView?.update() }
         #endif
+        if scrollRequest != nil {
+            // The scroll views around have to finish their own layout first.
+            RunLoop.main.performAfterLayout { [weak self] in self?.fulfillScrollRequest() }
+        }
     }
 
     /// Called for every step of a scroll view, so this does as little as possible.
@@ -293,7 +298,7 @@ public final class MarkdownTextView: UIView {
         let layout = controller.layout
         shownArea = area
         let reveals = controller.reveals(at: time, reducesMotion: UIAccessibility.isReduceMotionEnabled)
-        renderer.show(layout, in: area, reveals: reveals)
+        renderer.show(layout, in: area, reveals: reveals, highlights: controller.highlightList)
         controller.customBlocks.show(layout, in: area, of: self, reveals: reveals)
         updateHighlights()
         #if !os(tvOS)
@@ -314,13 +319,18 @@ public final class MarkdownTextView: UIView {
         window?.windowScene?.open(url, options: nil)
     }
 
+    func highlightsDidChange() {
+        // Otherwise the next layout shows them.
+        if !controller.needsLayout { showVisibleArea() }
+    }
+
     func updateHighlights() {
-        renderer.showHighlights(highlights)
+        renderer.showHighlights(interactionHighlights)
         controller.customBlocks.showSelection(selectedRange)
     }
 
     /// The areas behind the text: a selection that the system does not show, and the touched link.
-    private var highlights: [SolidArea] {
+    private var interactionHighlights: [SolidArea] {
         var areas: [SolidArea] = []
         #if os(tvOS)
         let showsSelection = true

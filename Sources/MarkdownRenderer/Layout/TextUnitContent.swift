@@ -33,12 +33,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
     private let contentStorage = NSTextContentStorage()
     private let layoutManager = NSTextLayoutManager()
 
-    /// The tint the links were last drawn with.
-    @MainActor private var tint: PlatformColor?
-    /// The color that last replaced the one of normal text.
-    @MainActor private var textColor: PlatformColor?
-    /// The parts that last had colors of their own.
-    @MainActor private var colorSpans: [CodeColors.Span] = []
+    /// The colors the text was last drawn with.
+    @MainActor private var colors = Colors()
 
     /// - Parameter width: The available width, or `nil` if lines never wrap.
     init(_ text: ComposedText, width: CGFloat?) {
@@ -164,8 +160,12 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
                 context.restoreGState()
             }
         }
-        applyColors(environment.codeColors?.base ?? environment.textColor, spans: environment.codeColors?.spans ?? [])
-        applyTint(environment.tint)
+        apply(Colors(
+            text: environment.codeColors?.base ?? environment.textColor,
+            code: environment.codeColors?.spans ?? [],
+            tint: text.tintedRanges.isEmpty ? nil : environment.tint,
+            highlights: environment.highlightColors,
+        ))
 
         // Glyphs can be larger than their line.
         let visible = dirtyRect.insetBy(dx: 0, dy: -text.emptyLineHeight)
@@ -241,36 +241,49 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         drawPart(from: x, to: right, appearance: .identity, center: line.frame.midX)
     }
 
-    /// Colors the links without changing the text, so units can be shared by views with different tints.
+    /// Colors that are not a part of the text, so units can be shared by views with different tints and highlights, and nothing
+    /// has to be laid out again.
+    private struct Colors: Equatable {
+        /// Replaces the color of the text that has none of its own.
+        var text: PlatformColor?
+        var code: [TextColorSpan] = []
+        /// The color of links, or `nil` without any.
+        var tint: PlatformColor?
+        var highlights: [TextColorSpan] = []
+    }
+
     @MainActor
-    private func applyTint(_ color: PlatformColor) {
-        guard !text.tintedRanges.isEmpty, tint != color else { return }
-        tint = color
+    private func apply(_ colors: Colors) {
+        let previous = self.colors
+        guard colors != previous else { return }
+        self.colors = colors
+        let hadHighlights = !previous.highlights.isEmpty
+        if hadHighlights {
+            // A highlight also replaces colors that the others would not set again.
+            layoutManager.setRenderingAttributes([:], for: contentStorage.documentRange)
+        }
+        if hadHighlights || colors.text != previous.text || colors.code != previous.code {
+            let string = text.string
+            string.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: string.length)) { value, range, _ in
+                if isNormalColor(value) { setColor(colors.text, of: range) }
+            }
+            for span in colors.code {
+                setColor(span.color, of: span.range)
+            }
+        }
         for range in text.tintedRanges {
-            guard let textRange = geometry.textRange(range) else { continue }
-            layoutManager.setRenderingAttributes([.foregroundColor: color], for: textRange)
+            setColor(colors.tint, of: range)
+        }
+        for span in colors.highlights {
+            setColor(span.color, of: span.range)
         }
     }
 
-    /// Colors the text that has no color of its own without changing it, so tables and code can get other colors without a
-    /// layout.
-    ///
-    /// - Parameter spans: The parts that get a different color.
+    /// - Parameter color: The color, or `nil` for the one in the text.
     @MainActor
-    private func applyColors(_ color: PlatformColor?, spans: [CodeColors.Span]) {
-        guard textColor != color || colorSpans != spans else { return }
-        (textColor, colorSpans) = (color, spans)
-        let string = text.string
-        string.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: string.length)) { value, range, _ in
-            guard isNormalColor(value), let textRange = geometry.textRange(range) else { return }
-            layoutManager.setRenderingAttributes(color.map { [.foregroundColor: $0] } ?? [:], for: textRange)
-        }
-        for span in spans {
-            guard let textRange = geometry.textRange(span.range) else { continue }
-            layoutManager.setRenderingAttributes([.foregroundColor: span.color], for: textRange)
-        }
-        // Links look like normal text until they are tinted.
-        tint = nil
+    private func setColor(_ color: PlatformColor?, of range: NSRange) {
+        guard let textRange = geometry.textRange(range) else { return }
+        layoutManager.setRenderingAttributes(color.map { [.foregroundColor: $0] } ?? [:], for: textRange)
     }
 
     private func isNormalColor(_ color: Any?) -> Bool {
@@ -288,11 +301,12 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         let isTinted = text.tintedRanges.contains { NSLocationInRange(attachment.offset, $0) }
         let ownColor = text.string.attribute(.foregroundColor, at: attachment.offset, effectiveRange: nil) as? PlatformColor
         let color = isNormalColor(ownColor) ? environment.textColor ?? ownColor : ownColor
+        let highlight = environment.highlightColors.last { NSLocationInRange(attachment.offset, $0.range) }
         let drawing = AttachmentDrawing(
             attachment: attachment,
             context: context,
             frame: attachment.frame,
-            textColor: isTinted ? environment.tint : color ?? .black,
+            textColor: highlight?.color ?? (isTinted ? environment.tint : color ?? .black),
             displayScale: environment.displayScale,
         )
         context.saveGState()

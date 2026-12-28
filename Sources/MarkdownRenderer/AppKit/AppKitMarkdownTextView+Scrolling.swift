@@ -146,6 +146,11 @@ extension MarkdownTextView {
     }
 
     // MARK: Layers
+    func highlightsDidChange() {
+        // Otherwise the next layout shows them.
+        if !controller.needsLayout { updateLayers() }
+    }
+
     func updateLayers() {
         guard !shownArea.isNull else { return }
         var area = shownArea.union(areaAhead).insetBy(dx: 0, dy: -100)
@@ -154,7 +159,13 @@ extension MarkdownTextView {
         }
         let time = CACurrentMediaTime()
         let reveals = controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
-        layers.show(controller.layout, in: area, environment: layerEnvironment, reveals: reveals)
+        layers.show(
+            controller.layout,
+            in: area,
+            environment: layerEnvironment,
+            reveals: reveals,
+            highlights: controller.highlightList,
+        )
         controller.customBlocks.show(controller.layout, in: area, of: self, reveals: reveals)
         updateSelectionHighlight()
         updateWideContentScrollViews()
@@ -162,15 +173,22 @@ extension MarkdownTextView {
         scheduleToolTipUpdate()
     }
 
-    func scrollRangeToVisible(_ range: NSRange) {
-        // The second time, the text has its real position instead of an estimated one.
-        for _ in 0 ..< 2 {
-            guard let index = controller.layout.unitIndex(forTextOffset: range.location) else { return }
-            controller.scrollContent(toShow: range)
-            let rects = controller.layout.textRects(for: range)
-            let area = rects.isEmpty ? controller.layout.units[index].frame : rects.reduce(.null) { $0.union($1) }
-            scrollToVisible(area.insetBy(dx: -10, dy: -20))
+    /// Scrolls to a range that can be laid out now.
+    ///
+    /// - Returns: Whether the range is visible, or nothing can be done about it.
+    func scrollToLaidOutRange(_ range: NSRange) -> Bool {
+        defer { needsLayout = true }
+        // The scroll view has to know the real height of the text before it can scroll to its end.
+        let height = clipViews.last?.bounds.height ?? bounds.height
+        for _ in 0 ..< 3 {
+            guard controller.area(of: range, visibleHeight: height) != nil else { return true }
+            window?.layoutIfNeeded()
+            // That can move the text once more.
+            guard let area = controller.area(of: range, visibleHeight: height) else { return true }
+            guard scrollToVisible(area.insetBy(dx: -10, dy: -20)) else { break }
         }
+        guard let area = controller.area(of: range, visibleHeight: height) else { return true }
+        return area.minY >= visibleRect.minY - 1 && area.maxY <= visibleRect.maxY + 1
     }
 
     /// Scrolls so that the text on screen stays where it is although something above it got another height.

@@ -11,7 +11,8 @@ final class DocumentLayers {
     let root = CALayer()
     private let decorationContainer = CALayer()
     let unitBackgrounds = UnitBackgroundLayers([.area])
-    private let selectionLayer = CAShapeLayer()
+    let highlights = HighlightLayers()
+    let selectionLayer = CAShapeLayer()
     /// The color of a selection is opaque, and without its lines a selected table would be hard to read.
     let unitLines = UnitBackgroundLayers([.line])
     private let unitContainer = CALayer()
@@ -26,17 +27,22 @@ final class DocumentLayers {
 
     init(attachments: AttachmentController) {
         self.attachments = attachments
-        for layer in [decorationContainer, unitBackgrounds.root, selectionLayer, unitLines.root, unitContainer] {
-            root.addSublayer(layer)
-        }
+        let layers = [decorationContainer, unitBackgrounds.root, highlights.root, selectionLayer, unitLines.root, unitContainer]
+        layers.forEach(root.addSublayer)
     }
 
     var isShowingContent: Bool { !units.isEmpty || !decorations.isEmpty }
 
     /// Shows the units and decorations that touch an area, and removes all others.
-    func show(_ layout: DocumentLayout, in area: CGRect, environment: LayerEnvironment, reveals: [Reveal]) {
+    func show(
+        _ layout: DocumentLayout,
+        in area: CGRect,
+        environment: LayerEnvironment,
+        reveals: [Reveal],
+        highlights: HighlightList = .empty,
+    ) {
         withoutAnimations {
-            showUnits(of: layout, in: area, environment: environment, reveals: reveals)
+            showUnits(of: layout, in: area, environment: environment, reveals: reveals, highlights: highlights)
             showDecorations(of: layout, in: area, environment: environment, reveals: reveals)
             for backgrounds in [unitBackgrounds, unitLines] {
                 if environment != self.environment { backgrounds.setNeedsUpdate() }
@@ -44,11 +50,27 @@ final class DocumentLayers {
                     backgrounds.show(layout, in: area, reveals: reveals, displayScale: environment.displayScale)
                 }
             }
+            if environment != self.environment { self.highlights.setNeedsUpdate() }
+            environment.appearance.performAsCurrentDrawingAppearance {
+                self.highlights.show(
+                    highlights,
+                    in: layout,
+                    area: area,
+                    reveals: reveals,
+                    displayScale: environment.displayScale,
+                )
+            }
             self.environment = environment
         }
     }
 
-    private func showUnits(of layout: DocumentLayout, in area: CGRect, environment: LayerEnvironment, reveals: [Reveal]) {
+    private func showUnits(
+        of layout: DocumentLayout,
+        in area: CGRect,
+        environment: LayerEnvironment,
+        reveals: [Reveal],
+        highlights: HighlightList,
+    ) {
         var previous = units
         var previousClips = clips
         units.removeAll(keepingCapacity: true)
@@ -58,7 +80,15 @@ final class DocumentLayers {
         func show(_ layer: UnitLayer, _ unit: LayoutUnit, _ content: any UnitContent, _ tile: UnitTile) {
             let clip = clips[unit.id]
             let origin = clip == nil ? unit.documentRect(for: .zero).origin : .zero
-            layer.show(tile, of: unit, at: origin, content: content, environment: environment, reveals: reveals)
+            layer.show(
+                tile,
+                of: unit,
+                at: origin,
+                content: content,
+                environment: environment,
+                reveals: reveals,
+                highlightColors: highlights.relative(to: unit.segment).textColors,
+            )
             let container = clip ?? unitContainer
             if layer.layer.superlayer !== container { container.addSublayer(layer.layer) }
             units[tile.id] = layer

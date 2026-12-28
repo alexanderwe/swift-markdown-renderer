@@ -159,7 +159,7 @@ struct CodeBlockLayoutTests {
         let word = (before.segment.renderedCode as NSString).range(of: "xxxx")
         let color = PlatformColor(red: 1, green: 0, blue: 0, alpha: 1)
         layout.setCodeColors(
-            CodeColors(base: before.codeColors?.base, spans: [CodeColors.Span(range: word, color: color)]),
+            CodeColors(base: before.codeColors?.base, spans: [TextColorSpan(range: word, color: color)]),
             at: 0,
         )
         let expected = layout.textRects(for: word).reduce(CGRect.null) { $0.union($1) }

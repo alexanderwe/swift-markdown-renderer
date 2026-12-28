@@ -15,7 +15,10 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     let layer = CALayer()
     private let backgrounds = CALayer()
     let unitBackgrounds = UnitBackgroundLayers()
-    private let highlights = CALayer()
+    /// The highlights of the app.
+    let textHighlights = HighlightLayers()
+    /// A selection that the system does not show, and a pressed link.
+    let highlights = CALayer()
     /// Contains the text and the markers. The view can move it above a selection.
     let contents = CALayer()
     /// The layers with text and markers. Those with an equal appearance are interchangeable.
@@ -25,6 +28,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
 
     private let attachments: AttachmentController
     private(set) var environment = DrawingEnvironment(tint: .tintColor, displayScale: 2)
+    private var highlightList = HighlightList.empty
     private var traits = UITraitCollection.current
 
     /// How often a layer was drawn, for tests.
@@ -39,6 +43,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             sublayer.delegate = self
             layer.addSublayer(sublayer)
         }
+        layer.insertSublayer(textHighlights.root, below: highlights)
     }
 
     /// Puts the text back on top of the other layers.
@@ -58,14 +63,16 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             layer.setNeedsDisplay()
         }
         unitBackgrounds.setNeedsUpdate()
+        textHighlights.setNeedsUpdate()
     }
 
     /// Shows the part of a layout that intersects an area.
     ///
     /// - Parameter reveals: The parts of the document that are still appearing. Units that contain some now or did so the
     ///   last time are drawn again.
-    func show(_ layout: DocumentLayout, in area: CGRect, reveals: [Reveal]) {
+    func show(_ layout: DocumentLayout, in area: CGRect, reveals: [Reveal], highlights: HighlightList = .empty) {
         environment.reveals = reveals
+        highlightList = highlights
         showClipLayers(of: layout, in: area)
         var unused = contentLayers
         contentLayers = [:]
@@ -93,6 +100,13 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         fill(backgrounds, with: solidAreas(of: layout, in: area))
         traits.performAsCurrent {
             unitBackgrounds.show(layout, in: area, reveals: reveals, displayScale: environment.displayScale)
+            textHighlights.show(
+                highlights,
+                in: layout,
+                area: area,
+                reveals: reveals,
+                displayScale: environment.displayScale,
+            )
         }
     }
 
@@ -163,6 +177,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
             let isRevealing = environment.reveals.contains { reveal in
                 Range(unit.segment.textRange).map(reveal.range.overlaps) ?? false
             }
+            let highlightColors = highlightList.relative(to: unit.segment).textColors
             let clip = ClipArea(unit, drawingBounds: content.drawingBounds, displayScale: environment.displayScale)
             let origin = clip.map { _ in CGPoint.zero } ?? unit.documentRect(for: .zero).origin
             let parts = clip?.columns(of: content.drawingBounds).map(\.rect) ?? [content.drawingBounds]
@@ -180,6 +195,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
                         frame: frame,
                         clip: clip.map { _ in unit.id },
                         codeColors: unit.codeColors,
+                        highlightColors: highlightColors,
                         isRevealing: isRevealing,
                     )
                 }
@@ -273,7 +289,11 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
                 unit.draw(
                     in: context,
                     dirtyRect: dirtyRect,
-                    environment: environment.relative(to: segment, codeColors: content.codeColors),
+                    environment: environment.relative(
+                        to: segment,
+                        codeColors: content.codeColors,
+                        highlightColors: content.appearance.highlightColors,
+                    ),
                 )
             case let .decoration(decoration, style):
                 context.translateBy(x: -decoration.frame.minX, y: -decoration.frame.minY)
@@ -325,6 +345,7 @@ private struct LayerContent {
         /// The content of the unit, or the style of the decoration. Both never change, and the layer keeps them alive.
         let object: ObjectIdentifier
         let codeColors: CodeColors?
+        let highlightColors: [TextColorSpan]
         let isRightToLeft: Bool
         let size: CGSize
         /// The position of the unit or the decoration in the layer.
@@ -351,6 +372,7 @@ private struct LayerContent {
         frame: CGRect,
         clip: MarkdownSegment.ID? = nil,
         codeColors: CodeColors? = nil,
+        highlightColors: [TextColorSpan] = [],
         isRevealing: Bool = false,
         streamingAppearance: MarkdownStreamingAppearance = .identity,
     ) {
@@ -370,6 +392,7 @@ private struct LayerContent {
             decoration: decoration,
             object: object,
             codeColors: codeColors,
+            highlightColors: highlightColors,
             isRightToLeft: isRightToLeft,
             size: CGSize(width: frame.width.rounded(toPlaces: 3), height: frame.height.rounded(toPlaces: 3)),
             origin: CGPoint(

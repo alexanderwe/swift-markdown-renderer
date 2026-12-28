@@ -46,6 +46,13 @@ final class DocumentController {
         }
     }
 
+    /// The parts of the text with a background of their own. They have no influence on the layout.
+    var highlights: [MarkdownHighlight] = [] {
+        didSet { highlightList = HighlightList(highlights) }
+    }
+
+    private(set) var highlightList = HighlightList.empty
+
     /// Whether ``layout`` belongs to an older document, style or attachment.
     private(set) var needsLayout = true
 

@@ -152,6 +152,7 @@ final class TableUnitContent: UnitContent {
             guard cell.text.drawingBounds.intersects(dirtyRect) else { continue }
             var environment = environment
             environment.reveals = environment.reveals.relative(to: cell.range)
+            environment.highlightColors = environment.highlightColors.relative(to: cell.range)
             environment.textColor = format.cell(row: cell.row, column: cell.column).foreground
             context.saveGState()
             context.translateBy(x: cell.textOrigin.x, y: cell.textOrigin.y)

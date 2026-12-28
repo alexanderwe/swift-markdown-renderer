@@ -175,6 +175,10 @@ private struct CustomBlockRoot: View {
             values.layoutDirection = isRightToLeft ? .rightToLeft : .leftToRight
             // The view can show the usual block together with something else.
             values.markdownBlockViews = CustomBlockViews()
+            // These ranges belong to the text around it.
+            values.markdownSelection = nil
+            values.markdownHighlights = []
+            values.markdownScrollTarget = nil
         }
     }
 }

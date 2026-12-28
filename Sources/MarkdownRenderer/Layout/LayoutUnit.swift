@@ -87,20 +87,28 @@ struct DrawingEnvironment {
     /// The parts of the text that are still appearing. They must not overlap.
     ///
     /// The ranges refer to the same text as those of the receiver: the whole document for ``DocumentLayout``, and a
-    /// single segment for ``UnitContent``. See ``relative(to:codeColors:)``.
+    /// single segment for ``UnitContent``. See ``relative(to:codeColors:highlightColors:)``.
     var reveals: [Reveal] = []
 
     /// The colors of code, or `nil` for the color of normal text. Only used for a single segment.
     var codeColors: CodeColors?
 
+    /// The colors of highlighted text, which replace all others. Only used for a single segment.
+    var highlightColors: [TextColorSpan] = []
+
     /// Draws an image or a formula. Without it, or if it returns `false`, the placeholder is drawn.
     var drawAttachment: (@MainActor (AttachmentDrawing) -> Bool)?
 
     /// The environment for drawing the content of a single segment.
-    func relative(to segment: MarkdownSegment, codeColors: CodeColors?) -> DrawingEnvironment {
+    func relative(
+        to segment: MarkdownSegment,
+        codeColors: CodeColors?,
+        highlightColors: [TextColorSpan] = [],
+    ) -> DrawingEnvironment {
         var environment = self
         environment.reveals = reveals.relative(to: segment)
         environment.codeColors = codeColors
+        environment.highlightColors = highlightColors
         return environment
     }
 }

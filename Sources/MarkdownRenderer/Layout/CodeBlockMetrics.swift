@@ -82,15 +82,15 @@ struct CodeBlockMetrics: Sendable {
 
 /// The colors of code. They never influence its layout, so they can change or arrive later without moving anything.
 struct CodeColors: Sendable, Hashable {
-    /// A piece of code with a color of its own.
-    struct Span: Sendable, Hashable {
-        /// The range relative to the beginning of the segment.
-        let range: NSRange
-        let color: PlatformColor
-    }
-
     /// The color of everything else, or `nil` for the color of normal text.
     var base: PlatformColor?
-    var spans: [Span] = []
+    var spans: [TextColorSpan] = []
+}
+
+/// A part of the text with a color that is not a part of the layout.
+struct TextColorSpan: Sendable, Hashable {
+    /// The range relative to the beginning of the segment.
+    let range: NSRange
+    let color: PlatformColor
 }
 #endif

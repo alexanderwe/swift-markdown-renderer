@@ -12,6 +12,9 @@ final class TextViewCoordinator {
     private var selection: Binding<NSRange?>?
     /// The value of the binding that was applied to the view, which can only select the part that exists.
     private var appliedSelection: NSRange?
+    private var scrollTarget: Binding<NSRange?>?
+    /// The value of the binding that the view was asked to show, but does not yet.
+    private var requestedRange: NSRange?
     /// Bindings must not be changed while SwiftUI updates its views.
     private var isUpdating = false
 
@@ -56,8 +59,29 @@ final class TextViewCoordinator {
         if isNewDocument {
             view.setDocument(document, animated: isAnimated)
         }
+        view.highlights = environment.markdownHighlights
         updateCustomBlocks(of: view, environment: environment)
         updateSelection(of: view, from: previousSelection, binding: environment.markdownSelection, isNewDocument: isNewDocument)
+        updateScrollTarget(of: view, binding: environment.markdownScrollTarget)
+    }
+
+    // MARK: Scrolling
+    private func updateScrollTarget(of view: MarkdownTextView, binding: Binding<NSRange?>?) {
+        scrollTarget = binding
+        let range = binding?.wrappedValue
+        if let requestedRange, requestedRange != range {
+            self.requestedRange = nil
+            view.scrollRequest = nil
+        }
+        // The text can still be parsed in the background or arrive later. Then there is another update.
+        guard let range, requestedRange == nil, view.document.contains(range) else { return }
+        requestedRange = range
+        view.scrollRequest = ScrollRequest(range: range) { [weak self] in
+            guard let self else { return }
+            requestedRange = nil
+            if scrollTarget?.wrappedValue == range { scrollTarget?.wrappedValue = nil }
+        }
+        view.setNeedsScrolling()
     }
 
     // MARK: Custom blocks

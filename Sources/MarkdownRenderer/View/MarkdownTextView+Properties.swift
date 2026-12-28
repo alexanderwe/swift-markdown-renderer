@@ -105,6 +105,19 @@ extension MarkdownTextView {
         set { controller.streamingAnimation = newValue }
     }
 
+    /// The parts of the text with a background of their own, such as the matches of a search.
+    ///
+    /// If they overlap, the later ones are above the earlier ones. The highlights stay when the document changes, so that they
+    /// remain while text arrives at its end. Remove or replace them together with a different document.
+    public var highlights: [MarkdownHighlight] {
+        get { controller.highlights }
+        set {
+            guard !newValue.isEmpty || !controller.highlights.isEmpty else { return }
+            controller.highlights = newValue
+            highlightsDidChange()
+        }
+    }
+
     func updateStyle(_ change: (inout RenderStyle) -> Void) {
         var style = controller.style
         change(&style)

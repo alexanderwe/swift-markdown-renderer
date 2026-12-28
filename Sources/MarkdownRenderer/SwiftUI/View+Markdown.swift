@@ -9,6 +9,8 @@ extension EnvironmentValues {
     @Entry var markdownStreamingAnimation: any MarkdownStreamingAnimation = IdentityMarkdownStreamingAnimation()
     @Entry var markdownTextSelectability = MarkdownTextSelectability.enabled
     @Entry var markdownSelection: Binding<NSRange?>?
+    @Entry var markdownScrollTarget: Binding<NSRange?>?
+    @Entry var markdownHighlights: [MarkdownHighlight] = []
     @Entry var markdownOpensFileLinks = false
     @Entry var markdownParsingOptions = MarkdownParsingOptions()
     @Entry var markdownImageLoader = MarkdownExtension<any MarkdownImageLoader>.standard
@@ -127,6 +129,39 @@ extension View {
     /// ```
     public nonisolated func markdownSelection(_ range: Binding<NSRange?>) -> some View {
         environment(\.markdownSelection, range)
+    }
+
+    /// Shows parts of the text of the ``MarkdownView`` within this view with a background, such as the matches of a search.
+    ///
+    /// If highlights overlap, the later ones are above the earlier ones. They have no effect on watchOS.
+    ///
+    /// Apply this modifier to a single ``MarkdownView``, because a range means something different in every document.
+    ///
+    /// ```swift
+    /// MarkdownView(document)
+    ///     .markdownHighlights(matches.map { match in
+    ///         MarkdownHighlight(match, appearance: match == currentMatch ? .prominent : .automatic)
+    ///     })
+    /// ```
+    public nonisolated func markdownHighlights(_ highlights: [MarkdownHighlight]) -> some View {
+        environment(\.markdownHighlights, highlights)
+    }
+
+    /// Scrolls the views around the ``MarkdownView`` within this view until a range is visible.
+    ///
+    /// Set the binding to a range of ``MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the range is visible, so
+    /// the text does not jump back when somebody scrolls away and the view is created again. If the text does not exist yet,
+    /// the view scrolls when it arrives.
+    ///
+    /// A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a
+    /// `ScrollViewReader` until it exists, and set the binding afterwards. <doc:HighlightingText> shows how.
+    ///
+    /// - Important: Do not use an anchor or a `ScrollPosition` for this. On iOS, SwiftUI then keeps returning to the edge of the
+    ///   row instead of staying at the text.
+    ///
+    /// Apply this modifier to a single ``MarkdownView``, because a range means something different in every document.
+    public nonisolated func markdownScrollTarget(_ range: Binding<NSRange?>) -> some View {
+        environment(\.markdownScrollTarget, range)
     }
 
     /// Controls whether links to files are passed to the `openURL` action of the environment.

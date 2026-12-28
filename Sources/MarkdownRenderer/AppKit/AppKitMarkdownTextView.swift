@@ -58,6 +58,7 @@ public final class MarkdownTextView: NSView {
     var isScrollingUp = false
     var overdrawArea = CGRect.null
     var isAdjustingScrollPosition = false
+    var scrollRequest: ScrollRequest?
     var animationLink: CADisplayLink?
     // Wide content
     /// The scroll views of wide content that was scrolled or that always shows a scroller.
@@ -175,6 +176,10 @@ public final class MarkdownTextView: NSView {
         prepareVisibleArea()
         controller.updateLayout(width: bounds.width, budget: isWidthTemporary ? .zero : DocumentController.budget)
         visibleAreaDidChange()
+        if scrollRequest != nil {
+            // The views around have to finish their own layout first.
+            DispatchQueue.main.async { [weak self] in self?.fulfillScrollRequest() }
+        }
     }
 
     // MARK: Drawing
