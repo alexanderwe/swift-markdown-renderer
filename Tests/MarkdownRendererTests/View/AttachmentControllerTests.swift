@@ -15,12 +15,13 @@ struct AttachmentControllerTests {
         store: AttachmentStore = AttachmentStore(),
         images: (any MarkdownImageLoader)? = nil,
         formulas: (any MarkdownMathRenderer)? = nil,
+        budget: Duration = DocumentController.budget,
     ) -> DocumentController {
         let document = MarkdownDocument(parsing: source)
         let controller = DocumentController(document: document, engine: .isolated(), attachmentStore: store)
         controller.imageLoader = images
         controller.mathRenderer = formulas
-        controller.updateLayout(width: 300)
+        controller.updateLayout(width: 300, budget: budget)
         return controller
     }
 
@@ -185,9 +186,9 @@ struct AttachmentControllerTests {
 
     private func waitUntilComplete(_ controller: DocumentController) async throws {
         controller.didLoadAttachments = { [weak controller] _ in controller?.updateLayout(width: 300) }
-        while !controller.layout.isComplete || controller.attachments.canMeasureFormulas {
+        repeat {
             try await Task.sleep(for: .milliseconds(1))
-        }
+        } while !controller.layout.isComplete || controller.attachments.canMeasureFormulas
     }
 
     @Test("A long document shows the formulas at its beginning and at its end immediately")
@@ -283,15 +284,19 @@ struct AttachmentControllerTests {
     }
 
     // MARK: Memory
-    @Test("All images that were released are loaded again, and not only the first one that arrives")
-    func allReleasedImagesAreLoadedAgain() async throws {
+    /// With almost no time, only the background completes the layout, as on a device that is busy.
+    @Test("All images that were released are loaded again, and not only the first one that arrives", arguments: [
+        Duration.nanoseconds(1), .seconds(10),
+    ])
+    func allReleasedImagesAreLoadedAgain(budget: Duration) async throws {
         let (store, loader) = (AttachmentStore(), StaggeredImageLoader())
         let source = (0 ..< 4).map { "![](\($0).png)" }.joined(separator: "\n\n")
-        let first = controller(source, store: store, images: loader)
-        while attachments(in: first).contains(where: \.isPlaceholder) { await waitForAttachments(first) }
+        let first = controller(source, store: store, images: loader, budget: budget)
+        while attachments(in: first).filter({ !$0.isPlaceholder }).count < 4 { try await waitUntilComplete(first) }
         store.releasePixels()
 
-        let second = controller(source, store: store, images: loader)
+        let second = controller(source, store: store, images: loader, budget: budget)
+        try await waitUntilComplete(second)
         var environment = DrawingEnvironment(tint: .red, displayScale: 2)
         environment.drawAttachment = second.attachments.draw
         let layout = second.layout
