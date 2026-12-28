@@ -212,17 +212,18 @@ public final class MarkdownTextView: UIView {
         // Many chats turn their list upside down. A message that grows then moves its beginning and not its end.
         let isUpsideDown = distance(ofTop: 1, in: scrollView) < distance(ofTop: 0, in: scrollView)
         if isSameText || !isUpsideDown {
-            restore(anchor, in: scrollView)
+            let movement = movement(of: anchor, in: scrollView)
+            // Setting the property keeps the scroll view moving, other than `setContentOffset(_:animated:)`.
+            if movement != 0 { scrollView.contentOffset.y += movement }
         }
         return isSameText ? anchor : nil
     }
 
-    private func restore(_ anchor: ScrollAnchor, in scrollView: UIScrollView) {
+    /// How far a unit is away from where it has to stay.
+    private func movement(of anchor: ScrollAnchor, in scrollView: UIScrollView) -> CGFloat {
         let units = controller.layout.units
-        guard units.indices.contains(anchor.unit), units[anchor.unit].id == anchor.id else { return }
-        let movement = distance(ofTop: units[anchor.unit].frame.minY, in: scrollView) - anchor.distance
-        // Setting the property keeps the scroll view moving, other than `setContentOffset(_:animated:)`.
-        if movement != 0 { scrollView.contentOffset.y += movement }
+        guard units.indices.contains(anchor.unit), units[anchor.unit].id == anchor.id else { return 0 }
+        return distance(ofTop: units[anchor.unit].frame.minY, in: scrollView) - anchor.distance
     }
 
     /// The distance between a position in this view and the top edge of a scroll view.
@@ -252,7 +253,14 @@ public final class MarkdownTextView: UIView {
         guard bounds.width > 0 else { return }
         scrollObserver.update(for: self)
         if let scrollAnchor, let scrollView = scrollObserver.verticalScrollView {
-            restore(scrollAnchor, in: scrollView)
+            let movement = movement(of: scrollAnchor, in: scrollView)
+            // Collection views often move their content only after some layouts, so the anchor stays until there is something
+            // to undo. Scroll views round their position to whole pixels, which is not a movement.
+            if abs(movement) >= 0.5 {
+                // Only once. A container that keeps a position of its own moves the content back, and both would go on forever.
+                self.scrollAnchor = nil
+                scrollView.contentOffset.y += movement
+            }
         }
         isLayingOut = true
         controller.showArea(scrollObserver.areaToPrepare(of: self))

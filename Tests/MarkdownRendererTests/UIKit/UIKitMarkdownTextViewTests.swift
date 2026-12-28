@@ -163,6 +163,44 @@ struct UIKitMarkdownTextViewTests {
         #expect(abs(completed.units[index].frame.minY - host.scrollView.contentOffset.y - distance) < 0.5)
     }
 
+    @Test("The layout ends in a scroll view that keeps a position of its own", arguments: [false, true])
+    func theLayoutEndsInAScrollViewWithItsOwnPosition(resetsAtOnce: Bool) async throws {
+        let scrollView = StubbornScrollView()
+        scrollView.resetsAtOnce = resetsAtOnce
+        let host = HostedTextView(Self.sourceWithWrongEstimates(resetsAtOnce ? "one" : "two"), in: scrollView)
+        host.scroll(to: scrollView.contentSize.height / 2)
+        for _ in 0 ..< 25 {
+            // The text above gets its real height after every frame.
+            try await Task.sleep(for: .milliseconds(3))
+            host.window.layoutIfNeeded()
+            let position = scrollView.contentOffset.y - 180
+            scrollView.position = position
+            host.scroll(to: position)
+            #expect(scrollView.resetCount < StubbornScrollView.limit)
+        }
+    }
+
+    @Test("The text on screen also stays in place if the scroll view moves its content later")
+    func theTextOnScreenStaysInPlaceAfterLateMovements() async throws {
+        let scrollView = LateScrollView()
+        let host = HostedTextView(Self.sourceWithWrongEstimates("three"), in: scrollView)
+        host.scroll(to: scrollView.contentSize.height / 2)
+        let layout = host.textView.controller.layout
+        let index = try #require(layout.unitIndex(closestTo: scrollView.contentOffset.y))
+        let distance = layout.units[index].frame.minY - scrollView.contentOffset.y
+        scrollView.height = scrollView.contentSize.height
+        await host.wait { host.textView.controller.layout.isComplete }
+        #expect(scrollView.hasMoved)
+        #expect(abs(host.textView.controller.layout.units[index].frame.minY - scrollView.contentOffset.y - distance) < 0.5)
+    }
+
+    /// Text whose estimated heights are always replaced by others.
+    ///
+    /// - Parameter word: Has to be another one for every test, or the real heights are already in the cache.
+    private static func sourceWithWrongEstimates(_ word: String) -> String {
+        (0 ..< 2500).map { "\(word) \($0) " + String(repeating: "`code` ", count: 3 + $0 * 7 % 60) }.joined(separator: "\n\n")
+    }
+
     // MARK: Streaming
     @Test("New text appears frame by frame, and nothing runs afterwards")
     func newTextAppearsFrameByFrame() async {
@@ -215,6 +253,54 @@ private struct SizedView: UIViewRepresentable {
     func updateUIView(_: MarkdownTextView, context _: Context) {}
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MarkdownTextView, context _: Context) -> CGSize? {
         uiView.sizeThatFits(CGSize(width: proposal.width ?? .infinity, height: .infinity))
+    }
+}
+
+/// Always returns to the same position, like some chats that keep the first visible message in place.
+private final class StubbornScrollView: UIScrollView {
+    /// Without a limit, a test would never end instead of failing.
+    static let limit = 50
+
+    var position: CGFloat? {
+        didSet { resetCount = 0 }
+    }
+
+    /// Whether it reacts to a movement during the layout of its content, and not in its own next layout.
+    var resetsAtOnce = false
+    private(set) var resetCount = 0
+
+    override var contentOffset: CGPoint {
+        didSet {
+            guard resetsAtOnce, reset() else { return }
+            layoutIfNeeded()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        reset()
+    }
+
+    @discardableResult
+    private func reset() -> Bool {
+        guard let position, contentOffset.y != position, resetCount < Self.limit else { return false }
+        resetCount += 1
+        contentOffset.y = position
+        return true
+    }
+}
+
+/// Moves its content after it got another height, but only after the text view was laid out, like a collection view.
+private final class LateScrollView: UIScrollView {
+    var height: CGFloat?
+    private(set) var hasMoved = false
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let height, contentSize.height != height, !hasMoved else { return }
+        hasMoved = true
+        for view in subviews { view.layoutIfNeeded() }
+        contentOffset.y += 1000
     }
 }
 #endif

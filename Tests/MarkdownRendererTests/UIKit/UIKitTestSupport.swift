@@ -7,10 +7,12 @@ import UIKit
 @MainActor
 final class HostedTextView {
     let window = UIWindow.withoutScene()
-    let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+    let scrollView: UIScrollView
     let textView = MarkdownTextView(frame: .zero)
 
-    init(_ source: String) {
+    init(_ source: String, in scrollView: UIScrollView = UIScrollView()) {
+        self.scrollView = scrollView
+        scrollView.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
         window.frame = scrollView.frame
         textView.document = MarkdownDocument(parsing: source)
         scrollView.contentInsetAdjustmentBehavior = .never
