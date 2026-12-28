@@ -177,7 +177,10 @@ final class ScreenTests: XCTestCase {
         expectation(for: NSPredicate(format: "label BEGINSWITH '13'"), evaluatedWith: count)
         waitForExpectations(timeout: 5)
         let last = text(containing: "Paragraph 12 was")
-        XCTAssertLessThan(last.frame.maxY, field.frame.minY, "The find bar covers the last match")
+        // The keyboard can still be moving, and the text moves with it.
+        let isUncovered = NSPredicate { _, _ in MainActor.assumeIsolated { last.frame.maxY <= field.frame.minY } }
+        let uncovered = XCTNSPredicateExpectation(predicate: isUncovered, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [uncovered], timeout: 5), .completed, "The find bar covers the last match")
         takeScreenshot(named: "system-find-last")
         app.buttons["find.doneButton"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 5))

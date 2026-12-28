@@ -30,7 +30,12 @@ final class TextViewController: UIViewController {
     private var paragraphCount = 0
     #if !os(tvOS)
     private lazy var findInteraction = UIFindInteraction(sessionDelegate: self)
+    private var visibleHeight: CGFloat = 0
     #endif
+    #if os(iOS)
+    private var bottomConstraint: NSLayoutConstraint?
+    #endif
+    private let scrollView = UIScrollView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -53,28 +58,47 @@ final class TextViewController: UIViewController {
         #endif
         stack.translatesAutoresizingMaskIntoConstraints = false
 
-        let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(stack)
         view.addSubview(scrollView)
-        #if os(tvOS)
-        let bottom = view.bottomAnchor
-        #else
-        // Otherwise the keyboard and the find bar would cover the matches at the end.
-        view.keyboardLayoutGuide.usesBottomSafeArea = false
-        let bottom = view.keyboardLayoutGuide.topAnchor
+        let bottom = scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        #if os(iOS)
+        bottomConstraint = bottom
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillChangeFrame),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil,
+        )
         #endif
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: bottom),
+            bottom,
             stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -16),
             stack.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor),
         ])
     }
+
+    #if os(iOS)
+    /// Ends the scroll view above the keyboard and the find bar, which would cover the matches at the end.
+    ///
+    /// The `keyboardLayoutGuide` is too low when the keyboard returns while the find bar is visible (iOS 27.3).
+    @objc
+    private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard let screen = notification.object as? UIScreen,
+              let screenFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        else { return }
+        let frame = view.convert(screenFrame, from: screen.coordinateSpace)
+        // A keyboard that floats does not reach the bottom. The numbers are not exact.
+        let isAtBottom = frame.maxY > view.bounds.maxY - 1
+        bottomConstraint?.constant = isAtBottom ? min(0, frame.minY - view.bounds.maxY) : 0
+        view.layoutIfNeeded()
+    }
+    #endif
 
     private func appendParagraph() {
         paragraphCount += 1
@@ -95,6 +119,16 @@ extension TextViewController: UIFindInteractionDelegate {
         super.viewDidAppear(animated)
         // Only then do the shortcuts arrive here.
         becomeFirstResponder()
+    }
+
+    /// The keyboard can appear after a match, for example if somebody returns to the search field.
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let height = scrollView.bounds.height
+        if height < visibleHeight {
+            (findInteraction.activeFindSession as? TextFindSession)?.scrollToCurrentMatch()
+        }
+        visibleHeight = height
     }
 
     override func find(_: Any?) {

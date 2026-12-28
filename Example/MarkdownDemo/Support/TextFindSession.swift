@@ -43,7 +43,12 @@ final class TextFindSession: UIFindSession {
             }
         currentIndex = index
         showMatches()
-        textView?.scrollRangeToVisible(matches[index])
+        scrollToCurrentMatch()
+    }
+
+    func scrollToCurrentMatch() {
+        guard let currentIndex else { return }
+        textView?.scrollRangeToVisible(matches[currentIndex])
     }
 
     override func invalidateFoundResults() {
