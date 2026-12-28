@@ -21,6 +21,8 @@ func message(from text: String) async -> Message {
 }
 ```
 
+If your messages are long, you can also lay them out ahead with `prepareLayout(width:in:)`. Then only drawing is left when they appear.
+
 ### Put messages into a lazy stack
 
 ```swift

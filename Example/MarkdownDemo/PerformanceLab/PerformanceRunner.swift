@@ -33,6 +33,8 @@ final class PerformanceRunner {
 
     let showsLiveDisplay: Bool
 
+    /// Lays out a document for the stage without showing it.
+    @ObservationIgnored var prepare: ((MarkdownDocument) async -> Void)?
     @ObservationIgnored let probe = ContentProbe()
     @ObservationIgnored let mainThread = MainThreadMonitor()
 

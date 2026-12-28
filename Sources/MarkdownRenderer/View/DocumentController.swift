@@ -300,6 +300,18 @@ final class DocumentController {
         measuredSizes.removeAll()
     }
 
+    /// Fills the caches for other controllers that show the same document with the same settings.
+    func prepareLayout(width: CGFloat) async {
+        attachments.rendersImmediately = false
+        attachmentSizes = nil
+        var request = request(width: width)
+        if await attachments.measureFormulas() {
+            attachmentSizes = nil
+            request = self.request(width: width)
+        }
+        _ = try? await engine.completeLayout(request)
+    }
+
     private func replaceLayout(with layout: DocumentLayout) {
         let previous = self.layout
         self.layout = layout

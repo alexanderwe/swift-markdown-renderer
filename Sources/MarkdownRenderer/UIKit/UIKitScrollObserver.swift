@@ -14,6 +14,10 @@ final class UIKitScrollObserver {
     private var observations: [Observation] = []
     private var previousMinY: CGFloat = 0
     private var isMovingUp = false
+    /// Whether ``areaToPrepare(of:)`` contains more than what is visible.
+    ///
+    /// Nobody scrolls before there is something to see, so the first frame does not have to wait for the rest.
+    var preparesAhead = false
 
     /// The enclosing scroll views from the innermost to the outermost.
     private var scrollViews: [UIScrollView] { observations.compactMap(\.scrollView) }
@@ -46,13 +50,14 @@ final class UIKitScrollObserver {
         }
     }
 
-    /// The area to lay out and to draw. It extends further into the direction of scrolling than back.
+    /// The area to lay out and to draw. It extends further into the direction of scrolling than back, see ``preparesAhead``.
     func areaToPrepare(of view: UIView) -> CGRect {
         let visible = visibleArea(of: view)
         if visible.minY != previousMinY {
             isMovingUp = visible.minY < previousMinY
             previousMinY = visible.minY
         }
+        guard preparesAhead else { return visible }
         let (ahead, behind) = (visible.height * 0.75, visible.height * 0.25)
         var area = visible
         area.origin.y -= isMovingUp ? ahead : behind

@@ -46,7 +46,7 @@ enum PerformanceScenario: Hashable, Identifiable {
         case .control:
             "Scrolls 10,000 rows with a single word and no Markdown. This is what the lab itself costs."
         case .firstDisplay:
-            "Shows 12 different messages of 20 KB each, one after the other. They are parsed before."
+            "Shows 12 different messages of 20 KB each, one after the other. They are parsed before. Then 12 that are laid out before, too."
         case .largeDocument:
             "Parses and shows a new document of 1 MB three times."
         case .streaming:

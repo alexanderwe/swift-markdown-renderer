@@ -94,7 +94,7 @@ public final class MarkdownTextView: UIView {
         controller.didMeasureSize = { [weak self] in self?.requestSizeIfNeeded() }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
         scrollObserver.didScroll = { [weak self] in self?.visibleAreaDidChange() }
-        displayLink.onFrame = { [weak self] in self?.showVisibleArea() }
+        displayLink.onFrame = { [weak self] in self?.showNextFrame() }
 
         applyTextTraits()
         applyColorTraits()
@@ -279,6 +279,13 @@ public final class MarkdownTextView: UIView {
         setNeedsLayout()
     }
 
+    private func showNextFrame() {
+        guard !scrollObserver.preparesAhead else { return showVisibleArea() }
+        // The first frame is on screen, so now there is time for what becomes visible by scrolling.
+        scrollObserver.preparesAhead = true
+        setNeedsLayout()
+    }
+
     /// Updates the layers. While text is appearing, this happens for every frame.
     func showVisibleArea() {
         let time = CACurrentMediaTime()
@@ -295,7 +302,7 @@ public final class MarkdownTextView: UIView {
         #endif
 
         let isAnimating = controller.animatedUnits(at: time).intersects(integersIn: layout.unitIndices(in: area))
-        if isAnimating, window != nil {
+        if isAnimating || !scrollObserver.preparesAhead, window != nil {
             displayLink.start(for: self)
         } else {
             displayLink.stop()

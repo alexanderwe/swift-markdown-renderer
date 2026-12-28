@@ -62,7 +62,7 @@ The exit code is 0 for a complete report, 1 if it could not be written and 2 if 
 | Scenario | What happens |
 |---|---|
 | Control | Scrolls 10,000 rows with one word and no Markdown. This is what the lab and a lazy stack cost without the renderer |
-| First Display | Shows 12 different, already parsed messages of 20 KB |
+| First Display | Shows 12 different, already parsed messages of 20 KB, and then 12 others after `prepareLayout(width:in:)` |
 | 1 MB Document | Parses and shows a new document three times |
 | Streaming | Appends to a 10 KB answer with 30, 100 and 400 tokens per second, at most once per frame |
 | Scrolling 10,000 Messages | Scrolls with 4,000 points per second: down from the start, down from the middle, up from the end |

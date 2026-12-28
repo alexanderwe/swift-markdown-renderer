@@ -30,11 +30,24 @@ extension PerformanceRunner {
     }
 
     private func measureFirstDisplay() async throws(Failure) -> [PerformanceReport.Metric] {
+        let (mainThreadTimes, visibleTimes) = try await measureMessages(isPrepared: false)
+        let (preparedTimes, _) = try await measureMessages(isPrepared: true)
+        return [
+            .tracked("mainThread.median", "Main thread, median", mainThreadTimes.median, .milliseconds),
+            .informative("mainThread.max", "Main thread, longest", mainThreadTimes.maximum, .milliseconds),
+            .tracked("visible.median", "Until visible, median", visibleTimes.median, .milliseconds),
+            .informative("visible.max", "Until visible, longest", visibleTimes.maximum, .milliseconds),
+            .tracked("prepared.median", "Main thread if laid out ahead, median", preparedTimes.median, .milliseconds),
+        ]
+    }
+
+    private func measureMessages(isPrepared: Bool) async throws(Failure) -> (mainThread: Samples, visible: Samples) {
         var mainThreadTimes = Samples()
         var visibleTimes = Samples()
         for index in 0 ..< 13 {
             let document = await MarkdownDocument.parse(nextDocument(bytes: 20000))
             stage = .empty
+            if isPrepared { await prepare?(document) }
             await settle(for: .milliseconds(150))
             let time = try await measureDisplay { document }
             // The first text of a process also loads fonts, which has nothing to do with the message.
@@ -42,12 +55,7 @@ extension PerformanceRunner {
             mainThreadTimes.append(time.mainThread)
             visibleTimes.append(time.visible)
         }
-        return [
-            .tracked("mainThread.median", "Main thread, median", mainThreadTimes.median, .milliseconds),
-            .informative("mainThread.max", "Main thread, longest", mainThreadTimes.maximum, .milliseconds),
-            .tracked("visible.median", "Until visible, median", visibleTimes.median, .milliseconds),
-            .informative("visible.max", "Until visible, longest", visibleTimes.maximum, .milliseconds),
-        ]
+        return (mainThreadTimes, visibleTimes)
     }
 
     private func measureLargeDocument() async throws(Failure) -> [PerformanceReport.Metric] {

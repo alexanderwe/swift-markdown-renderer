@@ -15,6 +15,8 @@ enum PerformanceStage {
 struct PerformanceStageView: View {
     let runner: PerformanceRunner
 
+    @Environment(\.self) private var environment
+
     var body: some View {
         Group {
             switch runner.stage {
@@ -34,6 +36,16 @@ struct PerformanceStageView: View {
             }
         }
         .markdownContentObserver(runner.probe)
+        .background {
+            // Finds out how much space a document will have.
+            DocumentContent {
+                Color.clear.onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
+                    runner.prepare = { [environment] document in
+                        await document.prepareLayout(width: width, in: environment)
+                    }
+                }
+            }
+        }
         .accessibilityHidden(true)
     }
 }

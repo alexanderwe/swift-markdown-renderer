@@ -33,6 +33,8 @@ final class AttachmentController {
     var imageLoader: (any MarkdownImageLoader)? = MarkdownRemoteImageLoader()
     var mathRenderer: (any MarkdownMathRenderer)?
     var displayScale: CGFloat = 2
+    /// Whether the main thread can wait for some formulas, because they will be visible at once.
+    var rendersImmediately = true
     /// How long an incomplete formula keeps its previous appearance if no more text arrives.
     var substitutionTime = Duration.seconds(1)
     /// How long after its arrival an image can fade in.
@@ -98,7 +100,7 @@ final class AttachmentController {
         missingFormulas = []
         if imageLoader != nil || mathRenderer != nil {
             let clock = ContinuousClock()
-            let deadline = clock.now + Self.immediateBudget
+            let deadline = clock.now + (rendersImmediately ? Self.immediateBudget : .zero)
             let length = document.segments.last.map { NSMaxRange($0.textRange) } ?? 0
             for segment in document.segments where segment.mayContainAttachments {
                 let isImmediate = length <= Self.shortLength || segment.textRange.location < Self.beginningLength
