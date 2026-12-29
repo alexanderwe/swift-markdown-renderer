@@ -1,0 +1,567 @@
+{
+  "abstract" : [
+    {
+      "text" : "Sets the object that provides the images for ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownImageLoader(_:)"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "extendedModule" : "SwiftUICore",
+    "externalID" : "s:7SwiftUI4ViewP16MarkdownRendererE19markdownImageLoaderyQrAD0dgH0_pSgF",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "func"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "markdownImageLoader"
+      },
+      {
+        "kind" : "text",
+        "text" : "(("
+      },
+      {
+        "kind" : "keyword",
+        "text" : "any"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:16MarkdownRenderer0A11ImageLoaderP",
+        "text" : "MarkdownImageLoader"
+      },
+      {
+        "kind" : "text",
+        "text" : ")?) -> "
+      },
+      {
+        "kind" : "keyword",
+        "text" : "some"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:7SwiftUI4ViewP",
+        "text" : "View"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "MarkdownRenderer",
+        "relatedModules" : [
+          "SwiftUICore"
+        ]
+      }
+    ],
+    "platforms" : [
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "iOS"
+      },
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "iPadOS"
+      },
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "Mac Catalyst"
+      },
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "macOS"
+      },
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "tvOS"
+      },
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "visionOS"
+      },
+      {
+        "beta" : false,
+        "introducedAt" : "26.0",
+        "name" : "watchOS"
+      }
+    ],
+    "role" : "symbol",
+    "roleHeading" : "Instance Method",
+    "symbolKind" : "method",
+    "title" : "markdownImageLoader(_:)"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "iOS",
+            "iPadOS",
+            "Mac Catalyst",
+            "macOS",
+            "tvOS",
+            "visionOS",
+            "watchOS"
+          ],
+          "tokens" : [
+            {
+              "kind" : "attribute",
+              "text" : "nonisolated"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "func"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "markdownImageLoader"
+            },
+            {
+              "kind" : "text",
+              "text" : "("
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "_"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "internalParam",
+              "text" : "loader"
+            },
+            {
+              "kind" : "text",
+              "text" : ": ("
+            },
+            {
+              "kind" : "keyword",
+              "text" : "any"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:16MarkdownRenderer0A11ImageLoaderP",
+              "text" : "MarkdownImageLoader"
+            },
+            {
+              "kind" : "text",
+              "text" : ")?) -> "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "some"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:7SwiftUI4ViewP",
+              "text" : "View"
+            },
+            {
+              "kind" : "text",
+              "text" : "\n"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    },
+    {
+      "kind" : "parameters",
+      "parameters" : [
+        {
+          "content" : [
+            {
+              "inlineContent" : [
+                {
+                  "text" : "The loader, or ",
+                  "type" : "text"
+                },
+                {
+                  "code" : "nil",
+                  "type" : "codeVoice"
+                },
+                {
+                  "text" : " to show the alternative text instead of images. Turn images off for text you",
+                  "type" : "text"
+                },
+                {
+                  "text" : " ",
+                  "type" : "text"
+                },
+                {
+                  "text" : "do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a",
+                  "type" : "text"
+                },
+                {
+                  "text" : " ",
+                  "type" : "text"
+                },
+                {
+                  "text" : "server as part of its URL.",
+                  "type" : "text"
+                }
+              ],
+              "type" : "paragraph"
+            }
+          ],
+          "name" : "loader"
+        }
+      ]
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Without this modifier, a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " downloads images through secure connections.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownimageloader(_:)"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
+  "abstract" : [
+    {
+      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRenderer",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader": {
+  "abstract" : [
+    {
+      "text" : "Provides the images of a document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageLoader"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageLoader"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownImageLoader",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
+  "abstract" : [
+    {
+      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownRemoteImageLoader",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
+  "abstract" : [
+    {
+      "text" : "Shows Markdown with text that can be selected across all paragraphs, code blocks and tables.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownView",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "SwiftUICore",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View": {
+  "abstract" : [
+    {
+      "text" : "All modifiers can be applied to a whole screen and change the ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s in it without creating them again.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "extension"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "View"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "View",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownImageLoader(_:)": {
+  "abstract" : [
+    {
+      "text" : "Sets the object that provides the images for ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownImageLoader"
+    },
+    {
+      "kind" : "text",
+      "text" : "(("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A11ImageLoaderP",
+      "text" : "MarkdownImageLoader"
+    },
+    {
+      "kind" : "text",
+      "text" : ")?) -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownImageLoader(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownImageLoader(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownimageloader(_:)"
+}
+}
+}

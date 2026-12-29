@@ -1,0 +1,735 @@
+{
+  "abstract" : [
+    {
+      "text" : "Mark parts of a text, and take people to them.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingText"
+  },
+  "kind" : "article",
+  "metadata" : {
+    "role" : "article",
+    "roleHeading" : "Article",
+    "title" : "Highlighting and finding text"
+  },
+  "primaryContentSections" : [
+    {
+      "content" : [
+        {
+          "anchor" : "Overview",
+          "level" : 2,
+          "text" : "Overview",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownHighlight",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " gives a range of the text a background. Use it for the matches of a search, for quotes or for comments. The library does not search itself, so the app decides what to look for.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Ranges count UTF-16 code units in ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". That is the text on screen and not the source, so a search for ",
+              "type" : "text"
+            },
+            {
+              "code" : "bold",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " also finds ",
+              "type" : "text"
+            },
+            {
+              "code" : "**bo**ld",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(document)",
+            "    .markdownHighlights(matches.map { match in",
+            "        MarkdownHighlight(match, appearance: match == currentMatch ? .prominent : .automatic)",
+            "    })",
+            "    .markdownScrollTarget($scrollTarget)"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "In UIKit and AppKit, a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " has the same features:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "textView.highlights = matches.map { MarkdownHighlight($0) }",
+            "textView.scrollRangeToVisible(matches[0])"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Highlights do not change the layout, and people can still select the text. They stay when more text arrives. Remove or replace them together with a different document.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Choose-a-color-and-a-shape",
+          "level" : 3,
+          "text" : "Choose a color and a shape",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownHighlightAppearance\/automatic",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " is a yellow marker that adapts to light and dark mode. ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownHighlightAppearance\/prominent",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " stands out between the others, for example as the current match.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "For anything else, choose the colors and any ",
+              "type" : "text"
+            },
+            {
+              "code" : "Shape",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " of SwiftUI, which also works in UIKit and AppKit. Every line of the text gets a shape of its own:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "let quote = MarkdownHighlightAppearance(background: .green.opacity(0.3), shape: .capsule)",
+            "let comment = MarkdownHighlightAppearance(background: .orange, shape: Underline())",
+            "",
+            "struct Underline: Shape {",
+            "    func path(in rect: CGRect) -> Path {",
+            "        Path(CGRect(x: rect.minX, y: rect.maxY - 2, width: rect.width, height: 2))",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Without a text color, the text keeps its own colors, such as those of links and code. Set one if the background is so strong that they would be hard to read.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Find-text-in-a-conversation",
+          "level" : 3,
+          "text" : "Find text in a conversation",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A row of a lazy stack or a list only exists near the visible area. Scroll to the row until it exists, and to the text in it afterwards:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct Conversation: View {",
+            "    struct Match: Equatable {",
+            "        let messageID: Message.ID",
+            "        let range: NSRange",
+            "    }",
+            "",
+            "    \/\/\/ Changes while scrolling, which must not update the view.",
+            "    final class ExistingRows {",
+            "        var ids: Set<Message.ID> = []",
+            "    }",
+            "",
+            "    let messages: [Message]",
+            "    let currentMatch: Match?",
+            "    @State private var scrollTarget: Match?",
+            "    @State private var existingRows = ExistingRows()",
+            "",
+            "    var body: some View {",
+            "        ScrollViewReader { proxy in",
+            "            ScrollView {",
+            "                LazyVStack {",
+            "                    ForEach(messages) { message in",
+            "                        MarkdownView(message.document)",
+            "                            .markdownScrollTarget(scrollTarget(in: message))",
+            "                            .onAppear { existingRows.ids.insert(message.id) }",
+            "                            .onDisappear { existingRows.ids.remove(message.id) }",
+            "                    }",
+            "                }",
+            "            }",
+            "            .task(id: currentMatch) {",
+            "                scrollTarget = nil",
+            "                guard let match = currentMatch else { return }",
+            "                while !existingRows.ids.contains(match.messageID), !Task.isCancelled {",
+            "                    proxy.scrollTo(match.messageID)",
+            "                    try? await Task.sleep(for: .milliseconds(50))",
+            "                }",
+            "                if !Task.isCancelled { scrollTarget = match }",
+            "            }",
+            "        }",
+            "    }",
+            "",
+            "    private func scrollTarget(in message: Message) -> Binding<NSRange?> {",
+            "        Binding {",
+            "            scrollTarget?.messageID == message.id ? scrollTarget?.range : nil",
+            "        } set: { range in",
+            "            if range == nil { scrollTarget = nil }",
+            "        }",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "content" : [
+            {
+              "inlineContent" : [
+                {
+                  "text" : "Call ",
+                  "type" : "text"
+                },
+                {
+                  "code" : "scrollTo(_:)",
+                  "type" : "codeVoice"
+                },
+                {
+                  "text" : " without an anchor, and do not use a ",
+                  "type" : "text"
+                },
+                {
+                  "code" : "ScrollPosition",
+                  "type" : "codeVoice"
+                },
+                {
+                  "text" : " for this. On iOS, SwiftUI then keeps returning to the edge of the row instead of staying at the text.",
+                  "type" : "text"
+                }
+              ],
+              "type" : "paragraph"
+            }
+          ],
+          "name" : "Important",
+          "style" : "important",
+          "type" : "aside"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If a conversation contains messages that are many screens high next to very short ones, a ",
+              "type" : "text"
+            },
+            {
+              "code" : "LazyVStack",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " can miss a row that is far away, whatever is in it. A ",
+              "type" : "text"
+            },
+            {
+              "code" : "List",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " does not have this problem. On tvOS, the text can also move away again if a message is more than a hundred screens high.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Use-the-find-bar-of-the-system",
+          "level" : 3,
+          "text" : "Use the find bar of the system",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "On iOS, iPadOS and visionOS, a ",
+              "type" : "text"
+            },
+            {
+              "code" : "UIFindInteraction",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " shows the find bar and asks a ",
+              "type" : "text"
+            },
+            {
+              "code" : "UIFindSession",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " for the matches. The session highlights them:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "final class TextFindSession: UIFindSession {",
+            "    private weak var interaction: UIFindInteraction?",
+            "    private weak var textView: MarkdownTextView?",
+            "    private var matches: [NSRange] = []",
+            "    \/\/\/ `nil` directly after a search. The find bar then asks for the next match, which is the first one.",
+            "    private var currentIndex: Int?",
+            "",
+            "    init(textView: MarkdownTextView, interaction: UIFindInteraction) {",
+            "        self.textView = textView",
+            "        self.interaction = interaction",
+            "        super.init()",
+            "    }",
+            "",
+            "    override var resultCount: Int { matches.count }",
+            "    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }",
+            "",
+            "    override func performSearch(query: String, options: UITextSearchOptions?) {",
+            "        matches = []",
+            "        currentIndex = nil",
+            "        let text = (textView?.document.text ?? \"\") as NSString",
+            "        var rest = NSRange(location: 0, length: text.length)",
+            "        while !query.isEmpty, rest.length > 0 {",
+            "            let match = text.range(of: query, options: options?.stringCompareOptions ?? .caseInsensitive, range: rest)",
+            "            guard match.length > 0 else { break }",
+            "            matches.append(match)",
+            "            rest = NSRange(location: NSMaxRange(match), length: text.length - NSMaxRange(match))",
+            "        }",
+            "        showMatches()",
+            "    }",
+            "",
+            "    override func highlightNextResult(in direction: UITextStorageDirection) {",
+            "        guard !matches.isEmpty else { return }",
+            "        let index = direction == .forward ? (currentIndex ?? -1) + 1 : (currentIndex ?? 0) - 1",
+            "        currentIndex = (index + matches.count) % matches.count",
+            "        showMatches()",
+            "    }",
+            "",
+            "    override func invalidateFoundResults() {",
+            "        matches = []",
+            "        currentIndex = nil",
+            "        showMatches()",
+            "    }",
+            "",
+            "    private func showMatches() {",
+            "        textView?.highlights = matches.enumerated().map { index, match in",
+            "            MarkdownHighlight(match, appearance: index == currentIndex ? .prominent : .automatic)",
+            "        }",
+            "        if let currentIndex { textView?.scrollRangeToVisible(matches[currentIndex]) }",
+            "        \/\/ Without this, the find bar does not show how many matches there are.",
+            "        interaction?.updateResultCount()",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Return the session from ",
+              "type" : "text"
+            },
+            {
+              "code" : "findInteraction(_:sessionFor:)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", and remove the highlights in ",
+              "type" : "text"
+            },
+            {
+              "code" : "findInteraction(_:didEnd:)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ". The sample app also supports the keyboard shortcuts.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "On macOS, a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " that is the document view of an ",
+              "type" : "text"
+            },
+            {
+              "code" : "NSScrollView",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " already has the find bar of the system, and AppKit draws the matches.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "seeAlsoSections" : [
+    {
+      "anchor" : "Selection-and-highlights",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ExtendingTheSelectionMenu"
+      ],
+      "title" : "Selection and highlights"
+    }
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/swiftmarkdownrenderer\/highlightingtext"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdowncore\/markdowndocument\/text"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownHighlight": {
+  "abstract" : [
+    {
+      "text" : "A part of the text with a background, such as the match of a search or a quote.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownHighlight"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownHighlight",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownHighlight"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownHighlight",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownhighlight"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownHighlightAppearance/automatic": {
+  "abstract" : [
+    {
+      "text" : "A yellow marker that keeps the colors of the text.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "automatic"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A19HighlightAppearanceV",
+      "text" : "MarkdownHighlightAppearance"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownHighlightAppearance\/automatic",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "automatic",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownhighlightappearance\/automatic"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownHighlightAppearance/prominent": {
+  "abstract" : [
+    {
+      "text" : "Black text on yellow, whatever the appearance of the device is. It stands out between others with the automatic",
+      "type" : "text"
+    },
+    {
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "text" : "appearance, for example as the current match of a search.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "prominent"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A19HighlightAppearanceV",
+      "text" : "MarkdownHighlightAppearance"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownHighlightAppearance\/prominent",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "prominent",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownhighlightappearance\/prominent"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView": {
+  "abstract" : [
+    {
+      "text" : "Shows a Markdown document. Its text can be selected across all paragraphs, code blocks and tables.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "class"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextView"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextView"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextView",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
+  "abstract" : [
+    {
+      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview",
+  "kind" : "article",
+  "role" : "collection",
+  "title" : "Swift Markdown Renderer Documentation",
+  "type" : "topic",
+  "url" : "\/documentation\/overview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu": {
+  "abstract" : [
+    {
+      "text" : "Let people quote, mark or translate the text they have selected, and remove commands they do not need.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ExtendingTheSelectionMenu",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Changing the selection menu",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/extendingtheselectionmenu"
+}
+}
+}
