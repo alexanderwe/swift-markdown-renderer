@@ -6,10 +6,12 @@ import MarkdownCore
 
 /// The space needed by the markers of lists and footnotes.
 struct MarkerMetrics {
+    // MARK: - Private Properties
     /// The largest number of every list with at least three digits. All items of a list are indented equally.
     private var largestNumbers: [MarkdownBlock.ID: Int] = [:]
     private let style: ResolvedStyle
 
+    // MARK: - Initializers
     init(style: ResolvedStyle, segments: [MarkdownSegment]) {
         self.style = style
         for segment in segments {
@@ -20,6 +22,7 @@ struct MarkerMetrics {
         }
     }
 
+    // MARK: - Methods
     /// The indentation at which a marker fits in front of the text.
     func indentation(for marker: MarkdownSegment.Marker?, item: MarkdownBlock.ID) -> CGFloat {
         guard let marker else { return 0 }

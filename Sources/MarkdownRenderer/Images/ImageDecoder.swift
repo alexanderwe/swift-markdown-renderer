@@ -5,8 +5,10 @@ import UniformTypeIdentifiers
 
 /// Decodes images one after the other, because a single one can need 200 MB of memory for a moment.
 actor ImageDecoder {
+    // MARK: - Public Properties
     static let shared = ImageDecoder()
 
+    // MARK: - Private Properties
     /// The formats that are in use on websites.
     ///
     /// The system knows about 60 more, such as raw images of many cameras. Leaving them out means less code that has to deal
@@ -14,6 +16,7 @@ actor ImageDecoder {
     private static let types = Set([UTType.jpeg, .png, .gif, .webP, .heic, .heif, .tiff, .bmp, .ico].map(\.identifier))
         .union(["public.heics", "public.avif", "public.avis", "public.jpeg-xl"])
 
+    // MARK: - Methods
     /// - Parameters:
     ///   - scale: The number of pixels per point.
     ///   - maximumPixelCount: The size of the largest image to decode.

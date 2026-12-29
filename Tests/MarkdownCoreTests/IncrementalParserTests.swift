@@ -2,11 +2,13 @@ import Testing
 @testable import MarkdownCore
 
 struct IncrementalParserTests {
+    // MARK: - Private Properties
     private static let allOptions = [
         MarkdownParsingOptions(),
         MarkdownParsingOptions(parsesMath: false, parsesFootnotes: false),
     ]
 
+    // MARK: - Methods
     @Test("Appending single bytes always equals parsing the whole text", arguments: allOptions)
     func appendingSingleBytesAlwaysEqualsParsingTheWholeText(options: MarkdownParsingOptions) {
         for source in SpecificationExamples.sources + TestDocuments.short {

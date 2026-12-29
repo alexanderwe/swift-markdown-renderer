@@ -12,6 +12,12 @@ struct SelectionScreen: View {
         var id: String { title }
     }
 
+    // MARK: - State Properties
+    @State private var selection: NSRange?
+    @State private var highlights: [NSRange] = []
+    @State private var quotes: [String] = []
+
+    // MARK: - Private Properties
     private static let document = MarkdownDocument(parsing: """
     # Text selection
 
@@ -36,10 +42,7 @@ struct SelectionScreen: View {
         Target(title: "Code", text: "let answer = 42"),
     ]
 
-    @State private var selection: NSRange?
-    @State private var highlights: [NSRange] = []
-    @State private var quotes: [String] = []
-
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -59,27 +62,6 @@ struct SelectionScreen: View {
         #if !os(macOS) && !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-    }
-
-    /// The commands next to those of the system. They can depend on the selection and on the state of the screen.
-    @MarkdownMenuBuilder
-    private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
-        MarkdownMenuButton("Quote", systemImage: "text.quote") {
-            quotes.append(selection.text)
-        }
-        if highlights.contains(where: { NSIntersectionRange($0, selection.range).length > 0 }) {
-            MarkdownMenuButton("Remove Highlight", systemImage: "eraser", role: .destructive) {
-                highlights.removeAll { NSIntersectionRange($0, selection.range).length > 0 }
-            }
-        } else {
-            MarkdownMenuButton("Highlight", systemImage: "highlighter") {
-                highlights.append(selection.range)
-            }
-        }
-        MarkdownMenu("Quote As", systemImage: "textformat") {
-            MarkdownMenuButton("Uppercase") { quotes.append(selection.text.localizedUppercase) }
-            MarkdownMenuButton("Lowercase") { quotes.append(selection.text.localizedLowercase) }
-        }
     }
 
     private var controls: some View {
@@ -123,6 +105,28 @@ struct SelectionScreen: View {
             Text(title).frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
+    }
+
+    // MARK: - Methods
+    /// The commands next to those of the system. They can depend on the selection and on the state of the screen.
+    @MarkdownMenuBuilder
+    private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
+        MarkdownMenuButton("Quote", systemImage: "text.quote") {
+            quotes.append(selection.text)
+        }
+        if highlights.contains(where: { NSIntersectionRange($0, selection.range).length > 0 }) {
+            MarkdownMenuButton("Remove Highlight", systemImage: "eraser", role: .destructive) {
+                highlights.removeAll { NSIntersectionRange($0, selection.range).length > 0 }
+            }
+        } else {
+            MarkdownMenuButton("Highlight", systemImage: "highlighter") {
+                highlights.append(selection.range)
+            }
+        }
+        MarkdownMenu("Quote As", systemImage: "textformat") {
+            MarkdownMenuButton("Uppercase") { quotes.append(selection.text.localizedUppercase) }
+            MarkdownMenuButton("Lowercase") { quotes.append(selection.text.localizedLowercase) }
+        }
     }
 
     private func range(of text: String) -> NSRange? {

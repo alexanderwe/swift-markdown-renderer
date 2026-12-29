@@ -72,8 +72,13 @@ final class AttachmentStore {
         var observers: [ObjectIdentifier: (Failure?) -> Void]
     }
 
+    // MARK: - Public Properties
     static let shared = AttachmentStore()
 
+    /// The memory use of all pixels in bytes.
+    private(set) var cost = 0
+
+    // MARK: - Private Properties
     /// How many formulas are measured before the main thread learns their sizes.
     private static let measuredCount = 64
 
@@ -85,10 +90,9 @@ final class AttachmentStore {
     private var unavailableKeys: Set<Key> = []
     private var loads: [Key: Load] = [:]
     private var clock = 0
-    /// The memory use of all pixels in bytes.
-    private(set) var cost = 0
     private let memoryPressure: any DispatchSourceMemoryPressure
 
+    // MARK: - Initializers
     /// - Parameters:
     ///   - costLimit: The number of bytes to keep. What is on screen does not need them, because layers have their own copy.
     ///   - countLimit: The number of sizes to keep.
@@ -105,6 +109,8 @@ final class AttachmentStore {
     isolated deinit {
         memoryPressure.cancel()
     }
+
+    // MARK: - Methods
 
     // MARK: Results
     func metrics(for key: Key) -> AttachmentMetrics? {

@@ -3,10 +3,14 @@ import MarkdownCore
 
 /// The code of a whole block. The layout splits long ones, but a part alone could begin within a comment.
 struct BlockCode: Sendable, Hashable {
+    // MARK: - Public Properties
     let language: String
     /// The code in the parts of the layout. There is a line break between two of them.
     let parts: [String]
 
+    var text: String { parts.count == 1 ? parts[0] : parts.joined(separator: "\n") }
+
+    // MARK: - Initializers
     /// - Parameter chunks: All parts of a block.
     /// - Returns: `nil` if the source does not name a language.
     init?(_ chunks: some Collection<MarkdownSegment.CodeChunk>) {
@@ -15,8 +19,7 @@ struct BlockCode: Sendable, Hashable {
         self.parts = chunks.map(\.code)
     }
 
-    var text: String { parts.count == 1 ? parts[0] : parts.joined(separator: "\n") }
-
+    // MARK: - Methods
     /// Whether the code is the same with something added at its end.
     func continues(_ previous: BlockCode) -> Bool {
         guard language == previous.language, let last = previous.parts.last, parts.count >= previous.parts.count,
@@ -36,6 +39,7 @@ struct BlockCode: Sendable, Hashable {
 
 /// Tokens for every part of a block, relative to the beginning of the part.
 struct HighlightedCode: Sendable {
+    // MARK: - Public Properties
     let code: BlockCode
     let tokens: [[MarkdownSyntaxToken]]
 
@@ -45,6 +49,7 @@ struct HighlightedCode: Sendable {
             + code.parts.reduce(0) { $0 + $1.utf8.count }
     }
 
+    // MARK: - Initializers
     init(code: BlockCode, tokens: [[MarkdownSyntaxToken]]) {
         self.code = code
         self.tokens = tokens
@@ -84,6 +89,8 @@ struct HighlightedCode: Sendable {
         }
         self.init(code: code, tokens: parts)
     }
+
+    // MARK: - Methods
 
     // MARK: Changes
     /// Returns the tokens that are probably right for another version of the code, until the real ones are known.

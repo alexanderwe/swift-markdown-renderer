@@ -9,6 +9,7 @@ import Testing
 /// Writes images of formulas to look at. See ``LayoutSnapshots``.
 @MainActor
 struct MathSnapshots {
+    // MARK: - Private Properties
     private static let mixed = #"""
     The solutions of $ax^2 + bx + c = 0$ are
 
@@ -55,6 +56,7 @@ struct MathSnapshots {
         """
     }()
 
+    // MARK: - Methods
     @Test("Writes snapshots of formulas", .enabled(if: LayoutSnapshots.directory != nil))
     func writesSnapshotsOfFormulas() async throws {
         try await write(Self.mixed, name: "mixed-light")

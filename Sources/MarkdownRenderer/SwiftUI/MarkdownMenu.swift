@@ -4,28 +4,32 @@ public import SwiftUI
 
 /// The text that is selected in a ``MarkdownView`` when somebody opens the menu for it.
 public struct MarkdownTextSelection: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The document the text belongs to, as it was when the menu was opened.
     public let document: MarkdownDocument
     /// The position in ``MarkdownDocument/text``, in UTF-16 code units.
     public let range: NSRange
 
-    public init(document: MarkdownDocument, range: NSRange) {
-        self.document = document
-        self.range = range
-    }
-
     /// The selected text, in the same form in which it is copied.
     ///
     /// List items have their markers, for example. Use ``MarkdownDocument/sourceRange(forTextRange:)`` to find the Markdown.
     public var text: String { document.copyText(in: range) }
+
+    // MARK: - Initializers
+    public init(document: MarkdownDocument, range: NSRange) {
+        self.document = document
+        self.range = range
+    }
 }
 
 /// A command in the menu for selected text, see ``SwiftUICore/View/markdownEditMenu(menu:)``.
 ///
 /// It is created in the same way as a `Button`.
 public struct MarkdownMenuButton: Sendable {
+    // MARK: - Public Properties
     var item: MarkdownMenuContent.Item
 
+    // MARK: - Initializers
     private init(
         _ title: MarkdownMenuContent.Title,
         image: MarkdownMenuContent.Image?,
@@ -77,6 +81,7 @@ public struct MarkdownMenuButton: Sendable {
         self.init(.verbatim(String(title)), image: .resource(image), role: role, action: action)
     }
 
+    // MARK: - Methods
     /// Controls whether people can choose the command. It stays visible if they cannot.
     public func disabled(_ isDisabled: Bool = true) -> Self {
         var button = self
@@ -90,8 +95,10 @@ public struct MarkdownMenuButton: Sendable {
 ///
 /// It is created in the same way as a `Menu`, and is not shown if it is empty.
 public struct MarkdownMenu: Sendable {
+    // MARK: - Public Properties
     let item: MarkdownMenuContent.Item
 
+    // MARK: - Initializers
     private init(_ title: MarkdownMenuContent.Title, image: MarkdownMenuContent.Image?, content: MarkdownMenuContent) {
         item = MarkdownMenuContent.Item(title: title, image: image, kind: .menu(content.items))
     }
@@ -230,8 +237,10 @@ public enum MarkdownMenuBuilder {
 /// stays the same instead, and always contains the latest closure.
 @MainActor
 final class MarkdownEditMenu {
+    // MARK: - Public Properties
     var content: (MarkdownTextSelection) -> MarkdownMenuContent = { _ in MarkdownMenuContent() }
 
+    // MARK: - Initializers
     nonisolated init() {}
 }
 
@@ -241,14 +250,18 @@ extension EnvironmentValues {
 }
 
 private struct MarkdownEditMenuModifier: ViewModifier {
-    let menu: @MainActor (MarkdownTextSelection) -> MarkdownMenuContent
-
+    // MARK: - State Properties
     @State private var holder = MarkdownEditMenu()
 
+    // MARK: - Public Properties
+    let menu: @MainActor (MarkdownTextSelection) -> MarkdownMenuContent
+
+    // MARK: - Initializers
     nonisolated init(menu: @escaping @MainActor (MarkdownTextSelection) -> MarkdownMenuContent) {
         self.menu = menu
     }
 
+    // MARK: - Subviews
     func body(content: Content) -> some View {
         // Nobody observes the holder, so changing it does not cause another update.
         holder.content = menu

@@ -4,15 +4,19 @@ import UIKit
 
 /// Copies the code of a block. The layout keeps a place free for it, see ``CopyButtonPlacement``.
 final class CopyButton: UIButton {
-    private static let minimumTouchLength: CGFloat = 44
-
-    private var placement: CopyButtonPlacement?
-    private var confirmation: Task<Void, Never>?
+    // MARK: - Public Properties
     /// Whether there is a checkmark at the moment, because the code was copied.
     private(set) var isConfirming = false {
         didSet { showSymbol() }
     }
 
+    // MARK: - Private Properties
+    private static let minimumTouchLength: CGFloat = 44
+
+    private var placement: CopyButtonPlacement?
+    private var confirmation: Task<Void, Never>?
+
+    // MARK: - Initializers
     init(action: @escaping @MainActor () -> Void) {
         super.init(frame: .zero)
         var configuration = UIButton.Configuration.plain()
@@ -31,6 +35,7 @@ final class CopyButton: UIButton {
         nil
     }
 
+    // MARK: - Methods
     func show(_ placement: CopyButtonPlacement) {
         guard placement != self.placement else { return }
         if placement.pointSize != self.placement?.pointSize || placement.color != self.placement?.color {

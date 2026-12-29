@@ -11,17 +11,21 @@ import AppKit
 final class DisplayLink {
     /// `CADisplayLink` keeps its target alive, so the target is a separate object.
     private final class Target: NSObject {
+        // MARK: - Public Properties
         var action: (CADisplayLink) -> Void = { _ in }
 
+        // MARK: - Methods
         @objc
         func tick(_ link: CADisplayLink) {
             action(link)
         }
     }
 
+    // MARK: - Private Properties
     private let target = Target()
     private var link: CADisplayLink?
 
+    // MARK: - Methods
     /// Starts calling the closure. Returns `false` if there is no window on a screen, because then there are no frames.
     func start(action: @escaping (CADisplayLink) -> Void) -> Bool {
         stop()

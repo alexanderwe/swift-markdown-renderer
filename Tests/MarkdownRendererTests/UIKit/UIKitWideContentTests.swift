@@ -6,11 +6,13 @@ import UIKit
 
 @MainActor
 struct UIKitWideContentTests {
+    // MARK: - Private Properties
     private static let source = "Text\n\n```\n\(WideContentTests.wideLine)\nshort\n```\n\nEnd"
 
     private let host = HostedTextView(source)
     private var view: MarkdownTextView { host.textView }
 
+    // MARK: - Methods
     private func content() throws -> WideContent {
         try #require(view.controller.layout.wideContent(ofUnitAt: 1))
     }

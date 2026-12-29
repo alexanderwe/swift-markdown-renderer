@@ -5,11 +5,15 @@ import MarkdownTreeSitter
 /// `@unchecked Sendable`: Nothing changes after the initializer. Tree-sitter only reads the tree, and counts the references to
 /// parts that a later version uses again with atomic operations.
 package final class SyntaxTree: @unchecked Sendable {
+    // MARK: - Public Properties
     package let language: SyntaxLanguage
     /// The code in UTF-16, because this is what ranges of text are counted in. Tree-sitter counts bytes instead.
     package let code: [UInt16]
+
+    // MARK: - Private Properties
     private let pointer: OpaquePointer
 
+    // MARK: - Initializers
     /// Parses code, also if it is incomplete or contains mistakes.
     ///
     /// - Parameters:
@@ -61,6 +65,7 @@ package final class SyntaxTree: @unchecked Sendable {
         markdown_ts_tree_delete(pointer)
     }
 
+    // MARK: - Methods
     /// Returns a copy that knows what is different in the new code.
     private func edited(for newCode: [UInt16]) -> OpaquePointer? {
         let start = zip(code, newCode).prefix { $0 == $1 }.count
@@ -196,10 +201,7 @@ extension [Part] {
 
 /// What Tree-sitter reads.
 private struct Source {
-    /// Some parsers look ahead for the end of a string again and again, without asking whether they should stop. Therefore
-    /// they get the code in small parts, and nothing more after the cancellation.
-    private static let partLength = 4096
-
+    // MARK: - Public Properties
     let bytes: UnsafeRawBufferPointer
     var cancellation: Cancellation
 
@@ -215,12 +217,19 @@ private struct Source {
         count?.pointee = UInt32(min(source.pointee.bytes.count - Int(offset), Source.partLength))
         return (start + Int(offset)).assumingMemoryBound(to: CChar.self)
     }
+
+    // MARK: - Private Properties
+    /// Some parsers look ahead for the end of a string again and again, without asking whether they should stop. Therefore
+    /// they get the code in small parts, and nothing more after the cancellation.
+    private static let partLength = 4096
 }
 
 private struct Cancellation {
+    // MARK: - Public Properties
     let isCancelled: () -> Bool
     private(set) var wasRequested = false
 
+    // MARK: - Methods
     mutating func check() -> Bool {
         if !wasRequested { wasRequested = isCancelled() }
         return wasRequested

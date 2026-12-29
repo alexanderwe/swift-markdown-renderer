@@ -7,11 +7,21 @@ import MarkdownCore
 /// The text is shown by the layers of the text view, so this view is empty. Except for the scroller, it receives no events of
 /// the mouse, and those for scrolling come from the text view.
 final class AppKitWideContentScrollView: NSScrollView {
+    private final class FlippedView: NSView {
+        override var isFlipped: Bool { true }
+    }
+
+    // MARK: - Public Properties
     /// Called for every movement by the user, also beyond the edges.
     var didScroll: ((CGFloat) -> Void)?
 
+    /// With responsive scrolling, the scroll view would move before the text, which follows on the main thread.
+    override class var isCompatibleWithResponsiveScrolling: Bool { false }
+
+    // MARK: - Private Properties
     private var isUpdating = false
 
+    // MARK: - Initializers
     init(scrollerStyle: NSScroller.Style) {
         super.init(frame: .zero)
         self.scrollerStyle = scrollerStyle
@@ -40,6 +50,7 @@ final class AppKitWideContentScrollView: NSScrollView {
         nil
     }
 
+    // MARK: - Methods
     /// Adopts the size and the position of the content.
     ///
     /// - Parameter area: The visible part of the document. The scroller of a long block is at its bottom, if that is above the
@@ -68,16 +79,9 @@ final class AppKitWideContentScrollView: NSScrollView {
         if !isUpdating { didScroll?(contentView.bounds.minX) }
     }
 
-    /// With responsive scrolling, the scroll view would move before the text, which follows on the main thread.
-    override class var isCompatibleWithResponsiveScrolling: Bool { false }
-
     override func hitTest(_ point: CGPoint) -> NSView? {
         let view = super.hitTest(point)
         return view is NSScroller ? view : nil
-    }
-
-    private final class FlippedView: NSView {
-        override var isFlipped: Bool { true }
     }
 }
 

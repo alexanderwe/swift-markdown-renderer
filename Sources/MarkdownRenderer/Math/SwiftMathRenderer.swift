@@ -50,13 +50,16 @@ public struct SwiftMathRenderer: MarkdownMathRenderer {
         case notoSans
     }
 
+    // MARK: - Public Properties
     public let font: Font
 
+    // MARK: - Initializers
     public init(font: Font = .latinModern) {
         self.font = font
         FormulaTypesetter.prepareSoon(font)
     }
 
+    // MARK: - Methods
     public func render(
         _ latex: String,
         configuration: MarkdownMathConfiguration,
@@ -66,9 +69,11 @@ public struct SwiftMathRenderer: MarkdownMathRenderer {
 }
 
 extension SwiftMathRenderer: ImmediateMathRenderer {
+    // MARK: - Private Properties
     /// The number of UTF-8 bytes. Longer formulas can take several milliseconds.
     private static let maximumImmediateLength = 200
 
+    // MARK: - Methods
     func renderImmediately(
         _ latex: String,
         configuration: MarkdownMathConfiguration,
@@ -80,8 +85,10 @@ extension SwiftMathRenderer: ImmediateMathRenderer {
 
 /// Renders one formula after the other, so that many formulas do not block several threads.
 private actor FormulaQueue {
+    // MARK: - Public Properties
     static let shared = FormulaQueue()
 
+    // MARK: - Methods
     func render(
         _ latex: String,
         font: SwiftMathRenderer.Font,

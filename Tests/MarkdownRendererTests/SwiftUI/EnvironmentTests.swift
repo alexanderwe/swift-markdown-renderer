@@ -239,7 +239,10 @@ struct EnvironmentTests {
     @Test("Tells the observer when there is something to see")
     func tellsTheObserverWhenThereIsSomethingToSee() {
         final class Observer: MarkdownContentObserver {
+            // MARK: - Public Properties
             var wasCalled = false
+
+            // MARK: - Methods
             func markdownViewDidShowContent() { wasCalled = true }
         }
         let observer = Observer()

@@ -9,8 +9,14 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct CustomBlockLayoutTests {
+    private final class Log {
+        var created: [String] = []
+    }
+
+    // MARK: - Private Properties
     private static let longCode = (0 ..< 500).map { "line \($0)" }.joined(separator: "\n")
 
+    // MARK: - Methods
     private func request(_ source: String, kinds: Set<CustomBlockKind>, size: CGSize?) -> LayoutRequest {
         let document = MarkdownDocument(parsing: source)
         let blocks = document.customBlocks(of: kinds)
@@ -107,10 +113,6 @@ struct CustomBlockLayoutTests {
         }
         controller.use(views)
         return controller
-    }
-
-    private final class Log {
-        var created: [String] = []
     }
 
     @Test("Only the views near the visible area are created, and the text on screen does not move for the others")

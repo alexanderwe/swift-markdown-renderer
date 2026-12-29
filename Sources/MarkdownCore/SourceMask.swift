@@ -42,6 +42,7 @@ enum SourceMask {
         case formula(latex: String, isDisplay: Bool)
     }
 
+    // MARK: - Public Properties
     /// The first and the last byte of a formula. Other delimiters follow or precede them.
     static let open: UInt8 = 1
     static let close: UInt8 = 2
@@ -52,6 +53,7 @@ enum SourceMask {
     /// Stands for a byte that is not shown at all.
     static let omitted: UInt8 = 5
 
+    // MARK: - Private Properties
     /// The bytes with a meaning in Markdown. They are only hidden inside formulas.
     private static let special = Array("\n\r\t \\&_*[]<>~|:w@".utf8)
     private static let firstSpecial: UInt8 = 14
@@ -64,6 +66,8 @@ enum SourceMask {
         }
         return table
     }()
+
+    // MARK: - Methods
 
     // MARK: Hiding
     /// Hides everything apart from formulas, or returns `nil` if there is nothing to hide.

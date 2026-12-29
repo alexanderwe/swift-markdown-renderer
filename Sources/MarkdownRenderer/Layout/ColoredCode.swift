@@ -24,16 +24,15 @@ import AppKit
 /// The result looks the same. Only emoji can be at another fraction of a pixel, except on macOS.
 @MainActor
 struct ColoredCode {
-    /// Longer lines have one color, because creating them for the main thread would take too long.
-    private static let maximumLineLength = 5000
-
     /// Everything that determines the colors, for the appearance in which they were resolved.
     struct Colors: Equatable {
+        // MARK: - Private Properties
         private let base: CGColor
         private let palette: [MarkdownSyntaxToken.Kind: CGColor]
         private let tokens: [MarkdownSyntaxToken]
         private let highlights: [TextColorSpan]
 
+        // MARK: - Initializers
         /// - Parameter base: The color of the code without a color of its own.
         init(_ colors: CodeColors, base: PlatformColor, highlights: [TextColorSpan]) {
             self.base = base.cgColor
@@ -42,6 +41,7 @@ struct ColoredCode {
             self.highlights = highlights
         }
 
+        // MARK: - Methods
         fileprivate func apply(to string: NSMutableAttributedString) {
             let key = NSAttributedString.Key(kCTForegroundColorAttributeName as String)
             let whole = NSRange(location: 0, length: string.length)
@@ -57,10 +57,17 @@ struct ColoredCode {
         }
     }
 
+    // MARK: - Public Properties
     let colors: Colors
+
+    // MARK: - Private Properties
+    /// Longer lines have one color, because creating them for the main thread would take too long.
+    private static let maximumLineLength = 5000
+
     private let string: NSAttributedString
     private var lines: [Int: CTLine] = [:]
 
+    // MARK: - Initializers
     init(_ string: NSAttributedString, colors: Colors) {
         let colored = NSMutableAttributedString(attributedString: string)
         colors.apply(to: colored)
@@ -68,6 +75,7 @@ struct ColoredCode {
         self.colors = colors
     }
 
+    // MARK: - Methods
     /// - Returns: `false` if the line has to be drawn in another way.
     mutating func draw(_ line: TextLine, in context: CGContext) -> Bool {
         guard line.range.length <= Self.maximumLineLength else { return false }

@@ -6,9 +6,11 @@ import UIKit
 
 @MainActor
 struct UIKitLayoutRendererTests {
+    // MARK: - Private Properties
     private let renderer = UIKitLayoutRenderer(attachments: AttachmentController())
     private let area = CGRect(x: 0, y: 0, width: 360, height: 800)
 
+    // MARK: - Methods
     private func layout(_ source: String, width: CGFloat = 360, reusing previous: DocumentLayout = .empty) -> DocumentLayout {
         LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: width), reusing: previous)
     }

@@ -7,6 +7,7 @@ import Testing
 /// Links, menus and everything that uses the selected text.
 @MainActor
 struct AppKitCommandTests {
+    // MARK: - Private Properties
     private let source = """
     See [the docs](https://example.com/docs) or [here](page.html#part).
 
@@ -14,6 +15,7 @@ struct AppKitCommandTests {
     - Second $x^2$
     """
 
+    // MARK: - Methods
     private func stage(_ source: String? = nil) -> TestStage {
         let stage = TestStage(source ?? self.source)
         // The user's clipboard is not for tests.

@@ -9,10 +9,12 @@ import Testing
 @MainActor
 struct AppKitMenuTests {
     private final class MenuDelegate: MarkdownTextViewDelegate {
+        // MARK: - Public Properties
         var change: (NSMenu) -> NSMenu? = { $0 }
         private(set) var titles: [String] = []
         private(set) var indexes: [Int] = []
 
+        // MARK: - Methods
         func markdownTextView(_: MarkdownTextView, menu: NSMenu, for _: NSEvent, at characterIndex: Int) -> NSMenu? {
             titles = menu.items.map(\.title)
             indexes.append(characterIndex)
@@ -20,14 +22,17 @@ struct AppKitMenuTests {
         }
     }
 
+    // MARK: - Private Properties
     private let stage = TestStage("See [the docs](https://example.com) or this\n\nLast paragraph")
     private let delegate = MenuDelegate()
 
+    // MARK: - Initializers
     init() {
         stage.view.pasteboard = .withUniqueName()
         stage.view.delegate = delegate
     }
 
+    // MARK: - Methods
     private func menu(at text: String) throws -> NSMenu? {
         try stage.view.menu(for: stage.mouse(.rightMouseDown, at: stage.point(at: text)))
     }

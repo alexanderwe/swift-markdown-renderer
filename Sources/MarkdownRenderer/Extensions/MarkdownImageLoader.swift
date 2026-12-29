@@ -36,6 +36,7 @@ public enum MarkdownImageError: Error {
 }
 
 public struct MarkdownLoadedImage: Sendable {
+    // MARK: - Public Properties
     public let cgImage: CGImage
 
     /// The number of pixels per point.
@@ -46,6 +47,7 @@ public struct MarkdownLoadedImage: Sendable {
         CGSize(width: CGFloat(cgImage.width) / scale, height: CGFloat(cgImage.height) / scale)
     }
 
+    // MARK: - Initializers
     public init(cgImage: CGImage, scale: CGFloat = 1) {
         self.cgImage = cgImage
         self.scale = scale

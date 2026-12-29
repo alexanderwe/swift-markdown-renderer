@@ -8,6 +8,7 @@ import SwiftUI
 /// It is part of the ``UnitKey``. A chunk therefore stays as it is while rows are added to its table, unless a column
 /// gets wider or the style changes its mind.
 struct TableFormat: Sendable, Hashable {
+    // MARK: - Public Properties
     let appearance: MarkdownTableAppearance
     /// The widths of the cells including their padding, from the first to the last column.
     let columnWidths: [CGFloat]
@@ -28,6 +29,7 @@ struct TableFormat: Sendable, Hashable {
         Self.lineSpace(of: appearance, columnCount: columnCount) + columnWidths.reduce(0, +)
     }
 
+    // MARK: - Methods
     /// The width of everything that is not a cell.
     static func lineSpace(of appearance: MarkdownTableAppearance, columnCount: Int) -> CGFloat {
         2 * appearance.border.space + CGFloat(max(0, columnCount - 1)) * appearance.columnSeparator.space
@@ -56,6 +58,7 @@ final class TableCellFormat: Sendable, Hashable {
         let alignment: MarkdownTable.Alignment
     }
 
+    // MARK: - Public Properties
     let appearance: MarkdownTableCellAppearance
     /// The style for the text of the cell, whose body font and alignment are those of the cell.
     let textStyle: ResolvedStyle
@@ -65,6 +68,11 @@ final class TableCellFormat: Sendable, Hashable {
     /// The text color, or `nil` for the color of the theme.
     let foreground: PlatformColor?
 
+    var padding: EdgeInsets { appearance.padding }
+    var horizontalPadding: CGFloat { padding.leading + padding.trailing }
+    var verticalPadding: CGFloat { padding.top + padding.bottom }
+
+    // MARK: - Initializers
     init(_ appearance: MarkdownTableCellAppearance, textStyle: ResolvedStyle, measuringStyle: ResolvedStyle) {
         self.appearance = appearance
         self.textStyle = textStyle
@@ -73,10 +81,7 @@ final class TableCellFormat: Sendable, Hashable {
         self.foreground = appearance.foreground.map { PlatformColor($0) }
     }
 
-    var padding: EdgeInsets { appearance.padding }
-    var horizontalPadding: CGFloat { padding.leading + padding.trailing }
-    var verticalPadding: CGFloat { padding.top + padding.bottom }
-
+    // MARK: - Methods
     static func == (lhs: TableCellFormat, rhs: TableCellFormat) -> Bool {
         lhs === rhs || (lhs.textStyle.id == rhs.textStyle.id && lhs.appearance == rhs.appearance)
     }

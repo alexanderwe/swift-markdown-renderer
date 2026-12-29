@@ -3,8 +3,10 @@ import Testing
 @testable import MarkdownCore
 
 struct CopyHTMLTests {
+    // MARK: - Private Properties
     private static let encoding = "<meta charset=\"utf-8\">"
 
+    // MARK: - Methods
     private func html(_ source: String, _ part: String? = nil) throws -> String {
         let document = MarkdownDocument(parsing: source)
         let text = document.text as NSString

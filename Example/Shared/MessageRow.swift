@@ -3,9 +3,11 @@ import SwiftUI
 
 /// A question in a bubble or an answer over the full width, as usual in chats with a language model.
 struct MessageRow<Content: View>: View {
+    // MARK: - Public Properties
     let role: ChatMessage.Role
     @ViewBuilder let content: Content
 
+    // MARK: - Subviews
     var body: some View {
         switch role {
         case .user:

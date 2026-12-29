@@ -7,6 +7,7 @@ import Testing
 
 @MainActor
 struct ColoredCodeTests {
+    // MARK: - Private Properties
     private nonisolated static let code = """
     let a = "é e\u{301} 漢字"\t// tab\t\tend
     \t\tx -> y != z === fi ffl
@@ -16,6 +17,7 @@ struct ColoredCodeTests {
       \u{FEFF}zero width\u{200B}space ａｂ
     """
 
+    // MARK: - Methods
     private func layout(_ code: String = code) -> DocumentLayout {
         LayoutEngine.isolated().finishedLayout(LayoutRequest("```swift\n\(code)\n```", width: 600))
     }

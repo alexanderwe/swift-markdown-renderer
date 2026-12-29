@@ -10,6 +10,7 @@ import SwiftUI
 /// them safe to share: the initializer does all the work on whatever thread it is called, and afterwards the TextKit
 /// objects are only touched on the main actor. Properties without isolation must be immutable.
 protocol UnitContent: AnyObject, Sendable {
+    // MARK: - Public Properties
     /// The size of the content, which can be wider than the space available for it.
     ///
     /// The width is the one the content needs. Text that is not aligned to the left still starts further to the right.
@@ -29,6 +30,7 @@ protocol UnitContent: AnyObject, Sendable {
     /// The images and formulas in the content in reading order.
     var attachments: [UnitAttachment] { get }
 
+    // MARK: - Methods
     /// Draws the content into a context with a flipped coordinate system whose origin is the top left corner.
     ///
     /// Dynamic colors resolve with the current trait collection or appearance.
@@ -78,6 +80,7 @@ struct UnitLink: Sendable, Hashable {
 
 /// Values that are only known when drawing and never influence the layout.
 struct DrawingEnvironment {
+    // MARK: - Public Properties
     /// The color of links that have no color in the theme.
     var tint: PlatformColor
     var displayScale: CGFloat
@@ -99,6 +102,7 @@ struct DrawingEnvironment {
     /// Draws an image or a formula. Without it, or if it returns `false`, the placeholder is drawn.
     var drawAttachment: (@MainActor (AttachmentDrawing) -> Bool)?
 
+    // MARK: - Methods
     /// The environment for drawing the content of a single segment.
     func relative(
         to segment: MarkdownSegment,
@@ -177,6 +181,7 @@ struct LayoutDecoration: Sendable, Hashable {
 
 /// The position of all units of a document for a certain width.
 struct DocumentLayout: Sendable {
+    // MARK: - Public Properties
     /// The width that was available.
     let width: CGFloat
     /// The size the document needs. A short message is narrower than ``width``, so a chat bubble can shrink to fit.
@@ -199,6 +204,7 @@ struct DocumentLayout: Sendable {
         units.allSatisfy { $0.content != nil }
     }
 
+    // MARK: - Methods
     /// Changes the colors of code, which does not move anything.
     mutating func setCodeColors(_ colors: CodeColors?, at index: Int) {
         units[index].codeColors = colors

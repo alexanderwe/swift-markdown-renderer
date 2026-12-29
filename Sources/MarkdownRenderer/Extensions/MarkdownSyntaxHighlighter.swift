@@ -71,12 +71,14 @@ public struct MarkdownSyntaxToken: Sendable, Hashable {
         case type
     }
 
+    // MARK: - Public Properties
     /// The position in the code, in UTF-16 code units.
     ///
     /// Everything outside of the code is ignored. If parts overlap, the later one in the list wins.
     public var range: NSRange
     public var kind: Kind
 
+    // MARK: - Initializers
     public init(_ range: NSRange, kind: Kind) {
         self.range = range
         self.kind = kind

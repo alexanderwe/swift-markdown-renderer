@@ -36,10 +36,14 @@ extension MarkdownDocument {
 struct SourceMap {
     typealias Run = TextRunRecorder.Run
 
-    private let document: MarkdownDocument
+    // MARK: - Public Properties
     /// All runs in the order of the rendered text, with ranges in the whole text.
     let runs: [Run]
 
+    // MARK: - Private Properties
+    private let document: MarkdownDocument
+
+    // MARK: - Initializers
     init(_ document: MarkdownDocument) {
         self.document = document
         let recorder = TextRunRecorder()
@@ -72,6 +76,7 @@ struct SourceMap {
         self.runs = runs
     }
 
+    // MARK: - Methods
     private static func sourceRanges(of blocks: [MarkdownBlock]) -> [MarkdownBlock.ID: Range<Int>] {
         blocks.reduce(into: [:]) { result, block in
             result[block.id] = block.sourceRange

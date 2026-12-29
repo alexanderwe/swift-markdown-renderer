@@ -49,6 +49,7 @@ public struct MarkdownTableCellConfiguration: Sendable, Hashable {
 
 /// The appearance of a table as a whole.
 public struct MarkdownTableAppearance: Sendable, Hashable {
+    // MARK: - Public Properties
     public var background: Color?
     public var border: MarkdownStroke?
     public var cornerRadius: CGFloat
@@ -58,6 +59,7 @@ public struct MarkdownTableAppearance: Sendable, Hashable {
     /// The line between the header and the body, or `nil` to use ``rowSeparator``.
     public var headerSeparator: MarkdownStroke?
 
+    // MARK: - Initializers
     public init(
         background: Color? = nil,
         border: MarkdownStroke? = nil,
@@ -99,6 +101,7 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
         case bottom
     }
 
+    // MARK: - Public Properties
     public static let defaultPadding = EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12)
 
     public var background: Color?
@@ -115,6 +118,7 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
     public var alignment: MarkdownTable.Alignment?
     public var verticalAlignment: VerticalAlignment
 
+    // MARK: - Initializers
     public init(
         background: Color? = nil,
         foreground: Color? = nil,
@@ -133,6 +137,7 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
         self.verticalAlignment = verticalAlignment
     }
 
+    // MARK: - Methods
     public func hash(into hasher: inout Hasher) {
         hasher.combine(background)
         hasher.combine(foreground)

@@ -4,6 +4,7 @@ import Foundation
 
 /// The content of a thematic break. It has no text, and its line is a ``LayoutDecoration``.
 final class RuleUnitContent: UnitContent {
+    // MARK: - Public Properties
     static let height: CGFloat = 1
 
     let size = CGSize(width: 0, height: height)
@@ -12,6 +13,7 @@ final class RuleUnitContent: UnitContent {
     let reusableWidths: ClosedRange<CGFloat> = 0 ... .infinity
     let attachments: [UnitAttachment] = []
 
+    // MARK: - Methods
     func draw(in _: CGContext, dirtyRect _: CGRect, environment _: DrawingEnvironment) {}
 
     func textOffset(closestTo _: CGPoint) -> Int { 0 }

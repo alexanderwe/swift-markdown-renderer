@@ -12,8 +12,10 @@ import Testing
 /// ```
 @MainActor
 struct LayoutSnapshots {
+    // MARK: - Public Properties
     nonisolated static let directory = ProcessInfo.processInfo.environment["MARKDOWN_SNAPSHOTS"]
 
+    // MARK: - Methods
     @Test("Writes snapshots of representative documents", .enabled(if: directory != nil))
     func writesSnapshotsOfRepresentativeDocuments() {
         let large = RenderStyle(font: .system(size: 17), dynamicTypeSize: .large)

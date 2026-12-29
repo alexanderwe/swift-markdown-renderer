@@ -4,12 +4,14 @@ import MarkdownCore
 
 /// Searching the text with the find bar of the scroll view.
 extension MarkdownTextView {
+    // MARK: - Public Properties
     /// The commands of the Find menu, of which apps use either one.
     nonisolated static let findCommands: Set<Selector> = [
         #selector(NSResponder.performTextFinderAction(_:)),
         #selector(performFindPanelAction(_:)),
     ]
 
+    // MARK: - Private Properties
     /// The scroll view that can show the find bar. There is none if the view is only a part of the content, because then the
     /// app has to search all messages of its chat.
     private var findBarContainer: NSScrollView? {
@@ -17,6 +19,7 @@ extension MarkdownTextView {
         return scrollView
     }
 
+    // MARK: - Methods
     /// Lets the commands go on to the app if the view does not handle them.
     override public nonisolated func responds(to selector: Selector?) -> Bool {
         guard let selector, Self.findCommands.contains(selector) else { return super.responds(to: selector) }
@@ -53,15 +56,8 @@ extension MarkdownTextView {
 /// Gives the find bar access to the text without making it a part of the public API.
 @MainActor
 final class FindClient: NSObject, @MainActor NSTextFinderClient {
+    // MARK: - Public Properties
     let finder = NSTextFinder()
-    private weak var view: MarkdownTextView?
-
-    init(view: MarkdownTextView) {
-        self.view = view
-        super.init()
-        finder.client = self
-        finder.isIncrementalSearchingEnabled = true
-    }
 
     var string: String { view?.document.text ?? "" }
     var isSelectable: Bool { view?.isSelectable ?? false }
@@ -75,15 +71,27 @@ final class FindClient: NSObject, @MainActor NSTextFinderClient {
         set { view?.select(newValue.first.map { TextSelection($0.rangeValue) }, byUser: true) }
     }
 
-    func scrollRangeToVisible(_ range: NSRange) {
-        view?.scrollRangeToVisible(range)
-    }
-
     var visibleCharacterRanges: [NSValue] {
         guard let view else { return [] }
         let layout = view.controller.layout
         let ranges = layout.units[layout.unitIndices(in: view.shownArea)].map(\.segment.textRange)
         return ranges.isEmpty ? [] : [NSValue(range: ranges.reduce(ranges[0], NSUnionRange))]
+    }
+
+    // MARK: - Private Properties
+    private weak var view: MarkdownTextView?
+
+    // MARK: - Initializers
+    init(view: MarkdownTextView) {
+        self.view = view
+        super.init()
+        finder.client = self
+        finder.isIncrementalSearchingEnabled = true
+    }
+
+    // MARK: - Methods
+    func scrollRangeToVisible(_ range: NSRange) {
+        view?.scrollRangeToVisible(range)
     }
 
     func contentView(at _: Int, effectiveCharacterRange range: NSRangePointer) -> NSView {

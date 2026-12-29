@@ -4,9 +4,11 @@ import SwiftUI
 ///
 /// Drawing them needs main thread time as well, so unattended runs leave this view out.
 struct LiveDisplay: View {
+    // MARK: - Public Properties
     let runner: PerformanceRunner
     let stop: () -> Void
 
+    // MARK: - Subviews
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {

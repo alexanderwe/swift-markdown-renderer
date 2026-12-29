@@ -6,11 +6,14 @@ struct CustomBlockViews {
     /// The view for a block, and the ``MarkdownCustomBlock`` it was created with.
     typealias BlockView = (block: AnyHashable, body: AnyView)
 
-    private var views: [CustomBlockKind: @MainActor (CustomBlock, MarkdownDocument) -> BlockView?] = [:]
-
+    // MARK: - Public Properties
     var isEmpty: Bool { views.isEmpty }
     var kinds: Set<CustomBlockKind> { Set(views.keys) }
 
+    // MARK: - Private Properties
+    private var views: [CustomBlockKind: @MainActor (CustomBlock, MarkdownDocument) -> BlockView?] = [:]
+
+    // MARK: - Methods
     mutating func set<Content>(
         _ type: MarkdownBlockType<Content>,
         to view: @escaping @MainActor (MarkdownCustomBlock<Content>) -> some View,

@@ -4,11 +4,23 @@ import MarkdownCore
 
 /// Opening links, and everything that shows that they can be opened.
 extension MarkdownTextView {
+    // MARK: - Public Properties
     /// All links in reading order. Those of units without a layout are missing.
     var links: [UnitLink] {
         controller.layout.units.flatMap { unit in unit.content?.links().map(unit.documentLink) ?? [] }
     }
 
+    override public var focusRingMaskBounds: CGRect {
+        // A null rectangle has infinite coordinates.
+        focusRects.isEmpty ? .zero : focusRects.reduce(.null) { $0.union($1) }
+    }
+
+    // MARK: - Private Properties
+    private var focusRects: [CGRect] {
+        focusedLink.map { controller.layout.textRects(for: $0.range) } ?? []
+    }
+
+    // MARK: - Methods
     func open(_ link: UnitLink) {
         guard let url = link.url, delegate?.markdownTextView(self, shouldOpen: url) ?? url.isOpenedByDefault else { return }
         // Only the app knows what a relative link refers to.
@@ -126,15 +138,6 @@ extension MarkdownTextView {
         guard let focusedLink, [" ", "\r", "\u{3}"].contains(event.charactersIgnoringModifiers) else { return false }
         open(focusedLink)
         return true
-    }
-
-    private var focusRects: [CGRect] {
-        focusedLink.map { controller.layout.textRects(for: $0.range) } ?? []
-    }
-
-    override public var focusRingMaskBounds: CGRect {
-        // A null rectangle has infinite coordinates.
-        focusRects.isEmpty ? .zero : focusRects.reduce(.null) { $0.union($1) }
     }
 
     override public func drawFocusRingMask() {

@@ -6,8 +6,10 @@ import Testing
 ///
 /// These tests find more with the Address Sanitizer: `swift test --sanitize address --filter HostileCodeTests`.
 struct HostileCodeTests {
+    // MARK: - Private Properties
     private static let limit = Duration.milliseconds(100)
 
+    // MARK: - Methods
     /// Returns the time of this thread, because the other tests run at the same time.
     private func parse(_ code: String, _ language: SyntaxLanguage) throws -> Duration {
         func now() -> Duration { .nanoseconds(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) }
@@ -87,10 +89,13 @@ struct HostileCodeTests {
 
 /// Creates the same numbers each time.
 private struct SeededGenerator: RandomNumberGenerator {
+    // MARK: - Public Properties
     var state: UInt64
 
+    // MARK: - Initializers
     init(seed: UInt64) { state = seed }
 
+    // MARK: - Methods
     mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
         var result = state

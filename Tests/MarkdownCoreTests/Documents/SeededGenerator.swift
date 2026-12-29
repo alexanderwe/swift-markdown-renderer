@@ -1,11 +1,14 @@
 /// Random numbers that are the same in every test run.
 struct SeededGenerator: RandomNumberGenerator {
+    // MARK: - Private Properties
     private var state: UInt64
 
+    // MARK: - Initializers
     init(seed: UInt64) {
         self.state = seed
     }
 
+    // MARK: - Methods
     mutating func next() -> UInt64 {
         // SplitMix64
         state &+= 0x9E37_79B9_7F4A_7C15

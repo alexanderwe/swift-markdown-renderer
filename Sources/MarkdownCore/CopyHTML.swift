@@ -1,6 +1,12 @@
 public import Foundation
 
 extension MarkdownDocument {
+    // MARK: - Private Properties
+    private var textLength: Int {
+        segments.last.map { NSMaxRange($0.textRange) } ?? 0
+    }
+
+    // MARK: - Methods
     /// Creates the formatted text to copy for a selection, as a fragment of HTML.
     ///
     /// Put it on the pasteboard together with ``copyText(in:)``, so that headings, lists and tables survive in apps for formatted
@@ -34,10 +40,6 @@ extension MarkdownDocument {
         return builder.result
     }
 
-    private var textLength: Int {
-        segments.last.map { NSMaxRange($0.textRange) } ?? 0
-    }
-
     /// Limits a range to the text, or returns `nil` if it is invalid.
     func selection(for range: NSRange) -> Range<Int>? {
         guard range.location != NSNotFound else { return nil }
@@ -55,9 +57,11 @@ private struct HTMLBuilder {
         var attributes = ""
     }
 
+    // MARK: - Public Properties
     let selection: Range<Int>
     var result: String
 
+    // MARK: - Private Properties
     /// The position in the rendered text.
     private var position = 0
     private var containers: [Container] = []
@@ -65,10 +69,13 @@ private struct HTMLBuilder {
     /// The block of the last segment. Long code blocks and tables consist of several segments.
     private var previousBlock: MarkdownBlock.ID?
 
+    // MARK: - Initializers
     init(selection: Range<Int>, result: String) {
         self.selection = selection
         self.result = result
     }
+
+    // MARK: - Methods
 
     // MARK: Containers
     /// Closes the containers a segment does not belong to, and opens its own ones.

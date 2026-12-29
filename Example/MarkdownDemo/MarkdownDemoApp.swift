@@ -8,8 +8,10 @@ import SwiftUI
 /// - ``PerformanceRunner`` contains the scenarios of the Performance Lab.
 @main
 struct MarkdownDemoApp: App {
+    // MARK: - Private Properties
     private let launchOptions = LaunchOptions()
 
+    // MARK: - Subviews
     var body: some Scene {
         WindowGroup {
             if let output = launchOptions.performanceOutput {

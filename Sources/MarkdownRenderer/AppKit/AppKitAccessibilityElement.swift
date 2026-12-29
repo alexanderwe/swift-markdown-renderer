@@ -6,8 +6,10 @@ import MarkdownCore
 // depend on the view therefore have to assume that they are called there.
 
 class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementProtocol {
+    // MARK: - Public Properties
     weak var view: MarkdownTextView?
 
+    // MARK: - Methods
     /// The protocol wants a string that is not optional, other than the class.
     override func accessibilityIdentifier() -> String {
         super.accessibilityIdentifier() ?? ""
@@ -16,11 +18,13 @@ class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementPr
 
 /// An element directly below the view: a unit or a whole table.
 protocol BlockAccessibilityElement: TextAccessibilityElement {
+    // MARK: - Public Properties
     /// The position in ``MarkdownDocument/text``.
     var textRange: NSRange { get }
     /// The links in reading order.
     var links: [LinkAccessibilityElement] { get }
 
+    // MARK: - Methods
     /// The element for the text at a position in the document.
     func text(at offset: Int) -> UnitAccessibilityElement?
 }
@@ -30,15 +34,23 @@ protocol BlockAccessibilityElement: TextAccessibilityElement {
 /// In the same way as SwiftUI describes a `Text`, the text is the value, a heading has a label and a level instead, and the
 /// links are children. In addition, the text can be explored by character, word and line.
 final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibilityElement {
+    // MARK: - Public Properties
     private(set) var links: [LinkAccessibilityElement] = []
     /// The button that copies the code, if the unit is the beginning of a code block. It comes before the unit.
     private(set) var copyButton: CopyAccessibilityElement?
     private(set) var headingLevel: Int?
-    private var isImage = false
     private(set) var spokenText: SpokenText
+
+    var textRange: NSRange { segment.textRange }
+
+    // MARK: - Private Properties
+    private var isImage = false
     private var segment: MarkdownSegment
     private var isQuoteStart: Bool
 
+    private var length: Int { (spokenText.string as NSString).length }
+
+    // MARK: - Initializers
     init(_ segment: MarkdownSegment, isQuoteStart: Bool, view: MarkdownTextView) {
         self.segment = segment
         self.isQuoteStart = isQuoteStart
@@ -49,6 +61,7 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
         update()
     }
 
+    // MARK: - Methods
     /// Shows another version of the same segment, for example after more text has arrived.
     func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
         guard segment != self.segment || isQuoteStart != self.isQuoteStart else { return }
@@ -99,8 +112,6 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
         NSRange(location: segment.textRange.location + range.location, length: range.length)
     }
 
-    var textRange: NSRange { segment.textRange }
-
     func text(at _: Int) -> UnitAccessibilityElement? { self }
 
     override func accessibilityFrame() -> NSRect {
@@ -112,8 +123,6 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
     }
 
     // MARK: Text
-    private var length: Int { (spokenText.string as NSString).length }
-
     private func clamped(_ range: NSRange) -> NSRange {
         NSIntersectionRange(range, NSRange(location: 0, length: length))
     }
@@ -230,8 +239,10 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
 
 /// Describes the button that copies a code block.
 final class CopyAccessibilityElement: TextAccessibilityElement {
+    // MARK: - Public Properties
     let block: MarkdownBlock.ID
 
+    // MARK: - Initializers
     init(block: MarkdownBlock.ID, view: MarkdownTextView?) {
         self.block = block
         super.init()
@@ -241,6 +252,7 @@ final class CopyAccessibilityElement: TextAccessibilityElement {
         setAccessibilityLabel(String(localized: "Copy Code", bundle: .module))
     }
 
+    // MARK: - Methods
     override func accessibilityFrame() -> NSRect {
         let (view, block) = (view, block)
         return MainActor.assumeIsolated { view?.screenFrame(ofCopyButtonFor: block) ?? .zero }
@@ -255,8 +267,10 @@ final class CopyAccessibilityElement: TextAccessibilityElement {
 
 /// Describes a link, which can be opened.
 final class LinkAccessibilityElement: TextAccessibilityElement {
+    // MARK: - Public Properties
     private(set) var link = UnitLink(destination: "", range: NSRange())
 
+    // MARK: - Initializers
     init(parent: UnitAccessibilityElement, view: MarkdownTextView?) {
         super.init()
         self.view = view
@@ -265,6 +279,7 @@ final class LinkAccessibilityElement: TextAccessibilityElement {
         setAccessibilitySubrole(.textLink)
     }
 
+    // MARK: - Methods
     func show(_ link: UnitLink, title: String) {
         self.link = link
         setAccessibilityLabel(title)

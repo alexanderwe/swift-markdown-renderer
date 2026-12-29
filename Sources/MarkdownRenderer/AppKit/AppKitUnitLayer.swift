@@ -20,6 +20,7 @@ struct UnitTile {
         let column: Int
     }
 
+    // MARK: - Public Properties
     /// Larger units are split, because a layer keeps all of its pixels in memory and the size of a texture is limited.
     static let maximumLength: CGFloat = 1024
 
@@ -27,6 +28,7 @@ struct UnitTile {
     /// The area in the coordinate system of the content.
     let rect: CGRect
 
+    // MARK: - Methods
     /// The tiles of a unit that touch an area of the document.
     static func tiles(of unit: LayoutUnit, content: any UnitContent, clip: ClipArea?, in area: CGRect) -> [UnitTile] {
         let bounds = content.drawingBounds
@@ -74,10 +76,12 @@ struct UnitTile {
 /// Shows a unit. Moving it is free, and it only draws again if its pixels are different.
 @MainActor
 final class UnitLayer: NSObject {
+    // MARK: - Public Properties
     let layer = CALayer()
     /// How often the content was drawn, for tests.
     private(set) var drawingCount = 0
 
+    // MARK: - Private Properties
     private let attachments: AttachmentController
     private var segment: MarkdownSegment?
     private var content: (any UnitContent)?
@@ -87,6 +91,7 @@ final class UnitLayer: NSObject {
     private var highlightColors: [TextColorSpan] = []
     private var reveals: [Reveal] = []
 
+    // MARK: - Initializers
     init(attachments: AttachmentController) {
         self.attachments = attachments
         super.init()
@@ -94,6 +99,7 @@ final class UnitLayer: NSObject {
         layer.delegate = self
     }
 
+    // MARK: - Methods
     func contains(_ sources: Set<UnitAttachment.Source>) -> Bool {
         content?.attachments.contains { sources.contains($0.source) } ?? false
     }
@@ -202,16 +208,21 @@ final class DecorationLayer: NSObject {
         let frame: CGRect
     }
 
+    // MARK: - Public Properties
     let layer = CALayer()
     private(set) var shape: Shape?
+
+    // MARK: - Private Properties
     private var environment: LayerEnvironment?
     private var style: ResolvedStyle?
 
+    // MARK: - Initializers
     override init() {
         super.init()
         layer.delegate = self
     }
 
+    // MARK: - Methods
     /// The frame of the layer that shows a decoration, and what it shows.
     static func shape(of decoration: LayoutDecoration, displayScale: CGFloat) -> (frame: CGRect, shape: Shape) {
         var frame = decoration.frame

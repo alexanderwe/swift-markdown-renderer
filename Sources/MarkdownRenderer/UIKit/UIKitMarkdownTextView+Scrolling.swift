@@ -2,6 +2,11 @@
 import UIKit
 
 extension MarkdownTextView {
+    // MARK: - Private Properties
+    /// The distance to the edge, so that the text around the range is visible as well.
+    private static let scrollMargin: CGFloat = 20
+
+    // MARK: - Methods
     /// Scrolls to a range that can be laid out now.
     func scrollToLaidOutRange(_ range: NSRange) -> ScrollRequest.Result {
         scrollObserver.update(for: self)
@@ -31,8 +36,5 @@ extension MarkdownTextView {
         // The next layout checks again whether the text is still there.
         return .hidden
     }
-
-    /// The distance to the edge, so that the text around the range is visible as well.
-    private static let scrollMargin: CGFloat = 20
 }
 #endif

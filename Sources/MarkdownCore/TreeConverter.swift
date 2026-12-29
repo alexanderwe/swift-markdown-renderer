@@ -5,20 +5,31 @@ internal import cmark_gfm_extensions
 struct TreeConverter {
     typealias Node = UnsafeMutablePointer<cmark_node>
 
+    private struct Position {
+        let startLine: Int
+        let range: Range<Int>
+        /// Whether the block does not depend on the line before it.
+        var isSelfContained = true
+    }
+
+    // MARK: - Public Properties
     let source: UnsafeBufferPointer<UInt8>
     /// The position of `source` in the whole document.
     let offset: Int
+    let textRunRecorder: TextRunRecorder?
+
+    private(set) var footnoteNumbers: [String: Int]
+
+    // MARK: - Private Properties
     private let documentLength: Int
     /// The number of lines cmark has read in front of `source`.
     private let preambleLineCount: Int
     /// The offset in `source` at which every line starts.
     private let lineStarts: [Int]
     private let context: FinishedContext
-    let textRunRecorder: TextRunRecorder?
-
-    private(set) var footnoteNumbers: [String: Int]
     private var linkSize = 0
 
+    // MARK: - Initializers
     init(
         source: UnsafeBufferPointer<UInt8>,
         offset: Int,
@@ -48,6 +59,8 @@ struct TreeConverter {
         }
         self.lineStarts = starts
     }
+
+    // MARK: - Methods
 
     // MARK: Top level
     mutating func convert(_ root: Node) -> ParsedFragment {
@@ -379,13 +392,6 @@ struct TreeConverter {
     }
 
     // MARK: Source positions
-    private struct Position {
-        let startLine: Int
-        let range: Range<Int>
-        /// Whether the block does not depend on the line before it.
-        var isSelfContained = true
-    }
-
     private func position(of node: Node) -> Position {
         let startLine = startLine(of: node)
         let end: Int

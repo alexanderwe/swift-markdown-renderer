@@ -2,9 +2,11 @@ import SwiftUI
 
 /// Shows the list of all screens and the selected one.
 struct ContentView: View {
+    // MARK: - State Properties
     /// Nothing is selected at first on an iPhone. Otherwise it would open a screen instead of the list.
     @State private var selection: Screen?
 
+    // MARK: - Initializers
     init(initialScreen: Screen?) {
         #if os(macOS) || os(tvOS)
         _selection = State(initialValue: initialScreen ?? .gallery)
@@ -13,6 +15,7 @@ struct ContentView: View {
         #endif
     }
 
+    // MARK: - Subviews
     #if os(tvOS)
     var body: some View {
         TabView(selection: $selection) {
@@ -58,15 +61,19 @@ struct ContentView: View {
 }
 
 private struct ScreenStack: View {
-    let screen: Screen
-
+    // MARK: - State Properties
     @State private var path: NavigationPath
 
+    // MARK: - Public Properties
+    let screen: Screen
+
+    // MARK: - Initializers
     init(screen: Screen) {
         self.screen = screen
         _path = State(initialValue: screen == .gallery ? LaunchArguments.page : NavigationPath())
     }
 
+    // MARK: - Subviews
     var body: some View {
         NavigationStack(path: $path) { screen.content }
     }

@@ -7,15 +7,17 @@ import XCTest
 /// there. The unit tests check copying with a pasteboard of their own.
 @MainActor
 final class CodeBlockTests: XCTestCase {
+    // MARK: - Private Properties
     private let app = XCUIApplication()
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
 
     /// The code that is wider than the screen.
     private var wideCode: XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'xcodebuild test'")).firstMatch
+    }
+
+    // MARK: - Methods
+    override func setUp() async throws {
+        continueAfterFailure = false
     }
 
     func testEveryBlockHasACopyButton() {

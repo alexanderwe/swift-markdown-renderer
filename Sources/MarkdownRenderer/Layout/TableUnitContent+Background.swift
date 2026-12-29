@@ -86,8 +86,10 @@ extension TableUnitContent {
 
 /// Joins the shapes that look the same. None of them overlap.
 private struct ShapeCollector {
+    // MARK: - Public Properties
     private(set) var shapes: [BackgroundShape] = []
 
+    // MARK: - Methods
     mutating func add(_ path: CGPath, kind: BackgroundShape.Kind, color: PlatformColor, opacity: Double) {
         guard !path.isEmpty else { return }
         let index = shapes.firstIndex { $0.kind == kind && $0.color == color && $0.opacity == opacity }
@@ -104,8 +106,11 @@ private struct ShapeCollector {
 
 /// The shape of a table, of which a chunk only shows a part.
 private struct TableOutline {
+    // MARK: - Public Properties
     /// The part of the outer shape inside of the chunk.
     let outer: CGPath
+
+    // MARK: - Private Properties
     /// The area of the chunk.
     private let bounds: CGRect
     /// The area of the table. Where another chunk follows, it is so high that its corners are outside of this one.
@@ -113,6 +118,7 @@ private struct TableOutline {
     private let radius: CGFloat
     private let borderSpace: CGFloat
 
+    // MARK: - Initializers
     init(format: TableFormat, bounds: CGRect) {
         self.bounds = bounds
         borderSpace = format.borderSpace
@@ -124,6 +130,7 @@ private struct TableOutline {
         outer = Self.visiblePart(of: Self.roundedRect(rect, radius: radius), around: rect, in: bounds)
     }
 
+    // MARK: - Methods
     private static func roundedRect(_ rect: CGRect, radius: CGFloat) -> CGPath {
         guard radius > 0 else { return CGPath(rect: rect, transform: nil) }
         return RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: rect).cgPath

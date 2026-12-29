@@ -3,8 +3,10 @@ import os
 
 /// Keeps the baseline of the Performance Lab, so results can be compared on devices without a shell.
 struct ReportStore {
+    // MARK: - Private Properties
     private static let baselineKey = "performance-baseline"
 
+    // MARK: - Methods
     func loadBaseline() -> PerformanceReport? {
         guard let data = UserDefaults.standard.data(forKey: Self.baselineKey) else { return nil }
         // A baseline of an older version of the app may have another format. It is useless then.

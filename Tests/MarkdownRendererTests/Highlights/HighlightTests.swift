@@ -9,19 +9,23 @@ import Testing
 struct HighlightTests {
     @Observable
     final class Model {
+        // MARK: - Public Properties
         var source: String
         var isComplete = true
         var highlights: [MarkdownHighlight] = []
         var animation: any MarkdownStreamingAnimation = .identity
 
+        // MARK: - Initializers
         init(_ source: String) {
             self.source = source
         }
     }
 
     private struct Content: View {
+        // MARK: - Public Properties
         let model: Model
 
+        // MARK: - Subviews
         var body: some View {
             ScrollView {
                 MarkdownView(model.source, isComplete: model.isComplete)

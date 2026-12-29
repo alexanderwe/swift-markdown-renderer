@@ -11,6 +11,7 @@ import UIKit
 /// Links differ from the text around them by their color only. That is not enough for everybody, and on tvOS nobody can see it,
 /// because the standard tint is white there.
 enum SystemLinkUnderline {
+    // MARK: - Public Properties
     #if os(tvOS)
     static let isStandard = true
     #else
@@ -25,7 +26,10 @@ enum SystemLinkUnderline {
         isStandard || showsBorders || UIAccessibility.shouldDifferentiateWithoutColor
         #endif
     }
+    #endif
 
+    // MARK: - Private Properties
+    #if !os(watchOS)
     /// Whether the user has turned on Button Shapes, which is called Show Borders in newer systems.
     @MainActor private static var showsBorders: Bool {
         if #available(iOS 26.1, macOS 26.1, tvOS 26.1, visionOS 26.1, *) {
@@ -37,7 +41,10 @@ enum SystemLinkUnderline {
         return false
         #endif
     }
+    #endif
 
+    // MARK: - Methods
+    #if !os(watchOS)
     /// Observes everything that can change ``isPreferredByUser``.
     @MainActor
     static func addObserver(_ observer: AnyObject, selector: Selector) {

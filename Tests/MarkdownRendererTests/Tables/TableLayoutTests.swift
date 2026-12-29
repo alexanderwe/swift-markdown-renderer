@@ -8,6 +8,13 @@ import Testing
 
 @MainActor
 struct TableLayoutTests {
+    // MARK: - Private Properties
+    /// Sixty tables with text between them, so that most of them are far below the visible area.
+    private static let manyTables = (0 ..< 60)
+        .map { "Text \($0)\n\n" + TestTables.generated(rows: 6).replacing("Alpha", with: "Table\($0)") }
+        .joined(separator: "\n\n")
+
+    // MARK: - Methods
     private func layout(
         _ source: String,
         width: CGFloat = 361,
@@ -17,11 +24,6 @@ struct TableLayoutTests {
     }
 
     // MARK: Many tables
-    /// Sixty tables with text between them, so that most of them are far below the visible area.
-    private static let manyTables = (0 ..< 60)
-        .map { "Text \($0)\n\n" + TestTables.generated(rows: 6).replacing("Alpha", with: "Table\($0)") }
-        .joined(separator: "\n\n")
-
     @Test("Only visible tables are measured on the main thread, and the others in the background")
     func onlyVisibleTablesAreMeasuredOnTheMainThread() async throws {
         let engine = LayoutEngine.isolated()

@@ -4,12 +4,15 @@ import Foundation
 ///
 /// Repeating one text would be simpler, but a renderer that caches layouts by content would then look faster than it is.
 struct DocumentGenerator {
+    // MARK: - Private Properties
     private var random: SplitMix64
 
+    // MARK: - Initializers
     init(seed: UInt64 = 1) {
         self.random = SplitMix64(state: seed)
     }
 
+    // MARK: - Methods
     /// Returns a document with a mix of all common blocks.
     mutating func document(minimumBytes: Int) -> String {
         var result = "# Generated document\n"
@@ -147,6 +150,7 @@ extension DocumentGenerator {
 
 // MARK: - Text
 extension DocumentGenerator {
+    // MARK: - Private Properties
     private static let nouns = [
         "renderer", "message", "window", "network", "database", "garden", "library", "engine", "schedule", "bridge",
         "language", "compiler", "picture", "journey", "letter", "market", "signal", "harbor", "teacher", "station",
@@ -159,6 +163,7 @@ extension DocumentGenerator {
         "updates", "follows", "describes", "replaces", "supports", "measures", "opens", "protects", "reaches", "explains",
     ]
 
+    // MARK: - Methods
     private mutating func title() -> String {
         "The \(pick(Self.adjectives)) \(pick(Self.nouns)) \(number())"
     }
@@ -188,8 +193,10 @@ extension DocumentGenerator {
 
 /// A small random number generator with a seed, which the system generator does not offer.
 private struct SplitMix64: RandomNumberGenerator {
+    // MARK: - Public Properties
     var state: UInt64
 
+    // MARK: - Methods
     mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
         var value = state

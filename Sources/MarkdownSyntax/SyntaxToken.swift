@@ -17,10 +17,12 @@ package struct SyntaxToken: Sendable, Hashable {
         case type
     }
 
+    // MARK: - Public Properties
     /// UTF-16 offsets in the code.
     package var range: Range<Int>
     package var kind: Kind
 
+    // MARK: - Initializers
     package init(range: Range<Int>, kind: Kind) {
         self.range = range
         self.kind = kind
@@ -29,17 +31,22 @@ package struct SyntaxToken: Sendable, Hashable {
 
 /// Turns nested parts of the code into a list without overlaps.
 struct SyntaxTokenList {
+    // MARK: - Public Properties
     /// The length of the code. Everything after it is ignored.
     let length: Int
     private(set) var tokens: [SyntaxToken] = []
+
+    // MARK: - Private Properties
     /// The parts that contain the current position, from the outside to the inside.
     private var open: [(end: Int, kind: SyntaxToken.Kind?)] = []
     private var position = 0
 
+    // MARK: - Initializers
     init(length: Int) {
         self.length = length
     }
 
+    // MARK: - Methods
     /// Adds a part that starts at or after the previous one, and ends within all others that contain its start.
     ///
     /// It wins over them, also if it has the same range as another one.

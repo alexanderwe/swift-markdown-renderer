@@ -20,9 +20,11 @@ public struct MarkdownBlockType<Content: Sendable & Hashable>: Sendable {
 }
 
 extension MarkdownBlockType where Content == MarkdownCodeBlock {
+    // MARK: - Public Properties
     /// All code blocks, except for those in a language with a view of its own.
     public static var codeBlock: Self { codeBlock(.codeBlock(language: nil)) }
 
+    // MARK: - Methods
     /// The code blocks in the language that is named after the opening fence. Upper and lower case make no difference.
     public static func codeBlock(language: String) -> Self {
         codeBlock(.codeBlock(language: language.lowercased()))
@@ -65,6 +67,7 @@ extension MarkdownBlockType where Content == String {
 }
 
 extension MarkdownBlockType where Content == String {
+    // MARK: - Public Properties
     /// All HTML on lines of its own, except for elements with a view of their own. The content is the HTML source.
     ///
     /// Without a view, HTML is shown as text. HTML next to text is not included, such as `<kbd>` in a sentence.
@@ -76,6 +79,7 @@ extension MarkdownBlockType where Content == String {
     ///   from other people or from a language model.
     public static var html: Self { html(.html(element: nil)) }
 
+    // MARK: - Methods
     /// The HTML that begins with a certain element, such as `video`. Upper and lower case make no difference.
     ///
     /// All other HTML is still shown as text. See ``html`` for what is included.
@@ -100,6 +104,14 @@ enum CustomBlockKind: Sendable, Hashable {
 }
 
 extension MarkdownSegment.Content {
+    // MARK: - Private Properties
+    /// The image if there is nothing else.
+    fileprivate var image: MarkdownImage? {
+        guard case let .paragraph(inlines) = self, inlines.count == 1, case let .image(image) = inlines[0] else { return nil }
+        return image
+    }
+
+    // MARK: - Methods
     /// The kinds that include a block with this content, from the most specific to the most general one.
     ///
     /// - Parameter isGrowing: Whether more of this content can follow, because the text is still being received.
@@ -138,12 +150,6 @@ extension MarkdownSegment.Content {
             }
         }
         return result
-    }
-
-    /// The image if there is nothing else.
-    fileprivate var image: MarkdownImage? {
-        guard case let .paragraph(inlines) = self, inlines.count == 1, case let .image(image) = inlines[0] else { return nil }
-        return image
     }
 }
 

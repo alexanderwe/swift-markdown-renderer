@@ -6,6 +6,11 @@ import SwiftUI
 /// the SwiftUI views around the scroll view for every frame, and that would become part of the results.
 @MainActor
 final class ScrollDriver {
+    // MARK: - Public Properties
+    /// Whether there is anything to scroll.
+    var isReady: Bool { offsets.upperBound > offsets.lowerBound }
+
+    // MARK: - Private Properties
     #if canImport(UIKit)
     fileprivate weak var scrollView: UIScrollView?
 
@@ -40,9 +45,7 @@ final class ScrollDriver {
     }
     #endif
 
-    /// Whether there is anything to scroll.
-    var isReady: Bool { offsets.upperBound > offsets.lowerBound }
-
+    // MARK: - Methods
     /// Moves to a position between the start (0) and the end (1).
     func jump(to fraction: CGFloat) {
         offset = offsets.lowerBound + (offsets.upperBound - offsets.lowerBound) * fraction
@@ -57,8 +60,10 @@ final class ScrollDriver {
 /// Finds the platform view behind a SwiftUI scroll view.
 struct PlatformScrollViewReader: UIViewRepresentable {
     final class Reader: UIView {
+        // MARK: - Public Properties
         var driver: ScrollDriver?
 
+        // MARK: - Methods
         override func didMoveToWindow() {
             super.didMoveToWindow()
             var view = superview
@@ -69,8 +74,10 @@ struct PlatformScrollViewReader: UIViewRepresentable {
         }
     }
 
+    // MARK: - Public Properties
     let driver: ScrollDriver
 
+    // MARK: - Methods
     func makeUIView(context _: Context) -> Reader {
         let reader = Reader()
         reader.isUserInteractionEnabled = false
@@ -84,16 +91,20 @@ struct PlatformScrollViewReader: UIViewRepresentable {
 /// Finds the platform view behind a SwiftUI scroll view.
 struct PlatformScrollViewReader: NSViewRepresentable {
     final class Reader: NSView {
+        // MARK: - Public Properties
         var driver: ScrollDriver?
 
+        // MARK: - Methods
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             driver?.scrollView = enclosingScrollView
         }
     }
 
+    // MARK: - Public Properties
     let driver: ScrollDriver
 
+    // MARK: - Methods
     func makeNSView(context _: Context) -> Reader {
         let reader = Reader()
         reader.driver = driver

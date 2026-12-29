@@ -7,12 +7,14 @@ import Testing
 /// Compares the view with a system text view that shows the same text.
 @MainActor
 struct AppKitReferenceTests {
+    // MARK: - Public Properties
     nonisolated static let texts = [
         "The quick brown fox (it's fast) jumps over the lazy dog, and then it sleeps for a very long time in the warm sun.",
         "First one\n\nSecond paragraph, which is long enough to need more than a single line in this view.\n\nThird",
         "هذه فقرة طويلة باللغة العربية تحتوي على كلمات كثيرة في منتصف النص.\n\nفقرة ثانية قصيرة",
     ]
 
+    // MARK: - Private Properties
     private static let verticalCommands = [
         #selector(NSResponder.moveUpAndModifySelection), #selector(NSResponder.moveDownAndModifySelection),
     ]
@@ -29,6 +31,7 @@ struct AppKitReferenceTests {
         #selector(NSResponder.moveToEndOfDocumentAndModifySelection),
     ]
 
+    // MARK: - Methods
     @Test("The keyboard selects the same text as in a system text view", arguments: texts)
     func theKeyboardSelectsTheSameText(source: String) {
         let view = TestStage(source, size: CGSize(width: 260, height: 200), isScrolling: false).view

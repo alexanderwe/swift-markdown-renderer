@@ -24,12 +24,14 @@ struct StubAnswer {
 
 /// Answers requests without a network. Every test uses addresses of its own, because all tests share the answers.
 final class StubServer: URLProtocol {
+    // MARK: - Public Properties
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubServer.self]
         return URLSession(configuration: configuration)
     }()
 
+    // MARK: - Private Properties
     private static let answers = Mutex<[URL: StubAnswer]>([:])
     private static let requests = Mutex<[URL: Int]>([:])
     private static let stopped = Mutex<Set<URL>>([])
@@ -39,6 +41,7 @@ final class StubServer: URLProtocol {
     /// Changes on another thread than the one that sends the data.
     private let isStopped = Mutex(false)
 
+    // MARK: - Methods
     /// Returns a new address with an answer.
     static func url(_ answer: StubAnswer, name: String = "image", scheme: String = "https") -> URL {
         let url = URL(string: "\(scheme)://\(UUID().uuidString.lowercased()).test/\(name)")!

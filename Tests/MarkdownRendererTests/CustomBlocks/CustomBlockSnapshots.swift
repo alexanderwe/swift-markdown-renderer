@@ -8,6 +8,7 @@ import Testing
 /// Writes pictures of documents with views of the app. See ``LayoutSnapshots``.
 @MainActor
 struct CustomBlockSnapshots {
+    // MARK: - Private Properties
     private static let source = """
     Before the bars with some words, so that there is a line break somewhere in this text.
 
@@ -39,6 +40,7 @@ struct CustomBlockSnapshots {
     After all of it.
     """
 
+    // MARK: - Methods
     @Test(
         "Writes snapshots of documents with custom blocks",
         .enabled(if: LayoutSnapshots.directory != nil),
@@ -75,10 +77,12 @@ struct CustomBlockSnapshots {
 }
 
 private struct Picture<Text: View>: View {
+    // MARK: - Public Properties
     let text: Text
     var fontSize: CGFloat = 17
     var selection: NSRange?
 
+    // MARK: - Subviews
     var body: some View {
         text
             .markdownBlockView(for: .codeBlock(language: "bars")) { Bars(block: $0) }
@@ -100,8 +104,10 @@ private struct Picture<Text: View>: View {
 }
 
 private struct Bars: View {
+    // MARK: - Public Properties
     let block: MarkdownCustomBlock<MarkdownCodeBlock>
 
+    // MARK: - Subviews
     var body: some View {
         VStack(alignment: .leading) {
             HStack(alignment: .bottom) {

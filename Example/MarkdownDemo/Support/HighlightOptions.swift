@@ -64,8 +64,10 @@ enum DemoHighlightStyle: String, CaseIterable {
 
 /// A line below the text. Every `Shape` can be used for a highlight.
 struct Underline: Shape {
+    // MARK: - Public Properties
     var thickness: CGFloat
 
+    // MARK: - Methods
     func path(in rect: CGRect) -> Path {
         Path(CGRect(x: rect.minX, y: rect.maxY - thickness, width: rect.width, height: thickness))
     }

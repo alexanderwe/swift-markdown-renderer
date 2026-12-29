@@ -4,12 +4,14 @@ import Testing
 @testable import MarkdownRenderer
 
 struct LocalizationTests {
+    // MARK: - Private Properties
     /// The tests run on the Mac that built them, so the source files are still there.
     private static let sources = URL(filePath: #filePath)
         .deletingLastPathComponent()
         .appending(path: "../../Sources/MarkdownRenderer")
         .standardizedFileURL
 
+    // MARK: - Methods
     /// All texts in the source code that are meant to be translated.
     private func keys() throws -> Set<String> {
         let files = try #require(FileManager.default.enumerator(at: Self.sources, includingPropertiesForKeys: nil))

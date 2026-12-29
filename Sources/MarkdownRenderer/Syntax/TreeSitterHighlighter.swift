@@ -21,8 +21,10 @@ import MarkdownSyntax
 /// Code in other languages, without a language, or with more than 200,000 characters stays as it is. The same is true for code
 /// that takes too long, because it can come from untrusted sources.
 public struct TreeSitterHighlighter: MarkdownSyntaxHighlighter {
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     @concurrent
     public func tokens(in code: String, language: String) async -> [MarkdownSyntaxToken] {
         highlight(code, language: language, previous: nil).tokens
@@ -30,17 +32,19 @@ public struct TreeSitterHighlighter: MarkdownSyntaxHighlighter {
 }
 
 extension TreeSitterHighlighter: IncrementalSyntaxHighlighter {
-    /// The number of UTF-16 code units. The memory for the structure of the code grows with it.
-    private static let maximumLength = 200_000
-    /// Usual code needs less than a hundredth of it.
-    private static let maximumTime = Duration.milliseconds(500)
-
     private enum State {
         case tree(SyntaxTree)
         /// More of the same code would only take longer.
         case gaveUp
     }
 
+    // MARK: - Private Properties
+    /// The number of UTF-16 code units. The memory for the structure of the code grows with it.
+    private static let maximumLength = 200_000
+    /// Usual code needs less than a hundredth of it.
+    private static let maximumTime = Duration.milliseconds(500)
+
+    // MARK: - Methods
     func knows(_ language: String) -> Bool {
         SyntaxLanguage(name: language) != nil
     }

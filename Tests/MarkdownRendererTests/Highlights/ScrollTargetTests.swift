@@ -14,6 +14,7 @@ struct ScrollTargetTests {
             var range: NSRange
         }
 
+        // MARK: - Public Properties
         let sources: [String]
         let documents: [MarkdownDocument]
         /// What has to become visible.
@@ -22,6 +23,7 @@ struct ScrollTargetTests {
         var scrollTarget: Target?
         @ObservationIgnored var rows: Set<Int> = []
 
+        // MARK: - Private Properties
         #if os(tvOS)
         /// The lazy stack of tvOS puts rows on top of each other if some are more than a hundred screens high. When the hidden
         /// one gets its real height, the text on screen moves.
@@ -31,6 +33,7 @@ struct ScrollTargetTests {
         private static let longMessageLength = 400
         #endif
 
+        // MARK: - Initializers
         init(count: Int) {
             sources = (0 ..< count).map { index in
                 let paragraphs = (0 ..< (index % 5 == 0 ? Self.longMessageLength : 5 + index * 7 % 40)).map {
@@ -41,6 +44,7 @@ struct ScrollTargetTests {
             documents = sources.map { MarkdownDocument(parsing: $0) }
         }
 
+        // MARK: - Methods
         func find(in message: Int) {
             let range = (documents[message].text as NSString).range(of: "needle")
             target = Target(message: message, range: range)
@@ -48,9 +52,11 @@ struct ScrollTargetTests {
     }
 
     private struct Conversation: View {
+        // MARK: - Public Properties
         let model: Model
         let parsesInBackground: Bool
 
+        // MARK: - Subviews
         var body: some View {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -73,6 +79,7 @@ struct ScrollTargetTests {
             }
         }
 
+        // MARK: - Methods
         private func scrollToTarget(_ proxy: ScrollViewProxy) async {
             guard let target = model.target else { return }
             var attempts = 0
@@ -97,6 +104,26 @@ struct ScrollTargetTests {
                 if range == nil { (model.target, model.scrollTarget) = (nil, nil) }
             }
         }
+    }
+
+    private struct Single: View {
+        // MARK: - State Properties
+        @Binding var target: NSRange?
+
+        // MARK: - Public Properties
+        let source: String
+
+        // MARK: - Subviews
+        var body: some View {
+            ScrollView {
+                MarkdownView(source, isComplete: false).markdownScrollTarget($target)
+            }
+        }
+    }
+
+    /// The state of an app, which is not a part of a view.
+    private final class Box {
+        var target: NSRange?
     }
 
     /// The position of the text in the window, or `nil` if its message does not exist.
@@ -126,44 +153,28 @@ struct ScrollTargetTests {
     }
 
     // MARK: One view
-    private struct Single: View {
-        let source: String
-        @Binding var target: NSRange?
-
-        var body: some View {
-            ScrollView {
-                MarkdownView(source, isComplete: false).markdownScrollTarget($target)
-            }
-        }
-    }
-
-    /// The state of an app, which is not a part of a view.
-    private final class Box {
-        var target: NSRange?
-    }
-
     @Test("Keeps a target until its text arrives, and forgets one that was removed")
     func waitsForTheText() async throws {
         let paragraphs = String(repeating: "Some words in a paragraph.\n\n", count: 100)
         let box = Box()
         let binding = Binding { box.target } set: { box.target = $0 }
         box.target = (MarkdownDocument(parsing: paragraphs + "needle").text as NSString).range(of: "needle")
-        let host = HostedView(Single(source: "Some words", target: binding))
+        let host = HostedView(Single(target: binding, source: "Some words"))
         let view = try #require(host.textView)
         for _ in 0 ..< 5 {
             try await Task.sleep(for: .milliseconds(10))
             host.layOut()
         }
         #expect(box.target != nil && view.scrollRequest == nil && host.frame(of: view).minY >= 0)
-        host.content = Single(source: paragraphs + "needle", target: binding)
+        host.content = Single(target: binding, source: paragraphs + "needle")
         await host.wait { box.target == nil }
         #expect(box.target == nil && host.frame(of: view).minY < -1000)
 
         let position = host.frame(of: view).minY
         box.target = NSRange(location: 0, length: 1)
-        host.content = Single(source: paragraphs + "needle ", target: binding)
+        host.content = Single(target: binding, source: paragraphs + "needle ")
         box.target = nil
-        host.content = Single(source: paragraphs + "needle  ", target: binding)
+        host.content = Single(target: binding, source: paragraphs + "needle  ")
         #expect(view.scrollRequest == nil || host.frame(of: view).minY == position)
     }
 }

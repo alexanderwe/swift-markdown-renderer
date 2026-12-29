@@ -23,16 +23,19 @@ final class SyntaxController {
         var isFinished: Bool { result?.code.code == key.code }
     }
 
+    // MARK: - Public Properties
     var highlighter: (any MarkdownSyntaxHighlighter)? {
         didSet { removeAll() }
     }
 
     var didHighlight: (() -> Void)?
 
+    // MARK: - Private Properties
     private let store: SyntaxStore
     private var blocks: [MarkdownBlock.ID: Block] = [:]
     private var isUpdateScheduled = false
 
+    // MARK: - Initializers
     init(store: SyntaxStore = .shared) {
         self.store = store
     }
@@ -41,6 +44,7 @@ final class SyntaxController {
         removeAll()
     }
 
+    // MARK: - Methods
     private func removeAll() {
         for block in blocks.values { block.request.map(store.cancel) }
         blocks = [:]

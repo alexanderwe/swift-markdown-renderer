@@ -4,20 +4,28 @@ import SwiftUI
 
 /// Shows the content of a segment without its surroundings.
 struct StackedSegment: View {
+    // MARK: - Environment Properties
+    @Environment(\.markdownTheme) private var theme
+    @Environment(\.font) private var font
+
+    // MARK: - Public Properties
     let segment: MarkdownSegment
     let isQuoted: Bool
     /// The whole code block that the segment is a part of.
     let code: BlockCode?
 
-    @Environment(\.markdownTheme) private var theme
-    @Environment(\.font) private var font
-
+    // MARK: - Private Properties
     private var bodyFont: Font { font ?? .body }
 
     private var textColor: Color {
         isQuoted ? theme.blockQuote.color ?? theme.text.color : theme.text.color
     }
 
+    private var codeFont: Font {
+        bodyFont.monospaced().scaled(by: theme.codeBlock.scale)
+    }
+
+    // MARK: - Subviews
     var body: some View {
         content
             // The text wraps, but it is never cut off because there is too little space.
@@ -56,10 +64,6 @@ struct StackedSegment: View {
         }
     }
 
-    private var codeFont: Font {
-        bodyFont.monospaced().scaled(by: theme.codeBlock.scale)
-    }
-
     private func text(_ inlines: [MarkdownInline], font: Font) -> Text {
         Text(AttributedString(inlines, font: font, theme: theme)).font(font)
     }
@@ -92,6 +96,7 @@ extension AccessibilityHeadingLevel {
 }
 
 extension AttributedString {
+    // MARK: - Initializers
     /// Creates the text of a paragraph, a heading or a table cell.
     ///
     /// - Parameter font: The font of the surrounding text, from which the fonts for code and footnotes are derived.
@@ -149,6 +154,7 @@ extension AttributedString {
         }
     }
 
+    // MARK: - Methods
     /// Adds emphasis to the parts that may already have another one. `Text` picks the matching face of the font.
     private mutating func insert(_ intent: InlinePresentationIntent) {
         for run in runs {

@@ -9,11 +9,43 @@ import Foundation
 /// - Links are shown as plain text and images are hidden until their destination is complete.
 /// - A table row at the beginning of a table gets the line below it that makes it a table.
 struct ProvisionalClosing {
+    // MARK: - Private Properties
     /// The source with everything hidden that cmark must not interpret.
     private var bytes: [UInt8]
     private let scan: MathScanner.Result
     private let options: MarkdownParsingOptions
 
+    private var lastLineStart: Int {
+        bytes.lastIndex { $0 == UInt8(ascii: "\n") || $0 == UInt8(ascii: "\r") }.map { $0 + 1 } ?? 0
+    }
+
+    /// The offset of a list, heading or thematic break marker at the end that may still turn out to be something else.
+    ///
+    /// For example, `*` can become a list item, but also the beginning of `**bold**`.
+    private var partialMarkerStart: Int? {
+        var line = bytes[lastLineStart...].drop { " \t>".utf8.contains($0) }
+        while let first = line.first {
+            let digits = line.prefix { (0x30 ... 0x39).contains($0) }
+            let rest: ArraySlice<UInt8>
+            if !digits.isEmpty {
+                rest = line[digits.endIndex...]
+                guard digits.count < 10, let punctuation = rest.first, ".)".utf8.contains(punctuation) else { return nil }
+            } else {
+                guard "-*+_#".utf8.contains(first) else { return nil }
+                rest = line
+            }
+            let end = first == UInt8(ascii: "#") ? rest.drop { $0 == first } : rest.dropFirst()
+            if end.isEmpty || (end.elementsEqual([first]) && "-*_".utf8.contains(first)) {
+                return line.startIndex
+            }
+            // Another marker may follow in the same line.
+            guard end.first == UInt8(ascii: " "), !"_#".utf8.contains(first) else { return nil }
+            line = end.drop { $0 == UInt8(ascii: " ") }
+        }
+        return nil
+    }
+
+    // MARK: - Methods
     /// Parses a source as if it were closed, or returns `nil` if there is nothing to close.
     static func parse(
         _ source: UnsafeBufferPointer<UInt8>,
@@ -58,41 +90,11 @@ struct ProvisionalClosing {
         }
     }
 
-    private var lastLineStart: Int {
-        bytes.lastIndex { $0 == UInt8(ascii: "\n") || $0 == UInt8(ascii: "\r") }.map { $0 + 1 } ?? 0
-    }
-
     private mutating func removePartialFence(_ character: UInt8) {
         let line = bytes[lastLineStart...].drop { " \t>".utf8.contains($0) }
         if !line.isEmpty, line.allSatisfy({ $0 == character }) {
             bytes.removeSubrange(lastLineStart...)
         }
-    }
-
-    /// The offset of a list, heading or thematic break marker at the end that may still turn out to be something else.
-    ///
-    /// For example, `*` can become a list item, but also the beginning of `**bold**`.
-    private var partialMarkerStart: Int? {
-        var line = bytes[lastLineStart...].drop { " \t>".utf8.contains($0) }
-        while let first = line.first {
-            let digits = line.prefix { (0x30 ... 0x39).contains($0) }
-            let rest: ArraySlice<UInt8>
-            if !digits.isEmpty {
-                rest = line[digits.endIndex...]
-                guard digits.count < 10, let punctuation = rest.first, ".)".utf8.contains(punctuation) else { return nil }
-            } else {
-                guard "-*+_#".utf8.contains(first) else { return nil }
-                rest = line
-            }
-            let end = first == UInt8(ascii: "#") ? rest.drop { $0 == first } : rest.dropFirst()
-            if end.isEmpty || (end.elementsEqual([first]) && "-*_".utf8.contains(first)) {
-                return line.startIndex
-            }
-            // Another marker may follow in the same line.
-            guard end.first == UInt8(ascii: " "), !"_#".utf8.contains(first) else { return nil }
-            line = end.drop { $0 == UInt8(ascii: " ") }
-        }
-        return nil
     }
 
     // MARK: Formulas
@@ -189,29 +191,33 @@ struct ProvisionalClosing {
 
 /// A line of a paragraph that may become a table.
 private struct TableLine {
+    // MARK: - Public Properties
     /// The line without the characters that belong to lists and quotes.
     let text: ArraySlice<UInt8>
-
-    init(text: ArraySlice<UInt8>) {
-        self.text = text
-    }
-
-    init(_ line: ArraySlice<UInt8>) {
-        self.text = line.drop { " \t>".utf8.contains($0) }
-    }
-
-    private var separators: [Int] {
-        text.indices.filter { index in
-            text[index] == UInt8(ascii: "|")
-                && text[..<index].reversed().prefix { $0 == UInt8(ascii: "\\") }.count.isMultiple(of: 2)
-        }
-    }
 
     var startsWithSeparator: Bool { text.first == UInt8(ascii: "|") }
     var hasSeparator: Bool { !separators.isEmpty }
     var lastCellStart: Int { separators.last.map { $0 + 1 } ?? text.startIndex }
 
     var cellCount: Int { cells.count }
+
+    var isPartialDelimiterRow: Bool {
+        !text.isEmpty && text.allSatisfy { "|:- \t\r".utf8.contains($0) }
+    }
+
+    var isDelimiterRow: Bool {
+        // A line that only consists of `-` is the underline of a heading.
+        isPartialDelimiterRow && text.contains { "|:".utf8.contains($0) } && !cells.isEmpty
+            && cells.allSatisfy { $0.contains(UInt8(ascii: "-")) }
+    }
+
+    // MARK: - Private Properties
+    private var separators: [Int] {
+        text.indices.filter { index in
+            text[index] == UInt8(ascii: "|")
+                && text[..<index].reversed().prefix { $0 == UInt8(ascii: "\\") }.count.isMultiple(of: 2)
+        }
+    }
 
     private var cells: [ArraySlice<UInt8>] {
         var cells: [ArraySlice<UInt8>] = []
@@ -230,16 +236,16 @@ private struct TableLine {
         return cells
     }
 
-    var isPartialDelimiterRow: Bool {
-        !text.isEmpty && text.allSatisfy { "|:- \t\r".utf8.contains($0) }
+    // MARK: - Initializers
+    init(text: ArraySlice<UInt8>) {
+        self.text = text
     }
 
-    var isDelimiterRow: Bool {
-        // A line that only consists of `-` is the underline of a heading.
-        isPartialDelimiterRow && text.contains { "|:".utf8.contains($0) } && !cells.isEmpty
-            && cells.allSatisfy { $0.contains(UInt8(ascii: "-")) }
+    init(_ line: ArraySlice<UInt8>) {
+        self.text = line.drop { " \t>".utf8.contains($0) }
     }
 
+    // MARK: - Methods
     /// Creates the line below a header with as many cells, and keeps the alignments that are known already.
     func delimiterRow(cellCount: Int) -> [UInt8] {
         let cells = cells

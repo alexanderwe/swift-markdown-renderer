@@ -4,6 +4,41 @@ import MarkdownCore
 
 /// Following the visible area of the scroll views around the view.
 extension MarkdownTextView {
+    // MARK: - Public Properties
+    override public class var isCompatibleWithResponsiveScrolling: Bool { true }
+
+    // MARK: - Private Properties
+    /// The clip views around the view, from the inside to the outside.
+    private var clipViews: [NSClipView] {
+        sequence(first: self, next: \.superview).compactMap { $0 as? NSClipView }
+    }
+
+    /// The part that is on screen in the coordinate system of the view, even if it lies outside of its bounds.
+    private var visibleArea: CGRect {
+        guard let content = window?.contentView else { return bounds }
+        return clipViews.reduce(convert(content.bounds, from: content)) { area, clipView in
+            area.intersection(convert(clipView.bounds, from: clipView))
+        }
+    }
+
+    /// The area next to the visible one in the scrolling direction.
+    private var areaAhead: CGRect {
+        let height = max(300, shownArea.height / 2)
+        let minY = isScrollingUp ? shownArea.minY - height : shownArea.maxY
+        return CGRect(x: shownArea.minX, y: minY, width: shownArea.width, height: height)
+    }
+
+    /// The visible part without what is behind bars at the edges of the scroll view.
+    private var uncoveredArea: CGRect {
+        guard let scrollView = enclosingScrollView else { return visibleRect }
+        let (clipView, insets) = (scrollView.contentView, scrollView.contentInsets)
+        var area = clipView.bounds
+        area.origin.y += clipView.isFlipped ? insets.top : insets.bottom
+        area.size.height -= insets.top + insets.bottom
+        return convert(area, from: clipView)
+    }
+
+    // MARK: - Methods
     override public func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         observeClipViews()
@@ -61,19 +96,6 @@ extension MarkdownTextView {
         needsLayout = true
     }
 
-    /// The clip views around the view, from the inside to the outside.
-    private var clipViews: [NSClipView] {
-        sequence(first: self, next: \.superview).compactMap { $0 as? NSClipView }
-    }
-
-    /// The part that is on screen in the coordinate system of the view, even if it lies outside of its bounds.
-    private var visibleArea: CGRect {
-        guard let content = window?.contentView else { return bounds }
-        return clipViews.reduce(convert(content.bounds, from: content)) { area, clipView in
-            area.intersection(convert(clipView.bounds, from: clipView))
-        }
-    }
-
     /// Makes sure that a new layout starts with the visible part, for example at the end of a message.
     func prepareVisibleArea() {
         let area = visibleArea
@@ -118,13 +140,6 @@ extension MarkdownTextView {
         }
     }
 
-    /// The area next to the visible one in the scrolling direction.
-    private var areaAhead: CGRect {
-        let height = max(300, shownArea.height / 2)
-        let minY = isScrollingUp ? shownArea.minY - height : shownArea.maxY
-        return CGRect(x: shownArea.minX, y: minY, width: shownArea.width, height: height)
-    }
-
     /// Called by scroll views whose document view is this view, to scroll without waiting for the main thread.
     override public func prepareContent(in rect: CGRect) {
         let limit = visibleRect.insetBy(dx: 0, dy: -visibleRect.height)
@@ -132,8 +147,6 @@ extension MarkdownTextView {
         super.prepareContent(in: overdrawArea)
         updateLayers()
     }
-
-    override public class var isCompatibleWithResponsiveScrolling: Bool { true }
 
     override public func viewWillDraw() {
         super.viewWillDraw()
@@ -188,16 +201,6 @@ extension MarkdownTextView {
         guard let area = controller.area(of: range, visibleHeight: height) else { return .finished }
         let visible = uncoveredArea
         return area.minY >= visible.minY - 1 && area.maxY <= visible.maxY + 1 ? .finished : .hidden
-    }
-
-    /// The visible part without what is behind bars at the edges of the scroll view.
-    private var uncoveredArea: CGRect {
-        guard let scrollView = enclosingScrollView else { return visibleRect }
-        let (clipView, insets) = (scrollView.contentView, scrollView.contentInsets)
-        var area = clipView.bounds
-        area.origin.y += clipView.isFlipped ? insets.top : insets.bottom
-        area.size.height -= insets.top + insets.bottom
-        return convert(area, from: clipView)
     }
 
     /// Scrolls so that the text on screen stays where it is although something above it got another height.

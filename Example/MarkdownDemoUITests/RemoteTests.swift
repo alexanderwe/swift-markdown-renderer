@@ -4,8 +4,10 @@ import XCTest
 /// Uses the app with the remote. Only a real focus system knows where the focus moves.
 @MainActor
 final class RemoteTests: XCTestCase {
+    // MARK: - Private Properties
     private let app = XCUIApplication()
 
+    // MARK: - Methods
     override func setUp() async throws {
         continueAfterFailure = false
     }

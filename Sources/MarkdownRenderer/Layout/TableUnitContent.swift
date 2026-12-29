@@ -10,6 +10,7 @@ import SwiftUI
 /// row. Backgrounds and lines are not a part of ``draw(in:dirtyRect:environment:)``, see ``background(reveals:displayScale:)``.
 final class TableUnitContent: UnitContent {
     struct Cell: Sendable {
+        // MARK: - Public Properties
         let row: Int
         let column: Int
         /// The range relative to the beginning of the segment.
@@ -20,6 +21,7 @@ final class TableUnitContent: UnitContent {
         let textOrigin: CGPoint
         let key: UnitKey
 
+        // MARK: - Methods
         /// Whether the cell contains an offset, counting the position behind its last character.
         func contains(_ offset: Int) -> Bool {
             range.location <= offset && offset <= NSMaxRange(range)
@@ -37,6 +39,7 @@ final class TableUnitContent: UnitContent {
         }
     }
 
+    // MARK: - Public Properties
     let size: CGSize
     let firstBaseline: CGFloat
     let drawingBounds: CGRect
@@ -49,11 +52,14 @@ final class TableUnitContent: UnitContent {
     let frame: CGRect
     /// The cells row by row in reading order.
     let cells: [Cell]
+
+    // MARK: - Private Properties
     /// The bottom edges of the rows.
     private let rowEdges: [CGFloat]
     /// The background without streaming animations for the display scale it was last asked for.
     @MainActor private var background: (displayScale: CGFloat, shapes: [BackgroundShape])?
 
+    // MARK: - Initializers
     init(_ chunk: MarkdownSegment.TableChunk, format: TableFormat, key: UnitKey, factory: UnitContentFactory) {
         self.format = format
         self.isRightToLeft = key.identity.isRightToLeft
@@ -119,6 +125,7 @@ final class TableUnitContent: UnitContent {
         }
     }
 
+    // MARK: - Methods
     /// The left edge of a table. If it is wider than the available space, it scrolls or overflows instead.
     private static func origin(
         of width: CGFloat,
@@ -293,9 +300,11 @@ private struct RowLayout {
         var neededHeight: CGFloat { top + text.size.height + format.padding.bottom }
     }
 
+    // MARK: - Public Properties
     let cells: [Cell]
     let height: CGFloat
 
+    // MARK: - Initializers
     init(_ row: [[MarkdownInline]], row index: Int, format: TableFormat, key: UnitKey, factory: UnitContentFactory) {
         var cells = row.enumerated().map { column, inlines in
             let cellFormat = format.cell(row: index, column: column)

@@ -6,15 +6,18 @@ import Observation
 @MainActor
 @Observable
 final class StreamingReply {
+    // MARK: - Public Properties
     /// The part of the answer that has arrived so far. Only the view that shows it is updated when it grows.
     let text: MarkdownStream
-
-    /// The remaining pieces. A token of a language model has about four characters.
-    @ObservationIgnored private var tokens: ArraySlice<Substring>
 
     /// Whether nothing is missing anymore, or nothing more is wanted.
     private(set) var isFinished: Bool
 
+    // MARK: - Private Properties
+    /// The remaining pieces. A token of a language model has about four characters.
+    @ObservationIgnored private var tokens: ArraySlice<Substring>
+
+    // MARK: - Initializers
     /// - Parameter initialShare: The share of the answer that is already there, between 0 and 1.
     init(answer: String, initialShare: Double = 0) {
         var tokens: [Substring] = []
@@ -32,6 +35,7 @@ final class StreamingReply {
         }
     }
 
+    // MARK: - Methods
     func receive(tokenCount: Int) {
         text.append(tokens.prefix(tokenCount).joined())
         tokens = tokens.dropFirst(tokenCount)

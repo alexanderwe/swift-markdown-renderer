@@ -247,8 +247,10 @@ struct UIKitMarkdownTextViewTests {
 }
 
 private struct SizedView: UIViewRepresentable {
+    // MARK: - Public Properties
     let view: MarkdownTextView
 
+    // MARK: - Methods
     func makeUIView(context _: Context) -> MarkdownTextView { view }
     func updateUIView(_: MarkdownTextView, context _: Context) {}
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MarkdownTextView, context _: Context) -> CGSize? {
@@ -258,6 +260,7 @@ private struct SizedView: UIViewRepresentable {
 
 /// Always returns to the same position, like some chats that keep the first visible message in place.
 private final class StubbornScrollView: UIScrollView {
+    // MARK: - Public Properties
     /// Without a limit, a test would never end instead of failing.
     static let limit = 50
 
@@ -276,6 +279,7 @@ private final class StubbornScrollView: UIScrollView {
         }
     }
 
+    // MARK: - Methods
     override func layoutSubviews() {
         super.layoutSubviews()
         reset()
@@ -292,9 +296,11 @@ private final class StubbornScrollView: UIScrollView {
 
 /// Moves its content after it got another height, but only after the text view was laid out, like a collection view.
 private final class LateScrollView: UIScrollView {
+    // MARK: - Public Properties
     var height: CGFloat?
     private(set) var hasMoved = false
 
+    // MARK: - Methods
     override func layoutSubviews() {
         super.layoutSubviews()
         guard let height, contentSize.height != height, !hasMoved else { return }

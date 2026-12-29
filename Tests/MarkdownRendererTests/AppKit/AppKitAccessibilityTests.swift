@@ -6,6 +6,7 @@ import Testing
 
 @MainActor
 struct AppKitAccessibilityTests {
+    // MARK: - Private Properties
     private let source = """
     # First heading
 
@@ -32,6 +33,7 @@ struct AppKitAccessibilityTests {
     [Another link](https://example.com/2)
     """
 
+    // MARK: - Methods
     @Test("Every block is an element with everything that belongs to it")
     func everyBlockIsAnElement() throws {
         let view = TestStage(source).view
@@ -222,14 +224,16 @@ extension MarkdownTextView {
 }
 
 extension UnitAccessibilityElement {
-    /// Calling the method directly would give a deprecation warning.
-    fileprivate func accessibilityPerformScrollToVisible() {
-        perform(NSSelectorFromString("accessibilityPerformAction:"), with: NSAccessibility.Action.scrollToVisibleAction.rawValue)
-    }
-
+    // MARK: - Private Properties
     fileprivate var announcedHeadingLevel: Int? {
         let name = NSAccessibility.Attribute.headingLevelAttribute.rawValue
         return perform(NSSelectorFromString("accessibilityAttributeValue:"), with: name)?.takeUnretainedValue() as? Int
+    }
+
+    // MARK: - Methods
+    /// Calling the method directly would give a deprecation warning.
+    fileprivate func accessibilityPerformScrollToVisible() {
+        perform(NSSelectorFromString("accessibilityPerformAction:"), with: NSAccessibility.Action.scrollToVisibleAction.rawValue)
     }
 }
 #endif

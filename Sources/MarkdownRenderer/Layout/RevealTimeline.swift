@@ -20,15 +20,20 @@ struct RevealTimeline: Sendable {
         let start: TimeInterval
     }
 
+    // MARK: - Public Properties
     var animation: any MarkdownStreamingAnimation
+
+    // MARK: - Private Properties
     private var segments: [MarkdownSegment]
     private var parts: [Part] = []
 
+    // MARK: - Initializers
     init(showing document: MarkdownDocument, animation: any MarkdownStreamingAnimation) {
         self.animation = animation
         self.segments = document.segments
     }
 
+    // MARK: - Methods
     /// Starts to reveal the text that is new in a document.
     ///
     /// Text that was visible before never starts again, even if it moves or gets another formatting.
@@ -77,11 +82,13 @@ extension RevealTimeline {
     /// The range of a new segment starts with the line break before it. The first segment has none, so its range starts
     /// at -1. This tells apart whether a segment without text is new or was there already.
     private struct Change {
+        // MARK: - Public Properties
         /// The ranges in the new text that were not there before.
         private(set) var new: [Range<Int>] = []
         /// The ranges in the old text that are still there, and how far they moved.
         private(set) var kept: [(range: Range<Int>, distance: Int)] = []
 
+        // MARK: - Initializers
         init(from old: [MarkdownSegment], to new: [MarkdownSegment]) {
             // Usually only the end changes. Comparing the rest is fast, because unchanged segments share their storage.
             var index = 0
@@ -103,6 +110,7 @@ extension RevealTimeline {
             }
         }
 
+        // MARK: - Methods
         private mutating func add(_ segment: MarkdownSegment, replacing previous: MarkdownSegment) {
             let (start, end) = (segment.textRange.location, NSMaxRange(segment.textRange))
             let (previousStart, previousEnd) = (previous.textRange.location, NSMaxRange(previous.textRange))

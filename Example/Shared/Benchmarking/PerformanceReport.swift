@@ -4,13 +4,13 @@ import Foundation
 ///
 /// The Performance Lab of the app and the command line benchmarks share this format, so one tool can compare both.
 struct PerformanceReport: Codable, Sendable, Equatable {
-    /// Increased whenever the meaning of a metric changes, because older numbers are not comparable afterwards.
-    static let currentVersion = 1
-
     enum Tool: String, Codable, Sendable {
         case performanceLab = "performance-lab"
         case benchmark
     }
+
+    /// Increased whenever the meaning of a metric changes, because older numbers are not comparable afterwards.
+    static let currentVersion = 1
 
     var version = Self.currentVersion
     var tool: Tool
@@ -164,6 +164,15 @@ extension PerformanceReport {
 }
 
 extension PerformanceReport.Metric {
+    // MARK: - Public Properties
+    /// The value with its unit. Small values get more digits, because the differences between them matter.
+    var formattedValue: String {
+        let digits = unit == .count ? 0 : value < 10 ? 2 : 1
+        let number = value.formatted(.number.precision(.fractionLength(digits)).locale(Locale(identifier: "en_US")))
+        return unit == .count ? number : "\(number) \(unit.rawValue)"
+    }
+
+    // MARK: - Methods
     /// Creates a metric that should not get higher.
     static func tracked(_ id: String, _ title: String, _ value: Double, _ unit: PerformanceReport.Unit) -> Self {
         Self(id: id, title: title, value: value, unit: unit, isTracked: true)
@@ -172,12 +181,5 @@ extension PerformanceReport.Metric {
     /// Creates a metric that is not compared, such as an outlier that differs from run to run.
     static func informative(_ id: String, _ title: String, _ value: Double, _ unit: PerformanceReport.Unit) -> Self {
         Self(id: id, title: title, value: value, unit: unit, isTracked: false)
-    }
-
-    /// The value with its unit. Small values get more digits, because the differences between them matter.
-    var formattedValue: String {
-        let digits = unit == .count ? 0 : value < 10 ? 2 : 1
-        let number = value.formatted(.number.precision(.fractionLength(digits)).locale(Locale(identifier: "en_US")))
-        return unit == .count ? number : "\(number) \(unit.rawValue)"
     }
 }

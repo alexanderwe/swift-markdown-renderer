@@ -4,9 +4,11 @@ import SwiftMath
 
 /// Refuses formulas that take seconds to lay out.
 enum FormulaNesting {
+    // MARK: - Private Properties
     /// Even continued fractions are not readable anymore with more levels.
     private static let maximumDepth = 20
 
+    // MARK: - Methods
     /// Reads the formula in the same way as SwiftMath does before the layout, which also finds all mistakes in it.
     static func check(_ latex: String) throws(MarkdownMathError) {
         var error: NSError?

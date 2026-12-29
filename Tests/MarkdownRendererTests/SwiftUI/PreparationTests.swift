@@ -8,6 +8,11 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct PreparationTests {
+    // MARK: - Private Properties
+    /// Other tests fill the shared cache at the same time.
+    private let engine = LayoutEngine.isolated()
+
+    // MARK: - Methods
     /// Far more than what can be laid out before the first drawing. The number makes the text unique, because the cache is
     /// shared.
     private static func document(_ number: Int) -> MarkdownDocument {
@@ -15,9 +20,6 @@ struct PreparationTests {
             "Paragraph \(index) of document \(number) with *some* words that need more than a single line in a narrow view."
         }.joined(separator: "\n\n"))
     }
-
-    /// Other tests fill the shared cache at the same time.
-    private let engine = LayoutEngine.isolated()
 
     private func controller(_ document: MarkdownDocument, _ environment: EnvironmentValues) -> DocumentController {
         let controller = DocumentController(document: document, style: RenderStyle(environment), engine: engine)

@@ -20,36 +20,7 @@ package enum SyntaxLanguage: String, CaseIterable, Sendable {
     case typeScript = "TypeScript"
     case yaml = "YAML"
 
-    /// Returns the language for the word after the opening fence of a code block.
-    package init?(name: String) {
-        guard let language = Self.names[name.lowercased()] else { return nil }
-        self = language
-    }
-
-    private static let names: [String: Self] = {
-        let otherNames: [Self: [String]] = [
-            .bash: ["sh", "shell", "shell-session", "shellscript", "zsh", "console"],
-            .c: ["h"],
-            .diff: ["patch"],
-            .go: ["golang"],
-            .html: ["htm", "xhtml", "xml", "svg", "plist"],
-            .javaScript: ["js", "jsx", "mjs", "cjs", "node"],
-            .json: ["json5", "jsonc", "jsonl"],
-            .python: ["py", "python3", "pyi"],
-            .ruby: ["rb"],
-            .rust: ["rs"],
-            .typeScript: ["ts", "mts", "cts"],
-            .yaml: ["yml"],
-        ]
-        var result = Dictionary(uniqueKeysWithValues: allCases.map { ($0.rawValue.lowercased(), $0) })
-        for (language, names) in otherNames {
-            for name in names {
-                result[name] = language
-            }
-        }
-        return result
-    }()
-
+    // MARK: - Public Properties
     /// The files with the rules. Languages that extend another one also use its rules.
     var queries: [String] {
         switch self {
@@ -99,5 +70,37 @@ package enum SyntaxLanguage: String, CaseIterable, Sendable {
         case .typeScript: markdown_tree_sitter_typescript()
         case .yaml: markdown_tree_sitter_yaml()
         }
+    }
+
+    // MARK: - Private Properties
+    private static let names: [String: Self] = {
+        let otherNames: [Self: [String]] = [
+            .bash: ["sh", "shell", "shell-session", "shellscript", "zsh", "console"],
+            .c: ["h"],
+            .diff: ["patch"],
+            .go: ["golang"],
+            .html: ["htm", "xhtml", "xml", "svg", "plist"],
+            .javaScript: ["js", "jsx", "mjs", "cjs", "node"],
+            .json: ["json5", "jsonc", "jsonl"],
+            .python: ["py", "python3", "pyi"],
+            .ruby: ["rb"],
+            .rust: ["rs"],
+            .typeScript: ["ts", "mts", "cts"],
+            .yaml: ["yml"],
+        ]
+        var result = Dictionary(uniqueKeysWithValues: allCases.map { ($0.rawValue.lowercased(), $0) })
+        for (language, names) in otherNames {
+            for name in names {
+                result[name] = language
+            }
+        }
+        return result
+    }()
+
+    // MARK: - Initializers
+    /// Returns the language for the word after the opening fence of a code block.
+    package init?(name: String) {
+        guard let language = Self.names[name.lowercased()] else { return nil }
+        self = language
     }
 }

@@ -7,12 +7,25 @@ import SwiftMath
 /// Only replaces commands that have an equivalent, and removes those that do not change what a formula means, such as
 /// labels and colors.
 struct LaTeXTranslator {
+    private struct Environment {
+        let name: String
+        /// What to write for SwiftMath at the beginning and at the end.
+        var begin = ""
+        var end = ""
+        /// The columns of an array that begin with a vertical line.
+        var separatedColumns: Set<Int> = []
+        var column = 0
+    }
+
+    // MARK: - Public Properties
     /// The number of UTF-8 bytes. Together with ``LargeStack`` it guarantees that nested groups never use up the stack.
     static let maximumLength = 4000
-    /// SwiftMath tries out how many pieces a large bracket needs, which takes seconds if it is extremely high.
-    private static let maximumRowCount = 100
     /// The sum of all lengths in a formula in multiples of the font size.
     static let maximumTotalLength: CGFloat = 50
+
+    // MARK: - Private Properties
+    /// SwiftMath tries out how many pieces a large bracket needs, which takes seconds if it is extremely high.
+    private static let maximumRowCount = 100
 
     private var reader: LaTeXReader
     private var result = ""
@@ -27,6 +40,13 @@ struct LaTeXTranslator {
     private var isInEmbeddedFormula = false
     private let hasSmallOperators: Bool
 
+    // MARK: - Initializers
+    private init(reader: LaTeXReader, hasSmallOperators: Bool) {
+        self.reader = reader
+        self.hasSmallOperators = hasSmallOperators
+    }
+
+    // MARK: - Methods
     static func translate(_ latex: String, style: MarkdownMathConfiguration.Style) throws(MarkdownMathError) -> String {
         guard latex.utf8.count <= maximumLength else { throw .invalidFormula(reason: "The formula is too long.") }
         var translator = LaTeXTranslator(
@@ -39,11 +59,6 @@ struct LaTeXTranslator {
             throw .invalidFormula(reason: "The formula is too long.")
         }
         return translator.result
-    }
-
-    private init(reader: LaTeXReader, hasSmallOperators: Bool) {
-        self.reader = reader
-        self.hasSmallOperators = hasSmallOperators
     }
 
     private mutating func translateAll() throws(MarkdownMathError) {
@@ -175,16 +190,6 @@ struct LaTeXTranslator {
     }
 
     // MARK: Environments
-    private struct Environment {
-        let name: String
-        /// What to write for SwiftMath at the beginning and at the end.
-        var begin = ""
-        var end = ""
-        /// The columns of an array that begin with a vertical line.
-        var separatedColumns: Set<Int> = []
-        var column = 0
-    }
-
     private mutating func beginEnvironment() throws(MarkdownMathError) {
         let name = try argument(of: "begin")
         let environment = switch name {

@@ -13,8 +13,10 @@ final class TextRunRecorder {
         var isVerbatim: Bool
     }
 
+    // MARK: - Public Properties
     private(set) var runs: [MarkdownBlock.ID: [Run]] = [:]
 
+    // MARK: - Methods
     func record(_ runs: [Run], for block: MarkdownBlock.ID) {
         self.runs[block, default: []] += runs
     }
@@ -22,10 +24,14 @@ final class TextRunRecorder {
 
 /// Finds the source of the lines in a block of code or HTML.
 struct LineRunBuilder {
+    // MARK: - Public Properties
     private(set) var runs: [TextRunRecorder.Run] = []
+
+    // MARK: - Private Properties
     private var textLength = 0
     private var previousEnd: Int?
 
+    // MARK: - Methods
     /// - Parameters:
     ///   - text: The rendered line.
     ///   - line: The offset at which the line starts in the source, and its content.
@@ -61,6 +67,12 @@ struct LineRunBuilder {
 struct InlineRunBuilder {
     typealias Node = UnsafeMutablePointer<cmark_node>
 
+    // MARK: - Public Properties
+    private(set) var runs: [TextRunRecorder.Run] = []
+    /// Whether the source of all inlines was found.
+    private(set) var isComplete = true
+
+    // MARK: - Private Properties
     /// The text cmark has parsed, without the prefixes of lists and quotes.
     private let content: UnsafeBufferPointer<UInt8>
     /// The offset in the source for every byte of `content`.
@@ -68,15 +80,12 @@ struct InlineRunBuilder {
     private let lineStarts: [Int]
     private let startLine: Int
     private let startColumn: Int
-
-    private(set) var runs: [TextRunRecorder.Run] = []
-    /// Whether the source of all inlines was found.
-    private(set) var isComplete = true
     private var textLength: Int
     private var position = 0
     /// Whether backslashes and entities have a meaning, which is not the case in code and HTML.
     private var hasEscapes = true
 
+    // MARK: - Initializers
     init(block: Node, content: UnsafeBufferPointer<UInt8>, sourceOffsets: [Int], textStart: Int) {
         self.content = content
         self.sourceOffsets = sourceOffsets
@@ -86,6 +95,7 @@ struct InlineRunBuilder {
         self.startColumn = Int(block.pointee.start_column + block.pointee.internal_offset)
     }
 
+    // MARK: - Methods
     /// Records an inline without children.
     mutating func append(_ node: Node, renderedLength: Int) {
         switch cmark_node_get_type(node) {

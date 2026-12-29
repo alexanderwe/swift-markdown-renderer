@@ -9,12 +9,20 @@ struct TextSelection {
         case paragraph
     }
 
+    // MARK: - Public Properties
     /// The part that always stays selected: a caret, or the word or paragraph on which the user clicked several times.
     private(set) var anchor: NSRange
     /// The end that moves, or `nil` as long as the user did not choose one of them.
     private(set) var head: TextNavigator.Position?
     private(set) var granularity = Granularity.character
 
+    var range: NSRange {
+        guard let head else { return anchor }
+        let start = min(anchor.location, head.offset)
+        return NSRange(location: start, length: max(NSMaxRange(anchor), head.offset) - start)
+    }
+
+    // MARK: - Initializers
     /// Starts with a range whose ends can both be moved.
     init(_ range: NSRange) {
         self.anchor = range
@@ -31,12 +39,7 @@ struct TextSelection {
         }
     }
 
-    var range: NSRange {
-        guard let head else { return anchor }
-        let start = min(anchor.location, head.offset)
-        return NSRange(location: start, length: max(NSMaxRange(anchor), head.offset) - start)
-    }
-
+    // MARK: - Methods
     /// Continues a click or a drag.
     @MainActor
     mutating func extend(to point: CGPoint, navigator: TextNavigator) {

@@ -6,7 +6,10 @@ import Testing
 
 @MainActor
 struct AppKitSelectionTests {
+    // MARK: - Private Properties
     private let source = "First paragraph here.\n\n- An item\n- Another one\n\n```\nlet code = 1\nlet more = 2\n```\n\nThe end."
+
+    // MARK: - Methods
 
     // MARK: Mouse
     @Test("Dragging selects text across all blocks, also backwards")
@@ -156,7 +159,10 @@ struct AppKitSelectionTests {
     @Test("Unused keys are left to the views around")
     func unusedKeysAreLeftToOtherViews() throws {
         final class KeyView: NSView {
+            // MARK: - Public Properties
             var characters: [String] = []
+
+            // MARK: - Methods
             override func keyDown(with event: NSEvent) { characters.append(event.characters ?? "") }
         }
         let stage = TestStage(source, isScrolling: false)
@@ -292,10 +298,12 @@ struct AppKitSelectionTests {
 
 @MainActor
 final class TestDelegate: MarkdownTextViewDelegate {
+    // MARK: - Public Properties
     var selections: [NSRange?] = []
     var urls: [URL] = []
     var opensLinks = true
 
+    // MARK: - Methods
     func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool {
         urls.append(url)
         return opensLinks

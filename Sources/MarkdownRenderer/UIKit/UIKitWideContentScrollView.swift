@@ -7,11 +7,17 @@ import UIKit
 /// The text is shown by the layers of the text view, so this view is empty. It does not receive touches either. Its gesture
 /// belongs to the text view instead, where the gestures for selecting text and for opening links see the same touches.
 final class UIKitWideContentScrollView: UIScrollView, UIScrollViewDelegate {
+    // MARK: - Public Properties
     /// Called for every movement by the user, also beyond the edges.
     var didScroll: ((CGFloat) -> Void)?
 
+    // MARK: - Private Properties
     private var isUpdating = false
 
+    /// Whether the movement comes from here at the moment.
+    private var isMoving: Bool { isTracking || isDragging || isDecelerating }
+
+    // MARK: - Initializers
     init() {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
@@ -29,9 +35,7 @@ final class UIKitWideContentScrollView: UIScrollView, UIScrollViewDelegate {
         nil
     }
 
-    /// Whether the movement comes from here at the moment.
-    private var isMoving: Bool { isTracking || isDragging || isDecelerating }
-
+    // MARK: - Methods
     /// Adopts the size and the position of the content.
     ///
     /// - Parameter area: The visible part of the document. The indicator of a long block is at its bottom, if that is above the

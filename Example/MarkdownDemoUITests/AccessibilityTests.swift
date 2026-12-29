@@ -4,8 +4,10 @@ import XCTest
 /// Lets the system look for problems that make the app hard to use with assistive technologies.
 @MainActor
 final class AccessibilityTests: XCTestCase {
+    // MARK: - Private Properties
     private let app = XCUIApplication()
 
+    // MARK: - Methods
     override func setUp() async throws {
         continueAfterFailure = true
     }

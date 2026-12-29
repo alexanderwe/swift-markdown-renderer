@@ -7,9 +7,11 @@ import Testing
 
 @MainActor
 struct LayoutAttachmentTests {
+    // MARK: - Private Properties
     private static let source = "Before ![A cat](cat.png) after\n\nAnother paragraph"
     private static let cat = UnitAttachment.Source.image("cat.png")
 
+    // MARK: - Methods
     @Test("Shows a description until the size of an image is known")
     func showsADescriptionUntilTheSizeOfAnImageIsKnown() throws {
         let engine = LayoutEngine.isolated()

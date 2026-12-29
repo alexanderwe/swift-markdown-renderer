@@ -89,6 +89,7 @@ extension MarkdownSegment.Content {
 }
 
 extension [MarkdownInline] {
+    // MARK: - Private Properties
     fileprivate var containsAttachment: Bool {
         contains { inline in
             switch inline {
@@ -100,6 +101,7 @@ extension [MarkdownInline] {
         }
     }
 
+    // MARK: - Methods
     fileprivate func collectAttachments(into sources: inout [UnitAttachment.Source], fontSize: CGFloat) {
         for inline in self {
             switch inline {
@@ -116,6 +118,7 @@ extension [MarkdownInline] {
 
 /// Reserves the space of an attachment in the text. The pixels are drawn by ``TextUnitContent``.
 final class AttachmentBox: NSTextAttachment {
+    // MARK: - Public Properties
     let source: UnitAttachment.Source
     let label: String
     let metrics: AttachmentMetrics
@@ -126,6 +129,7 @@ final class AttachmentBox: NSTextAttachment {
     /// its place, without changing the text that is selected or copied.
     let placeholder: TextUnitContent?
 
+    // MARK: - Initializers
     init(
         source: UnitAttachment.Source,
         label: String,
@@ -148,6 +152,7 @@ final class AttachmentBox: NSTextAttachment {
         nil
     }
 
+    // MARK: - Methods
     override func attachmentBounds(
         for _: [NSAttributedString.Key: Any],
         location _: any NSTextLocation,

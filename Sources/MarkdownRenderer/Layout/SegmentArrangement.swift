@@ -78,6 +78,7 @@ extension MarkdownSegment.Container {
 }
 
 extension MarkdownSegment.Content {
+    // MARK: - Public Properties
     /// Whether the position or the size of the content depends on the width of the document and not only on its own.
     var fillsWidth: Bool {
         switch self {
@@ -86,6 +87,7 @@ extension MarkdownSegment.Content {
         }
     }
 
+    // MARK: - Private Properties
     /// Whether long contents of this kind consist of several segments.
     fileprivate var isSplit: Bool {
         switch self {

@@ -22,14 +22,7 @@ final class AttachmentController {
         let index: Int
     }
 
-    /// Formulas of longer documents are only rendered immediately if they are probably visible.
-    private static let shortLength = 6000
-    /// The length of the text at the beginning that can be visible first, and of the one at the end that was just received.
-    private static let (beginningLength, endLength) = (3000, 1500)
-    private static let immediateBudget = Duration.milliseconds(4)
-    /// How many formulas to measure ahead. With more of them, the store would forget the first ones.
-    private static let maximumMeasuredCount = 5000
-
+    // MARK: - Public Properties
     var imageLoader: (any MarkdownImageLoader)? = MarkdownRemoteImageLoader()
     var mathRenderer: (any MarkdownMathRenderer)?
     var displayScale: CGFloat = 2
@@ -51,6 +44,21 @@ final class AttachmentController {
     /// Called with everything that has arrived since the last time. A size can have changed, or only the pixels.
     var didLoad: ((Set<UnitAttachment.Source>) -> Void)?
 
+    /// Whether ``measureFormulas()`` has something to do.
+    var canMeasureFormulas: Bool {
+        let count = unmeasuredFormulas.count
+        return count > 0 && count <= Self.maximumMeasuredCount
+    }
+
+    // MARK: - Private Properties
+    /// Formulas of longer documents are only rendered immediately if they are probably visible.
+    private static let shortLength = 6000
+    /// The length of the text at the beginning that can be visible first, and of the one at the end that was just received.
+    private static let (beginningLength, endLength) = (3000, 1500)
+    private static let immediateBudget = Duration.milliseconds(4)
+    /// How many formulas to measure ahead. With more of them, the store would forget the first ones.
+    private static let maximumMeasuredCount = 5000
+
     private let store: AttachmentStore
     /// What the document contains, but the layout does not know the size of.
     private var missing: Set<UnitAttachment.Source> = []
@@ -68,6 +76,19 @@ final class AttachmentController {
     /// When images arrived that were not there at the first drawing.
     private var arrivalTimes: [UnitAttachment.Source: ContinuousClock.Instant] = [:]
 
+    /// The formulas that are not near the visible area and have no size yet.
+    ///
+    /// Only the renderer of this library is asked for them. Another one could be slow or need a network.
+    private var unmeasuredFormulas: [AttachmentStore.Key] {
+        guard !missingFormulas.isEmpty, mathRenderer is any ImmediateMathRenderer else { return [] }
+        return missingFormulas.compactMap { source in
+            guard missing.contains(source), let key = key(for: source), store.metrics(for: key) == nil,
+                  !store.isInvalid(key), !failed.contains(key) else { return nil }
+            return key
+        }
+    }
+
+    // MARK: - Initializers
     init(store: AttachmentStore = .shared) {
         self.store = store
     }
@@ -77,6 +98,7 @@ final class AttachmentController {
         store.cancelLoads(of: self)
     }
 
+    // MARK: - Methods
     private func key(for source: UnitAttachment.Source) -> AttachmentStore.Key? {
         switch source {
         case .image: imageLoader.map { AttachmentStore.Key(source: source, provider: .images($0)) }
@@ -175,24 +197,6 @@ final class AttachmentController {
                 }
             }
         }
-    }
-
-    /// The formulas that are not near the visible area and have no size yet.
-    ///
-    /// Only the renderer of this library is asked for them. Another one could be slow or need a network.
-    private var unmeasuredFormulas: [AttachmentStore.Key] {
-        guard !missingFormulas.isEmpty, mathRenderer is any ImmediateMathRenderer else { return [] }
-        return missingFormulas.compactMap { source in
-            guard missing.contains(source), let key = key(for: source), store.metrics(for: key) == nil,
-                  !store.isInvalid(key), !failed.contains(key) else { return nil }
-            return key
-        }
-    }
-
-    /// Whether ``measureFormulas()`` has something to do.
-    var canMeasureFormulas: Bool {
-        let count = unmeasuredFormulas.count
-        return count > 0 && count <= Self.maximumMeasuredCount
     }
 
     /// Finds out the size of all formulas in the background, so that they are known before the text around them is laid out.

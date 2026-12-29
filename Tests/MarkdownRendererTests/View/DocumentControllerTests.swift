@@ -8,6 +8,13 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct DocumentControllerTests {
+    // MARK: - Private Properties
+    /// Lines that are narrower than an estimate expects, and too many of them to lay out immediately.
+    private static let longListOfShortLines = (0 ..< 3000)
+        .map { "\($0) " + String(repeating: "i", count: 55) }
+        .joined(separator: "\n\n")
+
+    // MARK: - Methods
     private func controller(_ source: String) -> DocumentController {
         DocumentController(document: MarkdownDocument(parsing: source), engine: .isolated())
     }
@@ -30,11 +37,6 @@ struct DocumentControllerTests {
         controller.updateLayout(width: 300)
         #expect(changes == 1)
     }
-
-    /// Lines that are narrower than an estimate expects, and too many of them to lay out immediately.
-    private static let longListOfShortLines = (0 ..< 3000)
-        .map { "\($0) " + String(repeating: "i", count: 55) }
-        .joined(separator: "\n\n")
 
     private func waitUntilMeasured(_ controller: DocumentController, _ action: () -> Void) async {
         await withCheckedContinuation { continuation in

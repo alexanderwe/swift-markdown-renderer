@@ -2,10 +2,7 @@
 public import UIKit
 
 extension MarkdownTextView {
-    override public func sizeThatFits(_ size: CGSize) -> CGSize {
-        controller.size(fitting: size.width)
-    }
-
+    // MARK: - Public Properties
     override public var intrinsicContentSize: CGSize {
         // Without a width of its own, the view is about to be laid out for the first time. The width of the container is
         // close to the final one, and the height is corrected afterwards.
@@ -14,6 +11,7 @@ extension MarkdownTextView {
         return CGSize(width: widthWithoutWrapping, height: controller.size(fitting: width).height)
     }
 
+    // MARK: - Private Properties
     /// The width with the least number of lines. The container usually has less space and decides how much is available.
     private var widthWithoutWrapping: CGFloat {
         // Such documents are wider than every screen, and measuring them would take time for nothing.
@@ -21,6 +19,11 @@ extension MarkdownTextView {
             $0.count > 300
         }
         return isWide ? 10000 : controller.size(fitting: .infinity).width
+    }
+
+    // MARK: - Methods
+    override public func sizeThatFits(_ size: CGSize) -> CGSize {
+        controller.size(fitting: size.width)
     }
 
     /// Asks the container for more or less space if the layout does not have the size of the view.

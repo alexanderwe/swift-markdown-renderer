@@ -3,11 +3,13 @@ import Testing
 @testable import MarkdownCore
 
 struct PerformanceTests {
+    // MARK: - Private Properties
     private static let largeSource = String(
         repeating: TestDocuments.chat + "\n\n",
         count: 1_000_000 / TestDocuments.chat.utf8.count,
     )
 
+    // MARK: - Methods
     /// Compares two durations, because the time itself depends on the machine and the build configuration.
     @Test("Appending a token to a large document is much faster than parsing it")
     func appendingATokenToALargeDocumentIsMuchFasterThanParsingIt() {

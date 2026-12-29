@@ -44,9 +44,11 @@ let sorted = names.sorted()
 
 /// Receives a text word by word, and starts again when it is complete.
 private struct StreamingPreview: View {
+    // MARK: - State Properties
     @State private var source = ""
     @State private var isComplete = false
 
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             MarkdownView(source, isComplete: isComplete)

@@ -5,11 +5,14 @@ import SwiftUI
 ///
 /// The exit code is 0 for a complete report, 1 if it could not be written and 2 if a scenario failed.
 struct UnattendedRunView: View {
+    // MARK: - State Properties
+    @State private var runner = PerformanceRunner(showsLiveDisplay: false)
+
+    // MARK: - Public Properties
     let output: LaunchOptions.Output
     let scenarios: [PerformanceScenario]
 
-    @State private var runner = PerformanceRunner(showsLiveDisplay: false)
-
+    // MARK: - Subviews
     var body: some View {
         PerformanceStageView(runner: runner)
             .task {
@@ -26,6 +29,7 @@ struct UnattendedRunView: View {
             }
     }
 
+    // MARK: - Methods
     private func write(_ report: PerformanceReport) throws(PerformanceReport.StorageError) {
         switch output {
         case .standardOutput:

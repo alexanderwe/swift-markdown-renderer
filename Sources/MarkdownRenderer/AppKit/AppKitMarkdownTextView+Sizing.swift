@@ -3,14 +3,7 @@ public import AppKit
 import MarkdownCore
 
 extension MarkdownTextView {
-    /// Returns the size the document needs if the given width is available. The height is ignored.
-    ///
-    /// A document with short lines is narrower. For a very long document, the height can be an estimate until all of it
-    /// is laid out in the background, and the view invalidates its ``intrinsicContentSize`` when it is known.
-    public func sizeThatFits(_ size: CGSize) -> CGSize {
-        controller.size(fitting: size.width)
-    }
-
+    // MARK: - Public Properties
     /// The width of the document without line breaks and the height for the current width.
     ///
     /// The width does not depend on the current one. Otherwise a chat bubble that once shrank to fit a short message could
@@ -20,6 +13,19 @@ extension MarkdownTextView {
         return CGSize(width: ideal, height: controller.size(fitting: min(ideal, expectedWidth ?? ideal)).height)
     }
 
+    /// Whether the view is currently wider than what is visible, which usually means that it is only being measured.
+    var isWidthTemporary: Bool {
+        expectedWidth != bounds.width
+    }
+
+    /// Lets a stack view or SwiftUI align the first line with other text.
+    ///
+    /// Constraints only ask for it once, before the first layout.
+    override public var firstBaselineOffsetFromTop: CGFloat {
+        controller.firstBaseline(fitting: bounds.width > 0 ? bounds.width : idealWidth) ?? 0
+    }
+
+    // MARK: - Private Properties
     /// The width that the constraints will most likely lead to, or `nil` if it is unknown.
     ///
     /// A table with automatic row heights first lays out a row without limiting its width. The height for that width would
@@ -30,11 +36,6 @@ extension MarkdownTextView {
         let visibleWidth = scrollView.contentView.bounds.width
         if let width, width <= visibleWidth { return width }
         return min(limitedWidth ?? visibleWidth, visibleWidth)
-    }
-
-    /// Whether the view is currently wider than what is visible, which usually means that it is only being measured.
-    var isWidthTemporary: Bool {
-        expectedWidth != bounds.width
     }
 
     private var idealWidth: CGFloat {
@@ -52,6 +53,15 @@ extension MarkdownTextView {
         return width
     }
 
+    // MARK: - Methods
+    /// Returns the size the document needs if the given width is available. The height is ignored.
+    ///
+    /// A document with short lines is narrower. For a very long document, the height can be an estimate until all of it
+    /// is laid out in the background, and the view invalidates its ``intrinsicContentSize`` when it is known.
+    public func sizeThatFits(_ size: CGSize) -> CGSize {
+        controller.size(fitting: size.width)
+    }
+
     override public func setFrameSize(_ newSize: NSSize) {
         let previous = frame.width
         super.setFrameSize(newSize)
@@ -61,13 +71,6 @@ extension MarkdownTextView {
         }
         needsLayout = true
         invalidateIntrinsicContentSize()
-    }
-
-    /// Lets a stack view or SwiftUI align the first line with other text.
-    ///
-    /// Constraints only ask for it once, before the first layout.
-    override public var firstBaselineOffsetFromTop: CGFloat {
-        controller.firstBaseline(fitting: bounds.width > 0 ? bounds.width : idealWidth) ?? 0
     }
 }
 

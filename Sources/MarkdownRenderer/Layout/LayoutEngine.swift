@@ -33,13 +33,16 @@ struct LayoutRequest: Sendable {
 /// Passing the previous layout is always safe. Units that did not change keep their content, even if the document, the
 /// style or the width is different.
 struct LayoutEngine: Sendable {
+    // MARK: - Public Properties
     static let shared = LayoutEngine(cache: .shared)
-
-    /// More threads are hardly faster, because they compete inside TextKit, and other work also needs the processor.
-    private static let maximumTaskCount = 4
 
     let cache: LayoutCache
 
+    // MARK: - Private Properties
+    /// More threads are hardly faster, because they compete inside TextKit, and other work also needs the processor.
+    private static let maximumTaskCount = 4
+
+    // MARK: - Methods
     /// Lays out the visible units, and also the others if the document can be completed within the budget.
     ///
     /// Otherwise the rest is estimated. Doing only a part of it would delay the first frame without making the size exact.
@@ -135,14 +138,17 @@ struct LayoutEngine: Sendable {
 /// Preparing a document with a million characters takes some milliseconds. That is only necessary once, although a view asks
 /// several times: for its size, for the first drawing, and whenever estimates become visible.
 final class LayoutContinuation: Sendable {
+    // MARK: - Private Properties
     private let request: LayoutRequest
     private let pass: LayoutPass
 
+    // MARK: - Initializers
     fileprivate init(request: LayoutRequest, pass: LayoutPass) {
         self.request = request
         self.pass = pass
     }
 
+    // MARK: - Methods
     /// Returns `nil` if the request differs in more than the visible area.
     fileprivate func pass(for request: LayoutRequest) -> LayoutPass? {
         // The sizes of views change independently of the document.
@@ -156,15 +162,19 @@ final class LayoutContinuation: Sendable {
 
 /// The state of a single call to the ``LayoutEngine``.
 private struct LayoutPass {
+    // MARK: - Public Properties
     var arranger: DocumentArranger
     let factory: UnitContentFactory
-    private var previous: DocumentLayout
-    private let estimator: HeightEstimator
     /// The indices of the units without a content.
     private(set) var missing: Set<Int> = []
+
+    // MARK: - Private Properties
+    private var previous: DocumentLayout
+    private let estimator: HeightEstimator
     private var missingEffort = 0
     private var finishedEffort = 0
 
+    // MARK: - Initializers
     /// - Parameter measuresTables: Whether to measure all tables immediately, and not only when one of their units is laid out.
     init(_ request: LayoutRequest, previous: DocumentLayout, cache: LayoutCache, measuresTables: Bool) {
         let style = cache.resolvedStyle(for: request.style)
@@ -188,6 +198,7 @@ private struct LayoutPass {
         }
     }
 
+    // MARK: - Methods
     /// Adds what the next call needs in order to continue.
     func result(_ layout: DocumentLayout, for request: LayoutRequest) -> DocumentLayout {
         var layout = layout
@@ -278,10 +289,12 @@ extension DocumentArranger.Slot {
 
 /// Lays out single units.
 struct UnitContentFactory: Sendable {
+    // MARK: - Public Properties
     let style: ResolvedStyle
     let attachmentSizes: AttachmentSizes
     let cache: LayoutCache
 
+    // MARK: - Methods
     func makeContent(for slot: DocumentArranger.Slot) -> any UnitContent {
         // An equal unit of the same document or another thread can have been faster.
         if let content = cache.contents(for: [slot.key])[0] { return content }

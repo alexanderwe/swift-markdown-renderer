@@ -6,11 +6,13 @@ import Foundation
 ///
 /// Only the ends of the span are rounded, so a wrapped span is recognizable as one element.
 struct CodeBackground {
+    // MARK: - Public Properties
     let rect: CGRect
     let path: CGPath
     /// The first character on this line, which decides how the background appears while streaming.
     let textOffset: Int
 
+    // MARK: - Methods
     static func backgrounds(
         for span: ComposedText.CodeSpan,
         isRightToLeft: Bool,
@@ -67,9 +69,11 @@ struct CodeBackground {
 }
 
 extension ComposedText.CodeSpan {
+    // MARK: - Public Properties
     /// The space added after a glyph. It contains the padding and a small gap to the surrounding text.
     var kern: CGFloat { padding * 1.25 }
 
+    // MARK: - Methods
     /// How much of the added space TextKit counts as a part of the code.
     ///
     /// It puts the boundary between two characters into the middle of the space, unless a line ends there or the writing

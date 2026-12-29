@@ -20,9 +20,11 @@ public import SwiftUI
 public protocol MarkdownStreamingAnimation: Sendable, Hashable {
     typealias Configuration = MarkdownStreamingAnimationConfiguration
 
+    // MARK: - Public Properties
     /// The seconds until new text has its final appearance. Use 0 to show it at once.
     var duration: TimeInterval { get }
 
+    // MARK: - Methods
     /// Returns the appearance of the text that arrived at the same time.
     ///
     /// It is called for every frame, so it should be fast.
@@ -40,6 +42,7 @@ public struct MarkdownStreamingAnimationConfiguration: Sendable, Hashable {
 
 /// The appearance of new text at one moment.
 public struct MarkdownStreamingAppearance: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The final appearance.
     public static let identity = MarkdownStreamingAppearance()
 
@@ -51,6 +54,7 @@ public struct MarkdownStreamingAppearance: Sendable, Hashable {
     /// The size of the text relative to its center in each line.
     public var scale: CGFloat
 
+    // MARK: - Initializers
     public init(opacity: Double = 1, offset: CGSize = .zero, scale: CGFloat = 1) {
         self.opacity = opacity
         self.offset = offset
@@ -60,10 +64,13 @@ public struct MarkdownStreamingAppearance: Sendable, Hashable {
 
 /// Shows new text at once.
 public struct IdentityMarkdownStreamingAnimation: MarkdownStreamingAnimation {
+    // MARK: - Public Properties
     public let duration: TimeInterval = 0
 
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     public func appearance(configuration _: Configuration) -> MarkdownStreamingAppearance {
         .identity
     }
@@ -71,12 +78,15 @@ public struct IdentityMarkdownStreamingAnimation: MarkdownStreamingAnimation {
 
 /// Fades new text in.
 public struct FadeMarkdownStreamingAnimation: MarkdownStreamingAnimation {
+    // MARK: - Public Properties
     public let duration: TimeInterval
 
+    // MARK: - Initializers
     public init(duration: TimeInterval = 0.35) {
         self.duration = duration
     }
 
+    // MARK: - Methods
     public func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
         MarkdownStreamingAppearance(opacity: UnitCurve.easeOut.value(at: configuration.progress))
     }
@@ -84,12 +94,15 @@ public struct FadeMarkdownStreamingAnimation: MarkdownStreamingAnimation {
 
 /// Fades new text in while it moves up to its position.
 public struct RiseMarkdownStreamingAnimation: MarkdownStreamingAnimation {
+    // MARK: - Public Properties
     public let duration: TimeInterval
 
+    // MARK: - Initializers
     public init(duration: TimeInterval = 0.35) {
         self.duration = duration
     }
 
+    // MARK: - Methods
     public func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
         let progress = UnitCurve.easeOut.value(at: configuration.progress)
         return MarkdownStreamingAppearance(
@@ -104,16 +117,20 @@ extension MarkdownStreamingAnimation where Self == IdentityMarkdownStreamingAnim
 }
 
 extension MarkdownStreamingAnimation where Self == FadeMarkdownStreamingAnimation {
+    // MARK: - Public Properties
     public static var fade: Self { Self() }
 
+    // MARK: - Methods
     public static func fade(duration: TimeInterval) -> Self {
         Self(duration: duration)
     }
 }
 
 extension MarkdownStreamingAnimation where Self == RiseMarkdownStreamingAnimation {
+    // MARK: - Public Properties
     public static var rise: Self { Self() }
 
+    // MARK: - Methods
     public static func rise(duration: TimeInterval) -> Self {
         Self(duration: duration)
     }

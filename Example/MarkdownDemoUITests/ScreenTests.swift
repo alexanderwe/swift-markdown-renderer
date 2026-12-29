@@ -4,8 +4,10 @@ import XCTest
 /// Visits every screen, so a crash or a missing document does not go unnoticed.
 @MainActor
 final class ScreenTests: XCTestCase {
+    // MARK: - Private Properties
     private let app = XCUIApplication()
 
+    // MARK: - Methods
     override func setUp() async throws {
         continueAfterFailure = false
     }

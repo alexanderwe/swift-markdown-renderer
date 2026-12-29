@@ -18,8 +18,10 @@ enum FormulaTypesetter {
     /// SwiftMath is in use or has to load a font, so the formula has to be rendered in the background.
     struct Busy: Error {}
 
+    // MARK: - Private Properties
     private static let loadedFonts = Mutex<Set<SwiftMathRenderer.Font>>([])
 
+    // MARK: - Methods
     /// Reads the font files in the background, which takes too long for the main thread.
     static func prepareSoon(_ font: SwiftMathRenderer.Font) {
         guard loadedFonts.withLockIfAvailable({ !$0.contains(font) }) ?? true else { return }
@@ -82,6 +84,7 @@ enum FormulaTypesetter {
 
 /// The opacity of all pixels of a formula, with some space around it because glyphs can extend beyond their box.
 private struct FormulaBitmap {
+    // MARK: - Private Properties
     /// Layers cannot be larger than this in one direction.
     private static let maximumLength: CGFloat = 16384
     private static let maximumPixelCount: CGFloat = 16_000_000
@@ -93,6 +96,7 @@ private struct FormulaBitmap {
     private let bearing: Int
     private let scale: CGFloat
 
+    // MARK: - Initializers
     init(
         _ latex: String,
         font: SwiftMathRenderer.Font,
@@ -158,6 +162,7 @@ private struct FormulaBitmap {
         self.context = context
     }
 
+    // MARK: - Methods
     private static func pixels(_ size: CGSize, scale: CGFloat) throws(MarkdownMathError) -> (width: Int, height: Int) {
         let (width, height) = ((size.width * scale).rounded(.up), (size.height * scale).rounded(.up))
         guard width >= 1, height >= 1 else { throw .invalidFormula(reason: "The formula is empty.") }

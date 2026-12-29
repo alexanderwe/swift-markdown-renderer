@@ -7,6 +7,12 @@ import UIKit
 /// The bar asks for the number of matches and for the next one. Everything else happens here: looking for the text, highlighting
 /// what was found and scrolling to it.
 final class TextFindSession: UIFindSession {
+    // MARK: - Public Properties
+    override var resultCount: Int { matches.count }
+
+    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }
+
+    // MARK: - Private Properties
     /// The bar only shows new numbers after `updateResultCount()`.
     private weak var interaction: UIFindInteraction?
     private weak var textView: MarkdownTextView?
@@ -16,16 +22,14 @@ final class TextFindSession: UIFindSession {
     /// The current match, or `nil` directly after a search. The bar then asks for the next one, which is the first.
     private var currentIndex: Int?
 
+    // MARK: - Initializers
     init(textView: MarkdownTextView, interaction: UIFindInteraction) {
         self.textView = textView
         self.interaction = interaction
         super.init()
     }
 
-    override var resultCount: Int { matches.count }
-
-    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }
-
+    // MARK: - Methods
     override func performSearch(query: String, options: UITextSearchOptions?) {
         (self.query, self.options) = (query, options)
         matches = findMatches()

@@ -5,12 +5,7 @@ import SwiftUI
 
 /// Shows a document with the views of SwiftUI, because there is no TextKit on watchOS.
 struct StackedDocument: View {
-    /// Creating all rows at once takes too long from about this number on. A lazy stack only creates the visible ones, but it
-    /// always fills the available width.
-    static let lazyRowCount = 50
-
-    let document: MarkdownDocument
-
+    // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
     @Environment(\.markdownBlockViews) private var blockViews
     @Environment(\.font) private var font
@@ -20,6 +15,14 @@ struct StackedDocument: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.underlinesLinks) private var underlinesLinks
 
+    // MARK: - Public Properties
+    /// Creating all rows at once takes too long from about this number on. A lazy stack only creates the visible ones, but it
+    /// always fills the available width.
+    static let lazyRowCount = 50
+
+    let document: MarkdownDocument
+
+    // MARK: - Subviews
     var body: some View {
         let bodyFont = RenderStyle(font: font, fontContext: fontContext).bodyFont
         var theme = theme
@@ -77,6 +80,7 @@ struct StackedRow: Identifiable {
         let trailing: CGFloat
     }
 
+    // MARK: - Public Properties
     let segment: MarkdownSegment
     let isRightToLeft: Bool
     let spacing: CGFloat
@@ -89,6 +93,7 @@ struct StackedRow: Identifiable {
     var id: MarkdownSegment.ID { segment.id }
     var isQuoted: Bool { !quoteBars.isEmpty }
 
+    // MARK: - Methods
     static func rows(
         for segments: [MarkdownSegment],
         theme: MarkdownTheme,
@@ -137,12 +142,7 @@ struct StackedRow: Identifiable {
 }
 
 extension [MarkdownSegment] {
-    /// Removes all but the first part of every custom block.
-    fileprivate func joiningParts(of blocks: [CustomBlock]) -> [MarkdownSegment] {
-        let continuations = Set(blocks.flatMap { $0.segments.dropFirst() })
-        return continuations.isEmpty ? self : indices.filter { !continuations.contains($0) }.map { self[$0] }
-    }
-
+    // MARK: - Private Properties
     /// Joins the parts of long tables, because only a single grid can align the columns of all rows.
     fileprivate var joiningTables: [MarkdownSegment] {
         reduce(into: []) { result, segment in
@@ -162,6 +162,13 @@ extension [MarkdownSegment] {
             )
         }
     }
+
+    // MARK: - Methods
+    /// Removes all but the first part of every custom block.
+    fileprivate func joiningParts(of blocks: [CustomBlock]) -> [MarkdownSegment] {
+        let continuations = Set(blocks.flatMap { $0.segments.dropFirst() })
+        return continuations.isEmpty ? self : indices.filter { !continuations.contains($0) }.map { self[$0] }
+    }
 }
 
 extension MarkdownSegment.Marker {
@@ -177,12 +184,15 @@ extension MarkdownSegment.Marker {
 }
 
 struct StackedRowView: View {
+    // MARK: - Environment Properties
+    @Environment(\.markdownTheme) private var theme
+
+    // MARK: - Public Properties
     let row: StackedRow
     /// The view of the app that replaces the segment.
     var customView: AnyView?
 
-    @Environment(\.markdownTheme) private var theme
-
+    // MARK: - Subviews
     @ViewBuilder private var content: some View {
         if let customView {
             // Several views become a single one.
@@ -223,11 +233,14 @@ struct StackedRowView: View {
 }
 
 private struct StackedMarker: View {
-    let marker: MarkdownSegment.Marker
-
+    // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
     @Environment(\.layoutDirection) private var layoutDirection
 
+    // MARK: - Public Properties
+    let marker: MarkdownSegment.Marker
+
+    // MARK: - Subviews
     var body: some View {
         Group {
             switch marker {

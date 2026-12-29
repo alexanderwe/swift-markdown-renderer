@@ -14,6 +14,7 @@ import SwiftUI
 /// - ``showArea(_:)`` makes sure that the visible part never consists of estimates while scrolling.
 @MainActor
 final class DocumentController {
+    // MARK: - Public Properties
     /// The time to spend on the main thread before the rest continues in the background.
     static let budget = Duration.milliseconds(4)
 
@@ -32,8 +33,6 @@ final class DocumentController {
     let customBlocks: CustomBlockController
     /// The colors of the code.
     let syntax: SyntaxController
-    /// The sizes that ``layout`` was created with, or `nil` if the document or the style has changed since then.
-    private var attachmentSizes: AttachmentSizes?
 
     /// Called after images or formulas have arrived. The view has to draw them, and to lay out again if
     /// ``needsLayout`` is `true`. Without any, only the size of a view in ``customBlocks`` has changed.
@@ -61,9 +60,6 @@ final class DocumentController {
     /// Whether ``layout`` belongs to an older document, style or attachment.
     private(set) var needsLayout = true
 
-    /// Whether the last answer of ``size(fitting:)`` was an estimate, so not only the height but also the width can change.
-    private var hasEstimatedSize = false
-
     /// Called with the previous layout after a new one is available, also when it was completed in the background.
     var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
 
@@ -75,6 +71,61 @@ final class DocumentController {
 
     /// Called when the container got an estimate before, and ``size(fitting:)`` returns the real size now.
     var didMeasureSize: (() -> Void)?
+
+    /// Provides the images, or `nil` to show the alternative text instead.
+    var imageLoader: (any MarkdownImageLoader)? {
+        get { attachments.imageLoader }
+        set {
+            attachments.imageLoader = newValue
+            invalidate()
+        }
+    }
+
+    /// Draws the formulas, or `nil` to show the LaTeX source instead.
+    var mathRenderer: (any MarkdownMathRenderer)? {
+        get { attachments.mathRenderer }
+        set {
+            attachments.mathRenderer = newValue
+            invalidate()
+        }
+    }
+
+    /// The resolution for formulas.
+    var displayScale: CGFloat {
+        get { attachments.displayScale }
+        set {
+            guard newValue != displayScale else { return }
+            attachments.displayScale = newValue
+            if mathRenderer != nil { invalidate() }
+        }
+    }
+
+    /// Finds the keywords, strings and so on in code, or `nil` to show it in one color.
+    var syntaxHighlighter: (any MarkdownSyntaxHighlighter)? {
+        get { syntax.highlighter }
+        set {
+            syntax.highlighter = newValue
+            for index in layout.units.indices {
+                guard var colors = layout.units[index].codeColors, !colors.tokens.isEmpty else { continue }
+                colors.tokens = []
+                layout.setCodeColors(colors, at: index)
+            }
+            codeWasHighlighted()
+        }
+    }
+
+    /// How text appears that is new when a document is shown with an animation.
+    var streamingAnimation: any MarkdownStreamingAnimation {
+        get { timeline.animation }
+        set { timeline.animation = newValue }
+    }
+
+    // MARK: - Private Properties
+    /// The sizes that ``layout`` was created with, or `nil` if the document or the style has changed since then.
+    private var attachmentSizes: AttachmentSizes?
+
+    /// Whether the last answer of ``size(fitting:)`` was an estimate, so not only the height but also the width can change.
+    private var hasEstimatedSize = false
 
     private let engine: LayoutEngine
     private var completion: Task<Void, Never>?
@@ -89,6 +140,7 @@ final class DocumentController {
     private var rangeToShow: NSRange?
     private var timeline: RevealTimeline
 
+    // MARK: - Initializers
     init(
         document: MarkdownDocument = MarkdownDocument(parsing: ""),
         style: RenderStyle = RenderStyle(),
@@ -118,6 +170,8 @@ final class DocumentController {
     deinit {
         completion?.cancel()
     }
+
+    // MARK: - Methods
 
     // MARK: Document
     /// Replaces the document.
@@ -358,34 +412,6 @@ final class DocumentController {
     }
 
     // MARK: Images and formulas
-    /// Provides the images, or `nil` to show the alternative text instead.
-    var imageLoader: (any MarkdownImageLoader)? {
-        get { attachments.imageLoader }
-        set {
-            attachments.imageLoader = newValue
-            invalidate()
-        }
-    }
-
-    /// Draws the formulas, or `nil` to show the LaTeX source instead.
-    var mathRenderer: (any MarkdownMathRenderer)? {
-        get { attachments.mathRenderer }
-        set {
-            attachments.mathRenderer = newValue
-            invalidate()
-        }
-    }
-
-    /// The resolution for formulas.
-    var displayScale: CGFloat {
-        get { attachments.displayScale }
-        set {
-            guard newValue != displayScale else { return }
-            attachments.displayScale = newValue
-            if mathRenderer != nil { invalidate() }
-        }
-    }
-
     /// Loads what is visible, and what will be visible after scrolling by one screen.
     private func loadAttachments() {
         guard !needsLayout else { return }
@@ -404,20 +430,6 @@ final class DocumentController {
     }
 
     // MARK: Code
-    /// Finds the keywords, strings and so on in code, or `nil` to show it in one color.
-    var syntaxHighlighter: (any MarkdownSyntaxHighlighter)? {
-        get { syntax.highlighter }
-        set {
-            syntax.highlighter = newValue
-            for index in layout.units.indices {
-                guard var colors = layout.units[index].codeColors, !colors.tokens.isEmpty else { continue }
-                colors.tokens = []
-                layout.setCodeColors(colors, at: index)
-            }
-            codeWasHighlighted()
-        }
-    }
-
     /// Adds the colors that are known, and requests those that are needed now or after scrolling by one screen.
     @discardableResult
     private func updateCodeColors() -> Bool {
@@ -493,12 +505,6 @@ final class DocumentController {
     }
 
     // MARK: Streaming animation
-    /// How text appears that is new when a document is shown with an animation.
-    var streamingAnimation: any MarkdownStreamingAnimation {
-        get { timeline.animation }
-        set { timeline.animation = newValue }
-    }
-
     /// The indices of the units that have to be drawn again because of the animation.
     ///
     /// Redraw them for every frame until there are none, and those of the last frame once more.

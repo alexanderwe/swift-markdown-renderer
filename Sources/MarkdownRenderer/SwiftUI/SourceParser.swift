@@ -23,9 +23,11 @@ final class SourceParser {
         var isContinuation: Bool
     }
 
+    // MARK: - Public Properties
     /// The number of bytes to parse at once. This takes less than a millisecond on a Mac.
     static let synchronousLength = 16384
 
+    // MARK: - Private Properties
     /// The time the main thread may spend on the new text of a growing source.
     private let budget: Duration
 
@@ -39,6 +41,7 @@ final class SourceParser {
     @ObservationIgnored private var isContinuation = false
     @ObservationIgnored private var task: Task<Void, Never>?
 
+    // MARK: - Initializers
     init(budget: Duration = .milliseconds(4)) {
         self.budget = budget
     }
@@ -47,6 +50,7 @@ final class SourceParser {
         task?.cancel()
     }
 
+    // MARK: - Methods
     /// Returns the best document that is available without blocking the main thread.
     ///
     /// Calling it from the body of a view is safe. Equal inputs give the same result, and only the background task changes
@@ -113,11 +117,13 @@ final class SourceParser {
 
 /// The result of parsing an input, and everything needed to continue when it grows.
 private struct ParsedSource: Sendable {
+    // MARK: - Public Properties
     let input: SourceParser.Input
     let parser: MarkdownIncrementalParser
     let document: MarkdownDocument
     let duration: Duration
 
+    // MARK: - Initializers
     init(_ input: SourceParser.Input, continuing parser: MarkdownIncrementalParser) {
         let clock = ContinuousClock()
         let start = clock.now
@@ -129,6 +135,7 @@ private struct ParsedSource: Sendable {
         self.parser = parser
     }
 
+    // MARK: - Methods
     @concurrent
     static func make(_ input: SourceParser.Input, continuing parser: MarkdownIncrementalParser) async -> ParsedSource {
         ParsedSource(input, continuing: parser)

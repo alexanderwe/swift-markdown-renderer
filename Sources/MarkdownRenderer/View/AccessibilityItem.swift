@@ -48,11 +48,7 @@ extension MarkdownSegment {
 }
 
 extension [MarkdownInline] {
-    /// Whether there are only images that do not belong to a link.
-    fileprivate var isImage: Bool {
-        containsOnlyImages && !contains { if case .link = $0 { true } else { false } }
-    }
-
+    // MARK: - Public Properties
     var spokenText: String {
         reduce(into: "") { result, inline in
             switch inline {
@@ -67,6 +63,12 @@ extension [MarkdownInline] {
             case .text, .code, .html, .footnoteReference, .softBreak: result += inline.renderedText
             }
         }
+    }
+
+    // MARK: - Private Properties
+    /// Whether there are only images that do not belong to a link.
+    fileprivate var isImage: Bool {
+        containsOnlyImages && !contains { if case .link = $0 { true } else { false } }
     }
 }
 #endif

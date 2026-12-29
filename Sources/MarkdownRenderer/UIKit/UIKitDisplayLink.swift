@@ -4,12 +4,16 @@ import QuartzCore
 /// Calls a function for every frame while it is running.
 @MainActor
 final class UIKitDisplayLink {
+    // MARK: - Public Properties
     var onFrame: (() -> Void)?
-    private weak var owner: AnyObject?
-    private var displayLink: CADisplayLink?
 
     var isRunning: Bool { displayLink != nil }
 
+    // MARK: - Private Properties
+    private weak var owner: AnyObject?
+    private var displayLink: CADisplayLink?
+
+    // MARK: - Methods
     /// - Parameter owner: The object whose life ends the calls, because a display link retains its target.
     func start(for owner: AnyObject) {
         guard displayLink == nil else { return }

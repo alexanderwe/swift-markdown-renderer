@@ -10,17 +10,9 @@ struct AccessibleTable: Equatable {
         let column: Int
     }
 
-    private let segments: [MarkdownSegment]
+    // MARK: - Public Properties
     let columnCount: Int
     let rowCount: Int
-
-    /// Returns `nil` if the segments are not the parts of a table.
-    init?(_ segments: some Sequence<MarkdownSegment>) {
-        self.segments = Array(segments)
-        guard let last = self.segments.last?.tableChunk else { return nil }
-        columnCount = last.alignments.count
-        rowCount = last.firstRow + last.rows.count
-    }
 
     /// The first segment, which has the marker of a list item.
     var first: MarkdownSegment { segments[0] }
@@ -29,6 +21,28 @@ struct AccessibleTable: Equatable {
         segments.dropFirst().reduce(segments[0].textRange) { NSUnionRange($0, $1.textRange) }
     }
 
+    /// The positions of all cells with a link in reading order.
+    var positionsOfLinks: [Position] {
+        segments.compactMap(\.tableChunk).flatMap { chunk in
+            chunk.rows.enumerated().flatMap { row, cells in
+                cells.indices.filter { cells[$0].containsLink }.map { Position(row: chunk.firstRow + row, column: $0) }
+            }
+        }
+    }
+
+    // MARK: - Private Properties
+    private let segments: [MarkdownSegment]
+
+    // MARK: - Initializers
+    /// Returns `nil` if the segments are not the parts of a table.
+    init?(_ segments: some Sequence<MarkdownSegment>) {
+        self.segments = Array(segments)
+        guard let last = self.segments.last?.tableChunk else { return nil }
+        columnCount = last.alignments.count
+        rowCount = last.firstRow + last.rows.count
+    }
+
+    // MARK: - Methods
     /// The text of a cell and its position in the document, in the form of a paragraph.
     func cell(at position: Position) -> MarkdownSegment? {
         guard (0 ..< rowCount).contains(position.row), (0 ..< columnCount).contains(position.column) else { return nil }
@@ -59,15 +73,6 @@ struct AccessibleTable: Equatable {
             }
         }
         return nil
-    }
-
-    /// The positions of all cells with a link in reading order.
-    var positionsOfLinks: [Position] {
-        segments.compactMap(\.tableChunk).flatMap { chunk in
-            chunk.rows.enumerated().flatMap { row, cells in
-                cells.indices.filter { cells[$0].containsLink }.map { Position(row: chunk.firstRow + row, column: $0) }
-            }
-        }
     }
 }
 

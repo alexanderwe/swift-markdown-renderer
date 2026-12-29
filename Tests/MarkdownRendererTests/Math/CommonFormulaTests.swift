@@ -6,6 +6,7 @@ import Testing
 /// Formulas as language models write them. ``MathSnapshots`` shows how they look.
 @Suite(.timeLimit(.minutes(1)))
 struct CommonFormulaTests {
+    // MARK: - Public Properties
     static let formulas = #"""
     x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
     \sin^2\theta + \cos^2\theta = 1
@@ -74,6 +75,7 @@ struct CommonFormulaTests {
     1{,}000 + {}_2F_1 + 5\,\text{km/h}
     """#.split(separator: "\n").map(String.init)
 
+    // MARK: - Methods
     @Test("Draws common formulas", arguments: formulas, [MarkdownMathConfiguration.Style.inline, .display])
     func drawsCommonFormulas(latex: String, style: MarkdownMathConfiguration.Style) async throws {
         let image = try await SwiftMathRenderer().render(latex, configuration: .test(style))

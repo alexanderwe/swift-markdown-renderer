@@ -7,20 +7,7 @@ import MarkdownCore
 /// A single text element for the whole document would be simpler, but VoiceOver could neither jump to headings nor announce
 /// code blocks and list items. The group itself only provides the selected text, because it has the keyboard focus.
 extension MarkdownTextView {
-    override public func isAccessibilityElement() -> Bool { true }
-
-    override public func accessibilityRole() -> NSAccessibility.Role? { .group }
-
-    override public func accessibilityChildren() -> [Any]? {
-        blockAccessibilityElements.flatMap { element -> [TextAccessibilityElement] in
-            // The style of the code block can hide the button.
-            guard let button = (element as? UnitAccessibilityElement)?.copyButton,
-                  controller.layout.copyButtonFrame(for: button.block) != nil else { return [element] }
-            return [button, element]
-            // The views in custom blocks are children of the elements for these blocks.
-        } + subviews.filter { !($0 is CopyButton) && !controller.customBlocks.contains($0) }
-    }
-
+    // MARK: - Public Properties
     /// The elements in reading order. They are created when an assistive technology asks for them for the first time.
     var blockAccessibilityElements: [any BlockAccessibilityElement] {
         if let accessibilityElements { return accessibilityElements }
@@ -64,6 +51,25 @@ extension MarkdownTextView {
         return elements
     }
 
+    override public nonisolated var accessibilityFocusedUIElement: Any? {
+        onMainThread { view in view.focusedLink.flatMap { view.accessibilityElement(for: $0) } ?? view }
+    }
+
+    // MARK: - Methods
+    override public func isAccessibilityElement() -> Bool { true }
+
+    override public func accessibilityRole() -> NSAccessibility.Role? { .group }
+
+    override public func accessibilityChildren() -> [Any]? {
+        blockAccessibilityElements.flatMap { element -> [TextAccessibilityElement] in
+            // The style of the code block can hide the button.
+            guard let button = (element as? UnitAccessibilityElement)?.copyButton,
+                  controller.layout.copyButtonFrame(for: button.block) != nil else { return [element] }
+            return [button, element]
+            // The views in custom blocks are children of the elements for these blocks.
+        } + subviews.filter { !($0 is CopyButton) && !controller.customBlocks.contains($0) }
+    }
+
     /// Discards the list of elements after a change of the document.
     func accessibilityTreeDidChange() {
         // Without an assistive technology, nobody ever asked for the elements.
@@ -84,10 +90,6 @@ extension MarkdownTextView {
 
     override public nonisolated func accessibilityHitTest(_ point: NSPoint) -> Any? {
         onMainThread { view in view.accessibilityElement(atScreenPoint: point) ?? view }
-    }
-
-    override public nonisolated var accessibilityFocusedUIElement: Any? {
-        onMainThread { view in view.focusedLink.flatMap { view.accessibilityElement(for: $0) } ?? view }
     }
 
     /// Calls a closure from a method that AppKit declares without an actor, although it only calls it on the main thread.
@@ -232,16 +234,21 @@ extension MarkdownTextView {
 /// The lists of headings and links for VoiceOver.
 @MainActor
 final class AccessibilityRotors: NSObject, NSAccessibilityCustomRotorItemSearchDelegate {
+    private typealias Item = (element: TextAccessibilityElement, position: Int)
+
+    // MARK: - Public Properties
     private(set) lazy var headings = NSAccessibilityCustomRotor(rotorType: .heading, itemSearchDelegate: self)
     private(set) lazy var links = NSAccessibilityCustomRotor(rotorType: .link, itemSearchDelegate: self)
+
+    // MARK: - Private Properties
     private weak var view: MarkdownTextView?
 
+    // MARK: - Initializers
     init(view: MarkdownTextView) {
         self.view = view
     }
 
-    private typealias Item = (element: TextAccessibilityElement, position: Int)
-
+    // MARK: - Methods
     func rotor(
         _ rotor: NSAccessibilityCustomRotor,
         resultFor parameters: NSAccessibilityCustomRotor.SearchParameters,

@@ -36,18 +36,23 @@ struct LineContext {
         let depth: Int
     }
 
+    // MARK: - Public Properties
     let recognizesFootnotes: Bool
-    private var containers: [Container] = []
-    private var fence: Fence?
     private(set) var isInParagraph = false
-
-    init(recognizesFootnotes: Bool) {
-        self.recognizesFootnotes = recognizesFootnotes
-    }
 
     /// The character of the fence around the current line, or `nil` outside of fenced code.
     var fenceCharacter: UInt8? { fence?.character }
 
+    // MARK: - Private Properties
+    private var containers: [Container] = []
+    private var fence: Fence?
+
+    // MARK: - Initializers
+    init(recognizesFootnotes: Bool) {
+        self.recognizesFootnotes = recognizesFootnotes
+    }
+
+    // MARK: - Methods
     /// Reads the next line and updates the context.
     mutating func read(_ cursor: LineCursor) -> Line {
         var cursor = cursor
@@ -162,6 +167,46 @@ struct LineContext {
 
 /// Reads the characters at the beginning of a line that decide about its meaning.
 struct LineCursor {
+    // MARK: - Public Properties
+    /// The number of columns before the content.
+    private(set) var indentation = 0
+    /// The offset of the first character that is not a space or tab.
+    private(set) var contentStart: Int
+
+    var isBlank: Bool { contentStart == end }
+
+    var isHeading: Bool {
+        guard indentation < 4 else { return false }
+        let level = count(of: UInt8(ascii: "#"))
+        return (1 ... 6).contains(level) && isSpaceOrEnd(at: level)
+    }
+
+    var isThematicBreak: Bool {
+        guard indentation < 4, contentStart >= thematicBreakStart else { return false }
+        return source[contentStart ..< end].count { $0 == source[contentStart] } >= 3
+    }
+
+    /// Whether the line turns the paragraph before it into a heading.
+    var isUnderline: Bool {
+        guard indentation < 4, let first = byte(at: 0), first == UInt8(ascii: "=") || first == UInt8(ascii: "-") else {
+            return false
+        }
+        return source[contentStart + count(of: first) ..< end].allSatisfy { $0 == UInt8(ascii: " ") || $0 == UInt8(ascii: "\t") }
+    }
+
+    var fenceOpening: (character: UInt8, length: Int)? {
+        guard indentation < 4, let first = byte(at: 0), first == UInt8(ascii: "`") || first == UInt8(ascii: "~") else {
+            return nil
+        }
+        let length = count(of: first)
+        guard length >= 3 else { return nil }
+        if first == UInt8(ascii: "`"), source[contentStart + length ..< end].contains(first) {
+            return nil
+        }
+        return (first, length)
+    }
+
+    // MARK: - Private Properties
     private let source: UnsafeBufferPointer<UInt8>
     /// The offset behind the line, without its line ending.
     private let end: Int
@@ -170,13 +215,35 @@ struct LineCursor {
     private var column = 0
     /// The columns of a tab that remain after a part of it was skipped.
     private var remainingColumns = 0
-
-    /// The number of columns before the content.
-    private(set) var indentation = 0
-    /// The offset of the first character that is not a space or tab.
-    private(set) var contentStart: Int
     private let thematicBreakStart: Int
 
+    private var listMarkerLength: Int? {
+        guard indentation < 4, let first = byte(at: 0), !isThematicBreak else { return nil }
+        var length = 1
+        if isDigit(first) {
+            while length < 9, let next = byte(at: length), isDigit(next) {
+                length += 1
+            }
+            guard byte(at: length) == UInt8(ascii: ".") || byte(at: length) == UInt8(ascii: ")") else { return nil }
+            length += 1
+        } else if first != UInt8(ascii: "-"), first != UInt8(ascii: "*"), first != UInt8(ascii: "+") {
+            return nil
+        }
+        return isSpaceOrEnd(at: length) ? length : nil
+    }
+
+    private var footnoteMarkerLength: Int? {
+        guard indentation < 4, byte(at: 0) == UInt8(ascii: "["), byte(at: 1) == UInt8(ascii: "^") else { return nil }
+        var length = 2
+        while let next = byte(at: length), next != UInt8(ascii: "]") {
+            guard next != UInt8(ascii: " "), next != UInt8(ascii: "\t") else { return nil }
+            length += 1
+        }
+        guard length > 2, byte(at: length + 1) == UInt8(ascii: ":") else { return nil }
+        return length + 2
+    }
+
+    // MARK: - Initializers
     init(_ source: UnsafeBufferPointer<UInt8>, line: Range<Int>) {
         self.source = source
         self.position = line.lowerBound
@@ -186,8 +253,7 @@ struct LineCursor {
         measureIndentation()
     }
 
-    var isBlank: Bool { contentStart == end }
-
+    // MARK: - Methods
     private mutating func measureIndentation() {
         var contentColumn = column
         contentStart = position
@@ -252,49 +318,12 @@ struct LineCursor {
         return true
     }
 
-    private var listMarkerLength: Int? {
-        guard indentation < 4, let first = byte(at: 0), !isThematicBreak else { return nil }
-        var length = 1
-        if isDigit(first) {
-            while length < 9, let next = byte(at: length), isDigit(next) {
-                length += 1
-            }
-            guard byte(at: length) == UInt8(ascii: ".") || byte(at: length) == UInt8(ascii: ")") else { return nil }
-            length += 1
-        } else if first != UInt8(ascii: "-"), first != UInt8(ascii: "*"), first != UInt8(ascii: "+") {
-            return nil
-        }
-        return isSpaceOrEnd(at: length) ? length : nil
-    }
-
-    private var footnoteMarkerLength: Int? {
-        guard indentation < 4, byte(at: 0) == UInt8(ascii: "["), byte(at: 1) == UInt8(ascii: "^") else { return nil }
-        var length = 2
-        while let next = byte(at: length), next != UInt8(ascii: "]") {
-            guard next != UInt8(ascii: " "), next != UInt8(ascii: "\t") else { return nil }
-            length += 1
-        }
-        guard length > 2, byte(at: length + 1) == UInt8(ascii: ":") else { return nil }
-        return length + 2
-    }
-
     // MARK: Blocks
     /// Whether the line begins a block that interrupts a paragraph.
     func startsBlock(recognizesFootnotes: Bool) -> Bool {
         guard indentation < 4, !isBlank else { return false }
         return byte(at: 0) == UInt8(ascii: ">") || isHeading || isThematicBreak || fenceOpening != nil
             || listMarkerLength != nil || (recognizesFootnotes && footnoteMarkerLength != nil)
-    }
-
-    var isHeading: Bool {
-        guard indentation < 4 else { return false }
-        let level = count(of: UInt8(ascii: "#"))
-        return (1 ... 6).contains(level) && isSpaceOrEnd(at: level)
-    }
-
-    var isThematicBreak: Bool {
-        guard indentation < 4, contentStart >= thematicBreakStart else { return false }
-        return source[contentStart ..< end].count { $0 == source[contentStart] } >= 3
     }
 
     /// Returns the offset behind which the line only consists of spaces and one of the characters of a thematic break.
@@ -312,26 +341,6 @@ struct LineCursor {
             start -= 1
         }
         return start
-    }
-
-    /// Whether the line turns the paragraph before it into a heading.
-    var isUnderline: Bool {
-        guard indentation < 4, let first = byte(at: 0), first == UInt8(ascii: "=") || first == UInt8(ascii: "-") else {
-            return false
-        }
-        return source[contentStart + count(of: first) ..< end].allSatisfy { $0 == UInt8(ascii: " ") || $0 == UInt8(ascii: "\t") }
-    }
-
-    var fenceOpening: (character: UInt8, length: Int)? {
-        guard indentation < 4, let first = byte(at: 0), first == UInt8(ascii: "`") || first == UInt8(ascii: "~") else {
-            return nil
-        }
-        let length = count(of: first)
-        guard length >= 3 else { return nil }
-        if first == UInt8(ascii: "`"), source[contentStart + length ..< end].contains(first) {
-            return nil
-        }
-        return (first, length)
     }
 
     func closesFence(character: UInt8, length: Int) -> Bool {

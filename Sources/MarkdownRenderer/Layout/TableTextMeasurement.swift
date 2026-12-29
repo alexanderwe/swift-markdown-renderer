@@ -10,13 +10,13 @@ import Synchronization
 /// Laying out every cell of a long table only to find the widest one would take far too long. For most languages, the result is
 /// so close that only a few cells have to be laid out to be sure.
 struct TableTextMeasurement {
+    // MARK: - Public Properties
     /// The width without line breaks.
     private(set) var width: CGFloat = 0
     /// The width of the longest part that cannot be divided.
     private(set) var longestWord: CGFloat = 0
     /// Whether the width of all characters is known.
     private(set) var isPrecise = true
-    private var word: CGFloat = 0
 
     /// No line of the text is longer than this.
     var maximumWidth: CGFloat {
@@ -28,6 +28,10 @@ struct TableTextMeasurement {
         isPrecise ? longestWord * 1.02 + 1 : longestWord * 1.35 + 2
     }
 
+    // MARK: - Private Properties
+    private var word: CGFloat = 0
+
+    // MARK: - Methods
     fileprivate mutating func add(_ character: CGFloat) {
         width += character
         word += character
@@ -78,16 +82,19 @@ struct TableTextMeasurement {
 struct TableTextMeasurer {
     /// The fonts of a cell format. Looking them up takes longer than measuring a short text, so the last one is kept.
     private struct Fonts {
+        // MARK: - Public Properties
         let style: ResolvedStyle
         /// Most text has no attributes.
         let plain: CharacterWidths
         var others: [TextTraits: CharacterWidths] = [:]
 
+        // MARK: - Initializers
         init(_ style: ResolvedStyle) {
             self.style = style
             self.plain = style.characterWidths(for: TextTraits())
         }
 
+        // MARK: - Methods
         mutating func widths(for traits: TextTraits) -> CharacterWidths {
             if traits == TextTraits() { return plain }
             if let known = others[traits] { return known }
@@ -97,15 +104,20 @@ struct TableTextMeasurer {
         }
     }
 
+    // MARK: - Public Properties
     let attachmentSizes: AttachmentSizes
+
+    // MARK: - Private Properties
     private var fonts: Fonts?
     /// Whether the images of the current cell have no text next to them, so they are not as small as a line.
     private var hasOnlyImages = false
 
+    // MARK: - Initializers
     init(attachmentSizes: AttachmentSizes) {
         self.attachmentSizes = attachmentSizes
     }
 
+    // MARK: - Methods
     mutating func measure(_ cell: [MarkdownInline], format: TableCellFormat) -> TableTextMeasurement {
         var fonts = fonts.flatMap { $0.style === format.measuringStyle ? $0 : nil } ?? Fonts(format.measuringStyle)
         var measurement = TableTextMeasurement()
@@ -189,10 +201,12 @@ struct TableTextMeasurer {
 
 /// The widths of the characters in a font.
 final class CharacterWidths: Sendable {
+    // MARK: - Public Properties
     /// The widths of all characters that take up to two bytes in UTF-8: Latin, Greek, Cyrillic, Hebrew and Arabic letters.
     let table: [CGFloat]
     let pointSize: CGFloat
 
+    // MARK: - Initializers
     init(_ font: ResolvedFont) {
         let characters = (0 ..< 0x800).map { UniChar($0) }
         var glyphs = [CGGlyph](repeating: 0, count: characters.count)

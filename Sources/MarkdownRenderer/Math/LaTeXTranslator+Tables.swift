@@ -1,5 +1,6 @@
 #if Math && (os(iOS) || os(macOS) || os(visionOS))
 extension LaTeXTranslator {
+    // MARK: - Public Properties
     /// Characters that SwiftMath does not accept after commands such as `\left`, and the space that is not broken.
     static let characters: [Character: String] = [
         "~": #"\ "#, "⟨": #"\langle "#, "⟩": #"\rangle "#, "‖": #"\Vert "#,
@@ -42,6 +43,7 @@ extension LaTeXTranslator {
         "abs": ("|", "|"), "norm": (#"\|"#, #"\|"#), "set": (#"\{"#, #"\}"#), "Set": (#"\{"#, #"\}"#),
     ]
 
+    // MARK: - Private Properties
     private static let symbols: [String: [String: Character]] = [
         "mathrel": [
             "leadsto": "⇝", "rightsquigarrow": "⇝", "rightharpoonup": "⇀", "rightharpoondown": "⇁", "leftharpoonup": "↼",

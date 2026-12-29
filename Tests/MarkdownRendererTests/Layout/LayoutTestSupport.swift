@@ -33,12 +33,18 @@ extension DrawingEnvironment {
 
 /// A drawing whose pixels can be examined.
 struct TestImage {
+    // MARK: - Public Properties
     let width: Int
     let height: Int
     let scale: CGFloat
     let pixels: [UInt8]
     let cgImage: CGImage?
 
+    var inkBounds: CGRect {
+        bounds { _, _, _, alpha in alpha > 60 }
+    }
+
+    // MARK: - Initializers
     @MainActor
     init(
         size: CGSize,
@@ -77,6 +83,7 @@ struct TestImage {
         self.cgImage = image
     }
 
+    // MARK: - Methods
     /// The smallest area that contains all pixels for which the closure returns `true`, in points.
     func bounds(where matches: (_ red: UInt8, _ green: UInt8, _ blue: UInt8, _ alpha: UInt8) -> Bool) -> CGRect {
         var bounds = CGRect.null
@@ -88,10 +95,6 @@ struct TestImage {
             }
         }
         return bounds.applying(CGAffineTransform(scaleX: 1 / scale, y: 1 / scale))
-    }
-
-    var inkBounds: CGRect {
-        bounds { _, _, _, alpha in alpha > 60 }
     }
 
     func write(to url: URL) {
@@ -133,6 +136,7 @@ extension LayoutEngine {
 }
 
 enum TestDocuments {
+    // MARK: - Public Properties
     static let everything = """
     # Heading with `code` and *emphasis*
 
@@ -248,6 +252,7 @@ enum TestDocuments {
 
     static let all = [everything, rightToLeft, scripts, oddities, ""]
 
+    // MARK: - Methods
     /// Text with the usual mix of short and long paragraphs, headings, lists and code. The same for every call.
     static func long(paragraphs: Int) -> String {
         var words = WordGenerator()
@@ -264,6 +269,7 @@ enum TestDocuments {
 
 /// Produces sentences without meaning whose words are as long as in real English text.
 private struct WordGenerator {
+    // MARK: - Private Properties
     private static let words = """
     the of and to a in is that for it as was with be by on not he this are or his from at which but have an they you were \
     their one all we can has there been if more when will would who so no value request response each because different \
@@ -273,6 +279,7 @@ private struct WordGenerator {
 
     private var state: UInt64 = 42
 
+    // MARK: - Methods
     mutating func sentence(length: ClosedRange<Int>) -> String {
         let count = length.lowerBound + next(length.count)
         var result = (0 ..< count).map { _ in

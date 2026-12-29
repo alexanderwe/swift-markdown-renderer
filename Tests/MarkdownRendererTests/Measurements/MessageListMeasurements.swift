@@ -14,8 +14,10 @@ import Testing
 @MainActor
 struct MessageListMeasurements {
     private struct MessageList: View {
+        // MARK: - Public Properties
         let messages: [MarkdownDocument]
 
+        // MARK: - Subviews
         var body: some View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {

@@ -7,8 +7,10 @@ struct PlatformViewsScreen: View {
         case native = "Text View"
     }
 
+    // MARK: - State Properties
     @State private var example = Example.hosted
 
+    // MARK: - Subviews
     var body: some View {
         Group {
             switch example {

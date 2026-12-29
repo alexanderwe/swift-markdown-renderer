@@ -29,6 +29,7 @@ public import Foundation
 /// }
 /// ```
 public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
+    // MARK: - Public Properties
     /// The kinds of URLs to load, in lowercase letters.
     ///
     /// By default, these are `https` and `data`. A `data` URL contains the image itself, so loading it reveals nothing. Add
@@ -56,9 +57,11 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
     /// The number of pixels per point of images whose name does not contain it, such as `photo@2x.png`.
     public var scale: CGFloat = 1
 
+    // MARK: - Private Properties
     /// `nil` creates the standard session when the first image is loaded, and not already when a view is created.
     private let session: URLSession?
 
+    // MARK: - Initializers
     /// Creates a loader with a session that keeps images on disk, and gives up after 60 seconds.
     public init() {
         session = nil
@@ -72,6 +75,7 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
         self.session = session
     }
 
+    // MARK: - Methods
     public func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
         guard allows(url) else { throw .unsupportedURL }
         let download = ImageDownload(maximumByteCount: maximumByteCount) { url in

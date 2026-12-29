@@ -4,6 +4,7 @@ import SwiftUI
 ///
 /// A style is a snapshot of the view environment, so layouts can be created on any thread. It is part of the cache key.
 struct RenderStyle: Sendable, Hashable {
+    // MARK: - Public Properties
     var theme = MarkdownTheme.default
     var bodyFont: ResolvedFont
 
@@ -12,9 +13,6 @@ struct RenderStyle: Sendable, Hashable {
     /// Not part of the identity of a style, because equal contexts return different hash values.
     /// ``referenceFont`` represents it instead.
     let fontContext: Font.Context
-
-    /// The standard body font, which reflects all settings of ``fontContext``.
-    private let referenceFont: ResolvedFont
 
     var lineSpacing: CGFloat = 0
     var alignment = TextAlignment.leading
@@ -25,6 +23,11 @@ struct RenderStyle: Sendable, Hashable {
     var tableStyle: any MarkdownTableStyle = AutomaticMarkdownTableStyle()
     var codeBlockStyle: any MarkdownCodeBlockStyle = AutomaticMarkdownCodeBlockStyle()
 
+    // MARK: - Private Properties
+    /// The standard body font, which reflects all settings of ``fontContext``.
+    private let referenceFont: ResolvedFont
+
+    // MARK: - Initializers
     init(font: Font? = nil, fontContext: Font.Context) {
         self.fontContext = fontContext
         self.referenceFont = ResolvedFont(ctFont: Font.body.resolve(in: fontContext).ctFont)
@@ -38,6 +41,7 @@ struct RenderStyle: Sendable, Hashable {
         self.init(font: font, fontContext: environment.fontResolutionContext)
     }
 
+    // MARK: - Methods
     func resolve(_ font: Font) -> ResolvedFont {
         ResolvedFont(ctFont: font.resolve(in: fontContext).ctFont)
     }

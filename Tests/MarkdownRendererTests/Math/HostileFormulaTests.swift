@@ -8,8 +8,7 @@ import Testing
 /// not matter.
 @Suite(.serialized, .timeLimit(.minutes(1)))
 struct HostileFormulaTests {
-    private static let maximumLength = LaTeXTranslator.maximumLength
-
+    // MARK: - Public Properties
     /// Patterns that are nested as deeply as the maximum length allows. `@` is the content.
     static let nestedPatterns = [
         "{", "{@}", #"\sqrt "#, #"\sqrt{@}"#, #"\sqrt[@]x"#, #"\frac1"#, #"\frac{@}1"#, "x^{@}", "x_{@}", #"\left(@\right)"#,
@@ -19,6 +18,22 @@ struct HostileFormulaTests {
         #"\tag{@}"#, #"\tfrac{@}1"#, #"\color{@}"#, #"\phantom{@}"#, #"\xrightarrow[@]{@}"#, #"\begin{math}@\end{math}"#, "'^{@}",
     ]
 
+    static let repeatedPatterns = [
+        "x", #"\sum_a^b"#, #"\frac12"#, #"\left(x\right)"#, #"\int"#, "👩‍👩‍👧", "中", "é", "^x", "_x", "&", #"\\"#, #"&\\"#, "{}", "'",
+        #"\Big("#, #"\Huge W"#, #"\underbrace{x}"#, #"\begin{matrix}a\end{matrix}"#, #"\ce{->[a][b]}"#, "$", #"\"#, "~", "[", "]",
+    ]
+
+    static let largeBrackets = [
+        nest(#"\left("#, #"\right)"#, 18, around: #"\begin{matrix}x\#(String(repeating: #"\\"#, count: 99))x\end{matrix}"#),
+        nest(#"\left("#, #"\right)"#, 18, around: #"\rule{1em}{49em}"#),
+        nest(#"\overbrace{"#, "}", 18, around: String(repeating: "W", count: 3000)),
+        nest(#"\left("#, #"\right)"#, 100, around: nest(#"\frac1"#, "", 300, around: "x")),
+    ]
+
+    // MARK: - Private Properties
+    private static let maximumLength = LaTeXTranslator.maximumLength
+
+    // MARK: - Methods
     @Test("Survives formulas that are nested as deeply as possible", arguments: nestedPatterns)
     func survivesDeepNesting(pattern: String) async {
         let parts = pattern.split(separator: "@", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
@@ -26,11 +41,6 @@ struct HostileFormulaTests {
         let depth = Self.maximumLength / (parts[0].utf8.count + end.utf8.count)
         await render(Self.nest(parts[0], end, depth, around: ""))
     }
-
-    static let repeatedPatterns = [
-        "x", #"\sum_a^b"#, #"\frac12"#, #"\left(x\right)"#, #"\int"#, "👩‍👩‍👧", "中", "é", "^x", "_x", "&", #"\\"#, #"&\\"#, "{}", "'",
-        #"\Big("#, #"\Huge W"#, #"\underbrace{x}"#, #"\begin{matrix}a\end{matrix}"#, #"\ce{->[a][b]}"#, "$", #"\"#, "~", "[", "]",
-    ]
 
     @Test(
         "Survives long formulas",
@@ -41,13 +51,6 @@ struct HostileFormulaTests {
         let count = (Self.maximumLength - surrounding.utf8.count) / pattern.utf8.count
         await render(surrounding.replacing("@", with: String(repeating: pattern, count: count)))
     }
-
-    static let largeBrackets = [
-        nest(#"\left("#, #"\right)"#, 18, around: #"\begin{matrix}x\#(String(repeating: #"\\"#, count: 99))x\end{matrix}"#),
-        nest(#"\left("#, #"\right)"#, 18, around: #"\rule{1em}{49em}"#),
-        nest(#"\overbrace{"#, "}", 18, around: String(repeating: "W", count: 3000)),
-        nest(#"\left("#, #"\right)"#, 100, around: nest(#"\frac1"#, "", 300, around: "x")),
-    ]
 
     @Test("Survives large brackets around large content", arguments: largeBrackets)
     func survivesLargeBrackets(latex: String) async {

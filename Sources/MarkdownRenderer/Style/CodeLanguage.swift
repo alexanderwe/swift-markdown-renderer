@@ -3,15 +3,7 @@ import MarkdownCore
 
 /// The names of programming languages.
 enum CodeLanguage {
-    /// Returns the name for the word after the opening fence of a code block.
-    ///
-    /// Only languages whose name is written differently are listed. Everything else is shown as it is, because a wrong guess
-    /// would
-    /// be worse than a lowercase letter.
-    static func displayName(for language: String) -> String {
-        names[language.lowercased()] ?? language
-    }
-
+    // MARK: - Private Properties
     private static let names = [
         "bash": "Bash", "c": "C", "c++": "C++", "cpp": "C++", "cs": "C#", "csharp": "C#", "css": "CSS", "csv": "CSV",
         "dart": "Dart", "diff": "Diff", "dockerfile": "Dockerfile", "elixir": "Elixir", "fsharp": "F#", "go": "Go",
@@ -25,6 +17,16 @@ enum CodeLanguage {
         "ts": "TypeScript", "tsx": "TSX", "typescript": "TypeScript", "vue": "Vue", "xml": "XML", "yaml": "YAML", "yml": "YAML",
         "zig": "Zig", "zsh": "Zsh",
     ]
+
+    // MARK: - Methods
+    /// Returns the name for the word after the opening fence of a code block.
+    ///
+    /// Only languages whose name is written differently are listed. Everything else is shown as it is, because a wrong guess
+    /// would
+    /// be worse than a lowercase letter.
+    static func displayName(for language: String) -> String {
+        names[language.lowercased()] ?? language
+    }
 }
 
 extension MarkdownSegment.CodeChunk {

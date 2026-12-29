@@ -11,6 +11,7 @@ import SwiftUI
 /// 3. ``show(_:in:of:reveals:)`` puts them in their place and removes those that are far away.
 @MainActor
 final class CustomBlockController {
+    // MARK: - Public Properties
     /// How many views to keep that are far away, so that scrolling back and forth does not reset their state.
     static let maximumHiddenCount = 8
 
@@ -21,6 +22,7 @@ final class CustomBlockController {
     /// Called when a view has another size and ``DocumentController`` has to update its layout.
     var didChangeSize: (() -> Void)?
 
+    // MARK: - Private Properties
     private var document: MarkdownDocument
     private var environment: EnvironmentValues?
     private var hosts: [MarkdownSegment.ID: CustomBlockHost] = [:]
@@ -28,9 +30,12 @@ final class CustomBlockController {
     private var outdated: Set<MarkdownSegment.ID> = []
     private var clock = 0
 
+    // MARK: - Initializers
     init(document: MarkdownDocument) {
         self.document = document
     }
+
+    // MARK: - Methods
 
     // MARK: Content
     func show(_ document: MarkdownDocument) {

@@ -10,11 +10,13 @@
 
 /// The Markdown sources of all examples in the GitHub Flavored Markdown specification, version 0.29.
 enum SpecificationExamples {
+    // MARK: - Public Properties
     static let sources: [String] = combined.split(separator: "␞\n", omittingEmptySubsequences: false).map {
         // Like in the specification, arrows make tabs visible.
         String($0.replacing("→", with: "\t"))
     }
 
+    // MARK: - Private Properties
     private static let combined = ####"""
     →foo→baz→→bim
     ␞

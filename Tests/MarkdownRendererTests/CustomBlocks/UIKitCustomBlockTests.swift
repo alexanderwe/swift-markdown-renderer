@@ -9,9 +9,27 @@ import UIKit
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct UIKitCustomBlockTests {
+    @Observable
+    final class Model {
+        var height: CGFloat = 100
+    }
+
+    private struct ResizableDiagram: View {
+        // MARK: - Public Properties
+        let model: Model
+        let isFirst: Bool
+
+        // MARK: - Subviews
+        var body: some View {
+            Color.red.frame(width: 100, height: isFirst ? model.height : 100)
+        }
+    }
+
+    // MARK: - Private Properties
     /// Text and diagrams of 100 points in turn.
     private static let diagrams = (0 ..< 100).map { "Text \($0)\n\n```a\ndiagram \($0)\n```" }.joined(separator: "\n\n")
 
+    // MARK: - Methods
     private func host(_ source: String) -> HostedTextView {
         let host = HostedTextView(source)
         host.textView.font = .systemFont(ofSize: 17)
@@ -65,20 +83,6 @@ struct UIKitCustomBlockTests {
         await host.wait { host.textView.frame.height == height + 80 }
         #expect(host.textView.frame.height == height + 80)
         #expect(position() == before && host.scrollView.contentOffset.y == 220)
-    }
-
-    @Observable
-    final class Model {
-        var height: CGFloat = 100
-    }
-
-    private struct ResizableDiagram: View {
-        let model: Model
-        let isFirst: Bool
-
-        var body: some View {
-            Color.red.frame(width: 100, height: isFirst ? model.height : 100)
-        }
     }
 
     // MARK: View controllers

@@ -7,10 +7,12 @@ struct ChatMessage: Identifiable, Equatable, Sendable {
         case assistant
     }
 
+    // MARK: - Public Properties
     let id: Int
     let role: Role
     let document: MarkdownDocument
 
+    // MARK: - Methods
     static func == (lhs: Self, rhs: Self) -> Bool {
         // The text of a message never changes, and comparing it would take time while scrolling.
         lhs.id == rhs.id

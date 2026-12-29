@@ -1,7 +1,15 @@
 /// Values collected while measuring, for example the duration of every frame.
 struct Samples: Sendable {
+    // MARK: - Public Properties
     private(set) var values: [Double] = []
 
+    var isEmpty: Bool { values.isEmpty }
+    var count: Int { values.count }
+    var total: Double { values.reduce(0, +) }
+    var maximum: Double { values.max() ?? 0 }
+    var median: Double { percentile(50) }
+
+    // MARK: - Initializers
     /// Reserves the memory up front, so that recording a value does not allocate in the middle of a measurement.
     init(capacity: Int = 0) {
         values.reserveCapacity(capacity)
@@ -11,12 +19,7 @@ struct Samples: Sendable {
         self.values = values
     }
 
-    var isEmpty: Bool { values.isEmpty }
-    var count: Int { values.count }
-    var total: Double { values.reduce(0, +) }
-    var maximum: Double { values.max() ?? 0 }
-    var median: Double { percentile(50) }
-
+    // MARK: - Methods
     mutating func append(_ value: Double) {
         values.append(value)
     }

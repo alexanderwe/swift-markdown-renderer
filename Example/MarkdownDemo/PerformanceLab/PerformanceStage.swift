@@ -13,10 +13,13 @@ enum PerformanceStage {
 
 /// Shows the content of a scenario over the whole screen.
 struct PerformanceStageView: View {
-    let runner: PerformanceRunner
-
+    // MARK: - Environment Properties
     @Environment(\.self) private var environment
 
+    // MARK: - Public Properties
+    let runner: PerformanceRunner
+
+    // MARK: - Subviews
     var body: some View {
         Group {
             switch runner.stage {
@@ -53,9 +56,11 @@ struct PerformanceStageView: View {
 
 /// A scroll view that is moved by the lab.
 private struct DrivenScrollView<Content: View>: View {
+    // MARK: - Public Properties
     let driver: ScrollDriver
     @ViewBuilder let content: Content
 
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             content
@@ -65,8 +70,10 @@ private struct DrivenScrollView<Content: View>: View {
 }
 
 private struct DocumentContent<Content: View>: View {
+    // MARK: - Public Properties
     @ViewBuilder let content: Content
 
+    // MARK: - Subviews
     var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,8 +93,10 @@ private struct ControlRows: View {
 }
 
 private struct MessageRows: View {
+    // MARK: - Public Properties
     let messages: [ChatMessage]
 
+    // MARK: - Subviews
     var body: some View {
         LazyVStack(spacing: 20) {
             ForEach(messages) { MessageRow($0) }

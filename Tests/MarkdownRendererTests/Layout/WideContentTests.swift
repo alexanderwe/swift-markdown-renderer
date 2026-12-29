@@ -8,6 +8,7 @@ import Testing
 
 @MainActor
 struct WideContentTests {
+    // MARK: - Public Properties
     static let wideLine = "let text = \"" + String(repeating: "wide ", count: 40) + "\""
     static let rightToLeftTable = """
     | الاسم | القيمة | العنوان | الهاتف | الملاحظات |
@@ -15,6 +16,7 @@ struct WideContentTests {
     | واحد | اثنان | ثلاثة أربعة خمسة | ستة سبعة | ثمانية تسعة عشرة |
     """
 
+    // MARK: - Methods
     private func controller(_ source: String, width: CGFloat = 300) -> DocumentController {
         let controller = DocumentController(document: MarkdownDocument(parsing: source), engine: .isolated())
         finishLayout(of: controller, width: width)

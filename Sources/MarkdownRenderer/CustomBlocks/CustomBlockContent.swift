@@ -7,15 +7,19 @@ import MarkdownCore
 struct CustomBlockSizes: Sendable {
     /// What is known about a block.
     struct Entry: Sendable {
-        fileprivate let kind: CustomBlockKind
+        // MARK: - Public Properties
         /// The length of the text of the whole block.
         let textLength: Int
         /// The most recent sizes with the width that was available for them, starting with the last one.
         fileprivate(set) var measurements: [(width: CGFloat, size: CGSize)] = []
 
+        // MARK: - Private Properties
+        fileprivate let kind: CustomBlockKind
+
         /// What to assume without a measurement.
         fileprivate var estimatedHeight: CGFloat = 200
 
+        // MARK: - Methods
         func metrics(width: CGFloat) -> CustomBlockMetrics {
             var size = CGSize(width: width.isUnlimited ? 300 : width, height: estimatedHeight)
             if let known = measurements.first(where: { $0.width == width }) ?? measurements.first {
@@ -29,19 +33,29 @@ struct CustomBlockSizes: Sendable {
         }
     }
 
+    // MARK: - Public Properties
     private(set) var entries: [MarkdownSegment.ID: Entry] = [:]
+
+    var isEmpty: Bool { entries.isEmpty }
+
+    /// Whether there are views without any measurement.
+    var containsEstimates: Bool { entries.values.contains(where: \.measurements.isEmpty) }
+
+    // MARK: - Private Properties
     /// The first height of every kind, because the views for the same kind often look alike.
     private var typicalHeights: [CustomBlockKind: CGFloat] = [:]
 
+    // MARK: - Initializers
     /// - Parameter previous: The sizes for a shorter version of the same document, which are good estimates.
     init(_ blocks: [CustomBlock] = [], previous: CustomBlockSizes? = nil) {
         typicalHeights = previous?.typicalHeights ?? [:]
         for block in blocks {
             let measurements = previous?.entries[block.id]?.measurements ?? []
-            entries[block.id] = Entry(kind: block.kind, textLength: block.textRange.length, measurements: measurements)
+            entries[block.id] = Entry(textLength: block.textRange.length, measurements: measurements, kind: block.kind)
         }
     }
 
+    // MARK: - Methods
     mutating func set(_ size: CGSize, width: CGFloat, for id: MarkdownSegment.ID) {
         guard let entry = entries[id] else { return }
         entries[id]?.measurements = [(width, size)] + entry.measurements.filter { $0.width != width }.prefix(2)
@@ -52,17 +66,12 @@ struct CustomBlockSizes: Sendable {
         entries[id] = nil
     }
 
-    var isEmpty: Bool { entries.isEmpty }
-
-    /// Whether there are views without any measurement.
-    var containsEstimates: Bool { entries.values.contains(where: \.measurements.isEmpty) }
-
     /// The space for a segment, or `nil` if it is not replaced.
     func entry(for segment: MarkdownSegment) -> Entry? {
         guard !entries.isEmpty, var entry = entries[segment.blockStart] else { return nil }
         guard segment.id == segment.blockStart else {
             // The view is in the place of the first segment, and all others disappear.
-            return Entry(kind: entry.kind, textLength: segment.textRange.length, measurements: [(.infinity, .zero)])
+            return Entry(textLength: segment.textRange.length, measurements: [(.infinity, .zero)], kind: entry.kind)
         }
         entry.estimatedHeight = typicalHeights[entry.kind] ?? entry.estimatedHeight
         return entry
@@ -87,6 +96,7 @@ extension LayoutUnit {
 
 /// The space for a view of the app. In a selection, it behaves like a single large character.
 final class CustomBlockContent: UnitContent {
+    // MARK: - Public Properties
     let size: CGSize
     let firstBaseline: CGFloat
     let drawingBounds = CGRect.zero
@@ -94,9 +104,12 @@ final class CustomBlockContent: UnitContent {
     let attachments: [UnitAttachment] = []
     /// The length of the text of the whole block, which can be longer than that of the unit.
     let textLength: Int
+
+    // MARK: - Private Properties
     private let isRightToLeft: Bool
     private let frame: CGRect
 
+    // MARK: - Initializers
     /// - Parameters:
     ///   - width: The available width.
     ///   - firstBaseline: The baseline of a first line of text, next to which the marker of a list item is.
@@ -109,6 +122,7 @@ final class CustomBlockContent: UnitContent {
         self.frame = CGRect(origin: CGPoint(x: isRightToLeft ? width - metrics.size.width : 0, y: 0), size: metrics.size)
     }
 
+    // MARK: - Methods
     func draw(in _: CGContext, dirtyRect _: CGRect, environment _: DrawingEnvironment) {}
 
     func textOffset(closestTo point: CGPoint) -> Int {

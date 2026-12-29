@@ -9,6 +9,7 @@ struct SelectionBindingTests {
     /// The state of an app. It counts how often the view changes the selection.
     @Observable
     final class Model {
+        // MARK: - Public Properties
         var source: String
         var selection: NSRange? {
             didSet { changeCount += 1 }
@@ -16,6 +17,7 @@ struct SelectionBindingTests {
 
         @ObservationIgnored var changeCount = 0
 
+        // MARK: - Initializers
         init(source: String = "Hello world", selection: NSRange? = nil) {
             self.source = source
             self.selection = selection
@@ -24,8 +26,10 @@ struct SelectionBindingTests {
     }
 
     private struct Content: View {
+        // MARK: - State Properties
         @Bindable var model: Model
 
+        // MARK: - Subviews
         var body: some View {
             MarkdownView(model.source, isComplete: false)
                 .markdownSelection($model.selection)

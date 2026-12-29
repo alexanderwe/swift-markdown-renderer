@@ -11,16 +11,20 @@ final class StubHighlighter: MarkdownSyntaxHighlighter {
         var cancellations = 0
     }
 
-    private let state = Mutex(State())
-
+    // MARK: - Public Properties
     var codes: [String] { state.withLock(\.codes) }
     var cancellations: Int { state.withLock(\.cancellations) }
 
+    // MARK: - Private Properties
+    private let state = Mutex(State())
+
+    // MARK: - Initializers
     /// - Parameter isBlocked: Whether every call waits for ``unblock()``.
     init(isBlocked: Bool = false) {
         state.withLock { $0.isBlocked = isBlocked }
     }
 
+    // MARK: - Methods
     func unblock() {
         let blocked = state.withLock { state in
             state.isBlocked = false

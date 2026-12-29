@@ -7,14 +7,17 @@ import Synchronization
 
 /// The evaluated style of a table and the space its columns need. Does not depend on the available width.
 struct MeasuredTable: Sendable {
+    // MARK: - Public Properties
     let appearance: MarkdownTableAppearance
     /// The formats of all cells, row by row.
     let cells: [TableCellFormat]
     let columns: [TableColumn]
 
+    // MARK: - Private Properties
     /// The number of cells in every column that are laid out to find the widest one.
     private static let maximumLayoutCount = 6
 
+    // MARK: - Initializers
     /// - Parameter factory: Lays out the cells that could be the widest ones. Usually, they are used again for the table.
     init(_ chunks: [MarkdownSegment.TableChunk], isQuoted: Bool, factory: UnitContentFactory) {
         let rows = chunks.flatMap(\.rows)
@@ -66,6 +69,7 @@ struct MeasuredTable: Sendable {
         self.columns = columns
     }
 
+    // MARK: - Methods
     /// Asks a style about all cells of a table.
     private static func evaluate(
         _ tableStyle: some MarkdownTableStyle,
@@ -158,10 +162,12 @@ extension MeasuredTable {
 final class TableCache: Sendable {
     /// Everything that influences the width of the columns and the format of the cells.
     struct Key: Sendable, Hashable {
+        // MARK: - Public Properties
         let chunks: [MarkdownSegment.TableChunk]
         let style: ResolvedStyle.ID
         let attachments: [[AttachmentMetrics?]]
 
+        // MARK: - Methods
         func hash(into hasher: inout Hasher) {
             // While a table is received, only its last chunk changes. Comparing the others is faster than hashing them.
             hasher.combine(chunks.count)
@@ -169,9 +175,6 @@ final class TableCache: Sendable {
             hasher.combine(style)
         }
     }
-
-    /// The number of cells of all tables. This is enough for a megabyte of text with many tables.
-    private static let cellLimit = 50000
 
     private struct FormatKey: Hashable {
         let style: Int
@@ -192,8 +195,13 @@ final class TableCache: Sendable {
         var styles: [TableCellFormat.TextFormat: ResolvedStyle] = [:]
     }
 
+    // MARK: - Private Properties
+    /// The number of cells of all tables. This is enough for a megabyte of text with many tables.
+    private static let cellLimit = 50000
+
     private let state = Mutex(State())
 
+    // MARK: - Methods
     func table(for key: Key) -> MeasuredTable? {
         state.withLock { state in
             state.clock += 1

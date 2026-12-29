@@ -9,11 +9,11 @@ import UIKit
 /// what looks different, and the memory use depends on the visible area and not on the length of the document.
 @MainActor
 final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
+    // MARK: - Public Properties
     /// Units of more than twice this height or width get several layers, because textures are limited in size.
     static let tileLength: CGFloat = 512
 
     let layer = CALayer()
-    private let backgrounds = CALayer()
     let unitBackgrounds = UnitBackgroundLayers()
     /// The highlights of the app.
     let textHighlights = HighlightLayers()
@@ -21,19 +21,25 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     let highlights = CALayer()
     /// Contains the text and the markers. The view can move it above a selection.
     let contents = CALayer()
+    private(set) var environment = DrawingEnvironment(tint: .tintColor, displayScale: 2)
+
+    /// How often a layer was drawn, for tests.
+    private(set) var drawCount = 0
+
+    var visibleLayers: [CALayer] { contentLayers.values.joined().map(\.self) }
+
+    // MARK: - Private Properties
+    private let backgrounds = CALayer()
     /// The layers with text and markers. Those with an equal appearance are interchangeable.
     private var contentLayers: [LayerContent.Appearance: [ContentLayer]] = [:]
     /// The layers that cut off wide units and contain their content.
     private var clipLayers: [MarkdownSegment.ID: CALayer] = [:]
 
     private let attachments: AttachmentController
-    private(set) var environment = DrawingEnvironment(tint: .tintColor, displayScale: 2)
     private var highlightList = HighlightList.empty
     private var traits = UITraitCollection.current
 
-    /// How often a layer was drawn, for tests.
-    private(set) var drawCount = 0
-
+    // MARK: - Initializers
     init(attachments: AttachmentController) {
         self.attachments = attachments
         super.init()
@@ -46,12 +52,11 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         layer.insertSublayer(textHighlights.root, below: highlights)
     }
 
+    // MARK: - Methods
     /// Puts the text back on top of the other layers.
     func restoreContents() {
         layer.addSublayer(contents)
     }
-
-    var visibleLayers: [CALayer] { contentLayers.values.joined().map(\.self) }
 
     /// Changes the values that only influence drawing, and draws everything again.
     func setEnvironment(tint: UIColor, traits: UITraitCollection) {
@@ -310,6 +315,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
 
 /// A rounded rectangle that is shown by a layer without any pixels.
 struct SolidArea {
+    // MARK: - Public Properties
     var frame: CGRect
     var color: UIColor
     var cornerRadius: CGFloat = 0
@@ -319,6 +325,7 @@ struct SolidArea {
     var border: MarkdownStroke?
     var opacity: Double = 1
 
+    // MARK: - Methods
     /// Cuts off what is far away from the visible area. Core Animation is not made for layers of any size.
     fileprivate func limited(to area: CGRect) -> SolidArea {
         var result = self
@@ -352,6 +359,7 @@ private struct LayerContent {
         let origin: CGPoint
     }
 
+    // MARK: - Public Properties
     let source: Source
     /// The position of the unit or the decoration in the document, or 0 in a clip layer.
     let origin: CGPoint
@@ -366,6 +374,7 @@ private struct LayerContent {
     var streamingAppearance = MarkdownStreamingAppearance.identity
     let appearance: Appearance
 
+    // MARK: - Initializers
     init(
         source: Source,
         origin: CGPoint,
@@ -404,8 +413,10 @@ private struct LayerContent {
 }
 
 private final class ContentLayer: CALayer {
+    // MARK: - Public Properties
     private(set) var content: LayerContent?
 
+    // MARK: - Methods
     func show(_ content: LayerContent) {
         if content.isRevealing || self.content?.isRevealing == true {
             setNeedsDisplay()

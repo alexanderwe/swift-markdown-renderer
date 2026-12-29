@@ -4,6 +4,7 @@ public import SwiftUI
 ///
 /// Fonts that are not set explicitly follow the font of the view, so `.font(_:)` and Dynamic Type keep working.
 public struct MarkdownTheme: Sendable, Hashable {
+    // MARK: - Public Properties
     public static let `default` = MarkdownTheme()
 
     public var text = Text()
@@ -20,11 +21,13 @@ public struct MarkdownTheme: Sendable, Hashable {
     /// The color of thematic breaks.
     public var separator = Color.secondary.opacity(0.35)
 
+    // MARK: - Initializers
     public init() {}
 }
 
 extension MarkdownTheme {
     public struct Text: Sendable, Hashable {
+        // MARK: - Public Properties
         public var color = Color.primary
         public var secondaryColor = Color.secondary
 
@@ -34,6 +37,7 @@ extension MarkdownTheme {
         /// Whether links are underlined.
         public var linkUnderline = LinkUnderline.automatic
 
+        // MARK: - Initializers
         public init() {}
     }
 
@@ -47,6 +51,7 @@ extension MarkdownTheme {
     }
 
     public struct Headings: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The font sizes for level 1 to 6 relative to the size of the body font.
         public var scales: [CGFloat] = [1.6, 1.4, 1.2, 1.1, 1, 1]
         public var weight = Font.Weight.semibold
@@ -58,19 +63,23 @@ extension MarkdownTheme {
         /// Additional space above a heading that is not the first block.
         public var spacingBefore: CGFloat = 8
 
+        // MARK: - Initializers
         public init() {}
     }
 
     public struct InlineCode: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The font size relative to the surrounding text.
         public var scale: CGFloat = 0.92
         public var color: Color?
         public var background: Color? = Color.markdownFill
 
+        // MARK: - Initializers
         public init() {}
     }
 
     public struct CodeBlock: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The font size relative to the body font.
         public var scale: CGFloat = 0.88
         public var color: Color?
@@ -81,19 +90,23 @@ extension MarkdownTheme {
         public var cornerRadius: CGFloat = 10
         public var padding: CGFloat = 12
 
+        // MARK: - Initializers
         public init() {}
     }
 
     public struct BlockQuote: Sendable, Hashable {
+        // MARK: - Public Properties
         public var color: Color? = Color.secondary
         public var barColor = Color.secondary.opacity(0.4)
         public var barWidth: CGFloat = 3
         public var indentation: CGFloat = 14
 
+        // MARK: - Initializers
         public init() {}
     }
 
     public struct Image: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The largest height of an image that is not part of a line of text. The width is limited by the text.
         public var maximumHeight: CGFloat = 400
 
@@ -108,10 +121,12 @@ extension MarkdownTheme {
         /// The text moves when the image arrives and has another size, so choose the usual one if you know it.
         public var placeholderSize = CGSize(width: 240, height: 160)
 
+        // MARK: - Initializers
         public init() {}
     }
 
     public struct List: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The width reserved for the markers of every level.
         public var indentation: CGFloat = 26
 
@@ -119,6 +134,7 @@ extension MarkdownTheme {
         public var itemSpacing: CGFloat = 4
         public var markerColor: Color? = Color.secondary
 
+        // MARK: - Initializers
         public init() {}
     }
 }

@@ -45,6 +45,7 @@ struct ReportComparison: Sendable {
         }
     }
 
+    // MARK: - Public Properties
     let changes: [Change]
 
     /// Tracked metrics of the baseline that the current report lacks. They count as a failure, because a scenario that
@@ -54,6 +55,7 @@ struct ReportComparison: Sendable {
     var regressions: [Change] { changes.filter(\.isRegression) }
     var hasPassed: Bool { regressions.isEmpty && missing.isEmpty }
 
+    // MARK: - Initializers
     /// Compares two reports.
     ///
     /// - Parameter tolerance: The share by which a value may be higher than the baseline, for example `0.15` for 15 %.
@@ -77,6 +79,7 @@ struct ReportComparison: Sendable {
         self.missing = missing
     }
 
+    // MARK: - Methods
     private static func checkComparability(
         baseline: PerformanceReport,
         current: PerformanceReport,

@@ -14,8 +14,10 @@ struct MarkdownDemoWatchApp: App {
 }
 
 struct WatchContentView: View {
+    // MARK: - State Properties
     @State private var path = LaunchArguments.page
 
+    // MARK: - Subviews
     var body: some View {
         NavigationStack(path: $path) {
             List {
@@ -47,9 +49,11 @@ struct WatchContentView: View {
 }
 
 private struct WatchPage: View {
+    // MARK: - Public Properties
     let title: String
     let source: String
 
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             MarkdownView(source)
@@ -61,10 +65,13 @@ private struct WatchPage: View {
 }
 
 private struct WatchChatScreen: View {
-    private let messages = Array(ChatMessage.samples().prefix(6))
-
+    // MARK: - State Properties
     @State private var reply: StreamingReply?
 
+    // MARK: - Private Properties
+    private let messages = Array(ChatMessage.samples().prefix(6))
+
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 12) {

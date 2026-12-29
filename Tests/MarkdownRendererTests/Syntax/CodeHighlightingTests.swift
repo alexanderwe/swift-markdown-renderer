@@ -8,9 +8,22 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct CodeHighlightingTests {
+    private struct Style: MarkdownCodeBlockStyle {
+        // MARK: - Public Properties
+        var color: Color?
+        var syntaxColors: MarkdownSyntaxColors?
+
+        // MARK: - Methods
+        func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
+            MarkdownCodeBlockAppearance(background: .white, color: color, syntaxColors: syntaxColors)
+        }
+    }
+
+    // MARK: - Private Properties
     private let store = SyntaxStore()
     private let cache = LayoutCache()
 
+    // MARK: - Methods
     private func controller(
         _ source: String,
         _ highlighter: (any MarkdownSyntaxHighlighter)?,
@@ -230,15 +243,6 @@ struct CodeHighlightingTests {
     }
 
     // MARK: Colors
-    private struct Style: MarkdownCodeBlockStyle {
-        var color: Color?
-        var syntaxColors: MarkdownSyntaxColors?
-
-        func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
-            MarkdownCodeBlockAppearance(background: .white, color: color, syntaxColors: syntaxColors)
-        }
-    }
-
     @Test("The colors come from the theme, unless the style has its own")
     func stylesDecideAboutColors() {
         func palette(_ style: any MarkdownCodeBlockStyle, keyword: Color? = .red) -> SyntaxPalette {

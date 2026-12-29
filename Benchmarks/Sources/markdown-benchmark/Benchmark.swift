@@ -3,6 +3,7 @@ import MarkdownRenderer
 
 /// A piece of work that is measured many times.
 struct Benchmark {
+    // MARK: - Public Properties
     let id: String
     let title: String
 
@@ -13,6 +14,7 @@ struct Benchmark {
     var stepCount = 1
     let work: () -> Void
 
+    // MARK: - Methods
     func run(for duration: Duration) -> PerformanceReport.Scenario {
         let clock = ContinuousClock()
         // The first calls fill caches and are slower. They also tell how many calls make one sample: reading the clock
@@ -41,6 +43,7 @@ struct Benchmark {
 }
 
 extension Benchmark {
+    // MARK: - Public Properties
     /// All benchmarks. Layout follows as soon as the library has a public function for it.
     static var all: [Benchmark] {
         var generator = DocumentGenerator()
@@ -54,12 +57,7 @@ extension Benchmark {
             ]
     }
 
-    private static func parsing(id: String, title: String, source: String) -> Benchmark {
-        Benchmark(id: "parse-\(id)", title: "Parse: \(title)", byteCount: source.utf8.count) {
-            keep(MarkdownDocument(parsing: source))
-        }
-    }
-
+    // MARK: - Private Properties
     private static var parsingReplies: Benchmark {
         let replies = TestDocument.chatReplies
         return Benchmark(
@@ -89,6 +87,13 @@ extension Benchmark {
             for prefix in prefixes {
                 keep(MarkdownDocument(parsing: prefix))
             }
+        }
+    }
+
+    // MARK: - Methods
+    private static func parsing(id: String, title: String, source: String) -> Benchmark {
+        Benchmark(id: "parse-\(id)", title: "Parse: \(title)", byteCount: source.utf8.count) {
+            keep(MarkdownDocument(parsing: source))
         }
     }
 }

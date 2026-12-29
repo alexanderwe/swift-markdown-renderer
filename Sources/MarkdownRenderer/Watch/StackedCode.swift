@@ -4,20 +4,30 @@ import SwiftUI
 
 /// Shows a part of a code block. There is no pasteboard on watchOS, so the header only contains the language.
 struct StackedCode: View {
+    // MARK: - Environment Properties
+    @Environment(\.markdownTheme) private var theme
+    @Environment(\.markdownCodeBlockStyle) private var style
+    @Environment(\.markdownSyntaxHighlighter) private var highlighter
+    @Environment(\.font) private var bodyFont
+
+    // MARK: - State Properties
+    /// The last result, which can belong to an earlier version of the code.
+    @State private var highlighted: HighlightedCode?
+
+    // MARK: - Public Properties
     let chunk: MarkdownSegment.CodeChunk
     let font: Font
     /// The code of the whole block and the index of this part in it, or `nil` for code without a language.
     let block: BlockCode?
     let part: Int
 
-    /// The last result, which can belong to an earlier version of the code.
-    @State private var highlighted: HighlightedCode?
+    // MARK: - Private Properties
+    private var key: SyntaxStore.Key? {
+        guard let block, let highlighter = highlighter.value(standard: StandardSyntaxHighlighter.shared) else { return nil }
+        return SyntaxStore.Key(code: block, highlighter: highlighter)
+    }
 
-    @Environment(\.markdownTheme) private var theme
-    @Environment(\.markdownCodeBlockStyle) private var style
-    @Environment(\.markdownSyntaxHighlighter) private var highlighter
-    @Environment(\.font) private var bodyFont
-
+    // MARK: - Subviews
     var body: some View {
         let appearance = style.codeBlockAppearance(configuration: MarkdownCodeBlockConfiguration(
             language: chunk.language,
@@ -47,11 +57,6 @@ struct StackedCode: View {
             guard let key, let result = await SyntaxStore.shared.highlightedCode(for: key) else { return }
             highlighted = result
         }
-    }
-
-    private var key: SyntaxStore.Key? {
-        guard let block, let highlighter = highlighter.value(standard: StandardSyntaxHighlighter.shared) else { return nil }
-        return SyntaxStore.Key(code: block, highlighter: highlighter)
     }
 
     private func text(colors: MarkdownSyntaxColors, key: SyntaxStore.Key?) -> Text {

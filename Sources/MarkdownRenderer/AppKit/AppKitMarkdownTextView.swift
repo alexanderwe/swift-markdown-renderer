@@ -13,6 +13,7 @@ import SwiftUI
 /// textView.widthAnchor.constraint(lessThanOrEqualToConstant: 500)
 /// ```
 public final class MarkdownTextView: NSView {
+    // MARK: - Public Properties
     let controller = DocumentController()
     private(set) lazy var layers = DocumentLayers(attachments: controller.attachments)
 
@@ -38,6 +39,16 @@ public final class MarkdownTextView: NSView {
     /// the same.
     public var removedMenuCommands: MarkdownSystemCommands = []
 
+    /// The color of links that have no color in the ``theme``.
+    var tint = NSColor.controlAccentColor {
+        didSet { if tint != oldValue { updateLayers() } }
+    }
+
+    /// The direction of text without letters, such as numbers. Otherwise the text itself decides.
+    override public var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
+        didSet { updateLayoutDirection() }
+    }
+
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
     /// Changing it neither moves the keyboard focus to the view nor scrolls the views around it. Only code that is wider than
@@ -52,12 +63,26 @@ public final class MarkdownTextView: NSView {
         }
     }
 
-    /// The color of links that have no color in the ``theme``.
-    var tint = NSColor.controlAccentColor {
-        didSet { if tint != oldValue { updateLayers() } }
+    override public var isFlipped: Bool { true }
+
+    /// The pixels come from the layers of the text, so the view itself needs no memory for them.
+    override public var wantsUpdateLayer: Bool { true }
+
+    var displayScale: CGFloat { window?.backingScaleFactor ?? 2 }
+
+    /// For drawing without ``layers``.
+    var drawingEnvironment: DrawingEnvironment {
+        DrawingEnvironment(tint: tint, displayScale: displayScale, drawAttachment: controller.attachments.draw)
     }
 
-    private var colorGeneration = 0
+    var layerEnvironment: LayerEnvironment {
+        LayerEnvironment(
+            appearance: effectiveAppearance,
+            tint: tint,
+            displayScale: displayScale,
+            colorGeneration: colorGeneration,
+        )
+    }
 
     // MARK: State of the extensions
     // Size and visible area
@@ -100,6 +125,10 @@ public final class MarkdownTextView: NSView {
     var knownAccessibilityElements: [MarkdownSegment.ID: any BlockAccessibilityElement] = [:]
     private(set) lazy var accessibilityRotors = AccessibilityRotors(view: self)
 
+    // MARK: - Private Properties
+    private var colorGeneration = 0
+
+    // MARK: - Initializers
     override public init(frame: CGRect) {
         super.init(frame: frame)
         wantsLayer = true
@@ -128,7 +157,7 @@ public final class MarkdownTextView: NSView {
         nil
     }
 
-    override public var isFlipped: Bool { true }
+    // MARK: - Methods
 
     // MARK: Updates
     func documentOrStyleDidChange() {
@@ -174,11 +203,6 @@ public final class MarkdownTextView: NSView {
         updateStyle { $0.underlinesLinks = SystemLinkUnderline.isPreferredByUser }
     }
 
-    /// The direction of text without letters, such as numbers. Otherwise the text itself decides.
-    override public var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
-        didSet { updateLayoutDirection() }
-    }
-
     private func updateLayoutDirection() {
         updateStyle { $0.layoutDirection = userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight }
     }
@@ -196,9 +220,6 @@ public final class MarkdownTextView: NSView {
     }
 
     // MARK: Drawing
-    /// The pixels come from the layers of the text, so the view itself needs no memory for them.
-    override public var wantsUpdateLayer: Bool { true }
-
     override public func updateLayer() {}
 
     /// Called when printing starts. The pages can only be divided if the real height is known.
@@ -218,22 +239,6 @@ public final class MarkdownTextView: NSView {
             in: context,
             dirtyRect: rect,
             environment: drawingEnvironment,
-        )
-    }
-
-    var displayScale: CGFloat { window?.backingScaleFactor ?? 2 }
-
-    /// For drawing without ``layers``.
-    var drawingEnvironment: DrawingEnvironment {
-        DrawingEnvironment(tint: tint, displayScale: displayScale, drawAttachment: controller.attachments.draw)
-    }
-
-    var layerEnvironment: LayerEnvironment {
-        LayerEnvironment(
-            appearance: effectiveAppearance,
-            tint: tint,
-            displayScale: displayScale,
-            colorGeneration: colorGeneration,
         )
     }
 

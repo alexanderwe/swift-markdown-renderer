@@ -19,6 +19,7 @@ import AppKit
 /// They only have an effect if there is a ``MarkdownSyntaxHighlighter``, which is the case with the package trait
 /// `SyntaxHighlighting`.
 public struct MarkdownSyntaxColors: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The colors of the library.
     public static let standard = MarkdownSyntaxColors()
 
@@ -45,8 +46,10 @@ public struct MarkdownSyntaxColors: Sendable, Hashable {
     public var tag: Color? = .syntaxKeyword
     public var type: Color? = .syntaxType
 
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     public subscript(kind: MarkdownSyntaxToken.Kind) -> Color? {
         get { self[keyPath: Self.keyPath(for: kind)] }
         set { self[keyPath: Self.keyPath(for: kind)] = newValue }
@@ -73,6 +76,7 @@ public struct MarkdownSyntaxColors: Sendable, Hashable {
 
 /// The contrast to the default background of code blocks is at least 4.5 to 1, and 7 to 1 with increased contrast.
 extension Color {
+    // MARK: - Private Properties
     fileprivate static let syntaxAttribute = syntax(light: 0x7A5C00, dark: 0xD9B25F, strongLight: 0x594300, strongDark: 0xF0CB7C)
     fileprivate static let syntaxComment = syntax(light: 0x5F6871, dark: 0x98A2AD, strongLight: 0x434A52, strongDark: 0xC8D0DA)
     fileprivate static let syntaxDeleted = syntax(light: 0xB4231F, dark: 0xFF8A80, strongLight: 0x8C1410, strongDark: 0xFFBDB6)
@@ -85,6 +89,7 @@ extension Color {
     fileprivate static let syntaxString = syntax(light: 0xB4231F, dark: 0xFF9088, strongLight: 0x8C1410, strongDark: 0xFFBEB9)
     fileprivate static let syntaxType = syntax(light: 0x1D6B5C, dark: 0x7ED6C1, strongLight: 0x0D5044, strongDark: 0xA3EAD9)
 
+    // MARK: - Methods
     /// - Parameters:
     ///   - strongLight: The color for a light background with increased contrast.
     ///   - strongDark: The color for a dark background with increased contrast.

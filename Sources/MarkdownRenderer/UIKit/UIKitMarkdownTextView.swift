@@ -12,10 +12,10 @@ public import UIKit
 /// With Auto Layout, the height follows from the width, like for a label. The text of a short document is not stretched, so
 /// a chat bubble that limits its width with `lessThanOrEqualTo` shrinks to fit.
 public final class MarkdownTextView: UIView {
+    // MARK: - Public Properties
     let controller = DocumentController()
     private(set) lazy var renderer = UIKitLayoutRenderer(attachments: controller.attachments)
     let scrollObserver = UIKitScrollObserver()
-    private let displayLink = UIKitDisplayLink()
     private(set) lazy var accessibilityTree = UIKitAccessibilityTree(textView: self)
     #if os(tvOS)
     var focusItems: [UIKitFocusItem.Position: UIKitFocusItem] = [:]
@@ -69,6 +69,10 @@ public final class MarkdownTextView: UIView {
     public var removedMenuCommands: MarkdownSystemCommands = []
     #endif
 
+    /// The range the delegate knows about.
+    var reportedRange: NSRange?
+    var scrollRequest: ScrollRequest?
+
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
     /// Setting it selects the text as if the user had done it, but never takes the keyboard away from a text field. It does not
@@ -87,9 +91,11 @@ public final class MarkdownTextView: UIView {
         }
     }
 
-    /// The range the delegate knows about.
-    var reportedRange: NSRange?
-    var scrollRequest: ScrollRequest?
+    /// Whether new text is still appearing.
+    var isAnimating: Bool { displayLink.isRunning }
+
+    // MARK: - Private Properties
+    private let displayLink = UIKitDisplayLink()
     /// The style that was derived from the traits of this view.
     private var automaticStyle: RenderStyle?
     /// The visible area the layers were last updated for.
@@ -97,6 +103,31 @@ public final class MarkdownTextView: UIView {
     private var scrollAnchor: ScrollAnchor?
     private var isLayingOut = false
 
+    /// The areas behind the text: a selection that the system does not show, and the touched link.
+    private var interactionHighlights: [SolidArea] {
+        var areas: [SolidArea] = []
+        #if os(tvOS)
+        let showsSelection = true
+        areas += (focusedItem?.highlightedFrames ?? []).map {
+            SolidArea(frame: $0.insetBy(dx: -10, dy: -6), color: .label.withAlphaComponent(0.15), cornerRadius: 10)
+        }
+        #else
+        let showsSelection = !isSystemShowingSelection
+        if let pressedLink {
+            areas += controller.layout.textRects(for: pressedLink.range).map {
+                SolidArea(frame: $0.insetBy(dx: -3, dy: -1), color: .systemFill, cornerRadius: 5)
+            }
+        }
+        #endif
+        if showsSelection, let selectedRange {
+            areas += controller.layout.selectionRects(for: selectedRange, near: controller.visibleArea).map {
+                SolidArea(frame: $0, color: tintColor.withAlphaComponent(0.2))
+            }
+        }
+        return areas
+    }
+
+    // MARK: - Initializers
     override public init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
@@ -130,6 +161,8 @@ public final class MarkdownTextView: UIView {
     public required init?(coder _: NSCoder) {
         nil
     }
+
+    // MARK: - Methods
 
     // MARK: Traits
     /// Adopts the text size, the writing direction and the look of links, which need another layout.
@@ -185,9 +218,6 @@ public final class MarkdownTextView: UIView {
         // The pixels can change without another size.
         renderer.redraw(sources)
     }
-
-    /// Whether new text is still appearing.
-    var isAnimating: Bool { displayLink.isRunning }
 
     private func layoutDidChange(from previous: DocumentLayout) {
         let scrollView = scrollObserver.verticalScrollView
@@ -347,30 +377,6 @@ public final class MarkdownTextView: UIView {
     func updateHighlights() {
         renderer.showHighlights(interactionHighlights)
         controller.customBlocks.showSelection(selectedRange)
-    }
-
-    /// The areas behind the text: a selection that the system does not show, and the touched link.
-    private var interactionHighlights: [SolidArea] {
-        var areas: [SolidArea] = []
-        #if os(tvOS)
-        let showsSelection = true
-        areas += (focusedItem?.highlightedFrames ?? []).map {
-            SolidArea(frame: $0.insetBy(dx: -10, dy: -6), color: .label.withAlphaComponent(0.15), cornerRadius: 10)
-        }
-        #else
-        let showsSelection = !isSystemShowingSelection
-        if let pressedLink {
-            areas += controller.layout.textRects(for: pressedLink.range).map {
-                SolidArea(frame: $0.insetBy(dx: -3, dy: -1), color: .systemFill, cornerRadius: 5)
-            }
-        }
-        #endif
-        if showsSelection, let selectedRange {
-            areas += controller.layout.selectionRects(for: selectedRange, near: controller.visibleArea).map {
-                SolidArea(frame: $0, color: tintColor.withAlphaComponent(0.2))
-            }
-        }
-        return areas
     }
 }
 

@@ -7,13 +7,17 @@ import CoreGraphics
 /// the available space. The layout for its question is gone by then. Without this memory, it could get an estimate although
 /// the size was already known, and the view would keep the wrong size.
 struct MeasuredSizes {
+    // MARK: - Public Properties
+    /// The widths for which the last answer was an estimate, starting with the oldest one.
+    private(set) var estimatedWidths: [CGFloat] = []
+
+    // MARK: - Private Properties
     /// Resizing a window asks about a new width in every frame.
     private static let limit = 8
 
     private var exact: [(width: CGFloat, size: CGSize)] = []
-    /// The widths for which the last answer was an estimate, starting with the oldest one.
-    private(set) var estimatedWidths: [CGFloat] = []
 
+    // MARK: - Methods
     func exactSize(for width: CGFloat) -> CGSize? {
         exact.first { $0.width == width }?.size
     }

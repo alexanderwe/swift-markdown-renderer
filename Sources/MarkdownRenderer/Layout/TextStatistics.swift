@@ -3,6 +3,7 @@ import MarkdownCore
 
 /// Facts about a text that can be found out without laying it out.
 struct TextStatistics {
+    // MARK: - Public Properties
     /// The number of UTF-16 code units, including the wide ones.
     var length = 0
     /// Chinese, Japanese and Korean characters and emoji, which are about as wide as the font is high.
@@ -10,6 +11,7 @@ struct TextStatistics {
     var letterCount = 0
     var rightToLeftLetterCount = 0
 
+    // MARK: - Methods
     /// Whether most letters belong to a right-to-left script. Without any letters, the default decides.
     ///
     /// Counting is better than looking at the first letter, because many Arabic sentences start with an English name.

@@ -2,8 +2,10 @@ import SwiftUI
 
 /// The default style: a rounded border, lines between rows and a tinted header.
 public struct AutomaticMarkdownTableStyle: MarkdownTableStyle {
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     public func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance(border: .separator, cornerRadius: 10, rowSeparator: .separator)
     }
@@ -18,8 +20,10 @@ public struct AutomaticMarkdownTableStyle: MarkdownTableStyle {
 
 /// Draws lines around every cell.
 public struct GridMarkdownTableStyle: MarkdownTableStyle {
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     public func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance(border: .separator, rowSeparator: .separator, columnSeparator: .separator)
     }
@@ -31,8 +35,10 @@ public struct GridMarkdownTableStyle: MarkdownTableStyle {
 
 /// Tints every other row instead of drawing lines.
 public struct StripedMarkdownTableStyle: MarkdownTableStyle {
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     public func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance(cornerRadius: 10, headerSeparator: .separator)
     }
@@ -47,8 +53,10 @@ public struct StripedMarkdownTableStyle: MarkdownTableStyle {
 
 /// Aligns the cells without any decoration. The text of the first column starts where the paragraphs around the table start.
 public struct PlainMarkdownTableStyle: MarkdownTableStyle {
+    // MARK: - Initializers
     public init() {}
 
+    // MARK: - Methods
     public func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance()
     }

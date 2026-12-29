@@ -90,12 +90,14 @@ extension MarkdownTextView {
 
 /// Recognizes taps in addition to all other gestures, instead of competing with them.
 class UIKitPassiveTapRecognizer: UITapGestureRecognizer {
+    // MARK: - Initializers
     override init(target: Any?, action: Selector?) {
         super.init(target: target, action: action)
         cancelsTouchesInView = false
         delaysTouchesEnded = false
     }
 
+    // MARK: - Methods
     override func canPrevent(_: UIGestureRecognizer) -> Bool { false }
 
     override func canBePrevented(by recognizer: UIGestureRecognizer) -> Bool {
@@ -105,8 +107,10 @@ class UIKitPassiveTapRecognizer: UITapGestureRecognizer {
 
 /// Recognizes a tap on a link.
 final class UIKitLinkRecognizer: UIKitPassiveTapRecognizer {
+    // MARK: - Public Properties
     var containsLink: ((CGPoint) -> Bool)?
 
+    // MARK: - Methods
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesBegan(touches, with: event)
         if containsLink?(location(in: view)) != true {

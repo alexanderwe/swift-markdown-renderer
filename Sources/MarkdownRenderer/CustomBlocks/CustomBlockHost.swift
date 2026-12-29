@@ -16,11 +16,26 @@ private typealias HostingController = NSHostingController
 /// Embeds the view of the app for a single block.
 @MainActor
 final class CustomBlockHost {
+    // MARK: - Public Properties
     /// Called when the view has changed its size by itself, for example because somebody has opened a disclosure group in it.
     var didChangeSize: ((_ size: CGSize, _ width: CGFloat) -> Void)?
     /// When the view was last near the visible area, compared to other views.
     var lastUse = 0
 
+    var isRightToLeft: Bool {
+        get { controller.rootView.isRightToLeft }
+        set { if newValue != isRightToLeft { controller.rootView.isRightToLeft = newValue } }
+    }
+
+    var isSelected: Bool {
+        get { controller.rootView.isSelected }
+        set { if newValue != isSelected { controller.rootView.isSelected = newValue } }
+    }
+
+    /// The view for assistive technologies.
+    var view: PlatformView { controller.view }
+
+    // MARK: - Private Properties
     private let controller: HostingController<CustomBlockRoot>
     /// The block the current content was created with.
     private var block: AnyHashable?
@@ -29,6 +44,7 @@ final class CustomBlockHost {
     /// The size that the text view knows.
     private var knownSize: (size: CGSize, width: CGFloat)?
 
+    // MARK: - Initializers
     init() {
         controller = HostingController(rootView: CustomBlockRoot())
         controller.safeAreaRegions = []
@@ -39,6 +55,8 @@ final class CustomBlockHost {
         #endif
         controller.rootView.didChangeSize = { [weak self] in self?.contentDidChangeSize($0) }
     }
+
+    // MARK: - Methods
 
     // MARK: Content
     /// Shows a content. As long as its type stays the same, it keeps its state.
@@ -56,16 +74,6 @@ final class CustomBlockHost {
     /// Makes sure that the next content is shown, even if it was created with the same block.
     func invalidate() {
         block = nil
-    }
-
-    var isRightToLeft: Bool {
-        get { controller.rootView.isRightToLeft }
-        set { if newValue != isRightToLeft { controller.rootView.isRightToLeft = newValue } }
-    }
-
-    var isSelected: Bool {
-        get { controller.rootView.isSelected }
-        set { if newValue != isSelected { controller.rootView.isSelected = newValue } }
     }
 
     /// Makes sure that the next content does not inherit the state of the current one.
@@ -107,9 +115,6 @@ final class CustomBlockHost {
         #endif
     }
 
-    /// The view for assistive technologies.
-    var view: PlatformView { controller.view }
-
     #if canImport(UIKit)
     /// The controller has to be a child of the controller that contains the text, so that the content can present others.
     private func attach(to view: UIView) {
@@ -149,6 +154,7 @@ extension CGSize {
 
 /// The root of the views in a ``CustomBlockHost``.
 private struct CustomBlockRoot: View {
+    // MARK: - Public Properties
     var content = AnyView(EmptyView())
     /// Another number removes the state of the content.
     var identity = 0
@@ -158,6 +164,7 @@ private struct CustomBlockRoot: View {
     var isSelected = false
     var didChangeSize: @MainActor (CGSize) -> Void = { _ in }
 
+    // MARK: - Subviews
     var body: some View {
         CustomBlockLayout {
             // Several views become a single one.

@@ -11,18 +11,22 @@ struct CodeBlockLayoutTests {
 
     /// A style whose colors and distances can be chosen.
     private struct TestStyle: MarkdownCodeBlockStyle {
+        // MARK: - Public Properties
         var padding: CGFloat = 12
         var color: Color?
         var background = Color.gray
         var header: Header? = Header()
 
+        // MARK: - Methods
         func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
             MarkdownCodeBlockAppearance(background: background, padding: padding, color: color, header: header)
         }
     }
 
+    // MARK: - Private Properties
     private let engine = LayoutEngine.isolated()
 
+    // MARK: - Methods
     private func style(_ codeBlockStyle: any MarkdownCodeBlockStyle) -> RenderStyle {
         var style = RenderStyle(font: .system(size: 17))
         style.codeBlockStyle = codeBlockStyle

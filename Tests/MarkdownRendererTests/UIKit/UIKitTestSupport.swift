@@ -6,10 +6,12 @@ import UIKit
 /// A text view in a scroll view in a window, like in an app.
 @MainActor
 final class HostedTextView {
+    // MARK: - Public Properties
     let window = UIWindow.withoutScene()
     let scrollView: UIScrollView
     let textView = MarkdownTextView(frame: .zero)
 
+    // MARK: - Initializers
     init(_ source: String, in scrollView: UIScrollView = UIScrollView()) {
         self.scrollView = scrollView
         scrollView.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
@@ -31,6 +33,7 @@ final class HostedTextView {
         window.layoutIfNeeded()
     }
 
+    // MARK: - Methods
     /// Lets a part of the document appear, as if somebody had scrolled there.
     func scroll(to y: CGFloat) {
         scrollView.contentOffset.y = y
@@ -65,9 +68,11 @@ private struct SceneIndependentWindow: WindowProvider {
 
 /// Counts the events of a text view.
 final class RecordingDelegate: MarkdownTextViewDelegate {
+    // MARK: - Public Properties
     var selectionChanges: [NSRange?] = []
     var urls: [URL] = []
 
+    // MARK: - Methods
     func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool {
         urls.append(url)
         return false

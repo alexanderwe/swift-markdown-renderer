@@ -3,6 +3,45 @@ import SwiftUI
 
 /// Changes how a document looks, how its text appears, and what people can do with links and selected text.
 struct CustomizationScreen: View {
+    // MARK: - Environment Properties
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    // MARK: - State Properties
+    #if os(iOS)
+    /// Depends on the size of the screen.
+    @State private var showsOptions = false
+    #elseif os(macOS)
+    @State private var showsOptions = true
+    #endif
+
+    @State private var theme = DemoTheme.standard
+    @State private var fontDesign = DemoFontDesign.standard
+    @State private var animation = DemoStreamingAnimation.fade
+    @State private var reply: StreamingReply?
+    @State private var tableStyle = DemoTableStyle.automatic
+    @State private var tableLayout = MarkdownTableLayout.scrolls
+    @State private var codeBlockStyle = LaunchArguments.value(of: "-codeBlockStyle")
+        .flatMap(DemoCodeBlockStyle.init) ?? .automatic
+    @State private var syntaxColors = LaunchArguments.value(of: "-syntaxColors").flatMap(DemoSyntaxColors.init) ?? .standard
+    @State private var keywordColor = Color.indigo
+    @State private var stringColor = Color.brown
+    @State private var commentColor = Color.green
+    @State private var highlightStyle = LaunchArguments.value(of: "-highlights").flatMap(DemoHighlightStyle.init) ?? .off
+    @State private var highlightColor = HighlightColor.green
+    @State private var highlightTextColor = HighlightTextColor.purple
+    @State private var highlightShape = HighlightShape.capsule
+    @State private var showsCharts = true
+    @State private var showsDetails = true
+    @State private var isSelectable = true
+    @State private var selectionMenu = DemoSelectionMenu.submenu
+    @State private var systemCommands = DemoSystemCommands.all
+    @State private var quote: String?
+    @State private var linkHandling = LinkHandling.askFirst
+    @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
+    @State private var openedLink: URL?
+    @State private var isAskingForLink = false
+
+    // MARK: - Private Properties
     private static let source = """
     ## Customization
 
@@ -44,45 +83,49 @@ struct CustomizationScreen: View {
 
     private static let document = MarkdownDocument(parsing: source)
 
-    #if os(iOS)
-    /// Depends on the size of the screen.
-    @State private var showsOptions = false
-    #elseif os(macOS)
-    @State private var showsOptions = true
-    #elseif os(tvOS)
+    #if os(tvOS)
     private static let optionsWidth: CGFloat = 700
-    #else
+    #elseif !os(iOS) && !os(macOS)
     private static let optionsWidth: CGFloat = 380
     #endif
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var theme = DemoTheme.standard
-    @State private var fontDesign = DemoFontDesign.standard
-    @State private var animation = DemoStreamingAnimation.fade
-    @State private var reply: StreamingReply?
-    @State private var tableStyle = DemoTableStyle.automatic
-    @State private var tableLayout = MarkdownTableLayout.scrolls
-    @State private var codeBlockStyle = LaunchArguments.value(of: "-codeBlockStyle")
-        .flatMap(DemoCodeBlockStyle.init) ?? .automatic
-    @State private var syntaxColors = LaunchArguments.value(of: "-syntaxColors").flatMap(DemoSyntaxColors.init) ?? .standard
-    @State private var keywordColor = Color.indigo
-    @State private var stringColor = Color.brown
-    @State private var commentColor = Color.green
-    @State private var highlightStyle = LaunchArguments.value(of: "-highlights").flatMap(DemoHighlightStyle.init) ?? .off
-    @State private var highlightColor = HighlightColor.green
-    @State private var highlightTextColor = HighlightTextColor.purple
-    @State private var highlightShape = HighlightShape.capsule
-    @State private var showsCharts = true
-    @State private var showsDetails = true
-    @State private var isSelectable = true
-    @State private var selectionMenu = DemoSelectionMenu.submenu
-    @State private var systemCommands = DemoSystemCommands.all
-    @State private var quote: String?
-    @State private var linkHandling = LinkHandling.askFirst
-    @State private var imageSource = LaunchArguments.value(of: "-images").flatMap(DemoImageSource.init) ?? .generated
-    @State private var openedLink: URL?
-    @State private var isAskingForLink = false
+    #if os(iOS) || os(macOS)
+    /// Where there is no room for a column, the inspector is a sheet over the lower half of the text.
+    private var isSheetOpen: Bool {
+        showsOptions && horizontalSizeClass == .compact
+    }
+    #endif
 
+    private var themeWithSyntaxColors: MarkdownTheme {
+        var theme = theme.value
+        if syntaxColors == .custom {
+            theme.codeBlock.syntaxColors.keyword = keywordColor
+            theme.codeBlock.syntaxColors.string = stringColor
+            theme.codeBlock.syntaxColors.comment = commentColor
+        }
+        return theme
+    }
+
+    private var highlightAppearance: MarkdownHighlightAppearance? {
+        switch highlightStyle {
+        case .off:
+            return nil
+        case .automatic:
+            return .automatic
+        case .prominent:
+            return .prominent
+        case .custom:
+            var appearance = highlightShape.appearance(highlightColor, isCurrent: false)
+            appearance.textColor = highlightTextColor.value
+            if highlightShape == .underline {
+                // A thin line needs the full color to be visible.
+                appearance.background = highlightColor.value
+            }
+            return appearance
+        }
+    }
+
+    // MARK: - Subviews
     var body: some View {
         previewWithOptions
             .navigationTitle("Customization")
@@ -132,11 +175,6 @@ struct CustomizationScreen: View {
             }
         }
     }
-
-    /// Where there is no room for a column, the inspector is a sheet over the lower half of the text.
-    private var isSheetOpen: Bool {
-        showsOptions && horizontalSizeClass == .compact
-    }
     #else
     /// There is no inspector on visionOS and tvOS.
     private var previewWithOptions: some View {
@@ -162,16 +200,6 @@ struct CustomizationScreen: View {
             .markdownEditMenuRemoveCommands(systemCommands.removed)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
-    }
-
-    private var themeWithSyntaxColors: MarkdownTheme {
-        var theme = theme.value
-        if syntaxColors == .custom {
-            theme.codeBlock.syntaxColors.keyword = keywordColor
-            theme.codeBlock.syntaxColors.string = stringColor
-            theme.codeBlock.syntaxColors.comment = commentColor
-        }
-        return theme
     }
 
     @ViewBuilder private var previewWithDetails: some View {
@@ -203,57 +231,22 @@ struct CustomizationScreen: View {
         HighlightedText(document: Self.document, stream: reply?.text, appearance: highlightAppearance)
     }
 
-    private var highlightAppearance: MarkdownHighlightAppearance? {
-        switch highlightStyle {
-        case .off:
-            return nil
-        case .automatic:
-            return .automatic
-        case .prominent:
-            return .prominent
-        case .custom:
-            var appearance = highlightShape.appearance(highlightColor, isCurrent: false)
-            appearance.textColor = highlightTextColor.value
-            if highlightShape == .underline {
-                // A thin line needs the full color to be visible.
-                appearance.background = highlightColor.value
-            }
-            return appearance
-        }
-    }
-
-    /// The commands of this app in the menu for selected text.
-    @MarkdownMenuBuilder
-    private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
-        if selectionMenu != .system {
-            MarkdownMenuButton("Quote", systemImage: "text.quote") { quote = selection.text }
-        }
-        if selectionMenu == .submenu {
-            MarkdownMenu("Quote As", systemImage: "textformat") {
-                MarkdownMenuButton("Markdown") { quote = selection.markdown }
-                MarkdownMenuButton("Uppercase") { quote = selection.text.localizedUppercase }
-            }
-            MarkdownMenuButton("Clear Quote", systemImage: "trash", role: .destructive) { quote = nil }
-                .disabled(quote == nil)
-        }
-    }
-
     private var options: some View {
         Form {
             Section {
-                OptionPicker(title: "Theme", selection: $theme)
-                OptionPicker(title: "Font design", selection: $fontDesign)
+                OptionPicker(selection: $theme, title: "Theme")
+                OptionPicker(selection: $fontDesign, title: "Font design")
             } header: {
                 Text("Text")
             } footer: {
                 Text("The font design is a standard modifier of SwiftUI.")
             }
             Section("Streaming") {
-                OptionPicker(title: "New text", selection: $animation)
+                OptionPicker(selection: $animation, title: "New text")
                 Button("Receive the Text Again") { reply = StreamingReply(answer: Self.source) }
             }
             Section("Tables") {
-                OptionPicker(title: "Style", selection: $tableStyle)
+                OptionPicker(selection: $tableStyle, title: "Style")
                 Picker("Wide tables", selection: $tableLayout) {
                     Text("Scroll").tag(MarkdownTableLayout.scrolls)
                     Text("Overflow").tag(MarkdownTableLayout.overflows)
@@ -261,8 +254,8 @@ struct CustomizationScreen: View {
                 }
             }
             Section {
-                OptionPicker(title: "Style", selection: $codeBlockStyle)
-                OptionPicker(title: "Colors", selection: $syntaxColors)
+                OptionPicker(selection: $codeBlockStyle, title: "Style")
+                OptionPicker(selection: $syntaxColors, title: "Colors")
                 #if !os(tvOS)
                 if syntaxColors == .custom {
                     ColorPicker("Keywords", selection: $keywordColor, supportsOpacity: false)
@@ -284,11 +277,11 @@ struct CustomizationScreen: View {
                 Text("Views of this app show code in the language “chart” and the HTML element “details”.")
             }
             Section {
-                OptionPicker(title: "Highlighted words", selection: $highlightStyle)
+                OptionPicker(selection: $highlightStyle, title: "Highlighted words")
                 if highlightStyle == .custom {
-                    OptionPicker(title: "Color", selection: $highlightColor)
-                    OptionPicker(title: "Text color", selection: $highlightTextColor)
-                    OptionPicker(title: "Shape", selection: $highlightShape)
+                    OptionPicker(selection: $highlightColor, title: "Color")
+                    OptionPicker(selection: $highlightTextColor, title: "Text color")
+                    OptionPicker(selection: $highlightShape, title: "Shape")
                 }
             } header: {
                 Text("Highlights")
@@ -299,8 +292,8 @@ struct CustomizationScreen: View {
             Section {
                 Toggle("Text can be selected", isOn: $isSelectable)
                 if isSelectable {
-                    OptionPicker(title: "System commands", selection: $systemCommands)
-                    OptionPicker(title: "Commands in the menu", selection: $selectionMenu)
+                    OptionPicker(selection: $systemCommands, title: "System commands")
+                    OptionPicker(selection: $selectionMenu, title: "Commands in the menu")
                     LabeledContent("Last quote", value: quote ?? "None")
                 }
             } header: {
@@ -310,11 +303,11 @@ struct CustomizationScreen: View {
             }
             #endif
             Section("Links") {
-                OptionPicker(title: "Open links", selection: $linkHandling)
+                OptionPicker(selection: $linkHandling, title: "Open links")
                 LabeledContent("Last link", value: openedLink?.absoluteString ?? "None")
             }
             Section {
-                OptionPicker(title: "Loader", selection: $imageSource)
+                OptionPicker(selection: $imageSource, title: "Loader")
                 if let loader = imageSource.loader {
                     LoadedImageRow(loader: loader)
                         .id(imageSource)
@@ -328,6 +321,23 @@ struct CustomizationScreen: View {
         #if os(macOS)
         .formStyle(.grouped)
         #endif
+    }
+
+    // MARK: - Methods
+    /// The commands of this app in the menu for selected text.
+    @MarkdownMenuBuilder
+    private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
+        if selectionMenu != .system {
+            MarkdownMenuButton("Quote", systemImage: "text.quote") { quote = selection.text }
+        }
+        if selectionMenu == .submenu {
+            MarkdownMenu("Quote As", systemImage: "textformat") {
+                MarkdownMenuButton("Markdown") { quote = selection.markdown }
+                MarkdownMenuButton("Uppercase") { quote = selection.text.localizedUppercase }
+            }
+            MarkdownMenuButton("Clear Quote", systemImage: "trash", role: .destructive) { quote = nil }
+                .disabled(quote == nil)
+        }
     }
 
     private func open(_ url: URL) -> OpenURLAction.Result {
@@ -346,19 +356,24 @@ struct CustomizationScreen: View {
 
 extension View {
     fileprivate func linkDialog(for url: URL?, isPresented: Binding<Bool>, isActive: Bool = true) -> some View {
-        modifier(LinkDialog(url: url, isPresented: isPresented, isActive: isActive))
+        modifier(LinkDialog(isPresented: isPresented, url: url, isActive: isActive))
     }
 }
 
 /// Asks before it opens a link.
 private struct LinkDialog: ViewModifier {
-    let url: URL?
-    @Binding var isPresented: Bool
-    let isActive: Bool
-
+    // MARK: - Environment Properties
     /// The action from outside of the preview is the one of the system.
     @Environment(\.openURL) private var openURL
 
+    // MARK: - State Properties
+    @Binding var isPresented: Bool
+
+    // MARK: - Public Properties
+    let url: URL?
+    let isActive: Bool
+
+    // MARK: - Subviews
     func body(content: Content) -> some View {
         let isPresented = Binding { isPresented && isActive } set: { isPresented = $0 }
         content.confirmationDialog("Open this link?", isPresented: isPresented, presenting: url) { url in
@@ -371,12 +386,21 @@ private struct LinkDialog: ViewModifier {
 
 /// Highlights some words, also while the text arrives. Only this view is updated when it grows.
 private struct HighlightedText: View {
-    private static let words = ["strong", "inline code", "a link", "desk lamp", "second line", "style"]
-
+    // MARK: - Public Properties
     let document: MarkdownDocument
     let stream: MarkdownStream?
     let appearance: MarkdownHighlightAppearance?
 
+    // MARK: - Private Properties
+    private static let words = ["strong", "inline code", "a link", "desk lamp", "second line", "style"]
+
+    private var highlights: [MarkdownHighlight] {
+        guard let appearance else { return [] }
+        let text = (stream?.document ?? document).text
+        return Self.words.flatMap { text.ranges(of: $0) }.map { MarkdownHighlight($0, appearance: appearance) }
+    }
+
+    // MARK: - Subviews
     var body: some View {
         text.markdownHighlights(highlights)
     }
@@ -384,21 +408,19 @@ private struct HighlightedText: View {
     private var text: MarkdownView {
         if let stream { MarkdownView(stream) } else { MarkdownView(document) }
     }
-
-    private var highlights: [MarkdownHighlight] {
-        guard let appearance else { return [] }
-        let text = (stream?.document ?? document).text
-        return Self.words.flatMap { text.ranges(of: $0) }.map { MarkdownHighlight($0, appearance: appearance) }
-    }
 }
 
 /// Lets people choose one of the cases of an enumeration.
 private struct OptionPicker<Option>: View
     where Option: CaseIterable & Hashable & RawRepresentable<String>, Option.AllCases: RandomAccessCollection
 {
-    let title: String
+    // MARK: - State Properties
     @Binding var selection: Option
 
+    // MARK: - Public Properties
+    let title: String
+
+    // MARK: - Subviews
     var body: some View {
         Picker(title, selection: $selection) {
             ForEach(Option.allCases, id: \.self) { Text($0.rawValue) }
@@ -408,10 +430,13 @@ private struct OptionPicker<Option>: View
 
 /// Calls the image loader without the renderer and shows what it returns.
 private struct LoadedImageRow: View {
-    let loader: any MarkdownImageLoader
-
+    // MARK: - State Properties
     @State private var result: Result<MarkdownLoadedImage, any Error>?
 
+    // MARK: - Public Properties
+    let loader: any MarkdownImageLoader
+
+    // MARK: - Subviews
     var body: some View {
         LabeledContent("Result of the loader") {
             switch result {

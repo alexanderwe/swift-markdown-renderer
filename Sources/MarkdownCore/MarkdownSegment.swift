@@ -5,10 +5,12 @@ package import Foundation
 /// Flattening the block tree keeps every layout small. While streaming, only the last segments change.
 package struct MarkdownSegment: Sendable, Hashable, Identifiable {
     package struct ID: Sendable, Hashable {
+        // MARK: - Public Properties
         package let block: MarkdownBlock.ID
         /// The index of the chunk if a block is split into several segments.
         package let part: Int
 
+        // MARK: - Initializers
         package init(block: MarkdownBlock.ID, part: Int = 0) {
             self.block = block
             self.part = part
@@ -27,11 +29,13 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
 
     /// A run of lines of a code block. Long blocks are split so that appending a line stays cheap.
     package struct CodeChunk: Sendable, Hashable {
+        // MARK: - Public Properties
         package let language: String?
         package let code: String
         package let isFirst: Bool
         package let isLast: Bool
 
+        // MARK: - Initializers
         package init(language: String?, code: String, isFirst: Bool, isLast: Bool) {
             self.language = language
             self.code = code
@@ -42,6 +46,7 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
 
     /// Some rows of a table. Long tables are split like code blocks, so that appending a row stays cheap.
     package struct TableChunk: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The alignment of every column, or `nil` where the source does not specify one.
         package let alignments: [MarkdownTable.Alignment?]
         /// The cells of every row. The first row of the first chunk is the header.
@@ -52,6 +57,7 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
 
         package var isFirst: Bool { firstRow == 0 }
 
+        // MARK: - Initializers
         package init(alignments: [MarkdownTable.Alignment?], rows: [[[MarkdownInline]]], firstRow: Int, isLast: Bool) {
             self.alignments = alignments
             self.rows = rows
@@ -75,6 +81,7 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
         case checkbox(MarkdownList.Checkbox)
     }
 
+    // MARK: - Public Properties
     package let id: ID
     package let content: Content
 
@@ -91,6 +98,7 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
     /// Long documents have thousands of segments, and most of them contain none. This is known without searching them.
     package let mayContainAttachments: Bool
 
+    // MARK: - Initializers
     package init(
         id: ID,
         content: Content,
@@ -110,6 +118,7 @@ package struct MarkdownSegment: Sendable, Hashable, Identifiable {
 ///
 /// Appending a block never changes earlier segments, so the segments of a streamed document grow with it.
 struct SegmentBuilder: Sendable {
+    // MARK: - Public Properties
     /// The number of lines in one ``MarkdownSegment/CodeChunk``.
     static let linesPerCodeChunk = 64
 
@@ -118,9 +127,12 @@ struct SegmentBuilder: Sendable {
 
     private(set) var segments: [MarkdownSegment] = []
     private(set) var text = ""
+
+    // MARK: - Private Properties
     /// The length of `text` in UTF-16 code units.
     private var length = 0
 
+    // MARK: - Methods
     mutating func append(_ blocks: some Sequence<MarkdownBlock>) {
         for block in blocks {
             append(block, containers: [], listLevel: 0)
@@ -331,13 +343,15 @@ extension MarkdownInline {
 }
 
 extension [MarkdownInline] {
+    // MARK: - Public Properties
+    package var renderedText: String {
+        reduce(into: "") { $0 += $1.renderedText }
+    }
+
+    // MARK: - Methods
     fileprivate func isDisplayFormulaOnItsOwnLine(at index: Int) -> Bool {
         guard indices.contains(index), case .displayMath = self[index] else { return false }
         return (index == 0 || self[index - 1].isLineEnding) && (index == count - 1 || self[index + 1].isLineEnding)
-    }
-
-    package var renderedText: String {
-        reduce(into: "") { $0 += $1.renderedText }
     }
 }
 

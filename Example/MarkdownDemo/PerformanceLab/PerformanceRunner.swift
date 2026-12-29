@@ -27,6 +27,7 @@ final class PerformanceRunner {
         var memory: Double
     }
 
+    // MARK: - Public Properties
     var stage = PerformanceStage.empty
     private(set) var currentScenario: PerformanceScenario?
     private(set) var liveValues: LiveValues?
@@ -38,16 +39,19 @@ final class PerformanceRunner {
     @ObservationIgnored let probe = ContentProbe()
     @ObservationIgnored let mainThread = MainThreadMonitor()
 
+    // MARK: - Private Properties
     /// The refresh rate that was measured last.
     @ObservationIgnored private var framesPerSecond: Double?
 
     /// Increased for every generated document. Showing the same text again would only measure the cache of the renderer.
     @ObservationIgnored private var nextSeed: UInt64 = 1
 
+    // MARK: - Initializers
     init(showsLiveDisplay: Bool) {
         self.showsLiveDisplay = showsLiveDisplay
     }
 
+    // MARK: - Methods
     /// Runs the scenarios one after the other.
     func run(_ scenarios: [PerformanceScenario]) async -> PerformanceReport {
         let start = Date.now

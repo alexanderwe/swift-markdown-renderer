@@ -45,8 +45,10 @@ public struct MarkdownView: View {
         case stream(MarkdownStream)
     }
 
+    // MARK: - Private Properties
     private let content: Content
 
+    // MARK: - Initializers
     /// Creates a view that parses a Markdown source.
     ///
     /// Long sources are parsed in the background. Their beginning is visible at once.
@@ -71,6 +73,7 @@ public struct MarkdownView: View {
         content = .stream(stream)
     }
 
+    // MARK: - Subviews
     public var body: some View {
         // With a container, SwiftUI knows that this is always a single view. Without it, a `ForEach` in a lazy stack creates all
         // of its rows to count their views, which makes a long chat several times slower.
@@ -91,8 +94,10 @@ public struct MarkdownView: View {
 
 /// Shows a stream. It is a view of its own, so that new text only updates this view.
 private struct StreamView: View {
+    // MARK: - Public Properties
     let stream: MarkdownStream
 
+    // MARK: - Subviews
     var body: some View {
         DocumentView(document: stream.document, animatesChanges: true)
     }
@@ -100,12 +105,17 @@ private struct StreamView: View {
 
 /// Shows a source. It is a view of its own, so that views with a document need neither a parser nor its options.
 private struct SourceView: View {
+    // MARK: - Environment Properties
+    @Environment(\.markdownParsingOptions) private var parsingOptions
+
+    // MARK: - State Properties
+    @State private var parser = SourceParser()
+
+    // MARK: - Public Properties
     let source: String
     let isComplete: Bool
 
-    @State private var parser = SourceParser()
-    @Environment(\.markdownParsingOptions) private var parsingOptions
-
+    // MARK: - Subviews
     var body: some View {
         let input = SourceParser.Input(source: source, isComplete: isComplete, options: parsingOptions)
         let output = parser.output(for: input)

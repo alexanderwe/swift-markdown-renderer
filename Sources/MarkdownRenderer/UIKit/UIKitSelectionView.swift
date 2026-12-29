@@ -7,19 +7,87 @@ import UniformTypeIdentifiers
 ///
 /// This is a view of its own because `UITextInput` would add dozens of members to the public API of the text view.
 final class UIKitSelectionView: UIView, UITextInput {
+    // MARK: - Public Properties
+    weak var inputDelegate: (any UITextInputDelegate)?
+    private(set) lazy var tokenizer: any UITextInputTokenizer = UITextInputStringTokenizer(textInput: self)
+    var markedTextStyle: [NSAttributedString.Key: Any]?
+
+    override var canBecomeFirstResponder: Bool { true }
+
+    /// The text cannot be changed, so there is no keyboard.
+    override var inputView: UIView? { noKeyboard }
+
+    /// Turns the Writing Tools off together with their command, which has no public action on visionOS.
+    var writingToolsBehavior: UIWritingToolsBehavior {
+        get { textView?.removedMenuCommands.contains(.writingTools) == true ? .none : .default }
+        set {}
+    }
+
+    /// The arrow keys that change the selection by a character or a line. The system handles those with more modifiers.
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow, UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].map {
+            let command = UIKeyCommand(input: $0, modifierFlags: .shift, action: #selector(extendSelection))
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+    }
+
+    var hasText: Bool { length > 0 }
+
+    var selectedTextRange: UITextRange? {
+        get {
+            let caret = insertionPoint.map { NSRange(location: min($0, length), length: 0) }
+            return (controller.selectedRange ?? caret).map(UIKitTextRange.init)
+        }
+        set {
+            let previous = controller.selectedRange
+            let range = newValue.map(nsRange)
+            insertionPoint = range?.length == 0 ? range?.location : nil
+            controller.selectedRange = range
+            if range != previous { showMovedEnd(since: previous) }
+            textView?.selectionDidChange()
+        }
+    }
+
+    var markedTextRange: UITextRange? { nil }
+
+    var beginningOfDocument: UITextPosition { UIKitTextPosition(0) }
+    var endOfDocument: UITextPosition { UIKitTextPosition(length) }
+
+    // MARK: - Private Properties
     private weak var textView: MarkdownTextView?
     private let controller: DocumentController
     /// Shows the text, which belongs between the highlight and the handles of the system.
     private let contents: CALayer
-    weak var inputDelegate: (any UITextInputDelegate)?
-    private(set) lazy var tokenizer: any UITextInputTokenizer = UITextInputStringTokenizer(textInput: self)
     /// Where a pointer was pressed. Dragging it selects the text from there on, although nothing is selected yet.
     private var insertionPoint: Int?
     /// The end of the selection that stays in place when the other one is moved with the arrow keys.
     private var anchor: Int?
     private let displayLink = UIKitDisplayLink()
     private lazy var outsideRecognizer = UIKitPassiveTapRecognizer(target: self, action: #selector(handleTapInWindow))
+    private let noKeyboard = UIView()
 
+    private var displayInteraction: UITextSelectionDisplayInteraction? {
+        interactions.lazy.compactMap { $0 as? UITextSelectionDisplayInteraction }.first
+    }
+
+    /// The visible part of the selection.
+    private var selectedArea: CGRect {
+        let range = controller.selectedRange ?? NSRange(location: 0, length: 0)
+        let area = controller.layout.selectionRects(for: range, near: controller.visibleArea).reduce(CGRect.null) { $0.union($1) }
+        let visible = area.intersection(textView?.scrollObserver.visibleArea(of: self) ?? bounds)
+        return visible.isNull ? bounds : visible
+    }
+
+    /// The gesture that moves a handle or the loupe at the moment.
+    private var dragGesture: UIGestureRecognizer? {
+        gestureRecognizers?.first { $0.state == .began || $0.state == .changed }
+    }
+
+    private var length: Int { controller.document.segments.last.map { NSMaxRange($0.textRange) } ?? 0 }
+    private var fullRange: NSRange { NSRange(location: 0, length: length) }
+
+    // MARK: - Initializers
     init(textView: MarkdownTextView) {
         self.textView = textView
         self.controller = textView.controller
@@ -44,16 +112,13 @@ final class UIKitSelectionView: UIView, UITextInput {
         nil
     }
 
+    // MARK: - Methods
     /// Includes tables that are wider than the view.
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         super.point(inside: point, with: event) || controller.layout.isOverflowing(at: point)
     }
 
     // MARK: Showing the selection
-    private var displayInteraction: UITextSelectionDisplayInteraction? {
-        interactions.lazy.compactMap { $0 as? UITextSelectionDisplayInteraction }.first
-    }
-
     /// Shows a selection that was not made by the user. Needs a running event loop to have an effect.
     func present() {
         guard isFirstResponder || becomeFirstResponder() else { return }
@@ -78,8 +143,6 @@ final class UIKitSelectionView: UIView, UITextInput {
     func update() {
         displayInteraction?.setNeedsSelectionUpdate()
     }
-
-    override var canBecomeFirstResponder: Bool { true }
 
     override func becomeFirstResponder() -> Bool {
         guard super.becomeFirstResponder() else { return false }
@@ -114,10 +177,6 @@ final class UIKitSelectionView: UIView, UITextInput {
             if controller.selectedRange == range { textView?.selectedRange = nil }
         }
     }
-
-    /// The text cannot be changed, so there is no keyboard.
-    override var inputView: UIView? { noKeyboard }
-    private let noKeyboard = UIView()
 
     // MARK: Actions
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
@@ -177,14 +236,6 @@ final class UIKitSelectionView: UIView, UITextInput {
         }
     }
 
-    /// The visible part of the selection.
-    private var selectedArea: CGRect {
-        let range = controller.selectedRange ?? NSRange(location: 0, length: 0)
-        let area = controller.layout.selectionRects(for: range, near: controller.visibleArea).reduce(CGRect.null) { $0.union($1) }
-        let visible = area.intersection(textView?.scrollObserver.visibleArea(of: self) ?? bounds)
-        return visible.isNull ? bounds : visible
-    }
-
     /// The menu for all ways to open it: touches, a pointer and the third tap, which selects a paragraph.
     func editMenu(for textRange: UITextRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
         let range = nsRange(textRange)
@@ -197,22 +248,7 @@ final class UIKitSelectionView: UIView, UITextInput {
         return menu ?? (linkActions.isEmpty && removedCommands.isEmpty ? nil : UIMenu(children: actions))
     }
 
-    /// Turns the Writing Tools off together with their command, which has no public action on visionOS.
-    var writingToolsBehavior: UIWritingToolsBehavior {
-        get { textView?.removedMenuCommands.contains(.writingTools) == true ? .none : .default }
-        set {}
-    }
-
     // MARK: Keyboard
-    /// The arrow keys that change the selection by a character or a line. The system handles those with more modifiers.
-    override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow, UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].map {
-            let command = UIKeyCommand(input: $0, modifierFlags: .shift, action: #selector(extendSelection))
-            command.wantsPriorityOverSystemBehavior = true
-            return command
-        }
-    }
-
     @objc
     private func extendSelection(_ command: UIKeyCommand) {
         guard let range = controller.selectedRange else { return }
@@ -234,11 +270,6 @@ final class UIKitSelectionView: UIView, UITextInput {
     }
 
     // MARK: Scrolling
-    /// The gesture that moves a handle or the loupe at the moment.
-    private var dragGesture: UIGestureRecognizer? {
-        gestureRecognizers?.first { $0.state == .began || $0.state == .changed }
-    }
-
     /// Scrolls while the finger is at the edge of the visible area, which the system only does in its own text views.
     private func scrollAtEdge() {
         guard let dragGesture, let range = controller.selectedRange else { return displayLink.stop() }
@@ -289,29 +320,9 @@ final class UIKitSelectionView: UIView, UITextInput {
     }
 
     // MARK: Text
-    private var length: Int { controller.document.segments.last.map { NSMaxRange($0.textRange) } ?? 0 }
-    private var fullRange: NSRange { NSRange(location: 0, length: length) }
-
-    var hasText: Bool { length > 0 }
-
     func text(in range: UITextRange) -> String? {
         let range = NSIntersectionRange(nsRange(range), fullRange)
         return (controller.document.text as NSString).substring(with: range)
-    }
-
-    var selectedTextRange: UITextRange? {
-        get {
-            let caret = insertionPoint.map { NSRange(location: min($0, length), length: 0) }
-            return (controller.selectedRange ?? caret).map(UIKitTextRange.init)
-        }
-        set {
-            let previous = controller.selectedRange
-            let range = newValue.map(nsRange)
-            insertionPoint = range?.length == 0 ? range?.location : nil
-            controller.selectedRange = range
-            if range != previous { showMovedEnd(since: previous) }
-            textView?.selectionDidChange()
-        }
     }
 
     // The text cannot be edited.
@@ -320,8 +331,6 @@ final class UIKitSelectionView: UIView, UITextInput {
     func replace(_: UITextRange, withText _: String) {}
     func setMarkedText(_: String?, selectedRange _: NSRange) {}
     func unmarkText() {}
-    var markedTextRange: UITextRange? { nil }
-    var markedTextStyle: [NSAttributedString.Key: Any]?
 
     // MARK: Positions
     private func offset(_ position: UITextPosition) -> Int {
@@ -331,9 +340,6 @@ final class UIKitSelectionView: UIView, UITextInput {
     private func nsRange(_ range: UITextRange) -> NSRange {
         (range as? UIKitTextRange)?.range ?? NSRange(location: 0, length: 0)
     }
-
-    var beginningOfDocument: UITextPosition { UIKitTextPosition(0) }
-    var endOfDocument: UITextPosition { UIKitTextPosition(length) }
 
     func textRange(from start: UITextPosition, to end: UITextPosition) -> UITextRange? {
         let (start, end) = (offset(start), offset(end))

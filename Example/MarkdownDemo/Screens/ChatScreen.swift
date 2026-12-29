@@ -15,6 +15,7 @@ struct ChatScreen: View {
         }
     }
 
+    // MARK: - State Properties
     @State private var history = History.short
     /// The messages exist before the first frame. If they are added later, SwiftUI sometimes leaves rows at the end of the lazy
     /// stack hidden on tvOS 27.3. That happens with every UIKit view in the rows, also with a `UILabel`.
@@ -23,6 +24,7 @@ struct ChatScreen: View {
     @State private var tokensPerSecond = 60.0
     @State private var animation = DemoStreamingAnimation.fade
 
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 20) {

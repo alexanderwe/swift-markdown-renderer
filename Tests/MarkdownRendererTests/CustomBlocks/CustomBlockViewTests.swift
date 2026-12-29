@@ -20,12 +20,18 @@ struct CustomBlockViewTests {
     }
 
     private struct Diagram: View {
-        let block: MarkdownCustomBlock<MarkdownCodeBlock>
-        let model: Model
+        // MARK: - Environment Properties
         @Environment(\.testValue) private var environmentValue
         @Environment(\.layoutDirection) private var layoutDirection
+
+        // MARK: - State Properties
         @State private var hasAppeared = false
 
+        // MARK: - Public Properties
+        let block: MarkdownCustomBlock<MarkdownCodeBlock>
+        let model: Model
+
+        // MARK: - Subviews
         var body: some View {
             model.blocks.append(block)
             model.environmentValues.append(environmentValue)
@@ -108,10 +114,14 @@ struct CustomBlockViewTests {
     @Test("A view for HTML keeps its state while the end of the element is received")
     func aViewForHTMLKeepsItsState() async {
         struct Player: View {
-            let block: MarkdownCustomBlock<String>
-            let didAppear: () -> Void
+            // MARK: - State Properties
             @State private var hasAppeared = false
 
+            // MARK: - Public Properties
+            let block: MarkdownCustomBlock<String>
+            let didAppear: () -> Void
+
+            // MARK: - Subviews
             var body: some View {
                 Text(block.content).frame(height: 80).onAppear {
                     if !hasAppeared { didAppear() }
@@ -225,8 +235,10 @@ struct CustomBlockViewTests {
     @Test("A view without a finite size gets no height instead of an endless layout", arguments: [CGFloat.infinity, .nan])
     func viewsWithoutAFiniteSizeGetNoHeight(length: CGFloat) {
         struct Endless: Layout {
+            // MARK: - Public Properties
             let length: CGFloat
 
+            // MARK: - Methods
             func sizeThatFits(proposal _: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
                 CGSize(width: length, height: length)
             }

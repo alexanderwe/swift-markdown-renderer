@@ -106,6 +106,7 @@ enum DemoCodeBlockStyle: String, CaseIterable {
 
 /// A custom style that looks the same in light and dark appearances.
 struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
+    // MARK: - Private Properties
     /// Without these, all of the code would be green. The colors of the theme could be unreadable on black.
     private static let syntaxColors: MarkdownSyntaxColors = {
         var colors = MarkdownSyntaxColors.plain
@@ -115,6 +116,7 @@ struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
         return colors
     }()
 
+    // MARK: - Methods
     func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
         MarkdownCodeBlockAppearance(
             background: .black,
@@ -152,8 +154,10 @@ enum DemoStreamingAnimation: String, CaseIterable {
 
 /// A custom animation. New text starts smaller, becomes a little too large and then settles.
 struct PopStreamingAnimation: MarkdownStreamingAnimation {
+    // MARK: - Public Properties
     let duration = 0.4
 
+    // MARK: - Methods
     func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
         let progress = configuration.progress
         let overshoot = 0.15 * sin(progress * .pi)
@@ -220,9 +224,11 @@ enum DemoImageSource: String, CaseIterable {
 
 /// Draws a picture instead of downloading one, so the app works without a network connection.
 struct DemoImageLoader: MarkdownImageLoader {
+    // MARK: - Public Properties
     var delay = Duration.zero
     var fails = false
 
+    // MARK: - Methods
     func image(for _: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
         do {
             try await Task.sleep(for: delay)

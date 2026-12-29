@@ -10,13 +10,20 @@ enum Command: Equatable {
     }
 
     struct UsageError: Error, Equatable, CustomStringConvertible {
+        // MARK: - Public Properties
         let description: String
 
+        // MARK: - Initializers
         init(_ message: String) {
             description = "\(message)\n\n\(Command.usage)"
         }
     }
 
+    case help
+    case run(RunOptions)
+    case compare(baseline: String, current: String?, tolerance: Double)
+
+    // MARK: - Public Properties
     static let standardOutput = "-"
 
     static let usage = """
@@ -31,10 +38,7 @@ enum Command: Equatable {
     Exit code: 0 for success, 1 for a regression, 2 if something else went wrong.
     """
 
-    case help
-    case run(RunOptions)
-    case compare(baseline: String, current: String?, tolerance: Double)
-
+    // MARK: - Initializers
     init(arguments: [String]) throws(UsageError) {
         var arguments = arguments[...]
         switch arguments.popFirst() {
@@ -70,6 +74,7 @@ enum Command: Equatable {
         }
     }
 
+    // MARK: - Methods
     private static func value(of name: String, from arguments: inout ArraySlice<String>) throws(UsageError) -> String {
         guard let value = arguments.popFirst() else { throw UsageError("“\(name)” needs a value.") }
         return value

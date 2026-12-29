@@ -2,8 +2,10 @@
 import QuartzCore
 
 extension CALayer {
+    // MARK: - Public Properties
     static let fadeDuration = Duration.milliseconds(250)
 
+    // MARK: - Methods
     /// Shows an image that has arrived later than the text around it.
     func fadeIn() {
         let animation = CABasicAnimation(keyPath: "opacity")

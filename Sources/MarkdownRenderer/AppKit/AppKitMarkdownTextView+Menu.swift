@@ -4,11 +4,27 @@ import MarkdownCore
 
 /// Commands for the selected text: the Edit menu, the context menu, services and drag and drop.
 extension MarkdownTextView {
+    // MARK: - Public Properties
+    /// Registers the type of the text for the Services menu when it is read for the first time.
+    static let registersServices: Bool = {
+        NSApplication.shared.registerServicesMenuSendTypes([.string, .html], returnTypes: [])
+        return true
+    }()
+
+    // MARK: - Private Properties
     /// The selected text as it is copied, or `nil` if nothing is selected.
     private var selectedText: String? {
         selectedRange.map(controller.document.copyText(in:)).flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// Apps can find the item by its action, to add their own items next to it.
+    private var copyItem: NSMenuItem {
+        let item = NSMenuItem(title: .systemText("Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+        item.target = self
+        return item
+    }
+
+    // MARK: - Methods
     /// The selected text as plain and as formatted text. Other apps choose the type they can handle.
     private func pasteboardItem(types: [NSPasteboard.PasteboardType] = [.string, .html]) -> NSPasteboardItem? {
         guard let selectedText, let selectedRange else { return nil }
@@ -86,20 +102,7 @@ extension MarkdownTextView {
         }
     }
 
-    /// Apps can find the item by its action, to add their own items next to it.
-    private var copyItem: NSMenuItem {
-        let item = NSMenuItem(title: .systemText("Copy"), action: #selector(copy(_:)), keyEquivalent: "")
-        item.target = self
-        return item
-    }
-
     // MARK: Services
-    /// Registers the type of the text for the Services menu when it is read for the first time.
-    static let registersServices: Bool = {
-        NSApplication.shared.registerServicesMenuSendTypes([.string, .html], returnTypes: [])
-        return true
-    }()
-
     override public func validRequestor(
         forSendType sendType: NSPasteboard.PasteboardType?,
         returnType: NSPasteboard.PasteboardType?,
@@ -210,8 +213,10 @@ extension MarkdownTextView: NSMenuItemValidation {
 /// Offers the text to other apps as a copy.
 @MainActor
 private final class TextDraggingSource: NSObject, NSDraggingSource {
+    // MARK: - Public Properties
     static let shared = TextDraggingSource()
 
+    // MARK: - Methods
     func draggingSession(_: NSDraggingSession, sourceOperationMaskFor _: NSDraggingContext) -> NSDragOperation {
         .copy
     }
@@ -219,9 +224,11 @@ private final class TextDraggingSource: NSObject, NSDraggingSource {
 
 /// A menu item that performs a closure.
 final class ActionItem: NSMenuItem {
+    // MARK: - Private Properties
     private let isAvailable: Bool
     private let handler: () -> Void
 
+    // MARK: - Initializers
     init(_ title: String, isAvailable: Bool = true, handler: @escaping () -> Void) {
         self.isAvailable = isAvailable
         self.handler = handler
@@ -234,6 +241,7 @@ final class ActionItem: NSMenuItem {
         fatalError("init(coder:) is not available")
     }
 
+    // MARK: - Methods
     @objc
     private func performHandler() {
         handler()

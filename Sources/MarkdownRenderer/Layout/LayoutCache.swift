@@ -47,6 +47,7 @@ final class LayoutCache: Sendable {
     }
 
     private struct State {
+        // MARK: - Public Properties
         /// Usually one entry per key. While a window is resized there can be several for different widths.
         var entries: [UnitKey.Identity: [Entry]] = [:]
         var clock = 0
@@ -55,6 +56,7 @@ final class LayoutCache: Sendable {
         var styleIDs: [RenderStyle: Int] = [:]
         var nextStyleID = 0
 
+        // MARK: - Methods
         mutating func styleID(for style: RenderStyle) -> Int {
             if let id = styleIDs[style] { return id }
             nextStyleID += 1
@@ -80,13 +82,21 @@ final class LayoutCache: Sendable {
         }
     }
 
+    // MARK: - Public Properties
     static let shared = LayoutCache()
 
     let tables = TableCache()
+
+    var statistics: Statistics {
+        state.withLock { $0.statistics }
+    }
+
+    // MARK: - Private Properties
     private let costLimit: Int
     private let state = Mutex(State())
     private let memoryPressure: any DispatchSourceMemoryPressure
 
+    // MARK: - Initializers
     /// - Parameter costLimit: The approximate number of bytes to keep.
     init(costLimit: Int = 32 << 20) {
         self.costLimit = costLimit
@@ -99,10 +109,7 @@ final class LayoutCache: Sendable {
         memoryPressure.cancel()
     }
 
-    var statistics: Statistics {
-        state.withLock { $0.statistics }
-    }
-
+    // MARK: - Methods
     /// The approximate memory use of a content, measured with TextKit on macOS.
     private static func cost(of content: MarkdownSegment.Content, textLength: Int) -> Int {
         var paragraphCount = 1
@@ -117,7 +124,6 @@ final class LayoutCache: Sendable {
     }
 
     // MARK: Contents
-
     /// Looks up several contents at once, which is much faster than one by one.
     func contents(for keys: [UnitKey]) -> [(any UnitContent)?] {
         state.withLock { state in

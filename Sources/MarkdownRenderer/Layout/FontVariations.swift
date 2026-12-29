@@ -10,6 +10,23 @@ struct VariedFont: Sendable {
 }
 
 extension ResolvedFont {
+    // MARK: - Public Properties
+    var lineHeight: CGFloat {
+        CTFontGetAscent(ctFont) + CTFontGetDescent(ctFont) + CTFontGetLeading(ctFont)
+    }
+
+    var ascent: CGFloat { CTFontGetAscent(ctFont) }
+    var descent: CGFloat { CTFontGetDescent(ctFont) }
+
+    // MARK: - Private Properties
+    private var symbolicTraits: CTFontSymbolicTraits { CTFontGetSymbolicTraits(ctFont) }
+
+    private var weight: CGFloat {
+        let traits = CTFontCopyTraits(ctFont) as NSDictionary
+        return traits[kCTFontWeightTrait] as? CGFloat ?? 0
+    }
+
+    // MARK: - Methods
     /// Returns the closest face of the same family.
     ///
     /// System fonts keep their design. Custom fonts are looked up by family, because their descriptor names one exact face.
@@ -60,13 +77,6 @@ extension ResolvedFont {
         return result
     }
 
-    var lineHeight: CGFloat {
-        CTFontGetAscent(ctFont) + CTFontGetDescent(ctFont) + CTFontGetLeading(ctFont)
-    }
-
-    var ascent: CGFloat { CTFontGetAscent(ctFont) }
-    var descent: CGFloat { CTFontGetDescent(ctFont) }
-
     /// The width of a text on a single line.
     func width(of text: String) -> CGFloat {
         let string = NSAttributedString(
@@ -74,13 +84,6 @@ extension ResolvedFont {
             attributes: [NSAttributedString.Key(kCTFontAttributeName as String): ctFont],
         )
         return CTLineGetTypographicBounds(CTLineCreateWithAttributedString(string), nil, nil, nil)
-    }
-
-    private var symbolicTraits: CTFontSymbolicTraits { CTFontGetSymbolicTraits(ctFont) }
-
-    private var weight: CGFloat {
-        let traits = CTFontCopyTraits(ctFont) as NSDictionary
-        return traits[kCTFontWeightTrait] as? CGFloat ?? 0
     }
 
     private func withSymbolicTrait(_ trait: CTFontSymbolicTraits) -> ResolvedFont? {

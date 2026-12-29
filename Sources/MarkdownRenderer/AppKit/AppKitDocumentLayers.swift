@@ -7,32 +7,41 @@ import MarkdownCore
 /// Every unit has its own layer, so new text only draws the unit it belongs to, and scrolling only the units that appear.
 @MainActor
 final class DocumentLayers {
+    // MARK: - Public Properties
     /// Contains all other layers in the coordinate system of the layout.
     let root = CALayer()
-    private let decorationContainer = CALayer()
     let unitBackgrounds = UnitBackgroundLayers([.area])
     let highlights = HighlightLayers()
     let selectionLayer = CAShapeLayer()
     /// The color of a selection is opaque, and without its lines a selected table would be hard to read.
     let unitLines = UnitBackgroundLayers([.line])
-    private let unitContainer = CALayer()
 
     private(set) var units: [UnitTile.ID: UnitLayer] = [:]
+    private(set) var decorations: [DecorationLayer] = []
+
+    var isShowingContent: Bool { !units.isEmpty || !decorations.isEmpty }
+
+    /// The highlighted area, or `nil` without a selection.
+    var selectionPath: CGPath? { selectionLayer.path }
+    var selectionColor: CGColor? { selectionLayer.fillColor }
+
+    // MARK: - Private Properties
+    private let decorationContainer = CALayer()
+    private let unitContainer = CALayer()
     /// The layers that cut off wide units and contain their tiles.
     private var clips: [MarkdownSegment.ID: CALayer] = [:]
-    private(set) var decorations: [DecorationLayer] = []
     private var reusableUnits: [UnitLayer] = []
     private let attachments: AttachmentController
     private var environment: LayerEnvironment?
 
+    // MARK: - Initializers
     init(attachments: AttachmentController) {
         self.attachments = attachments
         let layers = [decorationContainer, unitBackgrounds.root, highlights.root, selectionLayer, unitLines.root, unitContainer]
         layers.forEach(root.addSublayer)
     }
 
-    var isShowingContent: Bool { !units.isEmpty || !decorations.isEmpty }
-
+    // MARK: - Methods
     /// Shows the units and decorations that touch an area, and removes all others.
     func show(
         _ layout: DocumentLayout,
@@ -199,10 +208,6 @@ final class DocumentLayers {
             }
         }
     }
-
-    /// The highlighted area, or `nil` without a selection.
-    var selectionPath: CGPath? { selectionLayer.path }
-    var selectionColor: CGColor? { selectionLayer.fillColor }
 
     private func withoutAnimations(_ body: () -> Void) {
         CATransaction.begin()

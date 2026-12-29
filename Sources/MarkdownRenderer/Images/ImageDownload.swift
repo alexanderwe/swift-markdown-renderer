@@ -4,51 +4,19 @@ import UniformTypeIdentifiers
 
 /// Receives the data of an image, and stops as soon as it is clear that it cannot be shown.
 struct ImageDownload {
-    let maximumByteCount: Int
-    let allowsRedirect: @Sendable (URL) -> Bool
-
-    /// Cancelling the task stops the download.
-    func data(from url: URL, session: URLSession) async throws(MarkdownImageError) -> Data {
-        let (chunks, continuation) = AsyncThrowingStream.makeStream(of: Data.self)
-        let task = session.dataTask(with: url)
-        // The convenient functions of the session return all data at the end, or every byte on its own.
-        task.delegate = Delegate(download: self, continuation: continuation)
-        task.resume()
-        defer { task.cancel() }
-
-        var data = Data()
-        do {
-            for try await chunk in chunks { data += chunk }
-        } catch let error as MarkdownImageError {
-            throw error
-        } catch {
-            throw Task.isCancelled ? .cancelled : .loadingFailed(error)
-        }
-        // The stream ends without an error in this case.
-        guard !Task.isCancelled else { throw .cancelled }
-        return data
-    }
-
-    private func check(_ response: URLResponse) throws(MarkdownImageError) {
-        if let response = response as? HTTPURLResponse, !(200 ..< 300).contains(response.statusCode) {
-            throw .loadingFailed(URLError(.badServerResponse))
-        }
-        guard response.expectedContentLength <= maximumByteCount else {
-            throw .loadingFailed(URLError(.dataLengthExceedsMaximum))
-        }
-        guard response.canBeImage else { throw .invalidData }
-    }
-
     private final class Delegate: NSObject, URLSessionDataDelegate {
+        // MARK: - Private Properties
         private let download: ImageDownload
         private let continuation: AsyncThrowingStream<Data, any Error>.Continuation
         private let byteCount = Mutex(0)
 
+        // MARK: - Initializers
         init(download: ImageDownload, continuation: AsyncThrowingStream<Data, any Error>.Continuation) {
             self.download = download
             self.continuation = continuation
         }
 
+        // MARK: - Methods
         func urlSession(
             _: URLSession,
             task _: URLSessionTask,
@@ -94,6 +62,43 @@ struct ImageDownload {
         func urlSession(_: URLSession, task _: URLSessionTask, didCompleteWithError error: (any Error)?) {
             continuation.finish(throwing: error)
         }
+    }
+
+    // MARK: - Public Properties
+    let maximumByteCount: Int
+    let allowsRedirect: @Sendable (URL) -> Bool
+
+    // MARK: - Methods
+    /// Cancelling the task stops the download.
+    func data(from url: URL, session: URLSession) async throws(MarkdownImageError) -> Data {
+        let (chunks, continuation) = AsyncThrowingStream.makeStream(of: Data.self)
+        let task = session.dataTask(with: url)
+        // The convenient functions of the session return all data at the end, or every byte on its own.
+        task.delegate = Delegate(download: self, continuation: continuation)
+        task.resume()
+        defer { task.cancel() }
+
+        var data = Data()
+        do {
+            for try await chunk in chunks { data += chunk }
+        } catch let error as MarkdownImageError {
+            throw error
+        } catch {
+            throw Task.isCancelled ? .cancelled : .loadingFailed(error)
+        }
+        // The stream ends without an error in this case.
+        guard !Task.isCancelled else { throw .cancelled }
+        return data
+    }
+
+    private func check(_ response: URLResponse) throws(MarkdownImageError) {
+        if let response = response as? HTTPURLResponse, !(200 ..< 300).contains(response.statusCode) {
+            throw .loadingFailed(URLError(.badServerResponse))
+        }
+        guard response.expectedContentLength <= maximumByteCount else {
+            throw .loadingFailed(URLError(.dataLengthExceedsMaximum))
+        }
+        guard response.canBeImage else { throw .invalidData }
     }
 }
 

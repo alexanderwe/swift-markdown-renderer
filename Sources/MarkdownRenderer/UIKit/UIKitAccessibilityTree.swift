@@ -8,15 +8,15 @@ import UIKit
 /// nothing while no assistive technology is used, and all of its parts can be reached although most are not laid out yet.
 @MainActor
 final class UIKitAccessibilityTree {
+    // MARK: - Public Properties
+    var count: Int { groups.count }
+
+    // MARK: - Private Properties
     private weak var textView: MarkdownTextView?
     /// Elements stay the same while a message grows, so VoiceOver does not lose its position.
     private var elements: [MarkdownSegment.ID: UIAccessibilityElement] = [:]
     /// See ``MarkdownTextView/accessibilityGroups``.
     private var knownGroups: [Range<Int>]?
-
-    init(textView: MarkdownTextView) {
-        self.textView = textView
-    }
 
     private var segments: [MarkdownSegment] { textView?.document.segments ?? [] }
 
@@ -27,8 +27,12 @@ final class UIKitAccessibilityTree {
         return groups
     }
 
-    var count: Int { groups.count }
+    // MARK: - Initializers
+    init(textView: MarkdownTextView) {
+        self.textView = textView
+    }
 
+    // MARK: - Methods
     func element(at index: Int) -> UIAccessibilityElement? {
         guard groups.indices.contains(index), let textView else { return nil }
         let group = groups[index]
@@ -84,28 +88,12 @@ final class UIKitAccessibilityTree {
 
 /// Contains the text of a unit. Like on a web page, links are separate elements between the text before and after them.
 final class UIKitUnitElement: UIAccessibilityElement {
-    private weak var textView: MarkdownTextView?
+    // MARK: - Public Properties
     private(set) var segment: MarkdownSegment
-    private var isQuoteStart: Bool
-    private var parts: [UIKitTextElement]?
+
     #if !os(tvOS)
     private(set) lazy var copyElement = UIKitCopyElement(block: segment.id.block, container: self, textView: textView)
     #endif
-
-    init(_ segment: MarkdownSegment, isQuoteStart: Bool, textView: MarkdownTextView) {
-        self.segment = segment
-        self.isQuoteStart = isQuoteStart
-        self.textView = textView
-        super.init(accessibilityContainer: textView)
-        isAccessibilityElement = false
-    }
-
-    func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
-        guard segment != self.segment || isQuoteStart != self.isQuoteStart else { return }
-        self.segment = segment
-        self.isQuoteStart = isQuoteStart
-        parts = nil
-    }
 
     override var accessibilityElements: [Any]? {
         get {
@@ -125,24 +113,34 @@ final class UIKitUnitElement: UIAccessibilityElement {
         get { textView?.screenFrame(for: segment.textRange) ?? .zero }
         set {}
     }
+
+    // MARK: - Private Properties
+    private weak var textView: MarkdownTextView?
+    private var isQuoteStart: Bool
+    private var parts: [UIKitTextElement]?
+
+    // MARK: - Initializers
+    init(_ segment: MarkdownSegment, isQuoteStart: Bool, textView: MarkdownTextView) {
+        self.segment = segment
+        self.isQuoteStart = isQuoteStart
+        self.textView = textView
+        super.init(accessibilityContainer: textView)
+        isAccessibilityElement = false
+    }
+
+    // MARK: - Methods
+    func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
+        guard segment != self.segment || isQuoteStart != self.isQuoteStart else { return }
+        self.segment = segment
+        self.isQuoteStart = isQuoteStart
+        parts = nil
+    }
 }
 
 #if !os(tvOS)
 /// The button that copies a code block.
 final class UIKitCopyElement: UIAccessibilityElement {
-    private weak var textView: MarkdownTextView?
-    private let block: MarkdownBlock.ID
-
-    init(block: MarkdownBlock.ID, container: UIKitUnitElement, textView: MarkdownTextView?) {
-        self.block = block
-        self.textView = textView
-        super.init(accessibilityContainer: container)
-        accessibilityLabel = String(localized: "Copy Code", bundle: .module)
-        accessibilityTraits = .button
-    }
-
-    private var frame: CGRect? { textView?.controller.layout.copyButtonFrame(for: block) }
-
+    // MARK: - Public Properties
     /// Whether the style of the code block shows the button, and there is something to copy.
     var isAvailable: Bool { frame != nil }
 
@@ -154,6 +152,22 @@ final class UIKitCopyElement: UIAccessibilityElement {
         set {}
     }
 
+    // MARK: - Private Properties
+    private weak var textView: MarkdownTextView?
+    private let block: MarkdownBlock.ID
+
+    private var frame: CGRect? { textView?.controller.layout.copyButtonFrame(for: block) }
+
+    // MARK: - Initializers
+    init(block: MarkdownBlock.ID, container: UIKitUnitElement, textView: MarkdownTextView?) {
+        self.block = block
+        self.textView = textView
+        super.init(accessibilityContainer: container)
+        accessibilityLabel = String(localized: "Copy Code", bundle: .module)
+        accessibilityTraits = .button
+    }
+
+    // MARK: - Methods
     override func accessibilityActivate() -> Bool {
         textView?.copyCode(of: block)
         return true
@@ -163,23 +177,7 @@ final class UIKitCopyElement: UIAccessibilityElement {
 
 /// A piece of text or a link.
 final class UIKitTextElement: UIAccessibilityElement {
-    private weak var textView: MarkdownTextView?
-    private let text: AccessibilityText
-
-    init(_ text: AccessibilityText, container: UIKitUnitElement, textView: MarkdownTextView?) {
-        self.text = text
-        self.textView = textView
-        super.init(accessibilityContainer: container)
-        accessibilityAttributedLabel = text.label
-        accessibilityValue = text.value
-        accessibilityTraits = text.link == nil ? .staticText : .link
-        if text.isHeading { accessibilityTraits.insert(.header) }
-        if text.isImage {
-            accessibilityTraits.insert(.image)
-            accessibilityTraits.remove(.staticText)
-        }
-    }
-
+    // MARK: - Public Properties
     override var accessibilityFrame: CGRect {
         get { textView?.screenFrame(for: text.range) ?? .zero }
         set {}
@@ -197,18 +195,38 @@ final class UIKitTextElement: UIAccessibilityElement {
         set {}
     }
 
-    override func accessibilityActivate() -> Bool {
-        guard let link = text.link, let textView else { return false }
-        textView.open(UnitLink(destination: link, range: text.range))
-        return true
-    }
-
     #if !os(tvOS)
     override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
         get { textView?.menuAccessibilityActions(for: text.range) }
         set {}
     }
     #endif
+
+    // MARK: - Private Properties
+    private weak var textView: MarkdownTextView?
+    private let text: AccessibilityText
+
+    // MARK: - Initializers
+    init(_ text: AccessibilityText, container: UIKitUnitElement, textView: MarkdownTextView?) {
+        self.text = text
+        self.textView = textView
+        super.init(accessibilityContainer: container)
+        accessibilityAttributedLabel = text.label
+        accessibilityValue = text.value
+        accessibilityTraits = text.link == nil ? .staticText : .link
+        if text.isHeading { accessibilityTraits.insert(.header) }
+        if text.isImage {
+            accessibilityTraits.insert(.image)
+            accessibilityTraits.remove(.staticText)
+        }
+    }
+
+    // MARK: - Methods
+    override func accessibilityActivate() -> Bool {
+        guard let link = text.link, let textView else { return false }
+        textView.open(UnitLink(destination: link, range: text.range))
+        return true
+    }
 
     override func accessibilityElementDidBecomeFocused() {
         super.accessibilityElementDidBecomeFocused()
@@ -236,10 +254,12 @@ struct AccessibilityText {
 }
 
 extension MarkdownSegment {
+    // MARK: - Private Properties
     fileprivate var isQuoted: Bool {
         containers.contains { if case .blockQuote = $0 { true } else { false } }
     }
 
+    // MARK: - Methods
     func accessibilityTexts(isQuoteStart: Bool) -> [AccessibilityText] {
         let item = accessibilityItem
         if item.role == .separator { return [] }
@@ -285,19 +305,21 @@ extension MarkdownSegment {
 }
 
 extension MarkdownSegment.Marker {
+    // MARK: - Public Properties
+    var checkboxValue: String? {
+        guard case let .checkbox(state) = self else { return nil }
+        return state == .checked
+            ? String(localized: "Checked", bundle: .module)
+            : String(localized: "Not checked", bundle: .module)
+    }
+
+    // MARK: - Private Properties
     fileprivate var spokenPrefix: String {
         switch self {
         case .bullet: "• "
         case let .number(number): "\(number). "
         case .checkbox: ""
         }
-    }
-
-    var checkboxValue: String? {
-        guard case let .checkbox(state) = self else { return nil }
-        return state == .checked
-            ? String(localized: "Checked", bundle: .module)
-            : String(localized: "Not checked", bundle: .module)
     }
 }
 
@@ -345,6 +367,13 @@ extension [MarkdownInline] {
 }
 
 extension MarkdownTextView {
+    // MARK: - Public Properties
+    override public var isAccessibilityElement: Bool {
+        get { false }
+        set {}
+    }
+
+    // MARK: - Methods
     /// The area a text covers on the screen.
     func screenFrame(for range: NSRange) -> CGRect {
         let layout = controller.layout
@@ -379,11 +408,6 @@ extension MarkdownTextView {
     }
 
     // MARK: Accessibility container
-    override public var isAccessibilityElement: Bool {
-        get { false }
-        set {}
-    }
-
     override public func accessibilityElementCount() -> Int {
         accessibilityTree.count
     }

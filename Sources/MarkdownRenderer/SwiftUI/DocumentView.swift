@@ -4,11 +4,14 @@ import SwiftUI
 
 /// Shows a document with the view of the platform.
 struct DocumentView: View {
+    // MARK: - Environment Properties
+    @Environment(\.redactionReasons) private var redactionReasons
+
+    // MARK: - Public Properties
     let document: MarkdownDocument
     let animatesChanges: Bool
 
-    @Environment(\.redactionReasons) private var redactionReasons
-
+    // MARK: - Subviews
     var body: some View {
         // Most views are never redacted, so they should not pay for an overlay.
         if redactionReasons.contains(.placeholder) {
@@ -28,10 +31,13 @@ struct DocumentView: View {
 
 /// Covers the text with bars, like SwiftUI does for a redacted `Text`.
 private struct RedactedDocument: View {
-    let document: MarkdownDocument
-
+    // MARK: - Environment Properties
     @Environment(\.self) private var environment
 
+    // MARK: - Public Properties
+    let document: MarkdownDocument
+
+    // MARK: - Subviews
     var body: some View {
         GeometryReader { geometry in
             let layout = layout(size: geometry.size)
@@ -44,6 +50,7 @@ private struct RedactedDocument: View {
         }
     }
 
+    // MARK: - Methods
     private func layout(size: CGSize) -> DocumentLayout {
         LayoutEngine.shared.layout(
             LayoutRequest(
@@ -60,9 +67,11 @@ private struct RedactedDocument: View {
 /// Embeds a ``MarkdownTextView``. The view stays the same if the document or a modifier changes.
 @MainActor
 private struct HostedTextView {
+    // MARK: - Public Properties
     let document: MarkdownDocument
     let animatesChanges: Bool
 
+    // MARK: - Methods
     func makeCoordinator() -> TextViewCoordinator {
         TextViewCoordinator()
     }

@@ -25,6 +25,7 @@ struct TextViewExample: UIViewControllerRepresentable {
 }
 
 final class TextViewController: UIViewController {
+    // MARK: - Private Properties
     private let textView = MarkdownTextView()
     private var parser = MarkdownIncrementalParser()
     private var paragraphCount = 0
@@ -37,6 +38,7 @@ final class TextViewController: UIViewController {
     #endif
     private let scrollView = UIScrollView()
 
+    // MARK: - Methods
     override func viewDidLoad() {
         super.viewDidLoad()
         parser.append(introduction)
@@ -118,8 +120,10 @@ final class TextViewController: UIViewController {
 #if !os(tvOS)
 /// The find bar of the system, also for the shortcuts ⌘F, ⌘G and ⇧⌘G.
 extension TextViewController: UIFindInteractionDelegate {
+    // MARK: - Public Properties
     override var canBecomeFirstResponder: Bool { true }
 
+    // MARK: - Methods
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // Only then do the shortcuts arrive here.
@@ -199,10 +203,12 @@ final class TextViewController: NSViewController {
         override var isFlipped: Bool { true }
     }
 
+    // MARK: - Private Properties
     private let textView = MarkdownTextView()
     private var parser = MarkdownIncrementalParser()
     private var paragraphCount = 0
 
+    // MARK: - Methods
     override func loadView() {
         parser.append(introduction)
         textView.document = parser.document

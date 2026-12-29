@@ -46,6 +46,7 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
     /// The header is not a part of the text, so it can neither be selected nor copied. A code block has none if there is nothing
     /// to show in it. There is no button on tvOS and watchOS.
     public struct Header: Sendable, Hashable {
+        // MARK: - Public Properties
         public var background: Color?
         /// The color of the language and the button.
         public var color: Color
@@ -54,6 +55,7 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         /// The line between the header and the code.
         public var separator: MarkdownStroke?
 
+        // MARK: - Initializers
         public init(
             background: Color? = nil,
             color: Color = .secondary,
@@ -69,6 +71,7 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         }
     }
 
+    // MARK: - Public Properties
     public var background: Color?
     public var border: MarkdownStroke?
     public var cornerRadius: CGFloat
@@ -87,6 +90,7 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
     /// The line above the code, or `nil` for code without one.
     public var header: Header?
 
+    // MARK: - Initializers
     public init(
         background: Color? = nil,
         border: MarkdownStroke? = nil,
@@ -105,6 +109,7 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         self.header = header
     }
 
+    // MARK: - Methods
     /// The colors of the parts of the code, in a certain theme.
     func syntaxColors(in theme: MarkdownTheme) -> MarkdownSyntaxColors {
         syntaxColors ?? (color == nil ? theme.codeBlock.syntaxColors : .plain)

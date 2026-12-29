@@ -45,6 +45,14 @@ struct TextNavigator {
         var column: CGFloat?
     }
 
+    private struct Paragraph {
+        let start: Int
+        let text: NSString
+
+        var end: Int { start + text.length }
+    }
+
+    // MARK: - Public Properties
     let document: MarkdownDocument
     let layout: DocumentLayout
     var customBlocks: CustomBlockController?
@@ -52,6 +60,8 @@ struct TextNavigator {
     var length: Int {
         document.segments.last.map { NSMaxRange($0.textRange) } ?? 0
     }
+
+    // MARK: - Methods
 
     // MARK: Points
     /// The insertion point for a selection that reaches to a point.
@@ -92,13 +102,6 @@ struct TextNavigator {
     func paragraph(at offset: Int) -> NSRange {
         guard let paragraph = paragraphText(at: offset) else { return NSRange(location: offset, length: 0) }
         return NSRange(location: paragraph.start, length: paragraph.text.length)
-    }
-
-    private struct Paragraph {
-        let start: Int
-        let text: NSString
-
-        var end: Int { start + text.length }
     }
 
     private func paragraphText(at offset: Int) -> Paragraph? {

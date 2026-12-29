@@ -42,11 +42,14 @@ struct DocumentPage: View {
         case source = "Source"
     }
 
+    // MARK: - State Properties
+    @State private var mode = Mode.rendered
+
+    // MARK: - Public Properties
     let title: String
     let source: String
 
-    @State private var mode = Mode.rendered
-
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             Group {

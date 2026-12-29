@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Runs the scenarios and shows what happens while they run.
 struct PerformanceLabScreen: View {
+    // MARK: - State Properties
     @State private var runner = PerformanceRunner(showsLiveDisplay: true)
 
     /// The scenarios that are running at the moment.
@@ -9,6 +10,7 @@ struct PerformanceLabScreen: View {
     @State private var report: PerformanceReport?
     @State private var isShowingResults = false
 
+    // MARK: - Subviews
     var body: some View {
         Group {
             if scenarios.isEmpty {
@@ -91,8 +93,10 @@ struct PerformanceLabScreen: View {
 }
 
 private struct ScenarioRow: View {
+    // MARK: - Public Properties
     let scenario: PerformanceScenario
 
+    // MARK: - Subviews
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {

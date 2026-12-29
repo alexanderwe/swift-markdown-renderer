@@ -26,6 +26,7 @@ struct CodeBlockSnapshots {
         }
     }
 
+    // MARK: - Public Properties
     static let source = """
     Text before the code.
 
@@ -44,6 +45,7 @@ struct CodeBlockSnapshots {
       ```
     """
 
+    // MARK: - Methods
     @Test("Writes snapshots of the styles", .enabled(if: LayoutSnapshots.directory != nil))
     func writesSnapshots() {
         let styles: [(String, any MarkdownCodeBlockStyle)] = [

@@ -7,19 +7,20 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct ScrollRangeToVisibleTests {
-    private static let size = CGSize(width: 400, height: 600)
-
     /// Text in the scroll view of an app that knows nothing about the library.
     private struct Content: View {
+        // MARK: - Public Properties
         let document: MarkdownDocument
         let barHeight: CGFloat
 
+        // MARK: - Initializers
         init(source: String, barHeight: CGFloat = 0) {
             // A view with a string parses a long one in the background.
             document = MarkdownDocument(parsing: source)
             self.barHeight = barHeight
         }
 
+        // MARK: - Subviews
         var body: some View {
             ScrollView {
                 VStack(spacing: 0) {
@@ -33,13 +34,17 @@ struct ScrollRangeToVisibleTests {
         }
     }
 
+    // MARK: - Private Properties
+    private static let size = CGSize(width: 400, height: 600)
+
+    private let visibleArea = CGRect(origin: .zero, size: size)
+
+    // MARK: - Methods
     private func frame(of range: NSRange, in host: HostedView<Content>) throws -> CGRect {
         let view = try #require(host.textView)
         let rect = try #require(view.controller.layout.textRects(for: range).first)
         return rect.offsetBy(dx: host.frame(of: view).minX, dy: host.frame(of: view).minY)
     }
-
-    private let visibleArea = CGRect(origin: .zero, size: size)
 
     @Test("Finds the real position in a long document whose heights are estimated")
     func scrollsInALongDocument() async throws {

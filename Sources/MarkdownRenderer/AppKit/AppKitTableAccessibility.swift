@@ -6,11 +6,21 @@ import MarkdownCore
 ///
 /// The parts are created when an assistive technology asks for them, because a table can have thousands of cells.
 final class TableAccessibilityElement: TextAccessibilityElement, BlockAccessibilityElement {
+    // MARK: - Public Properties
     private(set) var table: AccessibleTable
+
+    var textRange: NSRange { table.textRange }
+
+    var links: [LinkAccessibilityElement] {
+        table.positionsOfLinks.compactMap { cell(at: $0)?.text.links }.flatMap(\.self)
+    }
+
+    // MARK: - Private Properties
     private var rows: [Int: TableRowAccessibilityElement] = [:]
     private var columns: [Int: TableColumnAccessibilityElement] = [:]
     private var cells: [AccessibleTable.Position: TableCellAccessibilityElement] = [:]
 
+    // MARK: - Initializers
     init(_ table: AccessibleTable, isQuoteStart: Bool, view: MarkdownTextView) {
         self.table = table
         super.init()
@@ -20,6 +30,7 @@ final class TableAccessibilityElement: TextAccessibilityElement, BlockAccessibil
         updateLabel(isQuoteStart: isQuoteStart)
     }
 
+    // MARK: - Methods
     /// Shows another version of the same table, for example with more rows. Cells that are still there keep their element.
     func show(_ table: AccessibleTable, isQuoteStart: Bool) {
         updateLabel(isQuoteStart: isQuoteStart)
@@ -38,12 +49,6 @@ final class TableAccessibilityElement: TextAccessibilityElement, BlockAccessibil
     private func updateLabel(isQuoteStart: Bool) {
         let label = SpokenText(table.first, isQuoteStart: isQuoteStart).string
         setAccessibilityLabel(label.isEmpty ? nil : label)
-    }
-
-    var textRange: NSRange { table.textRange }
-
-    var links: [LinkAccessibilityElement] {
-        table.positionsOfLinks.compactMap { cell(at: $0)?.text.links }.flatMap(\.self)
     }
 
     func text(at offset: Int) -> UnitAccessibilityElement? {
@@ -92,9 +97,17 @@ final class TableAccessibilityElement: TextAccessibilityElement, BlockAccessibil
 }
 
 final class TableRowAccessibilityElement: TextAccessibilityElement {
+    // MARK: - Public Properties
+    var cells: [TableCellAccessibilityElement] {
+        guard let table else { return [] }
+        return (0 ..< table.table.columnCount).compactMap { table.cell(at: AccessibleTable.Position(row: index, column: $0)) }
+    }
+
+    // MARK: - Private Properties
     private weak var table: TableAccessibilityElement?
     private let index: Int
 
+    // MARK: - Initializers
     fileprivate init(_ index: Int, table: TableAccessibilityElement) {
         self.index = index
         self.table = table
@@ -104,11 +117,7 @@ final class TableRowAccessibilityElement: TextAccessibilityElement {
         setAccessibilityIndex(index)
     }
 
-    var cells: [TableCellAccessibilityElement] {
-        guard let table else { return [] }
-        return (0 ..< table.table.columnCount).compactMap { table.cell(at: AccessibleTable.Position(row: index, column: $0)) }
-    }
-
+    // MARK: - Methods
     override func accessibilityChildren() -> [Any]? { cells }
 
     override func accessibilityFrame() -> NSRect {
@@ -117,9 +126,15 @@ final class TableRowAccessibilityElement: TextAccessibilityElement {
 }
 
 final class TableColumnAccessibilityElement: TextAccessibilityElement {
+    // MARK: - Private Properties
     private weak var table: TableAccessibilityElement?
     private let index: Int
 
+    private var header: TableCellAccessibilityElement? {
+        table?.cell(at: AccessibleTable.Position(row: 0, column: index))
+    }
+
+    // MARK: - Initializers
     fileprivate init(_ index: Int, table: TableAccessibilityElement) {
         self.index = index
         self.table = table
@@ -129,10 +144,7 @@ final class TableColumnAccessibilityElement: TextAccessibilityElement {
         setAccessibilityIndex(index)
     }
 
-    private var header: TableCellAccessibilityElement? {
-        table?.cell(at: AccessibleTable.Position(row: 0, column: index))
-    }
-
+    // MARK: - Methods
     override func accessibilityHeader() -> Any? { header }
 
     override func accessibilityChildren() -> [Any]? {
@@ -149,10 +161,14 @@ final class TableColumnAccessibilityElement: TextAccessibilityElement {
 
 /// A cell of a table. Its text is a child that can be explored like a paragraph.
 final class TableCellAccessibilityElement: TextAccessibilityElement {
-    private weak var table: TableAccessibilityElement?
-    private let position: AccessibleTable.Position
+    // MARK: - Public Properties
     let text: UnitAccessibilityElement
 
+    // MARK: - Private Properties
+    private weak var table: TableAccessibilityElement?
+    private let position: AccessibleTable.Position
+
+    // MARK: - Initializers
     fileprivate init(
         _ segment: MarkdownSegment,
         position: AccessibleTable.Position,
@@ -172,6 +188,7 @@ final class TableCellAccessibilityElement: TextAccessibilityElement {
         setAccessibilityColumnIndexRange(NSRange(location: position.column, length: 1))
     }
 
+    // MARK: - Methods
     override func accessibilityChildren() -> [Any]? {
         text.spokenText.string.isEmpty ? [] : [text]
     }

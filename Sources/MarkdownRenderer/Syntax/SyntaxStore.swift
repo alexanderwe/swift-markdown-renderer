@@ -7,9 +7,11 @@ import Foundation
 @MainActor
 final class SyntaxStore {
     struct Key: Sendable, Hashable {
+        // MARK: - Public Properties
         let code: BlockCode
         let highlighter: any MarkdownSyntaxHighlighter
 
+        // MARK: - Methods
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.code == rhs.code && AnyHashable(lhs.highlighter) == AnyHashable(rhs.highlighter)
         }
@@ -29,14 +31,18 @@ final class SyntaxStore {
     /// Code that waits for its colors, or is being highlighted.
     @MainActor
     final class Request {
+        // MARK: - Public Properties
         /// Can be replaced by a later version of the code until the work begins.
         fileprivate(set) var key: Key
         fileprivate(set) var previous: Result?
         /// Whether somebody can see the code. The others have to wait.
         var isVisible: Bool
+
+        // MARK: - Private Properties
         fileprivate let completion: (Result) -> Void
         fileprivate var task: Task<Void, Never>?
 
+        // MARK: - Initializers
         fileprivate init(key: Key, previous: Result?, isVisible: Bool, completion: @escaping (Result) -> Void) {
             self.key = key
             self.previous = previous
@@ -44,6 +50,7 @@ final class SyntaxStore {
             self.completion = completion
         }
 
+        // MARK: - Methods
         /// Highlights a later version instead, if the work has not begun yet.
         func update(_ key: Key, previous: Result?) {
             guard task == nil else { return }
@@ -58,22 +65,27 @@ final class SyntaxStore {
         var lastUse: Int
     }
 
+    // MARK: - Public Properties
     static let shared = SyntaxStore()
 
     /// The other processors are needed for the app.
     static let maximumRunningCount = 2
 
+    /// The approximate memory use in bytes.
+    private(set) var cost = 0
+    private(set) var runningCount = 0
+
+    var count: Int { entries.count }
+    var isEmpty: Bool { entries.isEmpty }
+
+    // MARK: - Private Properties
     private let costLimit: Int
     private var entries: [Key: Entry] = [:]
     private var clock = 0
-    /// The approximate memory use in bytes.
-    private(set) var cost = 0
-    var count: Int { entries.count }
-    var isEmpty: Bool { entries.isEmpty }
     private var waiting: [Request] = []
-    private(set) var runningCount = 0
     private let memoryPressure: any DispatchSourceMemoryPressure
 
+    // MARK: - Initializers
     /// - Parameter costLimit: The approximate number of bytes to keep. It is enough for about 50,000 lines.
     init(costLimit: Int = 16 << 20) {
         self.costLimit = costLimit
@@ -87,6 +99,8 @@ final class SyntaxStore {
     isolated deinit {
         memoryPressure.cancel()
     }
+
+    // MARK: - Methods
 
     // MARK: Results
     func code(for key: Key) -> HighlightedCode? {

@@ -16,8 +16,10 @@ struct EditMenuModifierTests {
 
     /// Creates another closure whenever the number changes.
     private struct Content: View {
+        // MARK: - Public Properties
         let model: Model
 
+        // MARK: - Subviews
         var body: some View {
             let count = model.count
             Reader(model: model)
@@ -29,13 +31,30 @@ struct EditMenuModifierTests {
 
     /// Is only updated if its environment changes.
     private struct Reader: View {
+        // MARK: - Public Properties
+        // This is not the usual order on purpose. With the environment first, SwiftUI updates the view once more when it compares
+        // it for the first time, and the test counts the updates.
         let model: Model
 
+        // MARK: - Environment Properties
         @Environment(\.markdownEditMenu) private var menu
 
+        // MARK: - Subviews
         var body: some View {
             model.updates += 1
             return MarkdownView(MarkdownDocument(parsing: "Hello world")).opacity(menu == nil ? 0 : 1)
+        }
+    }
+
+    private struct RemovingContent: View {
+        // MARK: - Public Properties
+        let model: Model
+
+        // MARK: - Subviews
+        var body: some View {
+            MarkdownView("Hello world")
+                .markdownEditMenuRemoveCommands(model.count.isMultiple(of: 2) ? [] : .copy)
+                .markdownEditMenuRemoveCommands([.share, .lookUp])
         }
     }
 
@@ -84,16 +103,6 @@ struct EditMenuModifierTests {
         #expect(standard.menuItems(for: range).map(\.title) == empty.menuItems(for: range).map(\.title))
     }
 
-    private struct RemovingContent: View {
-        let model: Model
-
-        var body: some View {
-            MarkdownView("Hello world")
-                .markdownEditMenuRemoveCommands(model.count.isMultiple(of: 2) ? [] : .copy)
-                .markdownEditMenuRemoveCommands([.share, .lookUp])
-        }
-    }
-
     @Test("Modifiers that remove commands add up, and can depend on the state")
     func removedCommandsAddUp() async throws {
         let model = Model()
@@ -128,6 +137,7 @@ struct TestMenuItem {
 }
 
 extension MarkdownTextView {
+    // MARK: - Private Properties
     /// A Markdown view inside of a custom block.
     fileprivate var nestedTextView: MarkdownTextView? {
         func find(in view: PlatformView) -> MarkdownTextView? {
@@ -136,6 +146,7 @@ extension MarkdownTextView {
         return find(in: self)
     }
 
+    // MARK: - Methods
     /// Selects a text and returns the first level of the menu for it, without separators.
     fileprivate func menuItems(for range: NSRange) -> [TestMenuItem] {
         #if canImport(UIKit)

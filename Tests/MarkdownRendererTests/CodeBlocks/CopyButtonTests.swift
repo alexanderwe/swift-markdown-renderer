@@ -12,28 +12,47 @@ import AppKit
 
 @MainActor
 struct CopyButtonTests {
+    // MARK: - Private Properties
     private static let source = "Text\n\n```swift\nlet a = 1\n\nlet b = 2\n```\n\nEnd"
 
     #if canImport(UIKit)
     private let host = HostedTextView("")
     private var view: MarkdownTextView { host.textView }
     private var copiedText: String? { view.pasteboard.string }
-    private func scroll(to y: CGFloat) { host.scroll(to: y) }
-    private func press(_ button: CopyButton) { button.sendActions(for: .primaryActionTriggered) }
-    private func layOut() { host.window.layoutIfNeeded() }
     #else
     private let stage = TestStage("")
     private var view: MarkdownTextView { stage.view }
     private var copiedText: String? { view.pasteboard.string(forType: .string) }
-    private func scroll(to y: CGFloat) { stage.scroll(to: y) }
-    private func press(_ button: CopyButton) { button.performClick(nil) }
-    private func layOut() { stage.window.layoutIfNeeded() }
     #endif
 
+    /// How many buttons for copying assistive technologies find in a short document.
+    private var spokenButtonCount: Int {
+        #if canImport(UIKit)
+        (0 ..< view.accessibilityElementCount())
+            .compactMap { view.accessibilityElement(at: $0) as? UIAccessibilityElement }
+            .flatMap { $0.accessibilityElements ?? [] }
+            .count { $0 is UIKitCopyElement }
+        #else
+        view.accessibilityChildren()?.count { $0 is CopyAccessibilityElement } ?? 0
+        #endif
+    }
+
+    // MARK: - Initializers
     init() {
         // The tests must not replace what the user has copied.
         view.pasteboard = .withUniqueName()
     }
+
+    // MARK: - Methods
+    #if canImport(UIKit)
+    private func scroll(to y: CGFloat) { host.scroll(to: y) }
+    private func press(_ button: CopyButton) { button.sendActions(for: .primaryActionTriggered) }
+    private func layOut() { host.window.layoutIfNeeded() }
+    #else
+    private func scroll(to y: CGFloat) { stage.scroll(to: y) }
+    private func press(_ button: CopyButton) { button.performClick(nil) }
+    private func layOut() { stage.window.layoutIfNeeded() }
+    #endif
 
     private func show(_ source: String, animated: Bool = false) {
         view.setDocument(MarkdownDocument(parsing: source), animated: animated)
@@ -122,18 +141,6 @@ struct CopyButtonTests {
         view.removeBlockView(for: .codeBlock(language: "a"))
         layOut()
         #expect(Set(view.copyButtons.keys) == [diagram, code] && spokenButtonCount == 2)
-    }
-
-    /// How many buttons for copying assistive technologies find in a short document.
-    private var spokenButtonCount: Int {
-        #if canImport(UIKit)
-        (0 ..< view.accessibilityElementCount())
-            .compactMap { view.accessibilityElement(at: $0) as? UIAccessibilityElement }
-            .flatMap { $0.accessibilityElements ?? [] }
-            .count { $0 is UIKitCopyElement }
-        #else
-        view.accessibilityChildren()?.count { $0 is CopyAccessibilityElement } ?? 0
-        #endif
     }
 
     #if canImport(UIKit)

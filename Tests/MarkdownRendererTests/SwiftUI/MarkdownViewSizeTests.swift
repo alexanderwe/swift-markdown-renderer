@@ -6,12 +6,14 @@ import Testing
 
 @MainActor
 struct MarkdownViewSizeTests {
+    // MARK: - Private Properties
     private nonisolated static let short = "Hello **world**"
     private nonisolated static let wrapping = String(repeating: "Some words that have to wrap. ", count: 10)
 
     /// Text is much larger on tvOS than on the other platforms.
     private static var twoLines: CGFloat { MarkdownTextView().controller.style.bodyFont.lineHeight * 2 }
 
+    // MARK: - Methods
     @Test("A short message is only as wide as its text")
     func aShortMessageIsOnlyAsWideAsItsText() throws {
         let host = HostedView(MarkdownView(Self.short))

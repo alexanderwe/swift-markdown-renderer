@@ -49,10 +49,12 @@ public struct MarkdownMathConfiguration: Sendable, Hashable {
         case display
     }
 
+    // MARK: - Public Properties
     public let style: Style
     public let fontSize: CGFloat
     public let displayScale: CGFloat
 
+    // MARK: - Initializers
     public init(style: Style, fontSize: CGFloat, displayScale: CGFloat) {
         self.style = style
         self.fontSize = fontSize
@@ -64,6 +66,7 @@ public struct MarkdownMathConfiguration: Sendable, Hashable {
 ///
 /// Changing the color or switching between light and dark therefore needs no new image.
 public struct MarkdownMathImage: Sendable {
+    // MARK: - Public Properties
     public let mask: CGImage
 
     /// The size in points.
@@ -72,6 +75,7 @@ public struct MarkdownMathImage: Sendable {
     /// The distance from the baseline to the bottom of the image in points.
     public let descent: CGFloat
 
+    // MARK: - Initializers
     public init(mask: CGImage, size: CGSize, descent: CGFloat) {
         self.mask = mask
         self.size = size

@@ -111,20 +111,11 @@ extension URL {
 
 /// The properties that are the same on all platforms.
 extension MarkdownTextView {
+    // MARK: - Public Properties
     /// The document to show. Use ``setDocument(_:animated:)`` for a message that is still being received.
     public var document: MarkdownDocument {
         get { controller.document }
         set { setDocument(newValue, animated: false) }
-    }
-
-    /// Replaces the document.
-    ///
-    /// - Parameters:
-    ///   - document: The new document. Layouts of the parts that did not change are used again.
-    ///   - animated: Whether text that was not part of the previous document appears with the ``streamingAnimation``.
-    public func setDocument(_ document: MarkdownDocument, animated: Bool) {
-        controller.show(document, isAnimated: animated)
-        documentOrStyleDidChange()
     }
 
     /// The colors, fonts and distances.
@@ -209,6 +200,17 @@ extension MarkdownTextView {
             controller.highlights = newValue
             highlightsDidChange()
         }
+    }
+
+    // MARK: - Methods
+    /// Replaces the document.
+    ///
+    /// - Parameters:
+    ///   - document: The new document. Layouts of the parts that did not change are used again.
+    ///   - animated: Whether text that was not part of the previous document appears with the ``streamingAnimation``.
+    public func setDocument(_ document: MarkdownDocument, animated: Bool) {
+        controller.show(document, isAnimated: animated)
+        documentOrStyleDidChange()
     }
 
     func updateStyle(_ change: (inout RenderStyle) -> Void) {

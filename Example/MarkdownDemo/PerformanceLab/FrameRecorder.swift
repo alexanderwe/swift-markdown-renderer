@@ -28,18 +28,22 @@ struct FrameRecording {
 /// capacity. Percentiles are calculated after the measurement.
 @MainActor
 final class FrameRecorder {
+    // MARK: - Public Properties
     private(set) var recording = FrameRecording()
 
+    // MARK: - Private Properties
     private let mainThread: MainThreadMonitor
     private let displayLink = DisplayLink()
     private var previousTimestamp: Double?
     private var previousDeadline = 0.0
     private var previousBusyTime = 0.0
 
+    // MARK: - Initializers
     init(mainThread: MainThreadMonitor) {
         self.mainThread = mainThread
     }
 
+    // MARK: - Methods
     /// Starts or continues recording. The pause since the last call of ``pause()`` is not part of the result.
     ///
     /// - Parameter onFrame: Called for every frame with the seconds since the previous one.

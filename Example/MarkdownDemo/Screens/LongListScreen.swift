@@ -3,10 +3,12 @@ import SwiftUI
 
 /// Shows a single document that consists of one very long list.
 struct LongListScreen: View {
+    // MARK: - State Properties
     @State private var itemCount = 1000
     @State private var document: MarkdownDocument?
     @State private var position = ScrollPosition(edge: .top)
 
+    // MARK: - Subviews
     var body: some View {
         ScrollView {
             if let document {

@@ -2,9 +2,17 @@
 import UIKit
 
 extension MarkdownTextView {
+    // MARK: - Public Properties
+    #if !os(tvOS)
+    /// Whether the system shows the selection with its handles. Otherwise this view highlights the text itself.
+    var isSystemShowingSelection: Bool { selectionView?.isFirstResponder == true }
+    #endif
+
+    // MARK: - Private Properties
     /// The views with a selection. There is never more than one in a window.
     private static let selectedViews = NSHashTable<MarkdownTextView>.weakObjects()
 
+    // MARK: - Methods
     /// Has to be called after everything that can change the selection.
     func selectionDidChange() {
         guard reportedRange != selectedRange else { return }
@@ -26,9 +34,6 @@ extension MarkdownTextView {
     #if os(tvOS)
     func presentSelection() {}
     #else
-    /// Whether the system shows the selection with its handles. Otherwise this view highlights the text itself.
-    var isSystemShowingSelection: Bool { selectionView?.isFirstResponder == true }
-
     /// Creates what is needed to react to touches. Most messages in a chat are never touched.
     func prepareForTouches() {
         prepareForLinks()

@@ -8,17 +8,20 @@ struct HighlightList {
     /// Identifies a list. A list with the same highlights can have another version.
     typealias Version = UUID
 
+    // MARK: - Public Properties
     static let empty = HighlightList([])
 
     let version = Version()
 
+    var isEmpty: Bool { highlights.isEmpty }
+
+    // MARK: - Private Properties
     /// Sorted by the beginning of their ranges.
     private let highlights: [(highlight: MarkdownHighlight, order: Int)]
     /// The end of the range that reaches furthest, for every highlight and those before it.
     private let ends: [Int]
 
-    var isEmpty: Bool { highlights.isEmpty }
-
+    // MARK: - Initializers
     init(_ highlights: [MarkdownHighlight]) {
         self.highlights = highlights.enumerated()
             .filter { $0.element.range.location != NSNotFound && $0.element.range.location >= 0 && $0.element.range.length > 0 }
@@ -31,6 +34,7 @@ struct HighlightList {
         }
     }
 
+    // MARK: - Methods
     /// The highlights that touch a segment, relative to its beginning and in their original order.
     func relative(to segment: MarkdownSegment) -> [UnitHighlight] {
         guard !isEmpty else { return [] }
@@ -51,17 +55,20 @@ struct HighlightList {
 
 /// The part of a highlight in a single segment.
 struct UnitHighlight: Equatable {
+    // MARK: - Public Properties
     /// The range relative to the beginning of the segment.
     let range: NSRange
     let appearance: MarkdownHighlightAppearance
 
+    // MARK: - Private Properties
+    private var sample: Path { appearance.shape.path(in: CGRect(x: 0, y: 0, width: 100, height: 20)) }
+
+    // MARK: - Methods
     /// Shapes cannot be compared, but what they look like can.
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.range == rhs.range && lhs.appearance.background == rhs.appearance.background
             && lhs.appearance.textColor == rhs.appearance.textColor && lhs.sample == rhs.sample
     }
-
-    private var sample: Path { appearance.shape.path(in: CGRect(x: 0, y: 0, width: 100, height: 20)) }
 }
 
 extension [UnitHighlight] {

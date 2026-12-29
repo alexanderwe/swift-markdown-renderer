@@ -10,11 +10,14 @@ struct ChartBlock: View {
         let value: Double
     }
 
+    // MARK: - State Properties
+    @State private var showsValues = false
+
+    // MARK: - Private Properties
     private let entries: [Entry]
     private let isComplete: Bool
 
-    @State private var showsValues = false
-
+    // MARK: - Initializers
     init(_ block: MarkdownCustomBlock<MarkdownCodeBlock>) {
         // The last line can still be missing its number while the text is being received.
         self.entries = block.content.code.split(separator: "\n").enumerated().compactMap { index, line in
@@ -25,6 +28,7 @@ struct ChartBlock: View {
         self.isComplete = block.isComplete
     }
 
+    // MARK: - Subviews
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Chart(entries) { entry in

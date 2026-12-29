@@ -5,8 +5,10 @@ import UIKit
 
 /// A `UITableView` whose cells host the SwiftUI view.
 struct MessageTable: UIViewControllerRepresentable {
+    // MARK: - Public Properties
     let messages: [ChatMessage]
 
+    // MARK: - Methods
     func makeUIViewController(context _: Context) -> MessageTableViewController {
         MessageTableViewController(messages: messages)
     }
@@ -15,10 +17,12 @@ struct MessageTable: UIViewControllerRepresentable {
 }
 
 final class MessageTableViewController: UITableViewController {
+    // MARK: - Private Properties
     private static let cellIdentifier = "message"
 
     private let messages: [ChatMessage]
 
+    // MARK: - Initializers
     init(messages: [ChatMessage]) {
         self.messages = messages
         super.init(style: .plain)
@@ -29,6 +33,7 @@ final class MessageTableViewController: UITableViewController {
         fatalError("This view controller is only created in code.")
     }
 
+    // MARK: - Methods
     override func viewDidLoad() {
         super.viewDidLoad()
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
@@ -64,8 +69,40 @@ import AppKit
 
 /// An `NSTableView` whose cells host the SwiftUI view.
 struct MessageTable: NSViewRepresentable {
+    @MainActor
+    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+        // MARK: - Public Properties
+        static let columnIdentifier = NSUserInterfaceItemIdentifier("message")
+
+        // MARK: - Private Properties
+        private let messages: [ChatMessage]
+
+        // MARK: - Initializers
+        init(messages: [ChatMessage]) {
+            self.messages = messages
+        }
+
+        // MARK: - Methods
+        func numberOfRows(in _: NSTableView) -> Int {
+            messages.count
+        }
+
+        func tableView(_ tableView: NSTableView, viewFor _: NSTableColumn?, row: Int) -> NSView? {
+            let content = MessageRow(messages[row]).padding(.vertical, 8)
+            if let view = tableView.makeView(withIdentifier: Self.columnIdentifier, owner: nil) as? NSHostingView<AnyView> {
+                view.rootView = AnyView(content)
+                return view
+            }
+            let view = NSHostingView(rootView: AnyView(content))
+            view.identifier = Self.columnIdentifier
+            return view
+        }
+    }
+
+    // MARK: - Public Properties
     let messages: [ChatMessage]
 
+    // MARK: - Methods
     func makeCoordinator() -> Coordinator {
         Coordinator(messages: messages)
     }
@@ -86,31 +123,5 @@ struct MessageTable: NSViewRepresentable {
     }
 
     func updateNSView(_: NSScrollView, context _: Context) {}
-
-    @MainActor
-    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
-        static let columnIdentifier = NSUserInterfaceItemIdentifier("message")
-
-        private let messages: [ChatMessage]
-
-        init(messages: [ChatMessage]) {
-            self.messages = messages
-        }
-
-        func numberOfRows(in _: NSTableView) -> Int {
-            messages.count
-        }
-
-        func tableView(_ tableView: NSTableView, viewFor _: NSTableColumn?, row: Int) -> NSView? {
-            let content = MessageRow(messages[row]).padding(.vertical, 8)
-            if let view = tableView.makeView(withIdentifier: Self.columnIdentifier, owner: nil) as? NSHostingView<AnyView> {
-                view.rootView = AnyView(content)
-                return view
-            }
-            let view = NSHostingView(rootView: AnyView(content))
-            view.identifier = Self.columnIdentifier
-            return view
-        }
-    }
 }
 #endif

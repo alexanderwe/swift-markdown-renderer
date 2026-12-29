@@ -36,16 +36,20 @@ struct DocumentArranger {
         }
     }
 
+    // MARK: - Public Properties
+    let width: CGFloat
+    let style: ResolvedStyle
+    private(set) var slots: [Slot] = []
+
+    // MARK: - Private Properties
     /// The part of the width that containers can use, so there is room for text even in deeply nested lists.
     private static let maximumIndentation: CGFloat = 0.6
 
-    let width: CGFloat
-    let style: ResolvedStyle
     private let factory: UnitContentFactory
-    private(set) var slots: [Slot] = []
 
     private var theme: MarkdownTheme { style.style.theme }
 
+    // MARK: - Initializers
     /// - Parameter measuresTables: Whether to find out the width of the columns of all tables. Otherwise only those are known
     ///   that were measured before. This takes much longer than everything else, because it looks at every cell.
     init(
@@ -144,6 +148,7 @@ struct DocumentArranger {
         }
     }
 
+    // MARK: - Methods
     /// Finds out the width of the columns of a table.
     ///
     /// - Parameter index: The index of any unit of the table.
@@ -316,6 +321,7 @@ extension LayoutDecoration {
 }
 
 extension MarkdownSegment.Content {
+    // MARK: - Private Properties
     /// The content without properties that do not influence its layout, so a growing code block keeps its finished chunks.
     fileprivate var normalized: Self {
         switch self {
@@ -329,6 +335,7 @@ extension MarkdownSegment.Content {
         }
     }
 
+    // MARK: - Methods
     /// The sizes of the attachments in reading order, or an empty array if none is known.
     func knownSizes(style: ResolvedStyle, in sizes: AttachmentSizes) -> [AttachmentMetrics?] {
         guard !sizes.isEmpty else { return [] }

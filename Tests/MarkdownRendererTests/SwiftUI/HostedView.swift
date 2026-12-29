@@ -5,6 +5,33 @@ import SwiftUI
 /// A SwiftUI view in a window of its own, so that the platform views in it are created and laid out as in an app.
 @MainActor
 final class HostedView<Content: View> {
+    // MARK: - Public Properties
+    var content: Content {
+        get { controller.rootView }
+        set {
+            controller.rootView = newValue
+            layOut()
+        }
+    }
+
+    /// The text views from top to bottom.
+    var textViews: [MarkdownTextView] {
+        func find(in view: PlatformView) -> [MarkdownTextView] {
+            (view as? MarkdownTextView).map { [$0] } ?? view.subviews.flatMap(find)
+        }
+        return find(in: controller.view).sorted { frame(of: $0).minY < frame(of: $1).minY }
+    }
+
+    var textView: MarkdownTextView? { textViews.first }
+
+    #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+    var appearance: NSAppearance? {
+        get { window.appearance }
+        set { window.appearance = newValue }
+    }
+    #endif
+
+    // MARK: - Private Properties
     #if canImport(UIKit)
     private let controller: UIHostingController<Content>
     #else
@@ -12,6 +39,7 @@ final class HostedView<Content: View> {
     #endif
     private let window: PlatformWindow
 
+    // MARK: - Initializers
     init(_ content: Content, size: CGSize = CGSize(width: 400, height: 600)) {
         let frame = CGRect(origin: .zero, size: size)
         #if canImport(UIKit)
@@ -35,39 +63,17 @@ final class HostedView<Content: View> {
         layOut()
     }
 
-    var content: Content {
-        get { controller.rootView }
-        set {
-            controller.rootView = newValue
-            layOut()
-        }
-    }
-
+    // MARK: - Methods
     /// The size the content chooses if it can use the given size.
     func size(fitting size: CGSize) -> CGSize {
         controller.sizeThatFits(in: size)
     }
-
-    /// The text views from top to bottom.
-    var textViews: [MarkdownTextView] {
-        func find(in view: PlatformView) -> [MarkdownTextView] {
-            (view as? MarkdownTextView).map { [$0] } ?? view.subviews.flatMap(find)
-        }
-        return find(in: controller.view).sorted { frame(of: $0).minY < frame(of: $1).minY }
-    }
-
-    var textView: MarkdownTextView? { textViews.first }
 
     func frame(of view: PlatformView) -> CGRect {
         view.convert(view.bounds, to: controller.view)
     }
 
     #if canImport(AppKit) && !targetEnvironment(macCatalyst)
-    var appearance: NSAppearance? {
-        get { window.appearance }
-        set { window.appearance = newValue }
-    }
-
     /// Writes what the view looks like to a file.
     func writeSnapshot(to url: URL) throws {
         layOut()

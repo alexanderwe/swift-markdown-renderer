@@ -6,10 +6,19 @@ import UIKit
 ///
 /// The cells are created when somebody asks for them, because a table can have thousands.
 final class UIKitTableElement: UIAccessibilityElement {
-    private weak var textView: MarkdownTextView?
+    // MARK: - Public Properties
     private(set) var table: AccessibleTable
+
+    override var accessibilityFrame: CGRect {
+        get { textView?.screenFrame(ofUnitsIn: table.textRange) ?? .zero }
+        set {}
+    }
+
+    // MARK: - Private Properties
+    private weak var textView: MarkdownTextView?
     private var cells: [AccessibleTable.Position: UIKitCellElement] = [:]
 
+    // MARK: - Initializers
     init(_ table: AccessibleTable, isQuoteStart: Bool, textView: MarkdownTextView) {
         self.table = table
         self.textView = textView
@@ -19,6 +28,7 @@ final class UIKitTableElement: UIAccessibilityElement {
         updateLabel(isQuoteStart: isQuoteStart)
     }
 
+    // MARK: - Methods
     /// Shows another version of the same table, for example with more rows. Cells that are still there keep their element.
     func show(_ table: AccessibleTable, isQuoteStart: Bool) {
         updateLabel(isQuoteStart: isQuoteStart)
@@ -36,11 +46,6 @@ final class UIKitTableElement: UIAccessibilityElement {
         let label = table.first.accessibilityPrefix(isQuoteStart: isQuoteStart).trimmingCharacters(in: .whitespaces)
         accessibilityLabel = label.isEmpty ? nil : label
         accessibilityValue = table.first.accessibilityItem.marker?.checkboxValue
-    }
-
-    override var accessibilityFrame: CGRect {
-        get { textView?.screenFrame(ofUnitsIn: table.textRange) ?? .zero }
-        set {}
     }
 
     func cell(at position: AccessibleTable.Position) -> UIKitCellElement? {
@@ -82,38 +87,8 @@ extension UIKitTableElement: UIAccessibilityContainerDataTable {
 
 /// Describes a cell of a table. If it contains a link, activating it opens the link.
 final class UIKitCellElement: UIAccessibilityElement {
+    // MARK: - Public Properties
     let position: AccessibleTable.Position
-    private weak var textView: MarkdownTextView?
-    private var segment: MarkdownSegment
-    private var links: [AccessibilityText] = []
-
-    fileprivate init(
-        _ segment: MarkdownSegment,
-        position: AccessibleTable.Position,
-        table: UIKitTableElement,
-        textView: MarkdownTextView?,
-    ) {
-        self.segment = segment
-        self.position = position
-        self.textView = textView
-        super.init(accessibilityContainer: table)
-        update()
-    }
-
-    fileprivate func show(_ segment: MarkdownSegment) {
-        guard segment != self.segment else { return }
-        self.segment = segment
-        update()
-    }
-
-    private func update() {
-        let label = segment.accessibilityItem.label
-        // Without a label, VoiceOver would stop at the cell without saying anything.
-        accessibilityLabel = label.isEmpty ? String(localized: "Empty", bundle: .module) : label
-        links = segment.accessibilityTexts(isQuoteStart: false).filter { $0.link != nil }
-        accessibilityTraits = links.isEmpty ? .staticText : .link
-        if position.row == 0 { accessibilityTraits.insert(.header) }
-    }
 
     override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
         get {
@@ -132,6 +107,41 @@ final class UIKitCellElement: UIAccessibilityElement {
     override var accessibilityFrame: CGRect {
         get { textView?.screenFrame(ofCellAt: segment.textRange.location) ?? .zero }
         set {}
+    }
+
+    // MARK: - Private Properties
+    private weak var textView: MarkdownTextView?
+    private var segment: MarkdownSegment
+    private var links: [AccessibilityText] = []
+
+    // MARK: - Initializers
+    fileprivate init(
+        _ segment: MarkdownSegment,
+        position: AccessibleTable.Position,
+        table: UIKitTableElement,
+        textView: MarkdownTextView?,
+    ) {
+        self.segment = segment
+        self.position = position
+        self.textView = textView
+        super.init(accessibilityContainer: table)
+        update()
+    }
+
+    // MARK: - Methods
+    fileprivate func show(_ segment: MarkdownSegment) {
+        guard segment != self.segment else { return }
+        self.segment = segment
+        update()
+    }
+
+    private func update() {
+        let label = segment.accessibilityItem.label
+        // Without a label, VoiceOver would stop at the cell without saying anything.
+        accessibilityLabel = label.isEmpty ? String(localized: "Empty", bundle: .module) : label
+        links = segment.accessibilityTexts(isQuoteStart: false).filter { $0.link != nil }
+        accessibilityTraits = links.isEmpty ? .staticText : .link
+        if position.row == 0 { accessibilityTraits.insert(.header) }
     }
 
     override func accessibilityActivate() -> Bool {

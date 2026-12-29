@@ -15,6 +15,7 @@
 ///
 /// The parser is a value without any connection to a thread. Use it off the main actor for long documents.
 public struct MarkdownIncrementalParser: Sendable {
+    // MARK: - Public Properties
     public let options: MarkdownParsingOptions
 
     /// The text received so far.
@@ -24,11 +25,6 @@ public struct MarkdownIncrementalParser: Sendable {
     public private(set) var isFinished = false
 
     private(set) var finished = FinishedPart()
-    private var tail = ParsedFragment()
-
-    public init(options: MarkdownParsingOptions = MarkdownParsingOptions()) {
-        self.options = options
-    }
 
     /// The document for the text received so far.
     ///
@@ -48,6 +44,9 @@ public struct MarkdownIncrementalParser: Sendable {
         return document
     }
 
+    // MARK: - Private Properties
+    private var tail = ParsedFragment()
+
     /// The document with all markup closed.
     private var closedDocument: MarkdownDocument {
         let tail = source.utf8.withContiguousStorageIfAvailable { utf8 in
@@ -62,6 +61,12 @@ public struct MarkdownIncrementalParser: Sendable {
         return finished.document(source: source, options: options, appending: tail)
     }
 
+    // MARK: - Initializers
+    public init(options: MarkdownParsingOptions = MarkdownParsingOptions()) {
+        self.options = options
+    }
+
+    // MARK: - Methods
     /// Appends the next piece of the source. It may end anywhere, even within a word or a line ending.
     public mutating func append(_ chunk: String) {
         guard !chunk.isEmpty else { return }
@@ -145,15 +150,18 @@ struct References: Sendable, Equatable {
 
 /// The beginning of a document, which does not change anymore when text is appended.
 struct FinishedPart: Sendable {
+    // MARK: - Public Properties
     var context = FinishedContext()
     /// Whether the meaning of the blocks can depend on definitions.
     var mayContainReferences = false
     /// The definitions behind this part that were known when its blocks were parsed.
     var expectedReferences = References()
 
+    // MARK: - Private Properties
     private var blocks: [MarkdownBlock] = []
     private var flattened = SegmentBuilder()
 
+    // MARK: - Methods
     mutating func append(_ blocks: some Collection<MarkdownBlock>) {
         self.blocks += blocks
         flattened.append(blocks)
@@ -203,12 +211,16 @@ extension FinishedContext {
 
 /// The part of a source behind the finished blocks.
 struct ParsedTail {
+    // MARK: - Public Properties
     /// The source with everything hidden that cmark must not interpret.
     let bytes: [UInt8]
     let fragment: ParsedFragment
     let references: References
+
+    // MARK: - Private Properties
     private let scan: MathScanner.Result
 
+    // MARK: - Initializers
     init(
         _ source: UnsafeBufferPointer<UInt8>,
         after context: FinishedContext,
@@ -230,6 +242,7 @@ struct ParsedTail {
         self.scan = scan
     }
 
+    // MARK: - Methods
     /// Returns the last block that parses the same without the blocks in front of it, or `nil` if there is only the first one.
     ///
     /// All blocks before it are finished:

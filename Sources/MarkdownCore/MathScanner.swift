@@ -7,11 +7,6 @@
 /// The scanner reads line by line and never looks back, so it finds the same formulas if it starts at a later
 /// ``Result/independentLines`` entry.
 struct MathScanner {
-    /// The number of bytes after which an opening delimiter without a counterpart is treated as text.
-    ///
-    /// Without a limit, a single `$$` would keep the whole rest of a streamed document undecided.
-    static let maximumFormulaLength = 16 * 1024
-
     struct Result {
         /// The source with all formulas hidden by ``SourceMask``, or `nil` if there are none.
         var masked: [UInt8]?
@@ -48,6 +43,13 @@ struct MathScanner {
         var prefixes: [Range<Int>] = []
     }
 
+    // MARK: - Public Properties
+    /// The number of bytes after which an opening delimiter without a counterpart is treated as text.
+    ///
+    /// Without a limit, a single `$$` would keep the whole rest of a streamed document undecided.
+    static let maximumFormulaLength = 16 * 1024
+
+    // MARK: - Private Properties
     private let source: UnsafeBufferPointer<UInt8>
     private let findsFormulas: Bool
     private var result: Result
@@ -58,12 +60,14 @@ struct MathScanner {
     /// cmark does not recognize code spans with longer delimiters.
     private static let maximumBacktickCount = 80
 
+    // MARK: - Initializers
     private init(_ source: UnsafeBufferPointer<UInt8>, options: MarkdownParsingOptions) {
         self.source = source
         self.findsFormulas = options.parsesMath
         self.result = Result(context: LineContext(recognizesFootnotes: options.parsesFootnotes))
     }
 
+    // MARK: - Methods
     static func scan(_ source: UnsafeBufferPointer<UInt8>, options: MarkdownParsingOptions) -> Result {
         var scanner = MathScanner(source, options: options)
         var position = 0

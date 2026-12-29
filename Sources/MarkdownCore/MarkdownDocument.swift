@@ -7,6 +7,7 @@
 /// let document = await MarkdownDocument.parse(source)
 /// ```
 public struct MarkdownDocument: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The Markdown source this document was parsed from.
     public let source: String
 
@@ -28,6 +29,7 @@ public struct MarkdownDocument: Sendable, Hashable {
     /// Whether more text is expected, so that the last block can still change.
     package internal(set) var isProvisional = false
 
+    // MARK: - Initializers
     /// Creates a document from already parsed blocks.
     package init(source: String, blocks: [MarkdownBlock]) {
         var builder = SegmentBuilder()
@@ -52,6 +54,7 @@ public struct MarkdownDocument: Sendable, Hashable {
         )
     }
 
+    // MARK: - Methods
     /// Parses a Markdown source without blocking the calling actor.
     @concurrent
     public static func parse(
@@ -72,12 +75,14 @@ public struct MarkdownDocument: Sendable, Hashable {
 
 /// The syntax extensions that are recognized while parsing.
 public struct MarkdownParsingOptions: Sendable, Hashable {
+    // MARK: - Public Properties
     /// Recognizes `$…$`, `$$…$$`, `\(…\)` and `\[…\]` as formulas.
     public var parsesMath: Bool
 
     /// Recognizes `[^label]` footnotes.
     public var parsesFootnotes: Bool
 
+    // MARK: - Initializers
     public init(parsesMath: Bool = true, parsesFootnotes: Bool = true) {
         self.parsesMath = parsesMath
         self.parsesFootnotes = parsesFootnotes

@@ -47,6 +47,7 @@ struct ComposedText {
 /// The characters always match the part of ``MarkdownDocument/text`` the segment stands for. Selections, copying and
 /// accessibility depend on that.
 struct TextComposer {
+    // MARK: - Public Properties
     let style: ResolvedStyle
     let isQuoted: Bool
     let isRightToLeft: Bool
@@ -54,6 +55,11 @@ struct TextComposer {
     let width: CGFloat
     let attachmentSizes: AttachmentSizes
 
+    var baseColor: PlatformColor {
+        isQuoted ? style.quoteColor : style.textColor
+    }
+
+    // MARK: - Methods
     func paragraph(_ inlines: [MarkdownInline]) -> ComposedText {
         compose(TextTraits(), color: baseColor) { builder in
             builder.hasOnlyImages = inlines.containsOnlyImages
@@ -104,10 +110,6 @@ struct TextComposer {
         return ComposedText(string: string, emptyLineHeight: style.codeMetrics.lineHeight)
     }
 
-    var baseColor: PlatformColor {
-        isQuoted ? style.quoteColor : style.textColor
-    }
-
     func compose(
         _ traits: TextTraits,
         color: PlatformColor,
@@ -127,13 +129,16 @@ struct InlineBuilder {
         let attributes: [NSAttributedString.Key: Any]
     }
 
+    // MARK: - Public Properties
+    /// Whether there is no text next to the images, so that they can be as large as the theme permits.
+    var hasOnlyImages = false
+
+    // MARK: - Private Properties
     private let composer: TextComposer
     private var traits: TextTraits
     private var color: PlatformColor
     private var isStruckThrough = false
     private var isUnderlined = false
-    /// Whether there is no text next to the images, so that they can be as large as the theme permits.
-    var hasOnlyImages = false
 
     private var text = ""
     private var length = 0
@@ -142,11 +147,14 @@ struct InlineBuilder {
     private var tintedRanges: [NSRange] = []
     private var codeSpans: [ComposedText.CodeSpan] = []
 
+    // MARK: - Initializers
     init(composer: TextComposer, traits: TextTraits, color: PlatformColor) {
         self.composer = composer
         self.traits = traits
         self.color = color
     }
+
+    // MARK: - Methods
 
     // MARK: Elements
     mutating func append(_ inlines: [MarkdownInline]) {

@@ -8,8 +8,20 @@ import Testing
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(1)))
 struct AppKitWideContentTests {
+    private final class Surroundings: NSResponder {
+        // MARK: - Public Properties
+        var phases: [NSEvent.Phase] = []
+
+        // MARK: - Methods
+        override func scrollWheel(with event: NSEvent) { phases.append(event.phase) }
+    }
+
+    // MARK: - Private Properties
     private static let wideLine = WideContentTests.wideLine
 
+    private static let source = "Text\n\n```\n\(wideLine)\nshort\n```\n\nEnd"
+
+    // MARK: - Methods
     /// Draws all layers that need it, and returns how many there were.
     private func draw(_ view: MarkdownTextView) -> Int {
         view.layers.units.values.reduce(0) { count, unit in
@@ -44,14 +56,6 @@ struct AppKitWideContentTests {
     }
 
     // MARK: Trackpad and mouse wheel
-    private static let source = "Text\n\n```\n\(wideLine)\nshort\n```\n\nEnd"
-
-    private final class Surroundings: NSResponder {
-        var phases: [NSEvent.Phase] = []
-
-        override func scrollWheel(with event: NSEvent) { phases.append(event.phase) }
-    }
-
     private func stage() -> (TestStage, Surroundings) {
         let stage = TestStage(Self.source, isScrolling: false)
         stage.view.scrollerStyle = .overlay

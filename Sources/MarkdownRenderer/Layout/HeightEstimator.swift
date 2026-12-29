@@ -11,14 +11,55 @@ struct HeightEstimator {
         var firstBaseline: CGFloat
     }
 
+    /// Adds up the width of characters and counts the lines they fill.
+    private struct LineCounter {
+        // MARK: - Public Properties
+        let width: CGFloat
+        let metrics: FontMetrics
+        private(set) var count = 0
+        private(set) var longestLine: CGFloat = 0
+
+        // MARK: - Private Properties
+        private var currentLine: CGFloat = 0
+
+        // MARK: - Initializers
+        init(width: CGFloat, metrics: FontMetrics) {
+            self.width = width
+            self.metrics = metrics
+        }
+
+        // MARK: - Methods
+        mutating func add(_ text: String, scale: CGFloat = 1) {
+            var statistics = TextStatistics()
+            statistics.add(text)
+            currentLine += CGFloat(statistics.length - statistics.wideLength) * metrics.averageAdvance * scale
+                + CGFloat(statistics.wideLength) * metrics.pointSize
+        }
+
+        mutating func endLine() {
+            if currentLine <= width {
+                count += 1
+                longestLine = max(longestLine, currentLine)
+            } else {
+                let usable = max(metrics.pointSize, width - charactersLostPerLine * metrics.averageAdvance)
+                count += Int((currentLine / usable).rounded(.up))
+                longestLine = width
+            }
+            currentLine = 0
+        }
+    }
+
+    // MARK: - Public Properties
+    let style: ResolvedStyle
+    let attachmentSizes: AttachmentSizes
+
+    // MARK: - Private Properties
     /// The space left at the end of a wrapped line, in average characters, because the next word did not fit there.
     ///
     /// Found by comparing estimates with the layouts of real documents, see `LayoutMeasurements`.
     private static let charactersLostPerLine: CGFloat = 4
 
-    let style: ResolvedStyle
-    let attachmentSizes: AttachmentSizes
-
+    // MARK: - Methods
     func estimate(_ key: UnitKey) -> Estimate {
         let (content, width) = (key.identity.content, key.width)
         switch content {
@@ -132,39 +173,6 @@ struct HeightEstimator {
             ),
             firstBaseline: metrics.ascent,
         )
-    }
-
-    /// Adds up the width of characters and counts the lines they fill.
-    private struct LineCounter {
-        let width: CGFloat
-        let metrics: FontMetrics
-        private(set) var count = 0
-        private(set) var longestLine: CGFloat = 0
-        private var currentLine: CGFloat = 0
-
-        init(width: CGFloat, metrics: FontMetrics) {
-            self.width = width
-            self.metrics = metrics
-        }
-
-        mutating func add(_ text: String, scale: CGFloat = 1) {
-            var statistics = TextStatistics()
-            statistics.add(text)
-            currentLine += CGFloat(statistics.length - statistics.wideLength) * metrics.averageAdvance * scale
-                + CGFloat(statistics.wideLength) * metrics.pointSize
-        }
-
-        mutating func endLine() {
-            if currentLine <= width {
-                count += 1
-                longestLine = max(longestLine, currentLine)
-            } else {
-                let usable = max(metrics.pointSize, width - charactersLostPerLine * metrics.averageAdvance)
-                count += Int((currentLine / usable).rounded(.up))
-                longestLine = width
-            }
-            currentLine = 0
-        }
     }
 }
 #endif

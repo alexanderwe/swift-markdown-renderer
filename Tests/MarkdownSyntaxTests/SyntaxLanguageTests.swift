@@ -3,6 +3,7 @@ import Testing
 @testable import MarkdownSyntax
 
 struct SyntaxLanguageTests {
+    // MARK: - Public Properties
     /// Code of every language with the kind of each part, for example `⟨let:keyword⟩ a = ⟨1:number⟩`.
     static let examples: [(language: SyntaxLanguage, code: String)] = [
         (.bash, #"""
@@ -159,6 +160,7 @@ struct SyntaxLanguageTests {
         """#),
     ]
 
+    // MARK: - Methods
     @Test("The parts of the code are recognized", arguments: examples)
     func recognizesParts(_ language: SyntaxLanguage, _ expected: String) throws {
         #expect(try marked(unmarked(expected), as: language) == expected)

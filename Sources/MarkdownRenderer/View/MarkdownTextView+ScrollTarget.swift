@@ -11,12 +11,6 @@ import AppKit
 
 /// A range that has to become visible.
 struct ScrollRequest {
-    let range: NSRange
-    /// Called once, as soon as the range is visible or cannot become visible.
-    var completion: (() -> Void)?
-    /// How many layouts the views around the text get to adopt its real height, without which they cannot scroll far enough.
-    var remainingAttempts = 5
-
     enum Result {
         /// The range is visible, or nothing can be done about it.
         case finished
@@ -25,6 +19,12 @@ struct ScrollRequest {
         /// The views around the text have to adopt its real height first.
         case hidden
     }
+
+    let range: NSRange
+    /// Called once, as soon as the range is visible or cannot become visible.
+    var completion: (() -> Void)?
+    /// How many layouts the views around the text get to adopt its real height, without which they cannot scroll far enough.
+    var remainingAttempts = 5
 }
 
 extension MarkdownTextView {

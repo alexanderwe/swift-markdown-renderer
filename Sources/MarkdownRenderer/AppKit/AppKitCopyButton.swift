@@ -4,14 +4,18 @@ import MarkdownCore
 
 /// Copies the code of a block. The layout keeps a place free for it, see ``CopyButtonPlacement``.
 final class CopyButton: NSButton {
-    private let copyCode: @MainActor () -> Void
-    private var placement: CopyButtonPlacement?
-    private var confirmation: Task<Void, Never>?
+    // MARK: - Public Properties
     /// Whether there is a checkmark at the moment, because the code was copied.
     private(set) var isConfirming = false {
         didSet { showSymbol() }
     }
 
+    // MARK: - Private Properties
+    private let copyCode: @MainActor () -> Void
+    private var placement: CopyButtonPlacement?
+    private var confirmation: Task<Void, Never>?
+
+    // MARK: - Initializers
     init(action: @escaping @MainActor () -> Void) {
         self.copyCode = action
         super.init(frame: .zero)
@@ -31,6 +35,7 @@ final class CopyButton: NSButton {
         nil
     }
 
+    // MARK: - Methods
     func show(_ placement: CopyButtonPlacement) {
         guard placement != self.placement else { return }
         if placement.pointSize != self.placement?.pointSize || placement.color != self.placement?.color {

@@ -14,12 +14,14 @@ public import SwiftUI
 /// Assistive technologies do not announce highlights. Offer another way to get to them, for example a button for the next match
 /// that uses ``SwiftUICore/View/markdownScrollTarget(_:)``.
 public struct MarkdownHighlight: Sendable {
+    // MARK: - Public Properties
     /// The highlighted part of ``MarkdownDocument/text``, in UTF-16 code units.
     ///
     /// Only the part that exists is highlighted, so a range can also point to text that has not arrived yet.
     public var range: NSRange
     public var appearance: MarkdownHighlightAppearance
 
+    // MARK: - Initializers
     public init(_ range: NSRange, appearance: MarkdownHighlightAppearance = .automatic) {
         self.range = range
         self.appearance = appearance
@@ -34,6 +36,7 @@ public struct MarkdownHighlight: Sendable {
 /// MarkdownHighlightAppearance(background: .green.opacity(0.3), shape: .capsule)
 /// ```
 public struct MarkdownHighlightAppearance: Sendable {
+    // MARK: - Public Properties
     /// A yellow marker that keeps the colors of the text.
     public static let automatic = MarkdownHighlightAppearance(background: .yellow.opacity(0.35))
 
@@ -53,6 +56,7 @@ public struct MarkdownHighlightAppearance: Sendable {
     /// The shape behind every line. It gets the area of the text and a little space around it.
     public var shape: AnyShape
 
+    // MARK: - Initializers
     public init(background: Color, textColor: Color? = nil, shape: some Shape = .rect(cornerRadius: 3)) {
         self.background = background
         self.textColor = textColor

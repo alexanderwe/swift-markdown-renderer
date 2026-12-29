@@ -9,8 +9,10 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct TreeSitterHighlighterTests {
+    // MARK: - Private Properties
     private let highlighter = TreeSitterHighlighter()
 
+    // MARK: - Methods
     private func descriptions(_ code: String, _ language: String) async -> [String] {
         await highlighter.tokens(in: code, language: language).map { $0.description(in: code) }
     }

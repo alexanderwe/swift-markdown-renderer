@@ -13,17 +13,31 @@ import AppKit
 /// Positions are taken from the line fragments. `NSTextLayoutManager` ignores the indentation and the alignment of a line
 /// when it is asked for an insertion point, and `NSTextSelectionNavigation` relies on it.
 struct TextLine {
+    // MARK: - Public Properties
     let fragment: NSTextLineFragment
     /// The frame in the coordinate system of the content.
     let frame: CGRect
     /// The characters in this line, including the space or line break at its end.
     let range: NSRange
-    /// The difference between an offset in the content and one in the paragraph of the line fragment.
-    private let paragraphStart: Int
 
     var baseline: CGFloat { frame.minY + fragment.glyphOrigin.y }
     var isFirstInParagraph: Bool { range.location == paragraphStart }
 
+    // MARK: - Private Properties
+    /// The difference between an offset in the content and one in the paragraph of the line fragment.
+    private let paragraphStart: Int
+
+    /// The last insertion point in this line. The one after a line break is in the next line.
+    private var lastOffset: Int {
+        let end = NSMaxRange(range)
+        guard range.length > 0 else { return end }
+        let last = string.character(at: end - paragraphStart - 1)
+        return CharacterSet.newlines.contains(Unicode.Scalar(last) ?? " ") ? end - 1 : end
+    }
+
+    private var string: NSString { fragment.attributedString.string as NSString }
+
+    // MARK: - Methods
     /// - Parameter equalHeight: The height of all lines if they are equally high, or `nil`.
     static func lines(
         in layoutManager: NSTextLayoutManager,
@@ -83,16 +97,6 @@ struct TextLine {
         }
         return closest
     }
-
-    /// The last insertion point in this line. The one after a line break is in the next line.
-    private var lastOffset: Int {
-        let end = NSMaxRange(range)
-        guard range.length > 0 else { return end }
-        let last = string.character(at: end - paragraphStart - 1)
-        return CharacterSet.newlines.contains(Unicode.Scalar(last) ?? " ") ? end - 1 : end
-    }
-
-    private var string: NSString { fragment.attributedString.string as NSString }
 
     /// Moves an offset to the beginning of an emoji or of a letter with combining characters.
     private func boundary(before offset: Int) -> Int {

@@ -16,6 +16,7 @@ final class ResolvedStyle: Sendable {
         let table: Int
     }
 
+    // MARK: - Public Properties
     let id: ID
     let style: RenderStyle
 
@@ -35,13 +36,15 @@ final class ResolvedStyle: Sendable {
     /// The widths of a digit and of the dot in the markers of ordered lists.
     let digitAdvance: CGFloat
     let periodAdvance: CGFloat
-
-    private let fonts = Mutex<[TextTraits: VariedFont]>([:])
-    private let metrics = Mutex<[Int: FontMetrics]>([:])
     /// Used to estimate the widths of table columns.
     let characterWidths = Mutex<[TextTraits: CharacterWidths]>([:])
+
+    // MARK: - Private Properties
+    private let fonts = Mutex<[TextTraits: VariedFont]>([:])
+    private let metrics = Mutex<[Int: FontMetrics]>([:])
     private let codeBlocks = Mutex<[String?: CodeBlockMetrics]>([:])
 
+    // MARK: - Initializers
     init(_ style: RenderStyle, id: ID) {
         let theme = style.theme
         self.id = id
@@ -61,6 +64,7 @@ final class ResolvedStyle: Sendable {
         self.periodAdvance = style.bodyFont.width(of: ".")
     }
 
+    // MARK: - Methods
     func font(for traits: TextTraits) -> VariedFont {
         // Two threads can create the same font at the same time, which is harmless.
         if let font = fonts.withLock({ $0[traits] }) { return font }
@@ -136,6 +140,7 @@ struct TextTraits: Sendable, Hashable {
 }
 
 struct FontMetrics: Sendable, Hashable {
+    // MARK: - Public Properties
     let pointSize: CGFloat
     let lineHeight: CGFloat
     let ascent: CGFloat
@@ -145,6 +150,7 @@ struct FontMetrics: Sendable, Hashable {
     /// The mean width of a character in running text, including spaces.
     let averageAdvance: CGFloat
 
+    // MARK: - Initializers
     init(_ font: ResolvedFont) {
         // The letters occur about as often as in English and other Western European languages.
         let sample = "The answer depends on how the data is stored, since each request reads only a small part of it. " +

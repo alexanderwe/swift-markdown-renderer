@@ -6,7 +6,10 @@ import Testing
 
 @Suite(.timeLimit(.minutes(1)))
 struct SwiftMathRendererTests {
+    // MARK: - Private Properties
     private let renderer = SwiftMathRenderer()
+
+    // MARK: - Methods
 
     // MARK: Quality
     @Test("Renders a formula as a mask in the resolution of the screen", arguments: [1, 2, 3] as [CGFloat])

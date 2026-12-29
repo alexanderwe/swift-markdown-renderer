@@ -4,8 +4,10 @@ import Testing
 
 struct StyleTests {
     private struct CustomTableStyle: MarkdownTableStyle {
+        // MARK: - Public Properties
         var tint: Color
 
+        // MARK: - Methods
         func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
             MarkdownTableAppearance(border: .separator, cornerRadius: 12, rowSeparator: .separator)
         }
@@ -15,6 +17,17 @@ struct StyleTests {
         }
     }
 
+    // MARK: - Private Properties
+    /// macOS has a single text size.
+    private static var ignoresDynamicType: Bool {
+        #if os(macOS)
+        true
+        #else
+        false
+        #endif
+    }
+
+    // MARK: - Methods
     @Test("Styles with different table styles are different cache keys")
     func stylesWithDifferentTableStylesAreDifferentCacheKeys() {
         var first = RenderStyle()
@@ -44,15 +57,6 @@ struct StyleTests {
         #expect(RenderStyle(font: fixedSize, dynamicTypeSize: .large) != RenderStyle(font: fixedSize, dynamicTypeSize: .xSmall)
             || Self.ignoresDynamicType)
         #expect(RenderStyle(font: .body) != RenderStyle(font: .body.bold()))
-    }
-
-    /// macOS has a single text size.
-    private static var ignoresDynamicType: Bool {
-        #if os(macOS)
-        true
-        #else
-        false
-        #endif
     }
 
     @Test("Uses the font of the environment")

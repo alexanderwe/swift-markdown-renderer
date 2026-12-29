@@ -7,12 +7,6 @@ import SwiftUI
 
 /// The appearance of a code block together with everything the layout needs to know about it.
 struct CodeBlockMetrics: Sendable {
-    let appearance: MarkdownCodeBlockAppearance
-    /// The colors of the code, without any tokens.
-    let colors: CodeColors
-    /// The line above the code, or `nil` if there is nothing to show in it.
-    let header: Header?
-
     struct Header: Sendable {
         let appearance: MarkdownCodeBlockAppearance.Header
         /// The name to show, or `nil` if there is none.
@@ -29,6 +23,13 @@ struct CodeBlockMetrics: Sendable {
         var width: CGFloat { padding + languageWidth + max(buttonWidth, padding) }
     }
 
+    // MARK: - Public Properties
+    let appearance: MarkdownCodeBlockAppearance
+    /// The colors of the code, without any tokens.
+    let colors: CodeColors
+    /// The line above the code, or `nil` if there is nothing to show in it.
+    let header: Header?
+
     #if os(tvOS)
     /// There is no pasteboard.
     static let canCopy = false
@@ -36,6 +37,7 @@ struct CodeBlockMetrics: Sendable {
     static let canCopy = true
     #endif
 
+    // MARK: - Initializers
     init(language: String?, style: RenderStyle) {
         let configuration = MarkdownCodeBlockConfiguration(language: language, theme: style.theme)
         self.appearance = style.codeBlockStyle.codeBlockAppearance(configuration: configuration)
@@ -68,6 +70,7 @@ struct CodeBlockMetrics: Sendable {
         )
     }
 
+    // MARK: - Methods
     static func headerFont(for style: RenderStyle) -> ResolvedFont {
         style.bodyFont.withSize(style.bodyFont.pointSize * 0.8)
     }
@@ -85,12 +88,14 @@ struct CodeBlockMetrics: Sendable {
 
 /// The colors of code. They never influence its layout, so they can change or arrive later without moving anything.
 struct CodeColors: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The color of everything else, or `nil` for the color of normal text.
     var base: PlatformColor?
     var palette = SyntaxPalette()
     /// The parts with a color of their own, relative to the beginning of the segment. The later one wins if some overlap.
     var tokens: [MarkdownSyntaxToken] = []
 
+    // MARK: - Methods
     /// Layers look for others with the same colors for every frame, so this leaves out what takes long.
     func hash(into hasher: inout Hasher) {
         hasher.combine(base)
@@ -100,11 +105,13 @@ struct CodeColors: Sendable, Hashable {
 
 /// The colors for the parts of the code.
 struct SyntaxPalette: Sendable, Hashable {
+    // MARK: - Public Properties
     /// Kinds that look like the code around them are missing.
     private(set) var colors: [MarkdownSyntaxToken.Kind: PlatformColor] = [:]
 
     var isEmpty: Bool { colors.isEmpty }
 
+    // MARK: - Initializers
     init() {}
 
     init(_ colors: MarkdownSyntaxColors) {

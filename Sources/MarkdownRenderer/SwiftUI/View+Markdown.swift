@@ -25,10 +25,12 @@ enum MarkdownExtension<Value: Sendable>: Sendable {
     case custom(Value)
     case none
 
+    // MARK: - Initializers
     init(_ value: Value?) {
         self = value.map(Self.custom) ?? .none
     }
 
+    // MARK: - Methods
     func value(standard: Value?) -> Value? {
         switch self {
         case .standard: standard

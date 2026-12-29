@@ -12,8 +12,6 @@ import Testing
 /// ```
 @MainActor
 struct TableSnapshots {
-    nonisolated static let directory = ProcessInfo.processInfo.environment["MARKDOWN_SNAPSHOTS"]
-
     private struct Column {
         let source: String
         let style: RenderStyle
@@ -21,10 +19,15 @@ struct TableSnapshots {
         var selection: NSRange?
     }
 
+    // MARK: - Public Properties
+    nonisolated static let directory = ProcessInfo.processInfo.environment["MARKDOWN_SNAPSHOTS"]
+
+    // MARK: - Private Properties
     private static let styles: [(String, any MarkdownTableStyle)] = [
         ("automatic", .automatic), ("grid", .grid), ("striped", .striped), ("plain", .plain), ("custom", InvoiceTableStyle()),
     ]
 
+    // MARK: - Methods
     @Test("Writes all styles in all width modes", .enabled(if: directory != nil), arguments: [TestAppearance.light, .dark])
     func writesAllStyles(appearance: TestAppearance) {
         for (name, style) in Self.styles {

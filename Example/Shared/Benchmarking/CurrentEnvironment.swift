@@ -1,26 +1,7 @@
 import Foundation
 
 extension PerformanceReport.Environment {
-    /// Describes the device and the build this code runs on.
-    static func current(
-        renderer: String? = nil,
-        framesPerSecond: Double? = nil,
-        showsLiveDisplay: Bool = false,
-    ) -> Self {
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        return Self(
-            platform: platform,
-            device: device,
-            simulatorHost: isSimulator ? systemValue("hw.model") : nil,
-            isSimulator: isSimulator,
-            osVersion: "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",
-            configuration: configuration,
-            renderer: renderer,
-            framesPerSecond: framesPerSecond,
-            showsLiveDisplay: showsLiveDisplay,
-        )
-    }
-
+    // MARK: - Private Properties
     private static var configuration: Configuration {
         #if DEBUG
         .debug
@@ -59,6 +40,27 @@ extension PerformanceReport.Environment {
         #else
         systemValue("hw.machine")
         #endif
+    }
+
+    // MARK: - Methods
+    /// Describes the device and the build this code runs on.
+    static func current(
+        renderer: String? = nil,
+        framesPerSecond: Double? = nil,
+        showsLiveDisplay: Bool = false,
+    ) -> Self {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return Self(
+            platform: platform,
+            device: device,
+            simulatorHost: isSimulator ? systemValue("hw.model") : nil,
+            isSimulator: isSimulator,
+            osVersion: "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",
+            configuration: configuration,
+            renderer: renderer,
+            framesPerSecond: framesPerSecond,
+            showsLiveDisplay: showsLiveDisplay,
+        )
     }
 
     private static func systemValue(_ name: String) -> String {

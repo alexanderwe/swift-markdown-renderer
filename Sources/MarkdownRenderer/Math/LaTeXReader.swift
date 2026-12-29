@@ -14,12 +14,15 @@ struct LaTeXReader {
         }
     }
 
+    // MARK: - Private Properties
     private var rest: Substring
 
+    // MARK: - Initializers
     init(_ latex: String) {
         self.rest = latex[...]
     }
 
+    // MARK: - Methods
     mutating func next() -> Token? {
         guard let character = rest.popFirst() else { return nil }
         guard character == "\\" else { return .character(character) }

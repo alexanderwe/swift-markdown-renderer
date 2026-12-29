@@ -3,13 +3,17 @@ import SwiftUI
 
 /// Shows a report and compares it with the baseline that was saved before.
 struct PerformanceResultsScreen: View {
-    let report: PerformanceReport
-
+    // MARK: - State Properties
     @State private var exportedFile: URL?
     @State private var baseline: PerformanceReport?
 
+    // MARK: - Public Properties
+    let report: PerformanceReport
+
+    // MARK: - Private Properties
     private let store = ReportStore()
 
+    // MARK: - Subviews
     var body: some View {
         List {
             ReportSections(report: report, baseline: baseline)
@@ -31,6 +35,7 @@ struct PerformanceResultsScreen: View {
         }
     }
 
+    // MARK: - Methods
     private func saveBaseline() {
         do {
             try store.saveBaseline(report)
@@ -43,9 +48,19 @@ struct PerformanceResultsScreen: View {
 
 /// Lists the results. If there is a baseline, every tracked value shows how much it changed.
 private struct ReportSections: View {
+    // MARK: - Public Properties
     let report: PerformanceReport
     let baseline: PerformanceReport?
 
+    // MARK: - Private Properties
+    private var comparison: Result<ReportComparison, ReportComparison.Refusal>? {
+        guard let baseline else { return nil }
+        return Result { () throws(ReportComparison.Refusal) in
+            try ReportComparison(baseline: baseline, current: report, tolerance: 0.15)
+        }
+    }
+
+    // MARK: - Subviews
     var body: some View {
         let comparison = comparison
         Section("Results") {
@@ -69,13 +84,7 @@ private struct ReportSections: View {
         }
     }
 
-    private var comparison: Result<ReportComparison, ReportComparison.Refusal>? {
-        guard let baseline else { return nil }
-        return Result { () throws(ReportComparison.Refusal) in
-            try ReportComparison(baseline: baseline, current: report, tolerance: 0.15)
-        }
-    }
-
+    // MARK: - Methods
     private func change(
         of metric: PerformanceReport.Metric,
         in scenario: PerformanceReport.Scenario,
@@ -87,9 +96,11 @@ private struct ReportSections: View {
 }
 
 private struct MetricRow: View {
+    // MARK: - Public Properties
     let metric: PerformanceReport.Metric
     let change: ReportComparison.Change?
 
+    // MARK: - Subviews
     var body: some View {
         LabeledContent(metric.title) {
             HStack {

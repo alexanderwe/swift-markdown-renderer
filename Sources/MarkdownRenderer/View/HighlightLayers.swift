@@ -9,15 +9,18 @@ import SwiftUI
 /// another layout, so scrolling is free.
 @MainActor
 final class HighlightLayers: NSObject, CALayerDelegate {
+    // MARK: - Public Properties
     /// Contains all other layers in the coordinate system of the layout.
     let root = CALayer()
     private(set) var layers: [MarkdownSegment.ID: UnitHighlightLayer] = [:]
 
+    // MARK: - Initializers
     override init() {
         super.init()
         root.delegate = self
     }
 
+    // MARK: - Methods
     /// Shows the highlights of the units that touch an area.
     ///
     /// Has to be called with the current appearance or trait collection, because it decides about the colors.
@@ -72,6 +75,17 @@ final class HighlightLayers: NSObject, CALayerDelegate {
 
 /// Shows the highlights of a unit with one layer for all neighbors that look the same.
 final class UnitHighlightLayer: CALayer {
+    private struct HighlightShape {
+        let color: Color
+        let opacity: Double
+        let path = CGMutablePath()
+    }
+
+    // MARK: - Public Properties
+    /// How often the shapes were created, for tests.
+    private(set) var updateCount = 0
+
+    // MARK: - Private Properties
     /// The space around the text, because a shape that ends exactly at the letters looks cut off.
     private static let padding = CGSize(width: 2, height: 1)
 
@@ -81,9 +95,8 @@ final class UnitHighlightLayer: CALayer {
     /// The version of the list with the highlights, which is much faster to compare.
     private var version: HighlightList.Version?
     private var isRevealing = false
-    /// How often the shapes were created, for tests.
-    private(set) var updateCount = 0
 
+    // MARK: - Methods
     fileprivate func move(to unit: LayoutUnit) {
         anchorPoint = .zero
         position = unit.frame.origin
@@ -125,12 +138,6 @@ final class UnitHighlightLayer: CALayer {
             layer.fillColor = PlatformColor(shape.color).cgColor
             layer.opacity = Float(shape.opacity)
         }
-    }
-
-    private struct HighlightShape {
-        let color: Color
-        let opacity: Double
-        let path = CGMutablePath()
     }
 
     @MainActor

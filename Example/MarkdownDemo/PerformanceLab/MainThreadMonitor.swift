@@ -21,19 +21,22 @@ final class MainThreadMonitor {
         let continuation: CheckedContinuation<Moment?, Never>
     }
 
+    // MARK: - Public Properties
     /// Called whenever the main thread has finished its work.
     var onIdle: (() -> Void)?
-
-    private var observers: [CFRunLoopObserver] = []
-    private var accumulatedTime = 0.0
-    private var wakeTime: Double?
-    private var waiter: Waiter?
 
     var now: Moment {
         let time = CACurrentMediaTime()
         return Moment(time: time, busyTime: accumulatedTime + (wakeTime.map { time - $0 } ?? 0))
     }
 
+    // MARK: - Private Properties
+    private var observers: [CFRunLoopObserver] = []
+    private var accumulatedTime = 0.0
+    private var wakeTime: Double?
+    private var waiter: Waiter?
+
+    // MARK: - Methods
     func start() {
         guard observers.isEmpty else { return }
         wakeTime = CACurrentMediaTime()

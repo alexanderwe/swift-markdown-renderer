@@ -19,6 +19,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
     case thematicBreaks = "thematic-breaks"
     case html
 
+    // MARK: - Public Properties
     var id: Self { self }
 
     var title: String {
@@ -75,7 +76,10 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         let source = markdown(named: "gallery-\(rawValue)")
         return self == .tables ? source + Self.largeTable : source
     }
+    #endif
 
+    // MARK: - Private Properties
+    #if !os(watchOS)
     /// A table that is much larger than any screen, to see how it scrolls in both directions.
     private static let largeTable: String = {
         var generator = DocumentGenerator()

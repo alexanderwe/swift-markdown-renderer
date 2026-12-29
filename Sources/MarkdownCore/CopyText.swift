@@ -57,11 +57,13 @@ extension MarkdownDocument {
 
 /// Collects the selected part of a segment.
 private struct CopyTextBuilder {
+    // MARK: - Public Properties
     let selection: Range<Int>
     /// The position in the rendered text.
     var position: Int
     var result = ""
 
+    // MARK: - Methods
     mutating func append(_ content: MarkdownSegment.Content) {
         switch content {
         case let .paragraph(inlines), let .heading(_, inlines): append(inlines)

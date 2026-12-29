@@ -7,8 +7,10 @@ import Testing
 
 @MainActor
 struct AppKitTableTests {
+    // MARK: - Private Properties
     private let source = "Before the table\n\n\(TestTables.small)\n\nAfter the table"
 
+    // MARK: - Methods
     private func stage(_ source: String, layout: MarkdownTableLayout = .scrolls, width: CGFloat = 320) -> TestStage {
         let stage = TestStage(source, size: CGSize(width: width, height: 400))
         stage.view.tableLayout = layout

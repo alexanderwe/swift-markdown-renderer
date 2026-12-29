@@ -56,11 +56,18 @@ struct FinishedContext: Sendable {
 
 /// Converts a Markdown source into ``MarkdownBlock`` values with cmark.
 enum BlockParser {
+    // MARK: - Public Properties
     /// Nesting beyond this depth is shown as plain text.
     ///
     /// The source is often untrusted, and walking a deeper tree could overflow the small stack of a background thread.
     static let maximumDepth = 48
 
+    // MARK: - Private Properties
+    /// Precedes every source, because cmark ignores a byte order mark in the first line. That is wrong for a source from the
+    /// middle of a document.
+    private static let firstLine = [UInt8(ascii: "\n")]
+
+    // MARK: - Methods
     /// - Parameters:
     ///   - bytes: The source behind the finished part, as returned by ``SourceMask``.
     ///   - documentLength: The length of the whole source. cmark limits the expansion of link definitions to this size.
@@ -114,10 +121,6 @@ enum BlockParser {
             buffer.withMemoryRebound(to: CChar.self) { cmark_parser_feed(parser, $0.baseAddress, $0.count) }
         }
     }
-
-    /// Precedes every source, because cmark ignores a byte order mark in the first line. That is wrong for a source from the
-    /// middle of a document.
-    private static let firstLine = [UInt8(ascii: "\n")]
 
     // MARK: Footnotes
     /// Creates the lines that are parsed in front of the source.

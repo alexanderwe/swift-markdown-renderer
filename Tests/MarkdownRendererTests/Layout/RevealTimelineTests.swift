@@ -8,8 +8,10 @@ import Testing
 struct RevealTimelineTests {
     /// Shows how far the animation is without any timing curve.
     private struct LinearAnimation: MarkdownStreamingAnimation {
+        // MARK: - Public Properties
         let duration: TimeInterval = 1
 
+        // MARK: - Methods
         func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
             MarkdownStreamingAppearance(
                 opacity: configuration.progress,

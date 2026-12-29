@@ -9,24 +9,28 @@ final class UIKitScrollObserver {
         let token: NSKeyValueObservation
     }
 
+    // MARK: - Public Properties
     /// Called after a scroll view was scrolled or resized.
     var didScroll: (() -> Void)?
-    private var observations: [Observation] = []
-    private var previousMinY: CGFloat = 0
-    private var isMovingUp = false
     /// Whether ``areaToPrepare(of:)`` contains more than what is visible.
     ///
     /// Nobody scrolls before there is something to see, so the first frame does not have to wait for the rest.
     var preparesAhead = false
-
-    /// The enclosing scroll views from the innermost to the outermost.
-    private var scrollViews: [UIScrollView] { observations.compactMap(\.scrollView) }
 
     /// The scroll view that moves the text up and down.
     var verticalScrollView: UIScrollView? {
         scrollViews.first { $0.contentSize.height > $0.bounds.height || $0.alwaysBounceVertical }
     }
 
+    // MARK: - Private Properties
+    private var observations: [Observation] = []
+    private var previousMinY: CGFloat = 0
+    private var isMovingUp = false
+
+    /// The enclosing scroll views from the innermost to the outermost.
+    private var scrollViews: [UIScrollView] { observations.compactMap(\.scrollView) }
+
+    // MARK: - Methods
     /// Finds the scroll views around a view. Fast enough to be called for every layout, as the view can have been moved.
     func update(for view: UIView) {
         let scrollViews = view.window == nil ? [] : view.enclosingScrollViews

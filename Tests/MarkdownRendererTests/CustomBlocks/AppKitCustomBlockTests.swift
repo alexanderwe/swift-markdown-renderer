@@ -9,11 +9,29 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct AppKitCustomBlockTests {
+    @Observable
+    final class Model {
+        var height: CGFloat = 100
+    }
+
+    private struct ResizableDiagram: View {
+        // MARK: - Public Properties
+        let model: Model
+        let isFirst: Bool
+
+        // MARK: - Subviews
+        var body: some View {
+            Color.red.frame(width: 100, height: isFirst ? model.height : 100)
+        }
+    }
+
+    // MARK: - Private Properties
     /// Text of two lines and diagrams of 100 points in turn.
     private static let diagrams = (0 ..< 100)
         .map { "Text \($0) with more words than there is space for in one line\n\n```a\ndiagram \($0)\n```" }
         .joined(separator: "\n\n")
 
+    // MARK: - Methods
     private func stage(_ source: String, height: CGFloat = 100) -> TestStage {
         let stage = TestStage(source, font: .systemFont(ofSize: 17))
         stage.view.setBlockView(for: .codeBlock(language: "a")) { _ in Color.red.frame(width: 100, height: height) }
@@ -65,20 +83,6 @@ struct AppKitCustomBlockTests {
         }
         #expect(stage.view.frame.height == height + 80)
         #expect(position() == before)
-    }
-
-    @Observable
-    final class Model {
-        var height: CGFloat = 100
-    }
-
-    private struct ResizableDiagram: View {
-        let model: Model
-        let isFirst: Bool
-
-        var body: some View {
-            Color.red.frame(width: 100, height: isFirst ? model.height : 100)
-        }
     }
 
     // MARK: Selection

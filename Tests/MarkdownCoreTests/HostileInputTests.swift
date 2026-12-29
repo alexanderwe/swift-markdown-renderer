@@ -3,6 +3,7 @@ import Testing
 @testable import MarkdownCore
 
 struct HostileInputTests {
+    // MARK: - Private Properties
     private static let patterns = [
         "*", "*a ", "**a ", "_a ", "~~a ", "*a_b ", "`", "`a ", "a``b`", "[", "[a", "![", "![a", "[a](", "[a](b ", "[a][", "]",
         "[^a]",
@@ -16,6 +17,7 @@ struct HostileInputTests {
         "\u{0}", "\u{1}\u{2}", "\u{FFFC}", "e\u{301}", "👩‍👩‍👧", "a*b`c[d$e\\(f~~", "=\n", "-\n", "a\n-\n",
     ]
 
+    // MARK: - Methods
     @Test("Finishes quickly with 100 KB of repeated delimiters", arguments: patterns)
     func finishesQuicklyWithRepeatedDelimiters(pattern: String) {
         let source = String(repeating: pattern, count: 100_000 / pattern.utf8.count)

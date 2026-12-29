@@ -16,6 +16,7 @@ struct FindScreen: View {
         var ids: Set<ChatMessage.ID> = []
     }
 
+    // MARK: - State Properties
     @State private var messages = ChatMessage.samples()
     @State private var query = LaunchArguments.value(of: "-query") ?? ""
     @State private var matches: [Match] = []
@@ -29,6 +30,12 @@ struct FindScreen: View {
     @State private var shape = HighlightShape.rounded
     @FocusState private var isSearching: Bool
 
+    // MARK: - Private Properties
+    private var currentMatch: Match? {
+        matches.indices.contains(currentIndex) ? matches[currentIndex] : nil
+    }
+
+    // MARK: - Subviews
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -64,54 +71,6 @@ struct FindScreen: View {
             }
         }
         .onChange(of: query, initial: true) { find() }
-    }
-
-    private var currentMatch: Match? {
-        matches.indices.contains(currentIndex) ? matches[currentIndex] : nil
-    }
-
-    // MARK: Finding
-    private func find() {
-        matches = messages.flatMap { message in
-            message.document.text.ranges(of: query).map { Match(messageID: message.id, range: $0) }
-        }
-        currentIndex = 0
-        requestCount += 1
-    }
-
-    /// Shows the next or the previous match, and starts again after the last one.
-    private func move(by offset: Int) {
-        guard !matches.isEmpty else { return }
-        currentIndex = (currentIndex + offset + matches.count) % matches.count
-        requestCount += 1
-    }
-
-    private func highlights(in message: ChatMessage) -> [MarkdownHighlight] {
-        let current = currentMatch
-        return matches.filter { $0.messageID == message.id }.map { match in
-            MarkdownHighlight(match.range, appearance: shape.appearance(color, isCurrent: match == current))
-        }
-    }
-
-    // MARK: Scrolling
-    /// The row of a message far away does not exist. It has to appear before its text can scroll to a match.
-    private func showCurrentMatch(with proxy: ScrollViewProxy) async {
-        scrollTarget = nil
-        guard let match = currentMatch else { return }
-        while !existingRows.ids.contains(match.messageID), !Task.isCancelled {
-            // With an anchor, SwiftUI would keep returning to the edge of the message.
-            proxy.scrollTo(match.messageID)
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-        if !Task.isCancelled { scrollTarget = match }
-    }
-
-    private func scrollTarget(in message: ChatMessage) -> Binding<NSRange?> {
-        Binding {
-            scrollTarget?.messageID == message.id ? scrollTarget?.range : nil
-        } set: { range in
-            if range == nil { scrollTarget = nil }
-        }
     }
 
     // MARK: Find bar
@@ -165,6 +124,52 @@ struct FindScreen: View {
             .labelStyle(.iconOnly)
             .frame(width: length, height: length)
             .contentShape(.rect)
+    }
+
+    // MARK: - Methods
+
+    // MARK: Finding
+    private func find() {
+        matches = messages.flatMap { message in
+            message.document.text.ranges(of: query).map { Match(messageID: message.id, range: $0) }
+        }
+        currentIndex = 0
+        requestCount += 1
+    }
+
+    /// Shows the next or the previous match, and starts again after the last one.
+    private func move(by offset: Int) {
+        guard !matches.isEmpty else { return }
+        currentIndex = (currentIndex + offset + matches.count) % matches.count
+        requestCount += 1
+    }
+
+    private func highlights(in message: ChatMessage) -> [MarkdownHighlight] {
+        let current = currentMatch
+        return matches.filter { $0.messageID == message.id }.map { match in
+            MarkdownHighlight(match.range, appearance: shape.appearance(color, isCurrent: match == current))
+        }
+    }
+
+    // MARK: Scrolling
+    /// The row of a message far away does not exist. It has to appear before its text can scroll to a match.
+    private func showCurrentMatch(with proxy: ScrollViewProxy) async {
+        scrollTarget = nil
+        guard let match = currentMatch else { return }
+        while !existingRows.ids.contains(match.messageID), !Task.isCancelled {
+            // With an anchor, SwiftUI would keep returning to the edge of the message.
+            proxy.scrollTo(match.messageID)
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        if !Task.isCancelled { scrollTarget = match }
+    }
+
+    private func scrollTarget(in message: ChatMessage) -> Binding<NSRange?> {
+        Binding {
+            scrollTarget?.messageID == message.id ? scrollTarget?.range : nil
+        } set: { range in
+            if range == nil { scrollTarget = nil }
+        }
     }
 }
 

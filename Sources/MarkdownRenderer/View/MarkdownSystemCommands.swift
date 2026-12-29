@@ -4,11 +4,8 @@
 /// `MarkdownTextView.removedMenuCommands`. Not all of them exist on every platform. Removing one that does not exist has no
 /// effect.
 public struct MarkdownSystemCommands: OptionSet, Hashable, Sendable {
+    // MARK: - Public Properties
     public let rawValue: Int
-
-    public init(rawValue: Int) {
-        self.rawValue = rawValue
-    }
 
     /// Copies the selected text.
     public static let copy = Self(rawValue: 1 << 0)
@@ -25,4 +22,9 @@ public struct MarkdownSystemCommands: OptionSet, Hashable, Sendable {
     ///
     /// The system only offers them on devices with Apple Intelligence, and not in a simulator.
     public static let writingTools = Self(rawValue: 1 << 4)
+
+    // MARK: - Initializers
+    public init(rawValue: Int) {
+        self.rawValue = rawValue
+    }
 }

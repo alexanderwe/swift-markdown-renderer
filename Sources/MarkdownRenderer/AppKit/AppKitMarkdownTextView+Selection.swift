@@ -15,13 +15,27 @@ enum MouseAction {
 
 /// Selecting text with the mouse and the keyboard.
 extension MarkdownTextView {
-    /// All views that have a selection.
-    private static let selectedViews = NSHashTable<MarkdownTextView>.weakObjects()
-
+    // MARK: - Public Properties
     var navigator: TextNavigator {
         TextNavigator(document: controller.document, layout: controller.layout, customBlocks: controller.customBlocks)
     }
 
+    override public var acceptsFirstResponder: Bool {
+        isSelectable || (NSApp.isFullKeyboardAccessEnabled && !links.isEmpty)
+    }
+
+    override public var canBecomeKeyView: Bool {
+        // Otherwise the Tab key would stop at every message on the way to the text field.
+        super.canBecomeKeyView && NSApp.isFullKeyboardAccessEnabled
+    }
+
+    override public var mouseDownCanMoveWindow: Bool { !isSelectable }
+
+    // MARK: - Private Properties
+    /// All views that have a selection.
+    private static let selectedViews = NSHashTable<MarkdownTextView>.weakObjects()
+
+    // MARK: - Methods
     func select(_ selection: TextSelection?, byUser: Bool) {
         userSelection = byUser ? selection : nil
         controller.selectedRange = selection?.range
@@ -85,15 +99,6 @@ extension MarkdownTextView {
     }
 
     // MARK: Focus
-    override public var acceptsFirstResponder: Bool {
-        isSelectable || (NSApp.isFullKeyboardAccessEnabled && !links.isEmpty)
-    }
-
-    override public var canBecomeKeyView: Bool {
-        // Otherwise the Tab key would stop at every message on the way to the text field.
-        super.canBecomeKeyView && NSApp.isFullKeyboardAccessEnabled
-    }
-
     override public func becomeFirstResponder() -> Bool {
         guard super.becomeFirstResponder() else { return false }
         focusLinkAfterTabKey()
@@ -110,8 +115,6 @@ extension MarkdownTextView {
     }
 
     // MARK: Mouse
-    override public var mouseDownCanMoveWindow: Bool { !isSelectable }
-
     override public func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         focus(nil)

@@ -60,29 +60,18 @@ final class SyntaxQuery: Sendable {
         private static func isLowercase(_ character: UInt16) -> Bool { 0x61 ... 0x7A ~= character }
     }
 
+    // MARK: - Public Properties
     /// Only read after the initializer, which Tree-sitter allows on several threads.
     nonisolated(unsafe) let pointer: OpaquePointer
+
+    // MARK: - Private Properties
     private let captures: [Capture]
     /// The conditions for each rule, and the capture they belong to.
     private let conditions: [[(capture: UInt32, condition: Condition)]]
 
     private static let queries = Mutex<[SyntaxLanguage: SyntaxQuery]>([:])
 
-    /// Returns the rules for a language. Creating them takes a moment, so this only happens once.
-    static func query(for language: SyntaxLanguage) throws(SyntaxQueryError) -> SyntaxQuery {
-        if let query = queries.withLock({ $0[language] }) { return query }
-        var source = ""
-        for name in language.queries {
-            guard let url = Bundle.module.url(forResource: name, withExtension: "scm"),
-                  let rules = try? String(contentsOf: url, encoding: .utf8)
-            else { throw .missingFile(name) }
-            source += rules
-        }
-        let query = try SyntaxQuery(source, language: language)
-        queries.withLock { $0[language] = query }
-        return query
-    }
-
+    // MARK: - Initializers
     init(_ source: String, language: SyntaxLanguage) throws(SyntaxQueryError) {
         var (offset, error) = (UInt32(0), TSQueryErrorNone)
         guard let pointer = markdown_ts_query_new(
@@ -103,6 +92,22 @@ final class SyntaxQuery: Sendable {
 
     deinit {
         markdown_ts_query_delete(pointer)
+    }
+
+    // MARK: - Methods
+    /// Returns the rules for a language. Creating them takes a moment, so this only happens once.
+    static func query(for language: SyntaxLanguage) throws(SyntaxQueryError) -> SyntaxQuery {
+        if let query = queries.withLock({ $0[language] }) { return query }
+        var source = ""
+        for name in language.queries {
+            guard let url = Bundle.module.url(forResource: name, withExtension: "scm"),
+                  let rules = try? String(contentsOf: url, encoding: .utf8)
+            else { throw .missingFile(name) }
+            source += rules
+        }
+        let query = try SyntaxQuery(source, language: language)
+        queries.withLock { $0[language] = query }
+        return query
     }
 
     func capture(at index: UInt32) -> Capture {

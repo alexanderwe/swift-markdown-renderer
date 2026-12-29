@@ -4,12 +4,15 @@ import SwiftUI
 
 /// Shows a table with its style. It scrolls horizontally if it is too wide, unless the ``MarkdownTableLayout`` says otherwise.
 struct StackedTable: View {
-    /// All rows of the table.
-    let table: MarkdownSegment.TableChunk
-
+    // MARK: - Environment Properties
     @Environment(\.markdownTableStyle) private var style
     @Environment(\.markdownTableLayout) private var layout
 
+    // MARK: - Public Properties
+    /// All rows of the table.
+    let table: MarkdownSegment.TableChunk
+
+    // MARK: - Subviews
     var body: some View {
         ViewThatFits(in: .horizontal) {
             StackedGrid(table: table, style: style)
@@ -30,11 +33,13 @@ struct StackedTable: View {
 }
 
 private struct StackedGrid: View {
+    // MARK: - Public Properties
     let table: MarkdownSegment.TableChunk
     let style: any MarkdownTableStyle
     /// The width from which on text wraps. Without it, the table shrinks until it fits.
     var maximumColumnWidth: CGFloat?
 
+    // MARK: - Subviews
     var body: some View {
         let configuration = MarkdownTableConfiguration(rowCount: table.rows.count, columnCount: table.alignments.count)
         let appearance = style.tableAppearance(configuration: configuration)
@@ -77,6 +82,11 @@ private struct StackedGrid: View {
 }
 
 private struct StackedCell: View {
+    // MARK: - Environment Properties
+    @Environment(\.markdownTheme) private var theme
+    @Environment(\.font) private var font
+
+    // MARK: - Public Properties
     let inlines: [MarkdownInline]
     /// The title of the column, or `nil` for the title itself.
     let header: [MarkdownInline]?
@@ -85,9 +95,7 @@ private struct StackedCell: View {
     let lineAbove: MarkdownStroke?
     let lineInFront: MarkdownStroke?
 
-    @Environment(\.markdownTheme) private var theme
-    @Environment(\.font) private var font
-
+    // MARK: - Subviews
     var body: some View {
         let font = appearance.font ?? font ?? .body
         let (textAlignment, horizontal): (TextAlignment, HorizontalAlignment) =
@@ -151,9 +159,11 @@ struct StackedTableLayout: Layout {
         var heights: [CGFloat] = []
     }
 
+    // MARK: - Public Properties
     let columnCount: Int
     let maximumColumnWidth: CGFloat?
 
+    // MARK: - Methods
     func makeCache(subviews: Subviews) -> Cache {
         let columns = (0 ..< columnCount).map { column in
             stride(from: column, to: subviews.count, by: columnCount).reduce(

@@ -5,6 +5,7 @@ import SwiftUI
 /// Connects a ``MarkdownTextView`` with the environment and the bindings of SwiftUI.
 @MainActor
 final class TextViewCoordinator {
+    // MARK: - Private Properties
     private var openURL: OpenURLAction?
     private var opensFileLinks = false
     private weak var contentObserver: (any MarkdownContentObserver)?
@@ -20,6 +21,7 @@ final class TextViewCoordinator {
     /// Bindings must not be changed while SwiftUI updates its views.
     private var isUpdating = false
 
+    // MARK: - Methods
     func connect(to view: MarkdownTextView) {
         view.delegate = self
         #if canImport(AppKit) && !targetEnvironment(macCatalyst)
@@ -186,9 +188,11 @@ extension TextViewCoordinator: MarkdownTextViewDelegate {
 }
 
 extension MarkdownTextView {
+    // MARK: - Private Properties
     /// The length from which a document is considered long. It takes a few milliseconds to lay out such a document.
     private static let longTextLength = 10000
 
+    // MARK: - Methods
     /// Returns the size for a proposal of SwiftUI, in the same way as a `Text`.
     ///
     /// Stacks and windows also ask for the smallest and the largest size to find out how flexible a view is. Long documents

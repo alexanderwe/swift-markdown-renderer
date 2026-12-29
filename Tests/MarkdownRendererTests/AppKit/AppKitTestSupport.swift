@@ -14,12 +14,16 @@ final class TestWindow: NSWindow {
 /// Shows views in a window and sends events to them, without using the real mouse and keyboard.
 @MainActor
 final class TestStage {
+    // MARK: - Public Properties
     let window: TestWindow
     let scrollView: NSScrollView
     let view: MarkdownTextView
+
+    // MARK: - Private Properties
     private var time = 1000.0
     private var pressedView: NSView?
 
+    // MARK: - Initializers
     /// - Parameters:
     ///   - isScrolling: Whether the view is inside of a scroll view of the given size.
     ///   - font: A font that no other test uses, if the document must not be in the cache.
@@ -58,6 +62,7 @@ final class TestStage {
         settle()
     }
 
+    // MARK: - Methods
     /// Lets the window arrange its views, as it does before every frame.
     func settle() {
         // A new height can lead to another layout pass.

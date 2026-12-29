@@ -4,11 +4,16 @@ import SwiftUI
 
 /// Shows the images of a paragraph that contains no text.
 struct StackedImages: View {
-    let inlines: [MarkdownInline]
-
+    // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
+
+    // MARK: - State Properties
     @ScaledMetric private var firstBaseline: CGFloat = 13
 
+    // MARK: - Public Properties
+    let inlines: [MarkdownInline]
+
+    // MARK: - Subviews
     var body: some View {
         VStack(alignment: .leading, spacing: theme.blockSpacing / 2) {
             ForEach(Array(inlines.linkedImages().enumerated()), id: \.offset) { _, image in
@@ -48,17 +53,23 @@ struct StackedImage: View {
         case failed
     }
 
-    let image: MarkdownImage
-
+    // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
     @Environment(\.markdownImageLoader) private var loader
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    // MARK: - State Properties
     @State private var phase = Phase.loading
 
+    // MARK: - Public Properties
+    let image: MarkdownImage
+
+    // MARK: - Private Properties
     private var key: StackedImageCache.Key? {
         loader.value(standard: MarkdownRemoteImageLoader()).map { StackedImageCache.Key(loader: $0, source: image.source) }
     }
 
+    // MARK: - Subviews
     var body: some View {
         content
             .task(id: key) { await load() }
@@ -88,6 +99,7 @@ struct StackedImage: View {
         }
     }
 
+    // MARK: - Methods
     private func load() async {
         guard let key, StackedImageCache.shared.image(for: key) == nil else { return }
         phase = .loading
@@ -110,9 +122,11 @@ extension StackedImage.Phase {
 
 /// Gives an image the same size as on the other platforms.
 private struct StackedImageFrame: Layout {
+    // MARK: - Public Properties
     let size: CGSize
     let theme: MarkdownTheme.Image
 
+    // MARK: - Methods
     func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
         theme.size(for: size, width: proposal.width ?? .infinity, lineHeight: nil)
     }
@@ -125,8 +139,10 @@ private struct StackedImageFrame: Layout {
 }
 
 private struct StackedImageShape: Shape {
+    // MARK: - Public Properties
     let theme: MarkdownTheme.Image
 
+    // MARK: - Methods
     nonisolated func path(in rect: CGRect) -> Path {
         Path(roundedRect: rect, cornerRadius: theme.cornerRadius(for: rect.size))
     }
@@ -136,9 +152,11 @@ private struct StackedImageShape: Shape {
 @MainActor
 final class StackedImageCache {
     struct Key: Hashable {
+        // MARK: - Public Properties
         let loader: any MarkdownImageLoader
         let source: String
 
+        // MARK: - Methods
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.source == rhs.source && AnyHashable(lhs.loader) == AnyHashable(rhs.loader)
         }
@@ -155,12 +173,16 @@ final class StackedImageCache {
         }
     }
 
+    // MARK: - Public Properties
     static let shared = StackedImageCache()
+
+    // MARK: - Private Properties
     /// About the memory for ten images that fill the screen of a watch.
     private static let costLimit = 10_000_000
 
     private var images: [(key: Key, image: MarkdownLoadedImage)] = []
 
+    // MARK: - Methods
     func image(for key: Key) -> MarkdownLoadedImage? {
         images.first { $0.key == key }?.image
     }

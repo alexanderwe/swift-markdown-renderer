@@ -8,9 +8,11 @@ import Testing
 
 /// A style as an app could define it, with everything the built-in ones do not use.
 struct InvoiceTableStyle: MarkdownTableStyle {
+    // MARK: - Public Properties
     var accent = Color.orange
     var padding: CGFloat = 14
 
+    // MARK: - Methods
     func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance {
         MarkdownTableAppearance(
             background: accent.opacity(0.05),
@@ -36,6 +38,7 @@ struct InvoiceTableStyle: MarkdownTableStyle {
 }
 
 enum TestTables {
+    // MARK: - Public Properties
     static let small = """
     | Planet | Moons | Discovered |
     |:-------|------:|:----------:|
@@ -69,6 +72,7 @@ enum TestTables {
     | المشتري وهو أكبر الكواكب | 97 | 1610 |
     """
 
+    // MARK: - Methods
     static func generated(rows: Int, columns: Int = 5) -> String {
         let words = ["Alpha", "Beta release", "Gamma", "Delta and more", "Epsilon", "Zeta"]
         let header = "| " + (0 ..< columns).map { "Column \($0)" }.joined(separator: " | ") + " |"

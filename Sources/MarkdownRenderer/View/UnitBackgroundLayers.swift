@@ -14,16 +14,21 @@ import AppKit
 /// Shapes need no memory for pixels, so a table can be large, and changing its colors does not draw its text again.
 @MainActor
 final class UnitBackgroundLayers {
+    // MARK: - Public Properties
     /// Contains all other layers in the coordinate system of the layout.
     let root = CALayer()
     private(set) var layers: [MarkdownSegment.ID: UnitBackgroundLayer] = [:]
+
+    // MARK: - Private Properties
     private let kinds: Set<BackgroundShape.Kind>
 
+    // MARK: - Initializers
     /// - Parameter kinds: The shapes to show. The highlight of a selection can be between the areas and the lines.
     init(_ kinds: Set<BackgroundShape.Kind> = [.area, .line]) {
         self.kinds = kinds
     }
 
+    // MARK: - Methods
     /// Shows the backgrounds of the units that touch an area.
     ///
     /// Has to be called with the current appearance or trait collection, because it decides about the colors.
@@ -54,9 +59,11 @@ final class UnitBackgroundLayers {
 }
 
 final class UnitBackgroundLayer: CALayer {
+    // MARK: - Private Properties
     /// The content the shapes belong to, or `nil` if they are outdated.
     fileprivate var content: (any UnitContent)?
 
+    // MARK: - Methods
     fileprivate func show(
         _ shapes: [BackgroundShape],
         of unit: LayoutUnit,

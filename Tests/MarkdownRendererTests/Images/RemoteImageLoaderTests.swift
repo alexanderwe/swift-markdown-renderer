@@ -7,8 +7,12 @@ import UniformTypeIdentifiers
 
 @Suite(.timeLimit(.minutes(1)))
 struct RemoteImageLoaderTests {
+    // MARK: - Private Properties
     private var loader = MarkdownRemoteImageLoader(session: StubServer.session)
 
+    private static let file = TestFile.image(width: 40, height: 20)
+
+    // MARK: - Methods
     /// Returns the kind of error for a URL, or `nil` if there is an image.
     private func failure(_ url: URL) async -> String? {
         do throws(MarkdownImageError) {
@@ -28,8 +32,6 @@ struct RemoteImageLoaderTests {
     private func failure(_ code: URLError.Code) -> String {
         "loadingFailed \(code.rawValue)"
     }
-
-    private static let file = TestFile.image(width: 40, height: 20)
 
     // MARK: Images
     @Test("An image has one point per pixel, unless the name says something else", arguments: [

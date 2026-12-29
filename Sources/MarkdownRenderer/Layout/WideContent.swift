@@ -4,6 +4,7 @@ import MarkdownCore
 
 /// A code block, a table or a formula that is wider than the space for it and scrolls horizontally.
 struct WideContent: Identifiable, Equatable {
+    // MARK: - Public Properties
     /// The first segment. All segments of a long code block or table move together.
     let id: MarkdownSegment.ID
     /// The units in ``DocumentLayout/units``.
@@ -17,6 +18,7 @@ struct WideContent: Identifiable, Equatable {
     /// Whether people start to read at the right edge.
     let startsAtRightEdge: Bool
 
+    // MARK: - Methods
     func clamped(_ offset: CGFloat) -> CGFloat {
         min(max(0, offset), maximumOffset)
     }
@@ -127,10 +129,12 @@ extension DocumentLayout {
 
 /// The layer that cuts off wide content. Scrolling only changes the ``bounds``.
 struct ClipArea {
+    // MARK: - Public Properties
     let frame: CGRect
     /// The visible part in the coordinate system of the content.
     let bounds: CGRect
 
+    // MARK: - Initializers
     /// Returns `nil` if nothing has to be cut off.
     init?(_ unit: LayoutUnit, drawingBounds: CGRect, displayScale: CGFloat) {
         guard unit.isClipped else { return nil }
@@ -151,6 +155,7 @@ struct ClipArea {
         )
     }
 
+    // MARK: - Methods
     /// Divides the content into columns, and returns the visible ones with their index.
     ///
     /// The columns do not depend on the position, so that scrolling only moves them. What becomes visible for the first time is

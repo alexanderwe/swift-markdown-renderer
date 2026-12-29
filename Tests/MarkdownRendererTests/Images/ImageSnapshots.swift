@@ -8,6 +8,7 @@ import Testing
 /// Writes pictures of documents with images. See ``LayoutSnapshots``.
 @MainActor
 struct ImageSnapshots {
+    // MARK: - Private Properties
     private static let source = """
     ![A lake](photo.png)
 
@@ -33,6 +34,7 @@ struct ImageSnapshots {
     # Heading ![Star](icon.png?heading)
     """
 
+    // MARK: - Methods
     @Test("Writes snapshots of documents with images", .enabled(if: LayoutSnapshots.directory != nil), .timeLimit(.minutes(1)))
     func writesSnapshotsOfDocumentsWithImages() async throws {
         try await write(Self.source, name: "images-light")
@@ -89,10 +91,13 @@ struct ImageSnapshots {
 }
 
 private struct WatchPicture: View {
-    let source: String
-
+    // MARK: - Environment Properties
     @Environment(\.colorScheme) private var colorScheme
 
+    // MARK: - Public Properties
+    let source: String
+
+    // MARK: - Subviews
     var body: some View {
         StackedDocument(document: MarkdownDocument(parsing: source))
             .markdownImageLoader(PictureLoader())

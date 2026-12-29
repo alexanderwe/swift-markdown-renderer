@@ -41,9 +41,11 @@ extension DocumentLayout {
 
 /// The buttons that copy code blocks.
 extension MarkdownTextView {
+    // MARK: - Public Properties
     /// How long a button shows that the code was copied.
     static let copyConfirmationDuration = Duration.seconds(2)
 
+    // MARK: - Methods
     /// Shows the buttons in an area. Unlike everything else, they are views, so all others are removed.
     func updateCopyButtons(in area: CGRect, reveals: [Reveal]) {
         let placements = controller.layout.copyButtons(in: area, reveals: reveals)

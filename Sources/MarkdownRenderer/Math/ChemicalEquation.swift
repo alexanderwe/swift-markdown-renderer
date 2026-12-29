@@ -1,6 +1,7 @@
 #if Math && (os(iOS) || os(macOS) || os(visionOS))
 /// Translates the common parts of the LaTeX package mhchem: substances, charges, isotopes, bonds and reaction arrows.
 struct ChemicalEquation {
+    // MARK: - Private Properties
     private static let arrows: KeyValuePairs = [
         "<=>": #"\rightleftharpoons"#, "<->": #"\longleftrightarrow"#, "->": #"\longrightarrow"#, "<-": #"\longleftarrow"#,
     ]
@@ -10,14 +11,16 @@ struct ChemicalEquation {
     /// Whether a number or a sign belongs to the substance in front of it.
     private var isBehindSubstance = false
 
+    // MARK: - Initializers
+    private init(rest: Substring) {
+        self.rest = rest
+    }
+
+    // MARK: - Methods
     static func latex(for source: String) -> String {
         var equation = ChemicalEquation(rest: source[...])
         while let character = equation.rest.first { equation.translate(character) }
         return equation.result
-    }
-
-    private init(rest: Substring) {
-        self.rest = rest
     }
 
     private mutating func translate(_ character: Character) {

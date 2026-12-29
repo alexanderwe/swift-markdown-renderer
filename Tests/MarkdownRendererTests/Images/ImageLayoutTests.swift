@@ -10,8 +10,10 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct ImageLayoutTests {
+    // MARK: - Private Properties
     private static let cat = UnitAttachment.Source.image("cat.png")
 
+    // MARK: - Methods
     private func layout(
         _ source: String,
         image: CGSize?,

@@ -27,6 +27,7 @@ struct InlineClosing {
         case other
     }
 
+    // MARK: - Private Properties
     /// The number of bytes behind a `[` after which it is not likely to begin a link anymore.
     private static let maximumLinkTextLength = 200
 
@@ -43,12 +44,14 @@ struct InlineClosing {
     private var removed: [Int] = []
     private var closingBackticks: [UInt8] = []
 
+    // MARK: - Initializers
     init(_ text: ArraySlice<UInt8>, findsFormulas: Bool) {
         self.text = text
         self.findsFormulas = findsFormulas
         self.end = text.endIndex
     }
 
+    // MARK: - Methods
     /// Returns the text with everything closed, or `nil` if there is nothing to close.
     mutating func close() -> [UInt8]? {
         end = endWithoutSpaces(before: end)

@@ -77,6 +77,7 @@ extension LayoutDecoration.Kind {
 
 /// An area with a single color. Layers can show it without any pixels, whatever its size is.
 struct DecorationArea {
+    // MARK: - Public Properties
     var color: Color?
     var cornerRadius: CGFloat = 0
     var isRoundedAtBottom = true
@@ -87,6 +88,7 @@ struct DecorationArea {
         return isRoundedAtBottom ? top.union([.layerMinXMaxYCorner, .layerMaxXMaxYCorner]) : top
     }
 
+    // MARK: - Methods
     func path(in rect: CGRect, radius: CGFloat? = nil) -> CGPath {
         let radius = max(0, min(radius ?? cornerRadius, rect.width / 2, isRoundedAtBottom ? rect.height / 2 : rect.height))
         guard !isRoundedAtBottom else {

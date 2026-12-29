@@ -34,12 +34,14 @@ public import Observation
 @MainActor
 @Observable
 public final class MarkdownStream {
+    // MARK: - Public Properties
     /// What was received so far. New text appears here a moment after it was appended.
     public private(set) var document: MarkdownDocument
 
     /// Whether ``document`` is complete, which is the case a moment after ``finish()`` was called.
     public private(set) var isFinished = false
 
+    // MARK: - Private Properties
     /// The shortest time between two changes of the document. More of them would not be visible.
     private static let updateInterval = Duration.milliseconds(16)
 
@@ -49,6 +51,7 @@ public final class MarkdownStream {
     @ObservationIgnored private var isEnding = false
     @ObservationIgnored private var task: Task<Void, Never>?
 
+    // MARK: - Initializers
     /// Creates a stream.
     ///
     /// - Parameters:
@@ -60,6 +63,7 @@ public final class MarkdownStream {
         document = parser.provisionalDocument
     }
 
+    // MARK: - Methods
     /// Adds text to the end of the document. Has no effect after ``finish()`` was called.
     public func append(_ text: String) {
         guard !isEnding, !text.isEmpty else { return }

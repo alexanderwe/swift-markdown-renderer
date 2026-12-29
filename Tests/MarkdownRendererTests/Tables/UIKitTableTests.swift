@@ -7,8 +7,10 @@ import UIKit
 
 @MainActor
 struct UIKitTableTests {
+    // MARK: - Private Properties
     private let source = "Before the table\n\n\(TestTables.small)\n\nAfter the table"
 
+    // MARK: - Methods
     private func host(_ source: String, layout: MarkdownTableLayout = .scrolls) -> HostedTextView {
         let host = HostedTextView(source)
         host.textView.tableLayout = layout

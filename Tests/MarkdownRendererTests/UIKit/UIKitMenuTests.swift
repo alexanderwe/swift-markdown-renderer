@@ -9,8 +9,10 @@ import UIKit
 @MainActor
 struct UIKitMenuTests {
     private final class MenuDelegate: MarkdownTextViewDelegate {
+        // MARK: - Public Properties
         var menu: (NSRange, [UIMenuElement]) -> UIMenu? = { _, _ in nil }
 
+        // MARK: - Methods
         func markdownTextView(
             _: MarkdownTextView,
             editMenuForTextIn range: NSRange,
@@ -20,12 +22,29 @@ struct UIKitMenuTests {
         }
     }
 
+    // MARK: - Private Properties
     /// The groups of the system in their usual order.
     private let suggestedActions = [
         UIMenu(identifier: .standardEdit, options: .displayInline, children: [UIAction(title: "Copy") { _ in }]),
         UIMenu(identifier: .lookup, options: .displayInline, children: [UIAction(title: "Look Up") { _ in }]),
     ]
 
+    /// The menu of the system with its commands instead of placeholders, and one that is unknown.
+    private let systemMenu: [UIMenuElement] = [
+        UIMenu(identifier: .standardEdit, options: .displayInline, children: [
+            UICommand(title: "Cut", action: #selector(UIResponderStandardEditActions.cut(_:))),
+            UICommand(title: "Copy", action: #selector(UIResponderStandardEditActions.copy(_:))),
+            UICommand(title: "Select All", action: #selector(UIResponderStandardEditActions.selectAll(_:))),
+        ]),
+        UIMenu(identifier: .lookup, options: .displayInline, children: [
+            UIAction(title: "Look Up") { _ in },
+            UIAction(title: "Translate") { _ in },
+        ]),
+        UIMenu(identifier: .speech, options: .displayInline, children: [UIAction(title: "Speak") { _ in }]),
+        UIMenu(identifier: .share, options: .displayInline, children: [UIAction(title: "Share…") { _ in }]),
+    ]
+
+    // MARK: - Methods
     private func menu(of view: MarkdownTextView, for range: NSRange) throws -> UIMenu? {
         view.prepareForTouches()
         return try #require(view.selectionView).editMenu(for: UIKitTextRange(range), suggestedActions: suggestedActions)
@@ -104,21 +123,6 @@ struct UIKitMenuTests {
     }
 
     // MARK: Commands of the system
-    /// The menu of the system with its commands instead of placeholders, and one that is unknown.
-    private let systemMenu: [UIMenuElement] = [
-        UIMenu(identifier: .standardEdit, options: .displayInline, children: [
-            UICommand(title: "Cut", action: #selector(UIResponderStandardEditActions.cut(_:))),
-            UICommand(title: "Copy", action: #selector(UIResponderStandardEditActions.copy(_:))),
-            UICommand(title: "Select All", action: #selector(UIResponderStandardEditActions.selectAll(_:))),
-        ]),
-        UIMenu(identifier: .lookup, options: .displayInline, children: [
-            UIAction(title: "Look Up") { _ in },
-            UIAction(title: "Translate") { _ in },
-        ]),
-        UIMenu(identifier: .speech, options: .displayInline, children: [UIAction(title: "Speak") { _ in }]),
-        UIMenu(identifier: .share, options: .displayInline, children: [UIAction(title: "Share…") { _ in }]),
-    ]
-
     /// The titles in each group of a menu.
     private func groups(of menu: UIMenu?) -> [[String]]? {
         menu?.children.map { ($0 as? UIMenu)?.children.map(\.title) ?? [$0.title] }

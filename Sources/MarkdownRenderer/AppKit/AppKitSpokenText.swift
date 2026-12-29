@@ -13,13 +13,17 @@ struct SpokenText: Equatable {
         let rendered: NSRange
     }
 
+    // MARK: - Public Properties
     private(set) var string = ""
     /// The links with their range relative to the beginning of the segment.
     private(set) var links: [UnitLink] = []
+
+    // MARK: - Private Properties
     private var pieces: [Piece] = []
     private var length = 0
     private var renderedLength = 0
 
+    // MARK: - Initializers
     init(_ segment: MarkdownSegment, isQuoteStart: Bool) {
         append(Self.prefix(of: segment, isQuoteStart: isQuoteStart), insteadOf: "")
         switch segment.content {
@@ -36,6 +40,7 @@ struct SpokenText: Equatable {
         }
     }
 
+    // MARK: - Methods
     /// What is read before the text: the beginning of a quote and the marker of a list item.
     static func prefix(of segment: MarkdownSegment, isQuoteStart: Bool) -> String {
         let marker = segment.accessibilityItem.marker?.spokenPrefix ?? ""

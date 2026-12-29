@@ -4,23 +4,28 @@ public struct MarkdownBlock: Sendable, Hashable, Identifiable {
     ///
     /// Blocks keep their identity while text is appended to the document.
     public struct ID: Sendable, Hashable {
+        // MARK: - Public Properties
         package let path: [Int]
 
+        // MARK: - Initializers
         package init(path: [Int]) {
             self.path = path
         }
 
+        // MARK: - Methods
         package func appending(_ index: Int) -> ID {
             ID(path: path + [index])
         }
     }
 
+    // MARK: - Public Properties
     public let id: ID
     public let kind: Kind
 
     /// The UTF-8 offsets this block covers in ``MarkdownDocument/source``.
     public let sourceRange: Range<Int>
 
+    // MARK: - Initializers
     package init(id: ID, kind: Kind, sourceRange: Range<Int>) {
         self.id = id
         self.kind = kind
@@ -49,10 +54,12 @@ extension MarkdownBlock {
 /// An ordered, unordered or task list.
 public struct MarkdownList: Sendable, Hashable {
     public struct Item: Sendable, Hashable {
+        // MARK: - Public Properties
         /// The state of the checkbox, or `nil` if this is not a task list item.
         public let checkbox: Checkbox?
         public let blocks: [MarkdownBlock]
 
+        // MARK: - Initializers
         package init(checkbox: Checkbox?, blocks: [MarkdownBlock]) {
             self.checkbox = checkbox
             self.blocks = blocks
@@ -64,6 +71,7 @@ public struct MarkdownList: Sendable, Hashable {
         case unchecked
     }
 
+    // MARK: - Public Properties
     /// The number of the first item, or `nil` for an unordered list.
     public let start: Int?
 
@@ -71,6 +79,7 @@ public struct MarkdownList: Sendable, Hashable {
     public let isLoose: Bool
     public let items: [Item]
 
+    // MARK: - Initializers
     package init(start: Int?, isLoose: Bool, items: [Item]) {
         self.start = start
         self.isLoose = isLoose
@@ -80,12 +89,14 @@ public struct MarkdownList: Sendable, Hashable {
 
 /// A fenced or indented block of code.
 public struct MarkdownCodeBlock: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The language named after the opening fence, for example `swift`.
     public let language: String?
 
     /// The code without a trailing newline.
     public let code: String
 
+    // MARK: - Initializers
     package init(language: String?, code: String) {
         self.language = language
         self.code = code
@@ -100,6 +111,7 @@ public struct MarkdownTable: Sendable, Hashable {
         case trailing
     }
 
+    // MARK: - Public Properties
     /// The alignment of every column, or `nil` where the source does not specify one.
     public let alignments: [Alignment?]
     public let header: [[MarkdownInline]]
@@ -107,6 +119,7 @@ public struct MarkdownTable: Sendable, Hashable {
     /// The body rows. Every row has as many cells as ``alignments``.
     public let rows: [[[MarkdownInline]]]
 
+    // MARK: - Initializers
     package init(alignments: [Alignment?], header: [[MarkdownInline]], rows: [[[MarkdownInline]]]) {
         self.alignments = alignments
         self.header = header
@@ -116,11 +129,13 @@ public struct MarkdownTable: Sendable, Hashable {
 
 /// The content a footnote reference points to.
 public struct MarkdownFootnote: Sendable, Hashable {
+    // MARK: - Public Properties
     /// The position in the list of footnotes, starting at 1.
     public let number: Int
     public let label: String
     public let blocks: [MarkdownBlock]
 
+    // MARK: - Initializers
     package init(number: Int, label: String, blocks: [MarkdownBlock]) {
         self.number = number
         self.label = label
@@ -152,10 +167,12 @@ public indirect enum MarkdownInline: Sendable, Hashable {
 }
 
 public struct MarkdownLink: Sendable, Hashable {
+    // MARK: - Public Properties
     public let destination: String
     public let title: String?
     public let content: [MarkdownInline]
 
+    // MARK: - Initializers
     package init(destination: String, title: String?, content: [MarkdownInline]) {
         self.destination = destination
         self.title = title
@@ -164,12 +181,14 @@ public struct MarkdownLink: Sendable, Hashable {
 }
 
 public struct MarkdownImage: Sendable, Hashable {
+    // MARK: - Public Properties
     public let source: String
     public let title: String?
 
     /// The description of the image, used by assistive technologies and while loading.
     public let alternativeText: String
 
+    // MARK: - Initializers
     package init(source: String, title: String?, alternativeText: String) {
         self.source = source
         self.title = title

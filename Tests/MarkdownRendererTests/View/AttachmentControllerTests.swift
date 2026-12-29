@@ -10,6 +10,13 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct AttachmentControllerTests {
+    // MARK: - Private Properties
+    /// Too long to render all formulas before the first drawing. Every formula is another one.
+    private static let longSource = (100 ..< 500)
+        .map { "Paragraph with $x_{\($0)}$ and some more words, so that it needs a second line somewhere." }
+        .joined(separator: "\n\n")
+
+    // MARK: - Methods
     private func controller(
         _ source: String,
         store: AttachmentStore = AttachmentStore(),
@@ -179,11 +186,6 @@ struct AttachmentControllerTests {
         #expect(attachments(in: controller).first?.isPlaceholder == true)
     }
 
-    /// Too long to render all formulas before the first drawing. Every formula is another one.
-    private static let longSource = (100 ..< 500)
-        .map { "Paragraph with $x_{\($0)}$ and some more words, so that it needs a second line somewhere." }
-        .joined(separator: "\n\n")
-
     private func waitUntilComplete(_ controller: DocumentController) async throws {
         controller.didLoadAttachments = { [weak controller] _ in controller?.updateLayout(width: 300) }
         repeat {
@@ -344,11 +346,17 @@ final class StubImageLoader: MarkdownImageLoader {
         var cancellations = 0
     }
 
+    // MARK: - Public Properties
+    var requests: [String] { state.withLock(\.requests) }
+    var cancellations: Int { state.withLock(\.cancellations) }
+
+    // MARK: - Private Properties
     private let state = Mutex(State())
     private let result: Result<Void, MarkdownImageError>
     private let delay: Duration
     private let size: CGSize
 
+    // MARK: - Initializers
     init(
         result: Result<Void, MarkdownImageError> = .success(()),
         delay: Duration = .milliseconds(1),
@@ -359,9 +367,7 @@ final class StubImageLoader: MarkdownImageLoader {
         self.delay = delay
     }
 
-    var requests: [String] { state.withLock(\.requests) }
-    var cancellations: Int { state.withLock(\.cancellations) }
-
+    // MARK: - Methods
     func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
         state.withLock { $0.requests.append(url.absoluteString) }
         do {

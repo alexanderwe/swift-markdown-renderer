@@ -18,6 +18,17 @@ import AppKit
 /// `@unchecked Sendable`: The TextKit objects are created in the initializer, where no other thread knows them yet, and
 /// are only used on the main actor afterwards. All properties without isolation are immutable values.
 final class TextUnitContent: UnitContent, @unchecked Sendable {
+    /// Colors that are not a part of the text, so units can be shared by views with different tints and highlights, and nothing
+    /// has to be laid out again.
+    private struct Colors: Equatable {
+        /// Replaces the color of the text that has none of its own.
+        var text: PlatformColor?
+        /// The color of links, or `nil` without any.
+        var tint: PlatformColor?
+        var highlights: [TextColorSpan] = []
+    }
+
+    // MARK: - Public Properties
     let size: CGSize
     let firstBaseline: CGFloat
     let drawingBounds: CGRect
@@ -26,9 +37,12 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
     /// The text with its attributes, for example to copy it.
     let text: ComposedText
-    var isEmpty: Bool { text.string.length == 0 }
-    private let emptyLineRect: CGRect
     let codeBackgrounds: [CodeBackground]
+
+    var isEmpty: Bool { text.string.length == 0 }
+
+    // MARK: - Private Properties
+    private let emptyLineRect: CGRect
     private let boxes: [AttachmentBox]
     private let lines: [TextLine]
 
@@ -40,6 +54,11 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
     /// The lines of code while they are drawn for every frame, because they are still appearing.
     @MainActor private var coloredCode: ColoredCode?
 
+    @MainActor private var geometry: TextGeometry {
+        TextGeometry(contentStorage: contentStorage, layoutManager: layoutManager)
+    }
+
+    // MARK: - Initializers
     /// - Parameter width: The available width, or `nil` if lines never wrap.
     init(_ text: ComposedText, width: CGFloat?) {
         self.text = text
@@ -112,6 +131,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         }
     }
 
+    // MARK: - Methods
     /// The width of the lines that are indented because they start with code, including the indentation.
     ///
     /// TextKit leaves the indentation out of its usage bounds. The text would wrap if it only got the space of these.
@@ -142,10 +162,6 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             boxes.append(box)
         }
         return (attachments, boxes)
-    }
-
-    @MainActor private var geometry: TextGeometry {
-        TextGeometry(contentStorage: contentStorage, layoutManager: layoutManager)
     }
 
     // MARK: Drawing
@@ -247,16 +263,6 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             x = max(x, maxX)
         }
         drawPart(from: x, to: right, appearance: .identity, center: line.frame.midX)
-    }
-
-    /// Colors that are not a part of the text, so units can be shared by views with different tints and highlights, and nothing
-    /// has to be laid out again.
-    private struct Colors: Equatable {
-        /// Replaces the color of the text that has none of its own.
-        var text: PlatformColor?
-        /// The color of links, or `nil` without any.
-        var tint: PlatformColor?
-        var highlights: [TextColorSpan] = []
     }
 
     @MainActor
@@ -386,6 +392,7 @@ struct TextGeometry {
         let baseline: CGFloat
     }
 
+    // MARK: - Public Properties
     let contentStorage: NSTextContentStorage
     let layoutManager: NSTextLayoutManager
 
@@ -394,6 +401,7 @@ struct TextGeometry {
         layoutManager.textContainer.map(\.size.width).flatMap { $0 > 0 ? $0 : nil }
     }
 
+    // MARK: - Methods
     func textRange(_ range: NSRange) -> NSTextRange? {
         let start = contentStorage.documentRange.location
         guard let lower = contentStorage.location(start, offsetBy: range.location),

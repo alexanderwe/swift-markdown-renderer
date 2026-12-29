@@ -9,23 +9,8 @@ import UIKit
 ///
 /// The view is only created when VoiceOver gets there, so that a block that is far away can be reached as well.
 final class CustomBlockElement: UIAccessibilityElement {
-    private weak var textView: MarkdownTextView?
+    // MARK: - Public Properties
     private(set) var segment: MarkdownSegment
-
-    init(_ segment: MarkdownSegment, isQuoteStart: Bool, textView: MarkdownTextView) {
-        self.segment = segment
-        self.textView = textView
-        super.init(accessibilityContainer: textView)
-        isAccessibilityElement = false
-        accessibilityContainerType = .semanticGroup
-        show(segment, isQuoteStart: isQuoteStart)
-    }
-
-    func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
-        self.segment = segment
-        accessibilityLabel = segment.accessibilityPrefix(isQuoteStart: isQuoteStart).trimmedLabel
-        accessibilityValue = segment.accessibilityItem.marker?.checkboxValue
-    }
 
     override var accessibilityElements: [Any]? {
         get { textView?.customBlockView(at: segment.textRange.location).map { [$0] } }
@@ -36,6 +21,26 @@ final class CustomBlockElement: UIAccessibilityElement {
         get { textView?.screenFrame(for: segment.textRange) ?? .zero }
         set {}
     }
+
+    // MARK: - Private Properties
+    private weak var textView: MarkdownTextView?
+
+    // MARK: - Initializers
+    init(_ segment: MarkdownSegment, isQuoteStart: Bool, textView: MarkdownTextView) {
+        self.segment = segment
+        self.textView = textView
+        super.init(accessibilityContainer: textView)
+        isAccessibilityElement = false
+        accessibilityContainerType = .semanticGroup
+        show(segment, isQuoteStart: isQuoteStart)
+    }
+
+    // MARK: - Methods
+    func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
+        self.segment = segment
+        accessibilityLabel = segment.accessibilityPrefix(isQuoteStart: isQuoteStart).trimmedLabel
+        accessibilityValue = segment.accessibilityItem.marker?.checkboxValue
+    }
 }
 #else
 import AppKit
@@ -44,9 +49,11 @@ import AppKit
 ///
 /// The view is only created when an assistive technology looks into the element, because there can be many of them.
 final class CustomBlockElement: TextAccessibilityElement, BlockAccessibilityElement {
+    // MARK: - Public Properties
     private(set) var textRange: NSRange
     let links: [LinkAccessibilityElement] = []
 
+    // MARK: - Initializers
     init(_ segment: MarkdownSegment, isQuoteStart: Bool, view: MarkdownTextView) {
         self.textRange = segment.textRange
         super.init()
@@ -56,6 +63,7 @@ final class CustomBlockElement: TextAccessibilityElement, BlockAccessibilityElem
         show(segment, isQuoteStart: isQuoteStart)
     }
 
+    // MARK: - Methods
     func show(_ segment: MarkdownSegment, isQuoteStart: Bool) {
         textRange = segment.textRange
         setAccessibilityLabel(SpokenText.prefix(of: segment, isQuoteStart: isQuoteStart).trimmedLabel)
@@ -84,11 +92,13 @@ extension String {
 }
 
 extension MarkdownTextView {
+    // MARK: - Public Properties
     /// The segments that assistive technologies see as one element.
     var accessibilityGroups: [Range<Int>] {
         document.segments.accessibilityGroups(joining: controller.customBlocks.blocks)
     }
 
+    // MARK: - Methods
     /// The view of the app for the block at an offset. Creates it if it is far away.
     func customBlockView(at offset: Int) -> PlatformView? {
         let layout = controller.layout
