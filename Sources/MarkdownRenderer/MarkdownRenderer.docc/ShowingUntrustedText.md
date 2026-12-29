@@ -4,7 +4,7 @@ Decide what images and links may do in text that comes from other people or from
 
 ## Overview
 
-Markdown cannot run code, and HTML is only shown as text. Images and links still deserve attention, because a document decides where they lead.
+Markdown cannot run code, and HTML is only shown as text, unless your app has a view for it, see <doc:ShowingYourOwnViews>. Images and links still deserve attention, because a document decides where they lead.
 
 ### Images
 

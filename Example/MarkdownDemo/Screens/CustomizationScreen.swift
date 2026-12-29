@@ -24,6 +24,11 @@ struct CustomizationScreen: View {
     Fri: 4
     ```
 
+    <details>
+    <summary>Where do these numbers come from?</summary>
+    The shop counts the lamps every evening.
+    </details>
+
     > A quote with a second line that shows the indentation.
 
     ```swift
@@ -68,6 +73,7 @@ struct CustomizationScreen: View {
     @State private var highlightTextColor = HighlightTextColor.purple
     @State private var highlightShape = HighlightShape.capsule
     @State private var showsCharts = true
+    @State private var showsDetails = true
     @State private var isSelectable = true
     @State private var selectionMenu = DemoSelectionMenu.submenu
     @State private var systemCommands = DemoSystemCommands.all
@@ -144,7 +150,7 @@ struct CustomizationScreen: View {
     #endif
 
     private var preview: some View {
-        previewWithCharts
+        previewWithDetails
             .markdownTheme(themeWithSyntaxColors)
             .markdownSyntaxHighlighter(syntaxColors == .off ? nil : TreeSitterHighlighter())
             .markdownTableStyle(tableStyle.value)
@@ -166,6 +172,14 @@ struct CustomizationScreen: View {
             theme.codeBlock.syntaxColors.comment = commentColor
         }
         return theme
+    }
+
+    @ViewBuilder private var previewWithDetails: some View {
+        if showsDetails {
+            previewWithCharts.markdownBlockView(for: .html(element: "details")) { DetailsBlock($0) }
+        } else {
+            previewWithCharts
+        }
     }
 
     @ViewBuilder private var previewWithCharts: some View {
@@ -263,10 +277,11 @@ struct CustomizationScreen: View {
             }
             Section {
                 Toggle("Charts", isOn: $showsCharts)
+                Toggle("Details", isOn: $showsDetails)
             } header: {
                 Text("Blocks")
             } footer: {
-                Text("Code in the language “chart” is shown by a view of this app.")
+                Text("Views of this app show code in the language “chart” and the HTML element “details”.")
             }
             Section {
                 OptionPicker(title: "Highlighted words", selection: $highlightStyle)

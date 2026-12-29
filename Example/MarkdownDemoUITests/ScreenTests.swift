@@ -106,6 +106,22 @@ final class ScreenTests: XCTestCase {
         takeScreenshot(named: "customization-chart-code")
     }
 
+    func testCustomizationShowsAnElementOfHTML() {
+        openCustomization()
+        drag(from: 0.45, to: 0.05)
+        let summary = app.buttons["Where do these numbers come from?"]
+        for _ in 0 ..< 3 where !(summary.exists && summary.isHittable) { drag(from: 0.45, to: 0.3) }
+        summary.tap()
+        XCTAssertTrue(app.staticTexts["The shop counts the lamps every evening."].waitForExistence(timeout: 5))
+        takeScreenshot(named: "customization-details")
+        let toggle = app.switches["Details"].firstMatch
+        for _ in 0 ..< 5 where !(toggle.exists && toggle.isHittable) { drag(from: 0.9, to: 0.65) }
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(summary.waitForNonExistence(timeout: 5), "The view is still there")
+        XCTAssertTrue(text(containing: "<summary>").waitForExistence(timeout: 5), "The HTML is not shown as text")
+        takeScreenshot(named: "customization-details-html")
+    }
+
     func testCustomizationHighlightsWords() {
         openCustomization()
         choose("Automatic", for: "Highlighted words")

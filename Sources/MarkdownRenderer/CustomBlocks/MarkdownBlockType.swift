@@ -64,6 +64,30 @@ extension MarkdownBlockType where Content == String {
     }
 }
 
+extension MarkdownBlockType where Content == String {
+    /// All HTML on lines of its own, except for elements with a view of their own. The content is the HTML source.
+    ///
+    /// Without a view, HTML is shown as text. HTML next to text is not included, such as `<kbd>` in a sentence.
+    ///
+    /// An empty line ends most blocks of HTML. An element with empty lines consists of several blocks, and the text between them
+    /// is Markdown.
+    ///
+    /// - Important: HTML can contain scripts, and load something from any server. Do not simply show it in a web view if it comes
+    ///   from other people or from a language model.
+    public static var html: Self { html(.html(element: nil)) }
+
+    /// The HTML that begins with a certain element, such as `video`. Upper and lower case make no difference.
+    ///
+    /// All other HTML is still shown as text. See ``html`` for what is included.
+    public static func html(element: String) -> Self {
+        html(.html(element: element.lowercased()))
+    }
+
+    private static func html(_ kind: CustomBlockKind) -> Self {
+        Self(kind: kind) { $0.first?.content.html(isGrowing: true) }
+    }
+}
+
 /// A ``MarkdownBlockType`` without the type of its content.
 enum CustomBlockKind: Sendable, Hashable {
     /// Without a language, it stands for all code blocks.
@@ -71,12 +95,19 @@ enum CustomBlockKind: Sendable, Hashable {
     case table
     case image
     case math
+    /// Without an element, it stands for all HTML.
+    case html(element: String?)
 }
 
 extension MarkdownSegment.Content {
     /// The kinds that include a block with this content, from the most specific to the most general one.
-    var customBlockKinds: [CustomBlockKind] {
-        switch self {
+    ///
+    /// - Parameter isGrowing: Whether more of this content can follow, because the text is still being received.
+    func customBlockKinds(isGrowing: Bool) -> [CustomBlockKind] {
+        if let html = html(isGrowing: isGrowing) {
+            return [.html(element: html.htmlElement?.lowercased() ?? ""), .html(element: nil)]
+        }
+        return switch self {
         case let .code(chunk): [.codeBlock(language: chunk.language?.lowercased() ?? ""), .codeBlock(language: nil)]
         case .table: [.table]
         case .math: [.math]
@@ -85,9 +116,43 @@ extension MarkdownSegment.Content {
         }
     }
 
+    /// The source if there is nothing but HTML.
+    ///
+    /// In Markdown, `<video>` begins a block of HTML. With `</video>` in the same line, it is a paragraph with two tags instead.
+    /// Apps should not have to know about that.
+    ///
+    /// - Parameter isGrowing: Whether the last tag can be incomplete. A view would otherwise disappear while it is received.
+    func html(isGrowing: Bool) -> String? {
+        if case let .html(html) = self { return html }
+        guard case let .paragraph(inlines) = self, case .html = inlines.first else { return nil }
+        var result = ""
+        for (index, inline) in inlines.enumerated() {
+            switch inline {
+            case let .html(html): result += html
+            case .softBreak, .lineBreak: result += "\n"
+            case let .text(text):
+                let visible = text.drop(while: \.isWhitespace)
+                guard visible.isEmpty || isGrowing && index == inlines.count - 1 && visible.hasPrefix("<") else { return nil }
+                result += text
+            default: return nil
+            }
+        }
+        return result
+    }
+
     /// The image if there is nothing else.
     fileprivate var image: MarkdownImage? {
         guard case let .paragraph(inlines) = self, inlines.count == 1, case let .image(image) = inlines[0] else { return nil }
         return image
+    }
+}
+
+extension String {
+    /// The name of the first element, or `nil` for a comment or a closing tag.
+    fileprivate var htmlElement: Substring? {
+        let source = drop(while: \.isWhitespace)
+        guard source.hasPrefix("<") else { return nil }
+        let name = source.dropFirst().prefix { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        return name.isEmpty ? nil : name
     }
 }

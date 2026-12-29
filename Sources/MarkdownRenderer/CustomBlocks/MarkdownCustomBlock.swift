@@ -39,7 +39,9 @@ extension MarkdownDocument {
             if let last = blocks.last, last.segments.upperBound == index, last.id == segment.blockStart {
                 blocks[blocks.count - 1].segments = last.segments.lowerBound ..< index + 1
                 blocks[blocks.count - 1].textRange = NSUnionRange(last.textRange, segment.textRange)
-            } else if let kind = segment.content.customBlockKinds.first(where: kinds.contains) {
+            } else if let kind = segment.content.customBlockKinds(isGrowing: isProvisional && index == segments.count - 1)
+                .first(where: kinds.contains)
+            {
                 blocks.append(CustomBlock(
                     id: segment.id,
                     kind: kind,
@@ -66,6 +68,9 @@ extension MarkdownDocument {
         if case .paragraph = parsed.kind, case let .math(latex) = segments[block.segments.lowerBound].content {
             // Next to text in the same paragraph, only the formula itself is known.
             return "$$\(latex)$$"
+        }
+        if case .paragraph = parsed.kind, let html = segments[block.segments.lowerBound].content.html(isGrowing: true) {
+            return html
         }
         let utf8 = source.utf8
         let start = utf8.index(utf8.startIndex, offsetBy: parsed.sourceRange.lowerBound)
@@ -118,6 +123,21 @@ extension CustomBlockKind {
         case .image: return true
         // Another row can follow.
         case .table: return false
+        case .html:
+            // Most HTML ends at an empty line, so another line can follow.
+            guard let end = Self.htmlEnds(of: source) else { return false }
+            return end.contains { source.range(of: $0, options: .caseInsensitive) != nil }
         }
+    }
+
+    /// The texts that end a block of HTML, whatever is in it, or `nil` if it ends at an empty line.
+    private static func htmlEnds(of source: String) -> [String]? {
+        let start = source.drop { $0 == " " }
+        if start.hasPrefix("<!--") { return ["-->"] }
+        if start.hasPrefix("<?") { return ["?>"] }
+        if start.hasPrefix("<![CDATA[") { return ["]]>"] }
+        if start.hasPrefix("<!") { return [">"] }
+        let isRaw = start.prefixMatch(of: /<(script|pre|style|textarea)[\s>]/.ignoresCase()) != nil
+        return isRaw ? ["</script>", "</pre>", "</style>", "</textarea>"] : nil
     }
 }

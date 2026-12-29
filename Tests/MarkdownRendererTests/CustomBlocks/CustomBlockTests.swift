@@ -56,6 +56,40 @@ struct CustomBlockTests {
         #expect(found(.math, in: document).map(\.content) == ["x^2"])
     }
 
+    // MARK: HTML
+    @Test("Finds HTML on lines of its own, also if Markdown calls it a paragraph", arguments: [
+        ("<video src=\"a.mp4\">\n</video>", "video"), ("<video src=\"a.mp4\"></video>", "video"), ("<IMG src=\"a.png\">", "img"),
+        ("<img src=\"a.png\"> <img src=\"b.png\">", "img"), ("<b></b>\n<i></i>", "b"), ("<details>\nText\n</details>", "details"),
+        ("<my-chart></my-chart>", "my-chart"), ("<!-- a\n\nb -->", nil), ("</div>", nil),
+    ])
+    func findsHTML(source: String, element: String?) {
+        let document = MarkdownDocument(parsing: "Text\n\n\(source)\n\nText")
+        #expect(found(.html, in: document).map(\.content) == [source] && found(.html, in: document).map(\.source) == [source])
+        #expect(found(.html(element: element ?? "p"), in: document).count == (element == nil ? 0 : 1))
+        #expect(found(.html(element: "other"), in: document).isEmpty)
+        #expect(document.customBlocks(of: [.html(element: nil), .html(element: element)])
+            .map(\.kind) == [.html(element: element)])
+    }
+
+    @Test("HTML next to text is not a block", arguments: [
+        "Press <kbd>C</kbd>", "<b>Bold</b>", "<b></b> and text", "# <b></b>", "<https://example.com>", "`<b>`",
+        "```html\n<b></b>\n```",
+        "<img src=\"a.png\"> ![A cat](cat.png)", "\\<b>", "<b></b> <3", "| a |\n|---|\n| <b></b> |",
+    ])
+    func ignoresHTMLInText(source: String) {
+        #expect(found(.html, in: MarkdownDocument(parsing: source)).isEmpty)
+    }
+
+    @Test("An element with empty lines consists of several blocks, and HTML can be in other blocks")
+    func findsPartsOfHTML() {
+        let details = MarkdownDocument(parsing: "<details>\n<summary>A</summary>\n\n*Text*\n\n</details>")
+        #expect(found(.html, in: details).map(\.content) == ["<details>\n<summary>A</summary>", "</details>"])
+        #expect(found(.html(element: "DETAILS"), in: details).count == 1)
+        let nested = MarkdownDocument(parsing: "> <div>\n> a\n> </div>\n\n- <video></video>\n\n<i></i>\n$$x$$\n<b></b>")
+        #expect(found(.html, in: nested).map(\.content) == ["<div>\na\n</div>", "<video></video>", "<i></i>", "<b></b>"])
+        #expect(found(.html, in: nested).map(\.source).suffix(3) == ["<video></video>", "<i></i>", "<b></b>"])
+    }
+
     @Test("Long blocks are one block with everything in it")
     func longBlocksAreOneBlock() {
         let code = (0 ..< 500).map { "line \($0)" }.joined(separator: "\n")
@@ -108,6 +142,33 @@ struct CustomBlockTests {
         #expect(completeness(.math, whileReceiving: "$$\nx + ") == [false])
         #expect(completeness(.math, whileReceiving: "$$\nx + y\n$$") == [true])
         #expect(completeness(.image, whileReceiving: "![A cat](cat.png)") == [true])
+    }
+
+    @Test("HTML is complete when nothing can follow", arguments: [
+        ("<!-- a", false), ("<!-- a\n\nb -->", true), ("<?php a", false), ("<?php a ?>", true), ("<!DOCTYPE html>", true),
+        ("<![CDATA[ > ", false), ("<![CDATA[ > ]]>", true), ("<Script>\n\n1", false), ("<Script>\n\n1\n</SCRIPT>", true),
+        ("<pre\n>", false), ("<div>\n</div>", false), ("<div>\n</div>\n\nText", true), ("<video></video>", false),
+        ("<video></video>\n\nText", true),
+    ])
+    func htmlIsCompleteWhenNothingCanFollow(source: String, isComplete: Bool) {
+        #expect(completeness(.html, whileReceiving: source) == [isComplete])
+        #expect(found(.html, in: MarkdownDocument(parsing: source)).map(\.isComplete) == [true])
+    }
+
+    @Test("HTML stays the same block while its end is received")
+    func htmlStaysABlockWhileItGrows() {
+        let source = "<video src=\"a.mp4\"> </video>\n<i></i>"
+        var parser = MarkdownIncrementalParser()
+        var contents: [String] = []
+        for character in "Text\n\n" + source {
+            parser.append(String(character))
+            let document = parser.provisionalDocument
+            let blocks = document.customBlocks(of: [.html(element: "video")])
+            #expect(contents.isEmpty || blocks.count == 1)
+            contents += blocks.compactMap { document.content(of: $0, as: .html(element: "video"))?.content }
+        }
+        #expect(contents.first == "<video src=\"a.mp4\">" && contents.last == source)
+        #expect(zip(contents, contents.dropFirst()).allSatisfy { $1.hasPrefix($0) })
     }
 
     @Test("Everything is complete when the message is, even without a closing fence")

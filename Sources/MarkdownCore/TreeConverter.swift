@@ -395,6 +395,8 @@ struct TreeConverter {
             end = offset + lineEnd(headerLine(of: table) - 1)
         } else if isClosedByNextLine(node) {
             end = offset + lineEnd(Int(node.pointee.end_line) - 1)
+        } else if let line = closingLine(ofHTML: node) {
+            end = min(offset + lineEnd(line), documentLength)
         } else {
             end = offset(line: Int(node.pointee.end_line), column: Int(node.pointee.end_column))
         }
@@ -455,6 +457,14 @@ struct TreeConverter {
         default:
             return false
         }
+    }
+
+    /// The last line of HTML that ends at a certain text, such as a comment. cmark reports the one before.
+    private func closingLine(ofHTML node: Node) -> Int? {
+        guard type(of: node) == CMARK_NODE_HTML_BLOCK else { return nil }
+        let lineEndings = node.pointee.as.literal.bytes.dropLast().count { $0 == UInt8(ascii: "\n") }
+        let line = Int(node.pointee.start_line) + lineEndings
+        return line > Int(node.pointee.end_line) ? line : nil
     }
 
     /// Converts a position into an offset in the document. `line` counts from 1 and includes the preamble, `column` from 0.

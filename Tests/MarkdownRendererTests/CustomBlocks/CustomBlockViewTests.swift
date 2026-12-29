@@ -90,6 +90,55 @@ struct CustomBlockViewTests {
         #expect(model.appearances == 2 && model.blocks.last?.content.code == "other")
     }
 
+    @Test("Only the chosen element has a view, and all other HTML stays text")
+    func otherHTMLStaysText() {
+        let source = "<details>\nA\n</details>\n\n<video></video>\n\nPress <kbd>C</kbd>"
+        let usual = HostedView(MarkdownView(source).font(.system(size: 17)))
+        #expect(usual.textView?.customBlockViews.isEmpty == true && usual.textView?.document.text
+            .contains("<video></video>") == true)
+        let host = HostedView(MarkdownView(source).font(.system(size: 17)).markdownBlockView(for: .html(element: "video")) { _ in
+            Color.orange.frame(width: 120, height: 80)
+        })
+        #expect(host.textView?.customBlockViews.count == 1)
+        let (frames, usualFrames) = (units(host).map(\.frame), units(usual).map(\.frame))
+        #expect(frames.count == 3 && frames[1].height == 80)
+        #expect(frames[0] == usualFrames[0] && frames[2].size == usualFrames[2].size)
+    }
+
+    @Test("A view for HTML keeps its state while the end of the element is received")
+    func aViewForHTMLKeepsItsState() async {
+        struct Player: View {
+            let block: MarkdownCustomBlock<String>
+            let didAppear: () -> Void
+            @State private var hasAppeared = false
+
+            var body: some View {
+                Text(block.content).frame(height: 80).onAppear {
+                    if !hasAppeared { didAppear() }
+                    hasAppeared = true
+                }
+            }
+        }
+        var appearances = 0
+        var last: MarkdownCustomBlock<String>?
+        func content(_ source: String, isComplete: Bool = false) -> some View {
+            MarkdownView(source, isComplete: isComplete).markdownBlockView(for: .html(element: "video")) { block in
+                last = block
+                return Player(block: block) { appearances += 1 }
+            }
+        }
+        let source = "<video src=\"a.mp4\"></video>"
+        let host = HostedView(content("<video src=\"a.mp4\">"))
+        await host.wait { appearances == 1 }
+        for length in "<video src=\"a.mp4\">".count ... source.count {
+            host.content = content(String(source.prefix(length)))
+            #expect(units(host).map(\.frame.height) == [80])
+        }
+        host.content = content(source, isComplete: true)
+        await host.wait { last?.isComplete == true }
+        #expect(last?.isComplete == true && last?.content == source && appearances == 1)
+    }
+
     @Test("Finishing a message completes its last block")
     func finishingAMessageCompletesItsLastBlock() async {
         let model = Model()

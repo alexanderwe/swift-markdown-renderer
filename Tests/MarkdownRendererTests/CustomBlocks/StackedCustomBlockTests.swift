@@ -28,6 +28,14 @@ struct StackedCustomBlockTests {
         #expect(received.first?.content.code == code && received.first?.isComplete == true)
     }
 
+    @Test("HTML can have a view, and is text without one")
+    func showsHTML() throws {
+        let document = StackedDocument(document: MarkdownDocument(parsing: "<video></video>"))
+        #expect(try height(document) < 70)
+        #expect(try height(document.markdownBlockView(for: .html(element: "video")) { _ in Color.red.frame(height: 70) }) == 70)
+        #expect(try height(document.markdownBlockView(for: .html) { _ in Color.red.frame(height: 70) }) == 70)
+    }
+
     @Test("Other blocks and nested Markdown stay as they are")
     func otherBlocksStayAsTheyAre() throws {
         let document = StackedDocument(document: MarkdownDocument(parsing: "```a\n1\n```\n\nText"))

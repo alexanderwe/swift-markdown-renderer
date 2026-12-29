@@ -27,6 +27,30 @@ struct SourceRangeTests {
         #expect(String(decoding: Array(source.utf8)[range], as: UTF8.self) == expected)
     }
 
+    @Test("HTML ends where it is closed, also after empty lines", arguments: [
+        "<!-- a -->", "<!-- a\nb -->", "<!-- a\n\nb -->", "<!-- a\r\n\r\nb -->", "<!-- a\n\nb --> c", "<!-- a\n\nb",
+        "<?php\n\na\n?>",
+        "<![CDATA[\n\na\n]]>", "<script>\n\na\n</script>", "<pre>\n\n\n</pre>", "<div>\na\n</div>", "<video>\n</video>",
+    ])
+    func htmlEndsWhereItIsClosed(html: String) {
+        func source(_ document: MarkdownDocument, _ block: MarkdownBlock?) -> String? {
+            block.map { String(decoding: Array(document.source.utf8)[$0.sourceRange], as: UTF8.self) }
+        }
+        let alone = MarkdownDocument(parsing: html)
+        #expect(source(alone, alone.blocks.first) == html)
+        guard html != "<!-- a\n\nb" else { return }
+        let document = MarkdownDocument(parsing: "é\n\n\(html)\n\nText")
+        #expect(document.blocks.map { source(document, $0) } == ["é", html, "Text"])
+        let quoted = html.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).joined(separator: "\n>   ")
+        let quote = MarkdownDocument(parsing: "> - \(quoted)\n\nText")
+        #expect(source(quote, quote.blocks.first?.children.first?.children.first) == quoted)
+
+        var parser = MarkdownIncrementalParser()
+        for character in document.source { parser.append(String(character)) }
+        parser.finish()
+        #expect(parser.document.blocks.map(\.sourceRange) == document.blocks.map(\.sourceRange))
+    }
+
     @Test("Covers images and formulas as a whole")
     func coversImagesAndFormulasAsAWhole() {
         let source = "a ![b *c*](d) e $x$ f\n\n$$\ny\n$$"

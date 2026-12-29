@@ -32,9 +32,28 @@ struct ChartView: View {
 }
 ```
 
-A ``MarkdownBlockType`` stands for all code blocks, those in one language, tables, images on a line of their own, or formulas. The ``MarkdownCustomBlock`` contains the parsed block and its source.
+A ``MarkdownBlockType`` stands for all code blocks, those in one language, tables, images on a line of their own, formulas, or HTML. The ``MarkdownCustomBlock`` contains the parsed block and its source.
 
 In UIKit and AppKit, call ``MarkdownTextView/setBlockView(for:content:)``.
+
+### Show HTML
+
+HTML is shown as text. Choose the elements your app knows, and all others stay as they are:
+
+```swift
+MarkdownView(text)
+    .markdownBlockView(for: .html(element: "details")) { block in
+        DetailsView(html: block.content)
+    }
+```
+
+With ``MarkdownBlockType/html``, your view gets everything, also comments and closing tags.
+
+- The library does not interpret HTML. The view gets the source and has to read the attributes itself.
+- Only HTML on lines of its own is a block, but not `<kbd>` in a sentence.
+- An empty line ends most blocks of HTML. If there are some within `<details>`, the element consists of several blocks, with Markdown between them.
+
+> Important: HTML can contain scripts, and load something from any server. Do not simply show it in a web view if it comes from other people or from a language model.
 
 ### Choose the right tool
 

@@ -211,6 +211,8 @@ extension MarkdownSegment.Content {
         func isBeginning(_ first: String, _ second: String) -> Bool {
             first.continues(second) || second.continues(first)
         }
+        // The same HTML can be a block first, and then a paragraph.
+        if let html = html(isGrowing: true), let previous = other.html(isGrowing: true) { return isBeginning(html, previous) }
         switch (self, other) {
         case let (.code(chunk), .code(previous)): return isBeginning(chunk.code, previous.code)
         case let (.math(latex), .math(previous)): return isBeginning(latex, previous)
