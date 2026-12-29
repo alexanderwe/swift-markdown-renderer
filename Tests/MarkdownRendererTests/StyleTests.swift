@@ -61,8 +61,9 @@ struct StyleTests {
 
     @Test("Uses the font of the environment")
     func usesTheFontOfTheEnvironment() {
-        let style = RenderStyle(font: .custom("Georgia", size: 21))
-        #expect(CTFontCopyPostScriptName(style.bodyFont.ctFont) as String == "Georgia")
+        // All platforms have this font. Its size is fixed, because watchOS scales others at the standard text size, too.
+        let style = RenderStyle(font: .custom("HelveticaNeue", fixedSize: 21))
+        #expect(CTFontCopyPostScriptName(style.bodyFont.ctFont) as String == "HelveticaNeue")
         #expect(style.bodyFont.pointSize == 21)
     }
 }

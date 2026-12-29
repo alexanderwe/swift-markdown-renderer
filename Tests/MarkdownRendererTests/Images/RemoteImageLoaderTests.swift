@@ -12,6 +12,17 @@ struct RemoteImageLoaderTests {
 
     private static let file = TestFile.image(width: 40, height: 20)
 
+    /// Formats that are common on websites.
+    private static let formats: [UTType] = {
+        let formats: [UTType] = [.png, .jpeg, .gif, .tiff, .bmp]
+        #if os(watchOS)
+        // The system cannot write HEIC files, so there is none to test with.
+        return formats
+        #else
+        return formats + [.heic]
+        #endif
+    }()
+
     // MARK: - Methods
     /// Returns the kind of error for a URL, or `nil` if there is an image.
     private func failure(_ url: URL) async -> String? {
@@ -43,7 +54,7 @@ struct RemoteImageLoaderTests {
         #expect(image.size == CGSize(width: 40 / scale, height: 20 / scale))
     }
 
-    @Test("Formats that are common on websites are supported", arguments: [UTType.png, .jpeg, .gif, .heic, .tiff, .bmp])
+    @Test("Formats that are common on websites are supported", arguments: formats)
     func commonFormatsAreSupported(type: UTType) async throws {
         let file = TestFile.image(width: 40, height: 20, type: type)
         let image = try await loader.image(for: StubServer.url(StubAnswer(data: file)))
@@ -54,7 +65,11 @@ struct RemoteImageLoaderTests {
     func largeImagesAreScaledDown() async throws {
         let file = TestFile.image(width: 6000, height: 3000, type: .jpeg)
         let image = try await loader.image(for: StubServer.url(StubAnswer(data: file), name: "photo@2x.jpg"))
+        #if os(watchOS)
+        #expect(image.cgImage.width == 1024 && image.cgImage.height == 512)
+        #else
         #expect(image.cgImage.width == 2048 && image.cgImage.height == 1024)
+        #endif
         #expect(image.size == CGSize(width: 3000, height: 1500))
     }
 
@@ -191,7 +206,10 @@ struct RemoteImageLoaderTests {
     @Test("Errors of the server and the connection are reported")
     func errorsAreReported() async {
         #expect(await failure(StubServer.url(StubAnswer(status: 404, data: Self.file))) == failure(.badServerResponse))
+        #if !os(watchOS)
+        // After an error, watchOS sends the request again without the stub, so another error of the real network would arrive.
         #expect(await failure(StubServer.url(StubAnswer(error: URLError(.timedOut)))) == failure(.timedOut))
+        #endif
     }
 
     // MARK: Tasks

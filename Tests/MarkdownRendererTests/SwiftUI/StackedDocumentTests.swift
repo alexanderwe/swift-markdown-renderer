@@ -130,10 +130,12 @@ struct StackedDocumentTests {
         #expect(try run("\"👩‍👩‍👧\"", in: text).swiftUI.foregroundColor == colors.string)
         #expect(try run(" a = ", in: text).swiftUI.foregroundColor == nil)
         #expect(await store.highlightedCode(for: key) != nil && highlighter.codes.count == 1)
-        // The view asks for the colors on its own.
+        #if !os(watchOS)
+        // The view asks for the colors on its own. There is no window for it in the tests on watchOS.
         let host = HostedView(StackedDocument(document: MarkdownDocument(parsing: source)).markdownSyntaxHighlighter(highlighter))
         while highlighter.codes.count == 1 { try await Task.sleep(for: .milliseconds(1)) }
         withExtendedLifetime(host) {}
+        #endif
     }
 
     @Test("A view that disappears does not wait for the colors any longer")
