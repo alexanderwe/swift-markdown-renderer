@@ -32,9 +32,9 @@ struct UIKitMenuTests {
     /// The menu of the system with its commands instead of placeholders, and one that is unknown.
     private let systemMenu: [UIMenuElement] = [
         UIMenu(identifier: .standardEdit, options: .displayInline, children: [
-            UICommand(title: "Cut", action: #selector(UIResponderStandardEditActions.cut(_:))),
-            UICommand(title: "Copy", action: #selector(UIResponderStandardEditActions.copy(_:))),
-            UICommand(title: "Select All", action: #selector(UIResponderStandardEditActions.selectAll(_:))),
+            UICommand(title: "Cut", action: #selector((any UIResponderStandardEditActions).cut(_:))),
+            UICommand(title: "Copy", action: #selector((any UIResponderStandardEditActions).copy(_:))),
+            UICommand(title: "Select All", action: #selector((any UIResponderStandardEditActions).selectAll(_:))),
         ]),
         UIMenu(identifier: .lookup, options: .displayInline, children: [
             UIAction(title: "Look Up") { _ in },
@@ -165,7 +165,7 @@ struct UIKitMenuTests {
         #if !os(visionOS)
         let replace = UIMenu(identifier: .replace, options: .displayInline, children: [
             UIAction(title: "Replace…") { _ in },
-            UICommand(title: "Writing Tools", action: #selector(UIResponderStandardEditActions.showWritingTools(_:))),
+            UICommand(title: "Writing Tools", action: #selector((any UIResponderStandardEditActions).showWritingTools(_:))),
         ])
         let range = UIKitTextRange(NSRange(location: 0, length: 4))
         #expect(groups(of: view.editMenu(for: range, suggestedActions: [replace])) == [["Replace…"]])
@@ -189,7 +189,7 @@ struct UIKitMenuTests {
         let host = HostedTextView("Some text")
         _ = try menu(of: host.textView, removing: .copy)
         host.textView.selectedRange = NSRange(location: 0, length: 4)
-        let copy = #selector(UIResponderStandardEditActions.copy(_:))
+        let copy = #selector((any UIResponderStandardEditActions).copy(_:))
         #expect(try #require(host.textView.selectionView).canPerformAction(copy, withSender: nil))
     }
 

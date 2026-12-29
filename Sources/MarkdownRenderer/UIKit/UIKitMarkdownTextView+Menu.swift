@@ -12,6 +12,7 @@ extension MarkdownTextView {
     }
 }
 
+@MainActor
 extension [UIMenuElement] {
     /// The menu of the system without some of its commands.
     ///
@@ -26,6 +27,7 @@ extension [UIMenuElement] {
     }
 }
 
+@MainActor
 extension MarkdownSystemCommands {
     /// Whether an element of the menu of the system is one of these commands, or a group of them.
     fileprivate func contains(_ element: UIMenuElement) -> Bool {
@@ -38,11 +40,11 @@ extension MarkdownSystemCommands {
         }
         let action = (element as? UICommand)?.action
         #if !os(visionOS)
-        if action == #selector(UIResponderStandardEditActions.showWritingTools(_:)) { return contains(.writingTools) }
+        if action == #selector((any UIResponderStandardEditActions).showWritingTools(_:)) { return contains(.writingTools) }
         #endif
         return switch action {
-        case #selector(UIResponderStandardEditActions.copy(_:)): contains(.copy)
-        case #selector(UIResponderStandardEditActions.selectAll(_:)): contains(.selectAll)
+        case #selector((any UIResponderStandardEditActions).copy(_:)): contains(.copy)
+        case #selector((any UIResponderStandardEditActions).selectAll(_:)): contains(.selectAll)
         default: false
         }
     }
