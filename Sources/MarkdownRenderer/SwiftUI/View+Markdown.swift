@@ -117,8 +117,8 @@ extension View {
 
     /// Reads and changes the selection of the ``MarkdownView`` within this view.
     ///
-    /// The range counts UTF-16 code units in ``MarkdownDocument/text``, which is the text on screen and not its source. It is
-    /// `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
+    /// The range counts UTF-16 code units in ``MarkdownCore/MarkdownDocument/text``, which is the text on screen and not its
+    /// source. It is `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
     ///
     /// Apply this modifier to a single ``MarkdownView``, because a range means something different in every document.
     ///
@@ -152,9 +152,9 @@ extension View {
 
     /// Scrolls the views around the ``MarkdownView`` within this view until a range is visible.
     ///
-    /// Set the binding to a range of ``MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the range is visible, so
-    /// the text does not jump back when somebody scrolls away and the view is created again. If the text does not exist yet,
-    /// the view scrolls when it arrives.
+    /// Set the binding to a range of ``MarkdownCore/MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the range is
+    /// visible, so the text does not jump back when somebody scrolls away and the view is created again. If the text does not
+    /// exist yet, the view scrolls when it arrives.
     ///
     /// A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a
     /// `ScrollViewReader` until it exists, and set the binding afterwards. <doc:HighlightingText> shows how.
@@ -187,7 +187,7 @@ extension View {
 
     /// Sets the syntax extensions for ``MarkdownView``s within this view that show a source.
     ///
-    /// A ``MarkdownDocument`` is already parsed and keeps its options.
+    /// A ``MarkdownCore/MarkdownDocument`` is already parsed and keeps its options.
     public nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> some View {
         environment(\.markdownParsingOptions, options)
     }

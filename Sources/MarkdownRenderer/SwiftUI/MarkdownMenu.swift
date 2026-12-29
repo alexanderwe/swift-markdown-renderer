@@ -7,12 +7,13 @@ public struct MarkdownTextSelection: Sendable, Hashable {
     // MARK: - Public Properties
     /// The document the text belongs to, as it was when the menu was opened.
     public let document: MarkdownDocument
-    /// The position in ``MarkdownDocument/text``, in UTF-16 code units.
+    /// The position in ``MarkdownCore/MarkdownDocument/text``, in UTF-16 code units.
     public let range: NSRange
 
     /// The selected text, in the same form in which it is copied.
     ///
-    /// List items have their markers, for example. Use ``MarkdownDocument/sourceRange(forTextRange:)`` to find the Markdown.
+    /// List items have their markers, for example. Use ``MarkdownCore/MarkdownDocument/sourceRange(forTextRange:)`` to
+    /// find the Markdown.
     public var text: String { document.copyText(in: range) }
 
     // MARK: - Initializers

@@ -41,7 +41,7 @@ let textView = MarkdownTextView(frame: .zero)
 textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
 ```
 
-The documentation explains [conversations](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingConversations.md), [styles](Sources/MarkdownRenderer/MarkdownRenderer.docc/StylingDocuments.md), [your own views](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingYourOwnViews.md), [highlights and finding text](Sources/MarkdownRenderer/MarkdownRenderer.docc/HighlightingText.md), [text you do not trust](Sources/MarkdownRenderer/MarkdownRenderer.docc/ShowingUntrustedText.md) and [UIKit and AppKit](Sources/MarkdownRenderer/MarkdownRenderer.docc/UsingUIKitAndAppKit.md). To read all of it, choose *Product › Build Documentation* in Xcode.
+The documentation explains [conversations](Sources/Documentation.docc/Articles/ShowingConversations.md), [styles](Sources/Documentation.docc/Articles/StylingDocuments.md), [your own views](Sources/Documentation.docc/Articles/ShowingYourOwnViews.md), [highlights and finding text](Sources/Documentation.docc/Articles/HighlightingText.md), [text you do not trust](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) and [UIKit and AppKit](Sources/Documentation.docc/Articles/UsingUIKitAndAppKit.md). All of it is on the [website](https://alexanderwe.github.io/swift-markdown-renderer/).
 
 > [!IMPORTANT]
 > Images are loaded from any server by default. Turn them off with `.markdownImageLoader(nil)` for the output of a language model, because the URL of an image can send parts of a conversation to somebody else.
@@ -52,7 +52,7 @@ The documentation explains [conversations](Sources/MarkdownRenderer/MarkdownRend
 .package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0")
 ```
 
-iOS 26, macOS 26, tvOS 26, watchOS 26 or visionOS 26 is required. Text can be selected on iOS, macOS and visionOS. See [all differences](Sources/MarkdownRenderer/MarkdownRenderer.docc/PlatformDifferences.md) between the platforms.
+iOS 26, macOS 26, tvOS 26, watchOS 26 or visionOS 26 is required. Text can be selected on iOS, macOS and visionOS. See [all differences](Sources/Documentation.docc/Articles/PlatformDifferences.md) between the platforms.
 
 ### Formulas
 
@@ -72,7 +72,7 @@ The keywords, strings and comments in code blocks can have their own colors. The
 .package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0", traits: ["SyntaxHighlighting"])
 ```
 
-It works on all platforms and in the background, so text never waits for its colors. The documentation explains the [languages, colors and limits](Sources/MarkdownRenderer/MarkdownRenderer.docc/HighlightingCode.md).
+It works on all platforms and in the background, so text never waits for its colors. The documentation explains the [languages, colors and limits](Sources/Documentation.docc/Articles/HighlightingCode.md).
 
 ## Sample app
 
@@ -86,6 +86,10 @@ mise run lint     # Check the code style
 swift test        # Run the tests on macOS
 swift test --traits Math
 swift test --traits SyntaxHighlighting
+
+mise run docs:preview   # Show the documentation at http://localhost:8080/documentation/overview, with the symbols of macOS
+mise run docs:build     # Build the website for all platforms. DOCS_VERSION=1.0.0 builds a version, the default is latest
+mise run docs:deploy    # Push the website that was built last to the branch gh-pages
 
 python3 -I Scripts/update-parsers.py   # Copy the parsers again after a change in Scripts/parsers.json
 ```

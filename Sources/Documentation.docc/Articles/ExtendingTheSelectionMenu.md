@@ -15,7 +15,7 @@ MarkdownView(message.text)
     }
 ```
 
-A ``MarkdownMenuButton`` is created like a `Button`, and a ``MarkdownMenu`` is a submenu. They are not views, because iOS cannot show SwiftUI views in this menu.
+A ``/MarkdownRenderer/MarkdownMenuButton`` is created like a `Button`, and a ``/MarkdownRenderer/MarkdownMenu`` is a submenu. They are not views, because iOS cannot show SwiftUI views in this menu.
 
 The closure is called whenever the menu opens. The commands can therefore depend on the selection and on the state of the app:
 
@@ -53,23 +53,23 @@ MarkdownView(message.text)
     .markdownEditMenuRemoveCommands(.lookUp)
 ```
 
-In UIKit and AppKit, set ``MarkdownTextView/removedMenuCommands`` instead. These commands exist:
+In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands`` instead. These commands exist:
 
 | | iOS, iPadOS, visionOS | macOS |
 |---|---|---|
-| ``MarkdownSystemCommands/copy`` | Copy | Copy |
-| ``MarkdownSystemCommands/selectAll`` | Select All | – |
-| ``MarkdownSystemCommands/lookUp`` | Look Up, Translate and Search Web | Look Up |
-| ``MarkdownSystemCommands/share`` | Share | Share |
-| ``MarkdownSystemCommands/writingTools`` | Writing Tools, on devices with Apple Intelligence | Writing Tools, on Macs with Apple Intelligence |
+| ``/MarkdownRenderer/MarkdownSystemCommands/copy`` | Copy | Copy |
+| ``/MarkdownRenderer/MarkdownSystemCommands/selectAll`` | Select All | – |
+| ``/MarkdownRenderer/MarkdownSystemCommands/lookUp`` | Look Up, Translate and Search Web | Look Up |
+| ``/MarkdownRenderer/MarkdownSystemCommands/share`` | Share | Share |
+| ``/MarkdownRenderer/MarkdownSystemCommands/writingTools`` | Writing Tools, on devices with Apple Intelligence | Writing Tools, on Macs with Apple Intelligence |
 
 Look Up, Translate and Search Web can only be removed together, because the system does not offer a way to tell them apart. The commands for a link stay, and so do those that people have turned on in the accessibility settings, such as Speak.
 
-This only changes the menu. People can still copy the text with the keyboard or drag it to another app. If they should not be able to do that, turn off the selection with ``SwiftUICore/View/markdownTextSelection(_:)``.
+This only changes the menu. People can still copy the text with the keyboard or drag it to another app. If they should not be able to do that, turn off the selection with ``/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)``.
 
 ### Use the Markdown of the selection
 
-``MarkdownTextSelection/text`` is what people get when they copy the text. To keep the formatting, find the part of the source:
+``/MarkdownRenderer/MarkdownTextSelection/text`` is what people get when they copy the text. To keep the formatting, find the part of the source:
 
 ```swift
 let source = selection.document.source.utf8
@@ -81,7 +81,7 @@ let markdown = String(selection.document.source[start ..< end])
 
 ### Change the whole menu in UIKit and AppKit
 
-The delegate of a ``MarkdownTextView`` gets the menu without the ``MarkdownTextView/removedMenuCommands``. It can add and reorder commands, and remove more of them for a certain selection. In UIKit, the method works like the one of a `UITextViewDelegate`:
+The delegate of a ``/MarkdownRenderer/MarkdownTextView`` gets the menu without the ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands``. It can add and reorder commands, and remove more of them for a certain selection. In UIKit, the method works like the one of a `UITextViewDelegate`:
 
 ```swift
 func markdownTextView(
@@ -122,12 +122,12 @@ On iOS, VoiceOver moves from paragraph to paragraph instead of selecting text. I
 
 ### Creating a menu
 
-- ``MarkdownMenuButton``
-- ``MarkdownMenu``
-- ``MarkdownTextSelection``
-- ``MarkdownMenuBuilder``
-- ``MarkdownMenuContent``
+- ``/MarkdownRenderer/MarkdownMenuButton``
+- ``/MarkdownRenderer/MarkdownMenu``
+- ``/MarkdownRenderer/MarkdownTextSelection``
+- ``/MarkdownRenderer/MarkdownMenuBuilder``
+- ``/MarkdownRenderer/MarkdownMenuContent``
 
 ### Removing commands of the system
 
-- ``MarkdownSystemCommands``
+- ``/MarkdownRenderer/MarkdownSystemCommands``

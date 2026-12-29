@@ -49,7 +49,7 @@ public final class MarkdownTextView: NSView {
         didSet { updateLayoutDirection() }
     }
 
-    /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
+    /// The selected part of ``MarkdownCore/MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
     /// Changing it neither moves the keyboard focus to the view nor scrolls the views around it. Only code that is wider than
     /// the view scrolls until the beginning of the selection is visible. A window has one selection, so selecting text in a

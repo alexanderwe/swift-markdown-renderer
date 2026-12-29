@@ -8,7 +8,7 @@ Markdown cannot run code, and HTML is only shown as text, unless your app has a 
 
 ### Images
 
-Loading an image tells its server that the text was read. The URL can contain more than that: a language model can be tricked into writing parts of a conversation into it. The standard ``MarkdownRemoteImageLoader`` only uses secure connections, but it loads images from everywhere. Turn images off to show their alternative text instead:
+Loading an image tells its server that the text was read. The URL can contain more than that: a language model can be tricked into writing parts of a conversation into it. The standard ``/MarkdownRenderer/MarkdownRemoteImageLoader`` only uses secure connections, but it loads images from everywhere. Turn images off to show their alternative text instead:
 
 ```swift
 MarkdownView(document)
@@ -57,4 +57,4 @@ struct CarefulView: View {
 }
 ```
 
-Links to files do nothing, because they could start any app on a Mac. Turn them on with ``SwiftUICore/View/markdownOpensFileLinks(_:)``.
+Links to files do nothing, because they could start any app on a Mac. Turn them on with ``/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)``.

@@ -33,7 +33,7 @@ extension MarkdownTextView {
     /// Nothing moves if the range is visible already or does not exist. If the view was not laid out yet, for example because
     /// it was only just added to a list, it scrolls as soon as it has a layout.
     ///
-    /// - Parameter range: A part of ``MarkdownDocument/text``.
+    /// - Parameter range: A part of ``MarkdownCore/MarkdownDocument/text``.
     public func scrollRangeToVisible(_ range: NSRange) {
         scrollToRange(range)
     }

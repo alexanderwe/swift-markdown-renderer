@@ -4,9 +4,9 @@ Mark parts of a text, and take people to them.
 
 ## Overview
 
-A ``MarkdownHighlight`` gives a range of the text a background. Use it for the matches of a search, for quotes or for comments. The library does not search itself, so the app decides what to look for.
+A ``/MarkdownRenderer/MarkdownHighlight`` gives a range of the text a background. Use it for the matches of a search, for quotes or for comments. The library does not search itself, so the app decides what to look for.
 
-Ranges count UTF-16 code units in ``MarkdownDocument/text``. That is the text on screen and not the source, so a search for `bold` also finds `**bo**ld`.
+Ranges count UTF-16 code units in ``/MarkdownCore/MarkdownDocument/text``. That is the text on screen and not the source, so a search for `bold` also finds `**bo**ld`.
 
 ```swift
 MarkdownView(document)
@@ -16,7 +16,7 @@ MarkdownView(document)
     .markdownScrollTarget($scrollTarget)
 ```
 
-In UIKit and AppKit, a ``MarkdownTextView`` has the same features:
+In UIKit and AppKit, a ``/MarkdownRenderer/MarkdownTextView`` has the same features:
 
 ```swift
 textView.highlights = matches.map { MarkdownHighlight($0) }
@@ -27,7 +27,7 @@ Highlights do not change the layout, and people can still select the text. They 
 
 ### Choose a color and a shape
 
-``MarkdownHighlightAppearance/automatic`` is a yellow marker that adapts to light and dark mode. ``MarkdownHighlightAppearance/prominent`` stands out between the others, for example as the current match.
+``/MarkdownRenderer/MarkdownHighlightAppearance/automatic`` is a yellow marker that adapts to light and dark mode. ``/MarkdownRenderer/MarkdownHighlightAppearance/prominent`` stands out between the others, for example as the current match.
 
 For anything else, choose the colors and any `Shape` of SwiftUI, which also works in UIKit and AppKit. Every line of the text gets a shape of its own:
 
@@ -164,4 +164,4 @@ final class TextFindSession: UIFindSession {
 
 Return the session from `findInteraction(_:sessionFor:)`, and remove the highlights in `findInteraction(_:didEnd:)`. The sample app also supports the keyboard shortcuts.
 
-On macOS, a ``MarkdownTextView`` that is the document view of an `NSScrollView` already has the find bar of the system, and AppKit draws the matches.
+On macOS, a ``/MarkdownRenderer/MarkdownTextView`` that is the document view of an `NSScrollView` already has the find bar of the system, and AppKit draws the matches.

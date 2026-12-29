@@ -4,7 +4,7 @@ Match your app with standard modifiers, a theme, and styles for tables and code 
 
 ## Overview
 
-Start with the modifiers you know from `Text`. The font, its design and weight, the line spacing, the alignment and the tint all have an effect on a ``MarkdownView``, and Dynamic Type keeps working:
+Start with the modifiers you know from `Text`. The font, its design and weight, the line spacing, the alignment and the tint all have an effect on a ``/MarkdownRenderer/MarkdownView``, and Dynamic Type keeps working:
 
 ```swift
 MarkdownView(document)
@@ -14,11 +14,11 @@ MarkdownView(document)
     .tint(.purple)
 ```
 
-SwiftUI does not tell other views about some modifiers. Instead of `foregroundStyle(_:)`, use the theme. Instead of `textSelection(_:)`, use ``SwiftUICore/View/markdownTextSelection(_:)``. On macOS, the tint has no effect on links, so set ``MarkdownTheme/Text/linkColor``.
+SwiftUI does not tell other views about some modifiers. Instead of `foregroundStyle(_:)`, use the theme. Instead of `textSelection(_:)`, use ``/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)``. On macOS, the tint has no effect on links, so set ``/MarkdownRenderer/MarkdownTheme/Text/linkColor``.
 
 ### Change colors, sizes and distances
 
-A ``MarkdownTheme`` contains everything that is not a matter of the font. Change a copy of the standard theme:
+A ``/MarkdownRenderer/MarkdownTheme`` contains everything that is not a matter of the font. Change a copy of the standard theme:
 
 ```swift
 var theme = MarkdownTheme.default
@@ -28,11 +28,11 @@ theme.blockQuote.barColor = .indigo
 theme.blockSpacing = 16
 ```
 
-Apply it with ``SwiftUICore/View/markdownTheme(_:)``, to a single view or to the whole screen. Use colors that adapt to the dark appearance and to increased contrast, as the standard theme does.
+Apply it with ``/MarkdownRenderer/SwiftUICore/View/markdownTheme(_:)``, to a single view or to the whole screen. Use colors that adapt to the dark appearance and to increased contrast, as the standard theme does.
 
 ### Style tables
 
-There are four styles: ``MarkdownTableStyle/automatic``, ``MarkdownTableStyle/grid``, ``MarkdownTableStyle/striped`` and ``MarkdownTableStyle/plain``. Create your own one by returning the appearance of the table and of its cells:
+There are four styles: ``/MarkdownRenderer/MarkdownTableStyle/automatic``, ``/MarkdownRenderer/MarkdownTableStyle/grid``, ``/MarkdownRenderer/MarkdownTableStyle/striped`` and ``/MarkdownRenderer/MarkdownTableStyle/plain``. Create your own one by returning the appearance of the table and of its cells:
 
 ```swift
 struct InvoiceTableStyle: MarkdownTableStyle {
@@ -51,11 +51,11 @@ struct InvoiceTableStyle: MarkdownTableStyle {
 
 A style describes a table with values and not with views. Its text therefore stays a part of the selection, VoiceOver still finds rows and columns, and long tables scroll as fast as text.
 
-The ``MarkdownTableLayout`` decides what happens to a table that is too wide: it scrolls, extends beyond the view, or wraps its text.
+The ``/MarkdownRenderer/MarkdownTableLayout`` decides what happens to a table that is too wide: it scrolls, extends beyond the view, or wraps its text.
 
 ### Style code blocks
 
-A ``MarkdownCodeBlockStyle`` works in the same way. It also decides whether there is a header with the language and a button that copies the code:
+A ``/MarkdownRenderer/MarkdownCodeBlockStyle`` works in the same way. It also decides whether there is a header with the language and a button that copies the code:
 
 ```swift
 struct TerminalStyle: MarkdownCodeBlockStyle {

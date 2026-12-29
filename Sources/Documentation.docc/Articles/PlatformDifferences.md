@@ -8,8 +8,8 @@ All platforms need version 26 or later.
 
 | | iOS, iPadOS, visionOS | macOS | tvOS | watchOS |
 |---|---|---|---|---|
-| ``MarkdownView`` | Yes | Yes | Yes | Yes |
-| ``MarkdownTextView`` | Yes | Yes | Yes | No |
+| ``/MarkdownRenderer/MarkdownView`` | Yes | Yes | Yes | Yes |
+| ``/MarkdownRenderer/MarkdownTextView`` | Yes | Yes | Yes | No |
 | Text selection and copying | Yes | Yes | No | No |
 | Your own commands in the menu for selected text | Yes | Yes | No | No |
 | Removing commands of the system from this menu | Yes | Yes | No | No |
@@ -32,4 +32,4 @@ SwiftMath draws the formulas. It is not part of the package by default, because 
 .package(url: "…", from: "…", traits: ["Math"])
 ```
 
-SwiftMath does not support tvOS and watchOS. You can show formulas there, or draw them differently on all platforms, with your own ``MarkdownMathRenderer``.
+SwiftMath does not support tvOS and watchOS. You can show formulas there, or draw them differently on all platforms, with your own ``/MarkdownRenderer/MarkdownMathRenderer``.

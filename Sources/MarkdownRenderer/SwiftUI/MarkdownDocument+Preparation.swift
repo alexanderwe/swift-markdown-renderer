@@ -6,8 +6,8 @@ public import SwiftUI
 extension MarkdownDocument {
     /// Lays out the document in the background, so that a view can show it without any work on the main thread for that.
     ///
-    /// A ``MarkdownView`` lays out what is visible when it appears, which is fast enough for most messages. If messages are long
-    /// or a lot of them appear at once, prepare them before you add them to your model:
+    /// A ``MarkdownRenderer/MarkdownView`` lays out what is visible when it appears, which is fast enough for most messages. If
+    /// messages are long or a lot of them appear at once, prepare them before you add them to your model:
     ///
     /// ```swift
     /// struct ConversationView: View {

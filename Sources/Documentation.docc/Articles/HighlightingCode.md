@@ -30,7 +30,7 @@ quietTheme.codeBlock.syntaxColors = .plain
 quietTheme.codeBlock.syntaxColors.comment = .secondary
 ```
 
-A ``MarkdownCodeBlockStyle`` can have colors of its own. If it only sets the color of the text, such as green on black, all of the code gets this color, because those of the theme could be unreadable on its background.
+A ``/MarkdownRenderer/MarkdownCodeBlockStyle`` can have colors of its own. If it only sets the color of the text, such as green on black, all of the code gets this color, because those of the theme could be unreadable on its background.
 
 ### Turn it off for a view
 
@@ -39,11 +39,11 @@ MarkdownView(document)
     .markdownSyntaxHighlighter(nil)
 ```
 
-A ``MarkdownTextView`` has the property `syntaxHighlighter` for this.
+A ``/MarkdownRenderer/MarkdownTextView`` has the property `syntaxHighlighter` for this.
 
 ### Add a language
 
-Implement a ``MarkdownSyntaxHighlighter``, which also works without the trait. It returns the ranges of the parts that have a meaning, and the theme decides about their colors:
+Implement a ``/MarkdownRenderer/MarkdownSyntaxHighlighter``, which also works without the trait. It returns the ranges of the parts that have a meaning, and the theme decides about their colors:
 
 ```swift
 struct AppHighlighter: MarkdownSyntaxHighlighter {
@@ -64,6 +64,6 @@ MarkdownView(document)
 
 ### What to expect
 
-- **The text comes first.** Code is parsed in the background, starting with the visible blocks. It appears at once and gets its colors a moment later, without moving. After ``MarkdownDocument/prepareLayout(width:in:)``, it has them from the beginning.
+- **The text comes first.** Code is parsed in the background, starting with the visible blocks. It appears at once and gets its colors a moment later, without moving. After ``/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)``, it has them from the beginning.
 - **Text that is still being written** has colors, too. Only the block that grows is parsed again, and it continues from the previous result.
 - **There are limits.** Code with more than 200,000 characters, and code that takes longer than half a second, stays as it is. A single line with more than 5,000 characters has one color. A model or another person can therefore not slow down the app with unusual code.

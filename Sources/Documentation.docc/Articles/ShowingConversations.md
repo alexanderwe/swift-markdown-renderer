@@ -8,7 +8,7 @@ A message is laid out in small parts, one for each paragraph, list item, table r
 
 ### Parse messages before they are shown
 
-Parsing is fast, but a message that scrolls into view should not have to wait for it. Keep a ``MarkdownDocument`` instead of the source:
+Parsing is fast, but a message that scrolls into view should not have to wait for it. Keep a ``/MarkdownCore/MarkdownDocument`` instead of the source:
 
 ```swift
 struct Message: Identifiable {
@@ -42,11 +42,11 @@ struct ConversationView: View {
 }
 ```
 
-A single long document needs no lazy stack. A `ScrollView` around the ``MarkdownView`` is enough.
+A single long document needs no lazy stack. A `ScrollView` around the ``/MarkdownRenderer/MarkdownView`` is enough.
 
 ### Append text while it arrives
 
-If you receive single pieces, append them to a ``MarkdownStream``. Only the end of the document is parsed and laid out again, and markup without an end, such as `**bold`, is shown as if it were closed:
+If you receive single pieces, append them to a ``/MarkdownRenderer/MarkdownStream``. Only the end of the document is parsed and laid out again, and markup without an end, such as `**bold`, is shown as if it were closed:
 
 ```swift
 struct AnswerView: View {
@@ -81,7 +81,7 @@ struct GrowingMessageView: View {
 
 ### Create an animation for new text
 
-New text can appear with ``MarkdownStreamingAnimation/fade``, ``MarkdownStreamingAnimation/rise`` or your own animation. An animation only changes how text is drawn, so scrolling, the selection and VoiceOver do not depend on it. If somebody prefers reduced motion, only the opacity is used.
+New text can appear with ``/MarkdownRenderer/MarkdownStreamingAnimation/fade``, ``/MarkdownRenderer/MarkdownStreamingAnimation/rise`` or your own animation. An animation only changes how text is drawn, so scrolling, the selection and VoiceOver do not depend on it. If somebody prefers reduced motion, only the opacity is used.
 
 ```swift
 struct GrowAnimation: MarkdownStreamingAnimation {

@@ -4,7 +4,7 @@ Replace certain blocks, such as diagrams or charts, with a SwiftUI view.
 
 ## Overview
 
-Some blocks are more than text. A code block in the language `chart` could be a chart, and a table could be sortable. Use ``SwiftUICore/View/markdownBlockView(for:content:)`` to show such blocks with a view of your own:
+Some blocks are more than text. A code block in the language `chart` could be a chart, and a table could be sortable. Use ``/MarkdownRenderer/SwiftUICore/View/markdownBlockView(for:content:)`` to show such blocks with a view of your own:
 
 ```swift
 struct ReportView: View {
@@ -32,9 +32,9 @@ struct ChartView: View {
 }
 ```
 
-A ``MarkdownBlockType`` stands for all code blocks, those in one language, tables, images on a line of their own, formulas, or HTML. The ``MarkdownCustomBlock`` contains the parsed block and its source.
+A ``/MarkdownRenderer/MarkdownBlockType`` stands for all code blocks, those in one language, tables, images on a line of their own, formulas, or HTML. The ``/MarkdownRenderer/MarkdownCustomBlock`` contains the parsed block and its source.
 
-In UIKit and AppKit, call ``MarkdownTextView/setBlockView(for:content:)``.
+In UIKit and AppKit, call ``/MarkdownRenderer/MarkdownTextView/setBlockView(for:content:)``.
 
 ### Show HTML
 
@@ -47,7 +47,7 @@ MarkdownView(text)
     }
 ```
 
-With ``MarkdownBlockType/html``, your view gets everything, also comments and closing tags.
+With ``/MarkdownRenderer/MarkdownBlockType/html``, your view gets everything, also comments and closing tags.
 
 - The library does not interpret HTML. The view gets the source and has to read the attributes itself.
 - Only HTML on lines of its own is a block, but not `<kbd>` in a sentence.
@@ -57,7 +57,7 @@ With ``MarkdownBlockType/html``, your view gets everything, also comments and cl
 
 ### Choose the right tool
 
-A view of your own costs more than a block the library draws, and its text cannot be selected. If only the look should be different, create a ``MarkdownTableStyle`` or a ``MarkdownCodeBlockStyle`` instead, see <doc:StylingDocuments>.
+A view of your own costs more than a block the library draws, and its text cannot be selected. If only the look should be different, create a ``/MarkdownRenderer/MarkdownTableStyle`` or a ``/MarkdownRenderer/MarkdownCodeBlockStyle`` instead, see <doc:StylingDocuments>.
 
 ### What to expect
 
@@ -65,4 +65,4 @@ A view of your own costs more than a block the library draws, and its text canno
 - Only views near the visible area exist. A view keeps its state while its block is still being received, but loses it after it was far away for some time.
 - People can only select the block as a whole. Copying it gives the original text.
 - The view handles touches, the keyboard focus and accessibility itself. Give it a label if it does not consist of text.
-- Another ``MarkdownView`` in the view shows all blocks as usual.
+- Another ``/MarkdownRenderer/MarkdownView`` in the view shows all blocks as usual.

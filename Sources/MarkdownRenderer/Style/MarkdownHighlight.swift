@@ -15,7 +15,7 @@ public import SwiftUI
 /// that uses ``SwiftUICore/View/markdownScrollTarget(_:)``.
 public struct MarkdownHighlight: Sendable {
     // MARK: - Public Properties
-    /// The highlighted part of ``MarkdownDocument/text``, in UTF-16 code units.
+    /// The highlighted part of ``MarkdownCore/MarkdownDocument/text``, in UTF-16 code units.
     ///
     /// Only the part that exists is highlighted, so a range can also point to text that has not arrived yet.
     public var range: NSRange
