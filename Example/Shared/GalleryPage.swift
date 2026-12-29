@@ -10,6 +10,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
     case taskLists = "task-lists"
     case blockQuotes = "block-quotes"
     case codeBlocks = "code-blocks"
+    case codeLanguages = "code-languages"
     case tables
     case wideTables = "wide-tables"
     case images
@@ -32,6 +33,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         case .taskLists: "Task Lists"
         case .blockQuotes: "Block Quotes"
         case .codeBlocks: "Code Blocks"
+        case .codeLanguages: "Code Colors"
         case .tables: "Tables"
         case .wideTables: "Wide Tables"
         case .images: "Images"
@@ -54,6 +56,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         case .taskLists: "checklist"
         case .blockQuotes: "text.quote"
         case .codeBlocks: "curlybraces"
+        case .codeLanguages: "paintpalette"
         case .tables: "tablecells"
         case .wideTables: "arrow.left.and.right"
         case .images: "photo"

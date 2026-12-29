@@ -69,4 +69,4 @@ struct TerminalStyle: MarkdownCodeBlockStyle {
 }
 ```
 
-Code is not highlighted.
+Keywords, strings and comments can have their own colors. See <doc:HighlightingCode>.

@@ -146,8 +146,7 @@ struct CodeBlockLayoutTests {
         #expect(image(of: red).bounds(where: isRed) == bounds)
     }
 
-    /// Syntax highlighting is not a part of the library yet. This is how it will color the code: after the layout, because
-    /// finding the colors can take a while, and without moving anything.
+    /// Finding the colors can take a while, and nothing should move when they are known.
     @Test("Parts of the code can get other colors at any time without a layout")
     func highlightsParts() {
         var layout = layout("```swift\nlet xxxx = 1\n```", TestStyle(color: .black, background: .white))
@@ -155,11 +154,15 @@ struct CodeBlockLayoutTests {
         let before = layout.units[0]
         #expect(image(of: layout).bounds(where: isRed).isNull)
 
-        // Stands for a highlighter that knows a single word.
         let word = (before.segment.renderedCode as NSString).range(of: "xxxx")
-        let color = PlatformColor(red: 1, green: 0, blue: 0, alpha: 1)
+        var syntaxColors = MarkdownSyntaxColors.plain
+        syntaxColors.function = Color(red: 1, green: 0, blue: 0)
         layout.setCodeColors(
-            CodeColors(base: before.codeColors?.base, spans: [TextColorSpan(range: word, color: color)]),
+            CodeColors(
+                base: before.codeColors?.base,
+                palette: SyntaxPalette(syntaxColors),
+                tokens: [MarkdownSyntaxToken(word, kind: .function)],
+            ),
             at: 0,
         )
         let expected = layout.textRects(for: word).reduce(CGRect.null) { $0.union($1) }

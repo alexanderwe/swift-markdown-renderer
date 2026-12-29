@@ -11,6 +11,8 @@ import AppKit
 
 /// Text laid out by its own small TextKit 2 stack.
 ///
+/// TextKit also draws it, except for code with colors, which ``ColoredCode`` draws.
+///
 /// The viewport mode of TextKit 2 estimates heights far too low for scrolling, so every segment is laid out completely.
 ///
 /// `@unchecked Sendable`: The TextKit objects are created in the initializer, where no other thread knows them yet, and
@@ -35,6 +37,8 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
 
     /// The colors the text was last drawn with.
     @MainActor private var colors = Colors()
+    /// The lines of code while they are drawn for every frame, because they are still appearing.
+    @MainActor private var coloredCode: ColoredCode?
 
     /// - Parameter width: The available width, or `nil` if lines never wrap.
     init(_ text: ComposedText, width: CGFloat?) {
@@ -160,18 +164,22 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
                 context.restoreGState()
             }
         }
-        apply(Colors(
-            text: environment.codeColors?.base ?? environment.textColor,
-            code: environment.codeColors?.spans ?? [],
-            tint: text.tintedRanges.isEmpty ? nil : environment.tint,
-            highlights: environment.highlightColors,
-        ))
+        var code = coloredCode(for: environment)
+        if code == nil {
+            apply(Colors(
+                text: environment.codeColors?.base ?? environment.textColor,
+                tint: text.tintedRanges.isEmpty ? nil : environment.tint,
+                highlights: environment.highlightColors,
+            ))
+        }
+        defer { coloredCode = environment.reveals.isEmpty ? nil : code }
 
         // Glyphs can be larger than their line.
         let visible = dirtyRect.insetBy(dx: 0, dy: -text.emptyLineHeight)
         for line in lines[lines.partitioningIndex { $0.frame.maxY >= visible.minY }...] {
             guard line.frame.minY <= visible.maxY else { break }
             drawRevealed(line, in: context, reveals: environment.reveals, displayScale: environment.displayScale) {
+                if code?.draw(line, in: context) == true { return }
                 line.fragment.draw(at: line.frame.origin, in: context)
                 for (attachment, box) in zip(attachments, boxes)
                     where NSLocationInRange(attachment.offset, line.range) && attachment.frame.intersects(dirtyRect)
@@ -246,7 +254,6 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
     private struct Colors: Equatable {
         /// Replaces the color of the text that has none of its own.
         var text: PlatformColor?
-        var code: [TextColorSpan] = []
         /// The color of links, or `nil` without any.
         var tint: PlatformColor?
         var highlights: [TextColorSpan] = []
@@ -262,13 +269,10 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
             // A highlight also replaces colors that the others would not set again.
             layoutManager.setRenderingAttributes([:], for: contentStorage.documentRange)
         }
-        if hadHighlights || colors.text != previous.text || colors.code != previous.code {
+        if hadHighlights || colors.text != previous.text {
             let string = text.string
             string.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: string.length)) { value, range, _ in
                 if isNormalColor(value) { setColor(colors.text, of: range) }
-            }
-            for span in colors.code {
-                setColor(span.color, of: span.range)
             }
         }
         for range in text.tintedRanges {
@@ -277,6 +281,20 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         for span in colors.highlights {
             setColor(span.color, of: span.range)
         }
+    }
+
+    /// The lines of code in their colors, or `nil` for text without any tokens.
+    @MainActor
+    private func coloredCode(for environment: DrawingEnvironment) -> ColoredCode? {
+        guard let codeColors = environment.codeColors, !codeColors.tokens.isEmpty,
+              let base = codeColors.base ?? environment.textColor ?? text.color else { return nil }
+        let colors = ColoredCode.Colors(
+            codeColors,
+            base: base,
+            highlights: environment.highlightColors,
+        )
+        if let coloredCode, coloredCode.colors == colors { return coloredCode }
+        return ColoredCode(text.string, colors: colors)
     }
 
     /// - Parameter color: The color, or `nil` for the one in the text.

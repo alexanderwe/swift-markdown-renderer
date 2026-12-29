@@ -30,12 +30,17 @@ final class DocumentController {
     let attachments: AttachmentController
     /// The views of the app that replace blocks.
     let customBlocks: CustomBlockController
+    /// The colors of the code.
+    let syntax: SyntaxController
     /// The sizes that ``layout`` was created with, or `nil` if the document or the style has changed since then.
     private var attachmentSizes: AttachmentSizes?
 
     /// Called after images or formulas have arrived. The view has to draw them, and to lay out again if
     /// ``needsLayout`` is `true`. Without any, only the size of a view in ``customBlocks`` has changed.
     var didLoadAttachments: ((Set<UnitAttachment.Source>) -> Void)?
+
+    /// Called after code has got its colors. The view has to show ``layout`` again, in which nothing has moved.
+    var didHighlightCode: (() -> Void)?
 
     /// The selected part of ``MarkdownDocument/text``, or `nil` if nothing is selected.
     var selectedRange: NSRange? {
@@ -90,15 +95,20 @@ final class DocumentController {
         engine: LayoutEngine = .shared,
         attachmentStore: AttachmentStore = .shared,
         mathRenderer: (any MarkdownMathRenderer)? = StandardMathRenderer.shared,
+        syntaxStore: SyntaxStore = .shared,
+        syntaxHighlighter: (any MarkdownSyntaxHighlighter)? = StandardSyntaxHighlighter.shared,
     ) {
         self.document = document
         self.style = style
         self.engine = engine
         self.attachments = AttachmentController(store: attachmentStore)
         self.customBlocks = CustomBlockController(document: document)
+        self.syntax = SyntaxController(store: syntaxStore)
         self.timeline = RevealTimeline(showing: document, animation: .identity)
         attachments.mathRenderer = mathRenderer
         attachments.didLoad = { [weak self] in self?.attachmentsDidLoad($0) }
+        syntax.highlighter = syntaxHighlighter
+        syntax.didHighlight = { [weak self] in self?.codeWasHighlighted() }
         customBlocks.didChangeSize = { [weak self] in
             self?.invalidate()
             self?.didLoadAttachments?([])
@@ -118,6 +128,7 @@ final class DocumentController {
         let previous = self.document
         self.document = document
         customBlocks.show(document)
+        syntax.documentDidChange()
         if isAnimated {
             timeline.update(to: document, at: time)
         } else {
@@ -236,6 +247,7 @@ final class DocumentController {
     func showArea(_ area: CGRect) {
         visibleArea = area
         loadAttachments()
+        if !needsLayout { updateCodeColors() }
         guard !needsLayout, !isReady(layout) else { return }
         replaceLayout(with: makeLayout(width: layout.width, reusing: layout, budget: Self.budget))
         // The background task has to continue with the units around the new position.
@@ -317,6 +329,7 @@ final class DocumentController {
             request = self.request(width: width)
         }
         _ = try? await engine.completeLayout(request)
+        await syntax.prepare(document)
     }
 
     private func replaceLayout(with layout: DocumentLayout) {
@@ -324,6 +337,7 @@ final class DocumentController {
         self.layout = layout
         if layout.isComplete { learnSize(of: layout, for: layout.width) }
         applyScrollDistances()
+        updateCodeColors()
         didChangeLayout?(previous)
         if let range = rangeToShow {
             rangeToShow = nil
@@ -387,6 +401,35 @@ final class DocumentController {
             attachmentSizes = sizes
         }
         didLoadAttachments?(sources)
+    }
+
+    // MARK: Code
+    /// Finds the keywords, strings and so on in code, or `nil` to show it in one color.
+    var syntaxHighlighter: (any MarkdownSyntaxHighlighter)? {
+        get { syntax.highlighter }
+        set {
+            syntax.highlighter = newValue
+            for index in layout.units.indices {
+                guard var colors = layout.units[index].codeColors, !colors.tokens.isEmpty else { continue }
+                colors.tokens = []
+                layout.setCodeColors(colors, at: index)
+            }
+            codeWasHighlighted()
+        }
+    }
+
+    /// Adds the colors that are known, and requests those that are needed now or after scrolling by one screen.
+    @discardableResult
+    private func updateCodeColors() -> Bool {
+        let area = visibleArea.insetBy(dx: 0, dy: -visibleArea.height)
+        return syntax.update(&layout, visible: layout.unitIndices(in: visibleArea), nearby: layout.unitIndices(in: area))
+    }
+
+    private func codeWasHighlighted() {
+        // Otherwise the next layout gets the colors.
+        guard !needsLayout else { return }
+        updateCodeColors()
+        didHighlightCode?()
     }
 
     // MARK: Custom blocks

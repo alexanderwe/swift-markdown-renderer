@@ -74,6 +74,9 @@ extension MarkdownTheme {
         /// The font size relative to the body font.
         public var scale: CGFloat = 0.88
         public var color: Color?
+
+        /// The colors of keywords, strings and so on. Without a ``MarkdownSyntaxHighlighter``, the code has only one color.
+        public var syntaxColors = MarkdownSyntaxColors()
         public var background = Color.markdownFill
         public var cornerRadius: CGFloat = 10
         public var padding: CGFloat = 12

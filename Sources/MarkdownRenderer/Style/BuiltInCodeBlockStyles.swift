@@ -36,6 +36,7 @@ extension MarkdownCodeBlockAppearance {
             cornerRadius: theme.codeBlock.cornerRadius,
             padding: theme.codeBlock.padding,
             color: theme.codeBlock.color,
+            syntaxColors: theme.codeBlock.syntaxColors,
             header: nil,
         )
     }

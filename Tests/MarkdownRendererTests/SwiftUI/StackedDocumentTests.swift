@@ -110,6 +110,44 @@ struct StackedDocumentTests {
         #expect(try run("link", in: text("A [link](https://example.com)", theme: theme)).swiftUI.foregroundColor == .pink)
     }
 
+    @Test("Every part of a long code block knows the whole code")
+    func partsKnowTheWholeCode() {
+        let code = (0 ..< 100).map(String.init).joined(separator: "\n")
+        let rows = rows("```\na\n```\n\n```swift\n\(code)\n```\n\nText")
+        #expect(rows.map { $0.code?.text } == [nil, code, code, nil])
+    }
+
+    @Test("Code gets the colors of its parts")
+    func highlightsCode() async throws {
+        let highlighter = StubHighlighter()
+        let source = "```swift\nlet a = \"👩‍👩‍👧\"\n```"
+        let key = try SyntaxStore.Key(code: #require(rows(source)[0].code), highlighter: highlighter)
+        let store = SyntaxStore()
+        let highlighted = try #require(await store.highlightedCode(for: key))
+        let text = AttributedString(code: key.code.text, tokens: highlighted.tokens[0], colors: .standard)
+        let colors = MarkdownSyntaxColors.standard
+        #expect(try run("let", in: text).swiftUI.foregroundColor == colors.keyword)
+        #expect(try run("\"👩‍👩‍👧\"", in: text).swiftUI.foregroundColor == colors.string)
+        #expect(try run(" a = ", in: text).swiftUI.foregroundColor == nil)
+        #expect(await store.highlightedCode(for: key) != nil && highlighter.codes.count == 1)
+        // The view asks for the colors on its own.
+        let host = HostedView(StackedDocument(document: MarkdownDocument(parsing: source)).markdownSyntaxHighlighter(highlighter))
+        while highlighter.codes.count == 1 { try await Task.sleep(for: .milliseconds(1)) }
+        withExtendedLifetime(host) {}
+    }
+
+    @Test("A view that disappears does not wait for the colors any longer")
+    func cancelsHighlighting() async throws {
+        let highlighter = StubHighlighter(isBlocked: true)
+        let key = try SyntaxStore.Key(code: #require(rows("```swift\nlet a\n```")[0].code), highlighter: highlighter)
+        let store = SyntaxStore()
+        let task = Task { await store.highlightedCode(for: key) }
+        while highlighter.codes.isEmpty { try await Task.sleep(for: .milliseconds(1)) }
+        task.cancel()
+        #expect(await task.value == nil)
+        highlighter.unblock()
+    }
+
     @Test("Code has the colors of the theme, also within a link")
     func codeHasTheColorsOfTheTheme() throws {
         var theme = MarkdownTheme()

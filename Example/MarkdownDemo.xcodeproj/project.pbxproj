@@ -585,6 +585,7 @@
 			relativePath = ..;
 			traits = (
 				Math,
+				SyntaxHighlighting,
 			);
 		};
 /* End XCLocalSwiftPackageReference section */

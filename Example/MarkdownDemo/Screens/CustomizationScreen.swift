@@ -27,7 +27,11 @@ struct CustomizationScreen: View {
     > A quote with a second line that shows the indentation.
 
     ```swift
-    let style = MarkdownTheme.default
+    // Headings are larger, and keywords have another color.
+    var theme = MarkdownTheme.default
+    theme.headings.scales = [2, 1.6, 1.3]
+    theme.codeBlock.syntaxColors.keyword = .indigo
+    MarkdownView("# Hello").markdownTheme(theme)
     ```
 
     ![A generated picture](https://example.com/picture.png)
@@ -55,6 +59,10 @@ struct CustomizationScreen: View {
     @State private var tableLayout = MarkdownTableLayout.scrolls
     @State private var codeBlockStyle = LaunchArguments.value(of: "-codeBlockStyle")
         .flatMap(DemoCodeBlockStyle.init) ?? .automatic
+    @State private var syntaxColors = LaunchArguments.value(of: "-syntaxColors").flatMap(DemoSyntaxColors.init) ?? .standard
+    @State private var keywordColor = Color.indigo
+    @State private var stringColor = Color.brown
+    @State private var commentColor = Color.green
     @State private var highlightStyle = LaunchArguments.value(of: "-highlights").flatMap(DemoHighlightStyle.init) ?? .off
     @State private var highlightColor = HighlightColor.green
     @State private var highlightTextColor = HighlightTextColor.purple
@@ -137,7 +145,8 @@ struct CustomizationScreen: View {
 
     private var preview: some View {
         previewWithCharts
-            .markdownTheme(theme.value)
+            .markdownTheme(themeWithSyntaxColors)
+            .markdownSyntaxHighlighter(syntaxColors == .off ? nil : TreeSitterHighlighter())
             .markdownTableStyle(tableStyle.value)
             .markdownTableLayout(tableLayout)
             .markdownCodeBlockStyle(codeBlockStyle.value)
@@ -147,6 +156,16 @@ struct CustomizationScreen: View {
             .markdownEditMenuRemoveCommands(systemCommands.removed)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
+    }
+
+    private var themeWithSyntaxColors: MarkdownTheme {
+        var theme = theme.value
+        if syntaxColors == .custom {
+            theme.codeBlock.syntaxColors.keyword = keywordColor
+            theme.codeBlock.syntaxColors.string = stringColor
+            theme.codeBlock.syntaxColors.comment = commentColor
+        }
+        return theme
     }
 
     @ViewBuilder private var previewWithCharts: some View {
@@ -227,8 +246,20 @@ struct CustomizationScreen: View {
                     Text("Wrap").tag(MarkdownTableLayout.wraps)
                 }
             }
-            Section("Code Blocks") {
+            Section {
                 OptionPicker(title: "Style", selection: $codeBlockStyle)
+                OptionPicker(title: "Colors", selection: $syntaxColors)
+                #if !os(tvOS)
+                if syntaxColors == .custom {
+                    ColorPicker("Keywords", selection: $keywordColor, supportsOpacity: false)
+                    ColorPicker("Strings", selection: $stringColor, supportsOpacity: false)
+                    ColorPicker("Comments", selection: $commentColor, supportsOpacity: false)
+                }
+                #endif
+            } header: {
+                Text("Code Blocks")
+            } footer: {
+                Text("The custom style has colors of its own, because those of the theme do not fit to its background.")
             }
             Section {
                 Toggle("Charts", isOn: $showsCharts)

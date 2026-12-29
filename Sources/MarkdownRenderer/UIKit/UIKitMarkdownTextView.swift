@@ -105,6 +105,7 @@ public final class MarkdownTextView: UIView {
         controller.didScrollContent = { [weak self] _ in self?.wideContentDidScroll() }
         controller.didMeasureSize = { [weak self] in self?.requestSizeIfNeeded() }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
+        controller.didHighlightCode = { [weak self] in self?.showVisibleArea() }
         scrollObserver.didScroll = { [weak self] in self?.visibleAreaDidChange() }
         displayLink.onFrame = { [weak self] in self?.showNextFrame() }
 

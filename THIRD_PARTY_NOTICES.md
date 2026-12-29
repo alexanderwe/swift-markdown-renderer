@@ -7,10 +7,12 @@ Apps with MarkdownRenderer also contain code from the projects below. Their lice
 | [swift-cmark](https://github.com/swiftlang/swift-cmark) | BSD-2-Clause, some files MIT | Always |
 | [SwiftMath](https://github.com/mgriebling/SwiftMath) | MIT | Only with the trait `Math` |
 | Fonts in SwiftMath | OFL-1.1, GUST Font License | Only with the trait `Math` |
+| [Tree-sitter](https://github.com/tree-sitter/tree-sitter) and 17 parsers | MIT | Only with the trait `SyntaxHighlighting` |
+| Headers of [ICU](https://icu.unicode.org) in Tree-sitter | Unicode License | Only with the trait `SyntaxHighlighting` |
 | [GitHub Flavored Markdown specification](https://github.github.com/gfm/) | CC-BY-SA-4.0 | Never, only in the tests |
 | Agent skills by Antoine van der Lee | MIT | Never, only in the repository |
 
-The notices belong to swift-cmark 0.9.0 and SwiftMath 1.8.1, the exact versions in [Package.swift](Package.swift).
+The notices belong to swift-cmark 0.9.0 and SwiftMath 1.8.1, the exact versions in [Package.swift](Package.swift), and to the versions of Tree-sitter and its parsers in [parsers.json](Scripts/parsers.json).
 
 ## swift-cmark
 
@@ -110,6 +112,138 @@ The app contains the fonts in `mathFonts.bundle`, together with the texts of bot
 |---|---|
 | [SIL Open Font License 1.1](https://openfontlicense.org) | Asana Math, Euler Math, Fira Math, Garamond Math, KpMath Light, KpMath Sans, Lete Sans Math, Libertinus Math, Noto Sans Math, XITS Math |
 | [GUST Font License](http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt) | Latin Modern Math, TeX Gyre Termes Math |
+
+## Tree-sitter
+
+The folder [`Sources/MarkdownTreeSitter`](Sources/MarkdownTreeSitter) contains [Tree-sitter](https://github.com/tree-sitter/tree-sitter) 0.27.3 and the parsers below. [`parsers.json`](Scripts/parsers.json) lists the exact versions, and the few places that differ from the original.
+
+| Language | Project | Version |
+|---|---|---|
+| Bash | [tree-sitter/tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash) | 0.25.1 |
+| C | [tree-sitter/tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c) | 0.24.2 |
+| CSS | [tree-sitter/tree-sitter-css](https://github.com/tree-sitter/tree-sitter-css) | 0.25.0 |
+| Diff | [tree-sitter-grammars/tree-sitter-diff](https://github.com/tree-sitter-grammars/tree-sitter-diff) | 0.2.0 |
+| Go | [tree-sitter/tree-sitter-go](https://github.com/tree-sitter/tree-sitter-go) | 0.25.0 |
+| HTML | [tree-sitter/tree-sitter-html](https://github.com/tree-sitter/tree-sitter-html) | 0.23.2 |
+| Java | [tree-sitter/tree-sitter-java](https://github.com/tree-sitter/tree-sitter-java) | 0.23.5 |
+| JavaScript | [tree-sitter/tree-sitter-javascript](https://github.com/tree-sitter/tree-sitter-javascript) | 0.25.0 |
+| JSON | [tree-sitter/tree-sitter-json](https://github.com/tree-sitter/tree-sitter-json) | 0.24.8 |
+| Python | [tree-sitter/tree-sitter-python](https://github.com/tree-sitter/tree-sitter-python) | 0.25.0 |
+| Ruby | [tree-sitter/tree-sitter-ruby](https://github.com/tree-sitter/tree-sitter-ruby) | 0.23.1 |
+| Rust | [tree-sitter/tree-sitter-rust](https://github.com/tree-sitter/tree-sitter-rust) | 0.24.2 |
+| Swift | [alex-pinkus/tree-sitter-swift](https://github.com/alex-pinkus/tree-sitter-swift) | 0.7.4 |
+| TOML | [tree-sitter-grammars/tree-sitter-toml](https://github.com/tree-sitter-grammars/tree-sitter-toml) | 0.7.0 |
+| TSX | [tree-sitter/tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) | 0.23.2 |
+| TypeScript | [tree-sitter/tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) | 0.23.2 |
+| YAML | [tree-sitter-grammars/tree-sitter-yaml](https://github.com/tree-sitter-grammars/tree-sitter-yaml) | 0.7.2 |
+
+All of them have the MIT license:
+
+```text
+Copyright (c) 2014 Max Brunsfeld
+Copyright (c) 2016 Max Brunsfeld
+Copyright (c) 2016 Rob Rix
+Copyright (c) 2017 Ayman Nadeem
+Copyright (c) 2017 Max Brunsfeld
+Copyright (c) 2017 Maxim Sokolov
+Copyright (c) 2018 Max Brunsfeld
+Copyright (c) 2019-2021 Ika
+Copyright (c) 2021 Michael Davis
+Copyright (c) 2021 alex-pinkus
+Copyright (c) 2024 tree-sitter-grammars contributors
+Copyright (c) Ika <ikatyang@gmail.com> (https://github.com/ikatyang)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### ICU
+
+Tree-sitter contains a few headers of [ICU](https://icu.unicode.org). The [complete license](Sources/MarkdownTreeSitter/Licenses/ICU.txt) also covers dictionaries and other data that are not a part of them.
+
+```text
+COPYRIGHT AND PERMISSION NOTICE (ICU 58 and later)
+
+Copyright © 1991-2019 Unicode, Inc. All rights reserved.
+Distributed under the Terms of Use in https://www.unicode.org/copyright.html.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Unicode data files and any associated documentation
+(the "Data Files") or Unicode software and any associated documentation
+(the "Software") to deal in the Data Files or Software
+without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, and/or sell copies of
+the Data Files or Software, and to permit persons to whom the Data Files
+or Software are furnished to do so, provided that either
+(a) this copyright and permission notice appear with all copies
+of the Data Files or Software, or
+(b) this copyright and permission notice appear in associated
+Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
+NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale,
+use or other dealings in these Data Files or Software without prior
+written authorization of the copyright holder.
+```
+
+```text
+Copyright (c) 1995-2016 International Business Machines Corporation and others
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, provided that the above
+copyright notice(s) and this permission notice appear in all copies of
+the Software and that both the above copyright notice(s) and this
+permission notice appear in supporting documentation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY
+SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER
+RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale, use
+or other dealings in this Software without prior written authorization
+of the copyright holder.
+
+All trademarks and registered trademarks mentioned herein are the
+property of their respective owners.
+```
 
 ## GitHub Flavored Markdown specification
 

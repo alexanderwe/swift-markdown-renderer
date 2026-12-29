@@ -22,6 +22,8 @@ let package = Package(
     traits: [
         // Off by default, so apps without formulas never download SwiftMath and its fonts.
         .trait(name: "Math", description: "Renders LaTeX formulas with SwiftMath on iOS, macOS and visionOS."),
+        // Off by default, because the parsers of all languages make an app several megabytes larger.
+        .trait(name: "SyntaxHighlighting", description: "Colors the code in code blocks with Tree-sitter."),
     ],
     dependencies: [
         // THIRD_PARTY_NOTICES.md contains the licenses of exactly these versions.
@@ -47,14 +49,36 @@ let package = Package(
                     package: "SwiftMath",
                     condition: .when(platforms: [.iOS, .macOS, .visionOS, .macCatalyst], traits: ["Math"])
                 ),
+                .target(name: "MarkdownSyntax", condition: .when(traits: ["SyntaxHighlighting"])),
             ],
             resources: [
                 .process("Resources"),
             ]
         ),
+        // Finds the keywords, strings and so on in code.
+        .target(
+            name: "MarkdownSyntax",
+            dependencies: ["MarkdownTreeSitter"],
+            resources: [
+                .process("Queries"),
+            ]
+        ),
+        // Tree-sitter and its parsers. Scripts/update-parsers.py creates everything in this folder.
+        .target(
+            name: "MarkdownTreeSitter",
+            exclude: ["Licenses"],
+            cSettings: [
+                // As in all releases of Tree-sitter. A failed assertion would end the app.
+                .define("NDEBUG"),
+            ]
+        ),
         .testTarget(
             name: "MarkdownCoreTests",
             dependencies: ["MarkdownCore"]
+        ),
+        .testTarget(
+            name: "MarkdownSyntaxTests",
+            dependencies: ["MarkdownSyntax"]
         ),
         .testTarget(
             name: "MarkdownRendererTests",
@@ -63,7 +87,7 @@ let package = Package(
     ]
 )
 
-for target in package.targets {
+for target in package.targets where target.name != "MarkdownTreeSitter" {
     target.swiftSettings = target.swiftSettings ?? []
     target.swiftSettings?.append(contentsOf: [
         .enableUpcomingFeature("ExistentialAny"),

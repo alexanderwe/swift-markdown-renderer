@@ -8,8 +8,8 @@ import SwiftUI
 /// The appearance of a code block together with everything the layout needs to know about it.
 struct CodeBlockMetrics: Sendable {
     let appearance: MarkdownCodeBlockAppearance
-    /// The colors of the code, or `nil` if it looks like normal text.
-    let colors: CodeColors?
+    /// The colors of the code, without any tokens.
+    let colors: CodeColors
     /// The line above the code, or `nil` if there is nothing to show in it.
     let header: Header?
 
@@ -39,7 +39,10 @@ struct CodeBlockMetrics: Sendable {
     init(language: String?, style: RenderStyle) {
         let configuration = MarkdownCodeBlockConfiguration(language: language, theme: style.theme)
         self.appearance = style.codeBlockStyle.codeBlockAppearance(configuration: configuration)
-        self.colors = appearance.color.map { CodeColors(base: PlatformColor($0)) }
+        self.colors = CodeColors(
+            base: appearance.color.map { PlatformColor($0) },
+            palette: SyntaxPalette(appearance.syntaxColors(in: style.theme)),
+        )
 
         guard let header = appearance.header else {
             self.header = nil
@@ -84,7 +87,31 @@ struct CodeBlockMetrics: Sendable {
 struct CodeColors: Sendable, Hashable {
     /// The color of everything else, or `nil` for the color of normal text.
     var base: PlatformColor?
-    var spans: [TextColorSpan] = []
+    var palette = SyntaxPalette()
+    /// The parts with a color of their own, relative to the beginning of the segment. The later one wins if some overlap.
+    var tokens: [MarkdownSyntaxToken] = []
+
+    /// Layers look for others with the same colors for every frame, so this leaves out what takes long.
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(base)
+        hasher.combine(tokens.count)
+    }
+}
+
+/// The colors for the parts of the code.
+struct SyntaxPalette: Sendable, Hashable {
+    /// Kinds that look like the code around them are missing.
+    private(set) var colors: [MarkdownSyntaxToken.Kind: PlatformColor] = [:]
+
+    var isEmpty: Bool { colors.isEmpty }
+
+    init() {}
+
+    init(_ colors: MarkdownSyntaxColors) {
+        for kind in MarkdownSyntaxToken.Kind.allCases {
+            self.colors[kind] = colors[kind].map { PlatformColor($0) }
+        }
+    }
 }
 
 /// A part of the text with a color that is not a part of the layout.

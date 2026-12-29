@@ -44,6 +44,7 @@ extension MarkdownDocument {
             style: RenderStyle(environment),
             engine: engine,
             mathRenderer: environment.markdownMathRenderer.value(standard: StandardMathRenderer.shared),
+            syntaxHighlighter: environment.markdownSyntaxHighlighter.value(standard: StandardSyntaxHighlighter.shared),
         )
         controller.imageLoader = environment.markdownImageLoader.value(standard: MarkdownRemoteImageLoader())
         controller.displayScale = environment.displayScale
@@ -72,7 +73,12 @@ extension MarkdownTextView {
     ///   - document: The document that will be shown.
     ///   - width: The width that will be available for the view. Text has to be laid out again for another one.
     public func prepareLayout(for document: MarkdownDocument, width: CGFloat) async {
-        let controller = DocumentController(document: document, style: controller.style, mathRenderer: mathRenderer)
+        let controller = DocumentController(
+            document: document,
+            style: controller.style,
+            mathRenderer: mathRenderer,
+            syntaxHighlighter: syntaxHighlighter,
+        )
         controller.imageLoader = imageLoader
         controller.displayScale = self.controller.displayScale
         controller.use(self.controller.customBlocks.views)

@@ -114,6 +114,7 @@ public final class MarkdownTextView: NSView {
             self?.requestSizeIfNeeded()
         }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
+        controller.didHighlightCode = { [weak self] in self?.updateLayers() }
         focusRingType = .exterior
         updateFont()
         updateLayoutDirection()

@@ -106,15 +106,32 @@ enum DemoCodeBlockStyle: String, CaseIterable {
 
 /// A custom style that looks the same in light and dark appearances.
 struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
+    /// Without these, all of the code would be green. The colors of the theme could be unreadable on black.
+    private static let syntaxColors: MarkdownSyntaxColors = {
+        var colors = MarkdownSyntaxColors.plain
+        colors.comment = .gray
+        colors.keyword = .white
+        colors.string = .yellow
+        return colors
+    }()
+
     func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
         MarkdownCodeBlockAppearance(
             background: .black,
             border: MarkdownStroke(color: .gray),
             cornerRadius: 6,
             color: .green,
+            syntaxColors: Self.syntaxColors,
             header: MarkdownCodeBlockAppearance.Header(background: Color(white: 0.2), color: .white),
         )
     }
+}
+
+/// The colors for the keywords, strings and so on in code.
+enum DemoSyntaxColors: String, CaseIterable {
+    case standard = "Standard"
+    case custom = "Custom"
+    case off = "Off"
 }
 
 enum DemoStreamingAnimation: String, CaseIterable {

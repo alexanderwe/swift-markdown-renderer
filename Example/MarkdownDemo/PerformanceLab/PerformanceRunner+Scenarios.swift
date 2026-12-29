@@ -14,7 +14,12 @@ extension PerformanceRunner {
         case .largeDocument:
             return try await measureLargeDocument()
         case let .streaming(rate):
-            return try await measureStreaming(tokensPerSecond: Double(rate))
+            let reply = StreamingReply(answer: TestDocument.longAnswer.source, initialShare: 0.5)
+            return try await measureStreaming(reply, tokensPerSecond: Double(rate))
+        case .streamingCode:
+            var generator = DocumentGenerator(seed: 98)
+            let reply = StreamingReply(answer: generator.longCode(functionCount: 160), initialShare: 0.75)
+            return try await measureStreaming(reply, tokensPerSecond: 100)
         case .scrollingChat:
             let messages = await ChatMessage.generatedHistory(count: 10000)
             let driver = ScrollDriver()
@@ -23,6 +28,12 @@ extension PerformanceRunner {
         case .scrollingList:
             var generator = DocumentGenerator(seed: 99)
             let document = await MarkdownDocument.parse(generator.longList(itemCount: 5000))
+            let driver = ScrollDriver()
+            stage = .list(document, driver)
+            return try await measureScrolling(with: driver)
+        case .scrollingCode:
+            var generator = DocumentGenerator(seed: 97)
+            let document = await MarkdownDocument.parse(generator.codeBlocks(count: 1500))
             let driver = ScrollDriver()
             stage = .list(document, driver)
             return try await measureScrolling(with: driver)
@@ -85,8 +96,10 @@ extension PerformanceRunner {
         ] + memoryMetrics(start: startMemory, peak: peakMemory)
     }
 
-    private func measureStreaming(tokensPerSecond: Double) async throws(Failure) -> [PerformanceReport.Metric] {
-        let reply = StreamingReply(answer: TestDocument.longAnswer.source, initialShare: 0.5)
+    private func measureStreaming(
+        _ reply: StreamingReply,
+        tokensPerSecond: Double,
+    ) async throws(Failure) -> [PerformanceReport.Metric] {
         stage = .streaming(reply)
         await settle(for: .milliseconds(700))
 

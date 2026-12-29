@@ -78,6 +78,12 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
     /// The color of the code, or `nil` to use the color of normal text.
     public var color: Color?
 
+    /// The colors of keywords, strings and so on.
+    ///
+    /// `nil` stands for those of the theme. If the style has a ``color`` of its own, the whole code has this one, because the
+    /// theme does not know the background.
+    public var syntaxColors: MarkdownSyntaxColors?
+
     /// The line above the code, or `nil` for code without one.
     public var header: Header?
 
@@ -87,6 +93,7 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         cornerRadius: CGFloat = 10,
         padding: CGFloat = 12,
         color: Color? = nil,
+        syntaxColors: MarkdownSyntaxColors? = nil,
         header: Header? = Header(),
     ) {
         self.background = background
@@ -94,6 +101,12 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         self.cornerRadius = cornerRadius
         self.padding = padding
         self.color = color
+        self.syntaxColors = syntaxColors
         self.header = header
+    }
+
+    /// The colors of the parts of the code, in a certain theme.
+    func syntaxColors(in theme: MarkdownTheme) -> MarkdownSyntaxColors {
+        syntaxColors ?? (color == nil ? theme.codeBlock.syntaxColors : .plain)
     }
 }

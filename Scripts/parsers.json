@@ -1,0 +1,200 @@
+{
+    "runtime": {
+        "repository": "tree-sitter/tree-sitter",
+        "version": "v0.27.3",
+        "sha256": "ae6fbdb70c3ee6404f0bcf4610185fecbe1f2271a8201ec30be490a3055b49c5"
+    },
+    "languages": [
+        {
+            "name": "Bash",
+            "repository": "tree-sitter/tree-sitter-bash",
+            "version": "v0.25.1",
+            "folders": [
+                "src"
+            ],
+            "sha256": "5ff810e537b378449fc72f6b7b75eec717c7cfcd1c3058baf6b8fd56816ab66e"
+        },
+        {
+            "name": "C",
+            "repository": "tree-sitter/tree-sitter-c",
+            "version": "v0.24.2",
+            "folders": [
+                "src"
+            ],
+            "sha256": "f9409c59a4e2fdaa23625f59b4136040d67ac39bedf9e76dbbb0c93de6f5f4a6"
+        },
+        {
+            "name": "CSS",
+            "repository": "tree-sitter/tree-sitter-css",
+            "version": "v0.25.0",
+            "folders": [
+                "src"
+            ],
+            "sha256": "21e97dad3b1d11ca1def9184f1baecd4e1c595209ac6113af1c057e4bb80c7c7"
+        },
+        {
+            "name": "Diff",
+            "repository": "tree-sitter-grammars/tree-sitter-diff",
+            "version": "v0.2.0",
+            "folders": [
+                "src"
+            ],
+            "sha256": "2a5baa6966544ac410c4fa5e3148b9604ff3731641b523d69ec5ac9f8ead1bed"
+        },
+        {
+            "name": "Go",
+            "repository": "tree-sitter/tree-sitter-go",
+            "version": "v0.25.0",
+            "folders": [
+                "src"
+            ],
+            "sha256": "804801e59d581d131d9ace553ac343ff81a466c096c5092108f1c3c5a0169a16"
+        },
+        {
+            "name": "HTML",
+            "repository": "tree-sitter/tree-sitter-html",
+            "version": "v0.23.2",
+            "folders": [
+                "src"
+            ],
+            "sha256": "0bc525489c643560357bf08df04ef39f5f341167d221ff5400d83c96b0261afe"
+        },
+        {
+            "name": "Java",
+            "repository": "tree-sitter/tree-sitter-java",
+            "version": "v0.23.5",
+            "folders": [
+                "src"
+            ],
+            "sha256": "b08c9a31fae9c42bc1d0076e14db1afdf55cb39c58cc232a4f52f2a9e4107701"
+        },
+        {
+            "name": "JavaScript",
+            "repository": "tree-sitter/tree-sitter-javascript",
+            "version": "v0.25.0",
+            "folders": [
+                "src"
+            ],
+            "sha256": "d2ffde3d5d4cef1900917984e943ee04dbd884bd13341a9bf76215a089a2e729"
+        },
+        {
+            "name": "JSON",
+            "repository": "tree-sitter/tree-sitter-json",
+            "version": "v0.24.8",
+            "folders": [
+                "src"
+            ],
+            "sha256": "72b9665ff7dbc6cb56e6e1b0fc910a0d4974c68a1337198aba123cb024b57783"
+        },
+        {
+            "name": "Python",
+            "repository": "tree-sitter/tree-sitter-python",
+            "version": "v0.25.0",
+            "folders": [
+                "src"
+            ],
+            "sha256": "b29abfa1bb0f6462d4afe6ec36869ca10400656e6a87a646c3f56c043c870ed3",
+            "fixes": [
+                {
+                    "file": "scanner.c",
+                    "reason": "Wrote beyond the end of the buffer if there were more than 500 levels.",
+                    "link": "https://github.com/tree-sitter/tree-sitter-python/pull/351",
+                    "find": "iter < scanner->indents.size && size < TREE_SITTER_SERIALIZATION_BUFFER_SIZE",
+                    "replace": "iter < scanner->indents.size && size + 2 <= TREE_SITTER_SERIALIZATION_BUFFER_SIZE"
+                }
+            ]
+        },
+        {
+            "name": "Ruby",
+            "repository": "tree-sitter/tree-sitter-ruby",
+            "version": "v0.23.1",
+            "folders": [
+                "src"
+            ],
+            "sha256": "02dbc28fe88823d3f054b89ee1378798b250045896ddc7be147d2dc75c4c5709",
+            "fixes": [
+                {
+                    "file": "scanner.c",
+                    "reason": "Restored a wrong state after a heredoc whose name has more than 255 characters.",
+                    "link": "https://github.com/tree-sitter/tree-sitter-ruby/issues/300",
+                    "find": "if (size + 2 + heredoc->word.size >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE)",
+                    "replace": "if (heredoc->word.size > UINT8_MAX || size + 4 + heredoc->word.size >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE)"
+                }
+            ]
+        },
+        {
+            "name": "Rust",
+            "repository": "tree-sitter/tree-sitter-rust",
+            "version": "v0.24.2",
+            "folders": [
+                "src"
+            ],
+            "sha256": "f8f38adc19203da6d55733f5b2dc2851506b723f90b79662cd720312f135530b"
+        },
+        {
+            "name": "Swift",
+            "repository": "alex-pinkus/tree-sitter-swift",
+            "version": "0.7.4-with-generated-files",
+            "folders": [
+                "src"
+            ],
+            "sha256": "3256c0df56c0b7cebad1ae0a76dd54daea07f6d0bab4b6cda39e7144e3704938",
+            "fixes": [
+                {
+                    "file": "scanner.c",
+                    "reason": "Read beyond the end of a string if the code ends with #endif.",
+                    "link": "https://github.com/alex-pinkus/tree-sitter-swift/pull/638",
+                    "find": "            if (expected_char != lexer->lookahead) {\n                possible_directives",
+                    "replace": "            if (expected_char == '\\0' || expected_char != lexer->lookahead) {\n                possible_directives"
+                }
+            ]
+        },
+        {
+            "name": "TOML",
+            "repository": "tree-sitter-grammars/tree-sitter-toml",
+            "version": "v0.7.0",
+            "folders": [
+                "src"
+            ],
+            "sha256": "aeb700199c10cfcf1d116649d21bb956dfbc6ca554877a13e23ed376df9eeb34"
+        },
+        {
+            "name": "TSX",
+            "repository": "tree-sitter/tree-sitter-typescript",
+            "version": "v0.23.2",
+            "folders": [
+                "tsx/src",
+                "common"
+            ],
+            "sha256": "20eb9ac4bccd6544af6a29b86a539db2eaebbe0f4c72e1093f9b23b0cdf7e1ac"
+        },
+        {
+            "name": "TypeScript",
+            "repository": "tree-sitter/tree-sitter-typescript",
+            "version": "v0.23.2",
+            "folders": [
+                "typescript/src",
+                "common"
+            ],
+            "sha256": "318f2f75f605a66930409fad70b898f1772d23ac5c547e349d57737a42730cdc"
+        },
+        {
+            "name": "YAML",
+            "repository": "tree-sitter-grammars/tree-sitter-yaml",
+            "version": "v0.7.2",
+            "folders": [
+                "src"
+            ],
+            "sha256": "ea7f48f4d2a07b1e8fd7148a0490520cf2bcd8b24a3282fd940c2f0e2cab635e",
+            "fixes": [
+                {
+                    "file": "scanner.c",
+                    "reason": "Wrote beyond the end of the buffer if there were more than 250 levels.",
+                    "link": "https://github.com/tree-sitter-grammars/tree-sitter-yaml/pull/47",
+                    "find": "typ_itr != typ_end && size < TREE_SITTER_SERIALIZATION_BUFFER_SIZE",
+                    "replace": "typ_itr != typ_end && size + 2 * sizeof(int16_t) <= TREE_SITTER_SERIALIZATION_BUFFER_SIZE"
+                }
+            ]
+        }
+    ]
+}

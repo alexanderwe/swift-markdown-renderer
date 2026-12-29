@@ -11,7 +11,7 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
 | Selection | Selecting text from code, reading what the user has selected, and commands of the app in the menu for it. Not on tvOS | `SelectionScreen` |
 | Find | Finding text in a whole conversation, also in messages that are not on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
-| Customization | Themes, table styles, a streaming animation of its own, highlights, the commands of the app and of the system in the menu for selected text, links, images, and a chart instead of a code block. The options are in an inspector, which is a sheet on an iPhone | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock` |
+| Customization | Themes, table styles, the colors of code, a streaming animation of its own, highlights, the commands of the app and of the system in the menu for selected text, links, images, and a chart instead of a code block. The options are in an inspector, which is a sheet on an iPhone | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock` |
 | UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate, a command in the menu for selected text and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
 | Performance Lab | See below | `PerformanceRunner` |
 
@@ -35,11 +35,12 @@ Launch arguments open a certain place directly, for example to take screenshots 
 - `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
 - `-screen find -query <text>` looks for a text at once.
 - `-screen customization -highlights <name>` highlights some words: `Automatic`, `Prominent` or `Custom`.
+- `-screen customization -syntaxColors <name>` chooses the colors of code: `Standard`, `Custom` or `Off`.
 - `-screen customization -images <name>` chooses an image loader: `Standard`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
 
 ## Performance Lab
 
-Start it on the screen *Performance Lab*, or let it run unattended. It then runs all scenarios, writes a JSON report and quits. A run takes about a minute.
+Start it on the screen *Performance Lab*, or let it run unattended. It then runs all scenarios, writes a JSON report and quits. A run takes about two minutes.
 
 ```sh
 # macOS. The window stays in front and the screen must be unlocked, because a hidden window gets no frames.
@@ -52,7 +53,7 @@ xcrun simctl launch --console-pty <udid> com.test.MarkdownDemo -perf-run /tmp/re
 xcrun devicectl device process launch --console --device <device> com.test.MarkdownDemo -perf-run stdout
 ```
 
-Add `-perf-scenarios first-display,scrolling-list` to run only some of them, for example while working on a certain problem. The names are the IDs in the report.
+Add `-perf-scenarios first-display,scrolling-list` to run only some of them, for example while working on a certain problem. The names are the IDs in the report. Add `-perf-highlighting off` to leave code in one color, and compare both reports to see what the colors cost.
 
 The exit code is 0 for a complete report, 1 if it could not be written and 2 if a scenario failed. A failed scenario has a `note` instead of metrics.
 
@@ -68,8 +69,10 @@ The exit code is 0 for a complete report, 1 if it could not be written and 2 if 
 | First Display | Shows 12 different, already parsed messages of 20 KB, and then 12 others after `prepareLayout(width:in:)` |
 | 1 MB Document | Parses and shows a new document three times |
 | Streaming | Appends to a 10 KB answer with 30, 100 and 400 tokens per second, at most once per frame |
+| Streaming Code | Appends 100 tokens per second to a block of Swift that already has about 700 lines |
 | Scrolling 10,000 Messages | Scrolls with 4,000 points per second: down from the start, down from the middle, up from the end |
 | Scrolling a Long List | The same in one document with 5,000 list items |
+| Scrolling Code | The same in one document with 1,500 different code blocks |
 
 Every document has a different text, so a layout cache cannot make the first display look faster than it is.
 

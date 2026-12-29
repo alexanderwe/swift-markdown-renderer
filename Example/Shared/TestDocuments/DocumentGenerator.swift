@@ -38,6 +38,16 @@ struct DocumentGenerator {
         return lines.joined(separator: "\n")
     }
 
+    /// Returns a document that consists of code blocks with a title for each of them.
+    mutating func codeBlocks(count: Int) -> String {
+        (1 ... count).map { "Block \($0):\n\n```swift\n\(function())\n```" }.joined(separator: "\n\n")
+    }
+
+    /// Returns a single code block, whose end is missing as long as the last function is being received.
+    mutating func longCode(functionCount: Int) -> String {
+        "```swift\n" + (0 ..< functionCount).map { _ in function() }.joined(separator: "\n\n") + "\n```"
+    }
+
     /// Returns a table with a title for every row and column. The kind of content changes from column to column.
     mutating func largeTable(rowCount: Int, columnCount: Int) -> String {
         let columns = 1 ..< columnCount
@@ -112,16 +122,18 @@ extension DocumentGenerator {
     }
 
     private mutating func code() -> String {
+        "```swift\n\(function())\n```"
+    }
+
+    private mutating func function() -> String {
         let name = pick(Self.nouns)
         let limit = number()
         return """
-        ```swift
         func load\(name.capitalized)(limit: Int = \(limit)) async throws -> [String] {
             let entries = try await store.entries(named: "\(name)")
             // \(sentence())
             return entries.prefix(limit).map(\\.description)
         }
-        ```
         """
     }
 

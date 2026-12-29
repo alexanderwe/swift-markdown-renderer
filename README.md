@@ -10,9 +10,9 @@
 - **Highlights:** any range of the text can get a color and a shape, for example the matches of a search, and the views scroll to it.
 - **Fast:** layouts are created away from the main thread, and only visible parts are drawn.
 - **Streaming:** only new text is parsed and laid out. It can fade in, rise, or use your own animation.
-- **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images and, if you like, LaTeX formulas.
+- **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images and, if you like, LaTeX formulas and colors for code.
 - **Accessible:** VoiceOver with headings, links and real tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
-- **Adaptable:** standard modifiers such as `font(_:)`, themes, styles for tables and code blocks, your own views for blocks such as diagrams, and your own loaders for images and formulas.
+- **Adaptable:** standard modifiers such as `font(_:)`, themes, styles for tables and code blocks, your own views for blocks such as diagrams, and your own code for images, formulas and the colors of code.
 - Written for Swift 6 with strict concurrency.
 
 ## Usage
@@ -64,6 +64,16 @@ LaTeX formulas are optional, because [SwiftMath](https://github.com/mgriebling/S
 
 SwiftMath supports iOS, macOS and visionOS. On tvOS and watchOS, formulas are shown as LaTeX source.
 
+### Colors for code
+
+The keywords, strings and comments in code blocks can have their own colors. The package contains [Tree-sitter](https://tree-sitter.github.io) and the parsers of 17 languages for this. They add about 14 MB to an app (1.5 MB compressed), so they are optional. Turn them on with the package trait `SyntaxHighlighting`:
+
+```swift
+.package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0", traits: ["SyntaxHighlighting"])
+```
+
+It works on all platforms and in the background, so text never waits for its colors. The documentation explains the [languages, colors and limits](Sources/MarkdownRenderer/MarkdownRenderer.docc/HighlightingCode.md).
+
 ## Sample app
 
 `Example/MarkdownDemo.xcodeproj` shows every feature on all platforms. Its Performance Lab measures frames, hitches and the time on the main thread. See its [README](Example/README.md).
@@ -75,10 +85,24 @@ mise run format   # Format the sources
 mise run lint     # Check the code style
 swift test        # Run the tests on macOS
 swift test --traits Math
+swift test --traits SyntaxHighlighting
+
+python3 -I Scripts/update-parsers.py   # Copy the parsers again after a change in Scripts/parsers.json
 ```
+
+### How code gets its colors
+
+1. TextKit 2 lays out the code and draws it in one color, like all other text.
+2. Tree-sitter parses the code in the background and finds the keywords, strings and comments.
+3. Core Text draws the lines again in their colors, at the positions they already have. Nothing is laid out again, and TextKit still handles the selection.
+
+Core Text is only used for code with colors, because TextKit needs two to four times as long for them. The reasons and measurements are in [`ColoredCode.swift`](Sources/MarkdownRenderer/Layout/ColoredCode.swift). On watchOS, which has no TextKit, SwiftUI draws the colors.
 
 ## License
 
-MIT, see [LICENSE.md](LICENSE.md), unless a file says otherwise. The only exception is [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) with the examples of the GitHub Flavored Markdown specification ([CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt)). Only the tests use it, so it never becomes a part of your app.
+MIT, see [LICENSE.md](LICENSE.md), unless a file says otherwise. There are two exceptions:
 
-Your app also contains swift-cmark and, with the trait `Math`, SwiftMath. Their licenses ask for a notice in the app, which you can copy from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) with the examples of the GitHub Flavored Markdown specification ([CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt)). Only the tests use it, so it never becomes a part of your app.
+- [`Sources/MarkdownTreeSitter`](Sources/MarkdownTreeSitter) with copies of Tree-sitter and its parsers (MIT, and the Unicode license for the headers of ICU). The texts are in its folder [`Licenses`](Sources/MarkdownTreeSitter/Licenses).
+
+Your app also contains swift-cmark and, with the traits `Math` and `SyntaxHighlighting`, SwiftMath and Tree-sitter with its parsers. Their licenses ask for a notice in the app, which you can copy from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

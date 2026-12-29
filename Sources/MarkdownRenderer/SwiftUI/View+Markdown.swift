@@ -15,6 +15,7 @@ extension EnvironmentValues {
     @Entry var markdownParsingOptions = MarkdownParsingOptions()
     @Entry var markdownImageLoader = MarkdownExtension<any MarkdownImageLoader>.standard
     @Entry var markdownMathRenderer = MarkdownExtension<any MarkdownMathRenderer>.standard
+    @Entry var markdownSyntaxHighlighter = MarkdownExtension<any MarkdownSyntaxHighlighter>.standard
 }
 
 /// How a view gets something the app can replace or turn off.
@@ -207,5 +208,16 @@ extension View {
     /// - Parameter renderer: The renderer, or `nil` to show the LaTeX source instead.
     public nonisolated func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View {
         environment(\.markdownMathRenderer, MarkdownExtension(renderer))
+    }
+
+    /// Sets the object that finds the keywords, strings and so on in the code blocks of ``MarkdownView``s within this view.
+    ///
+    /// By default, `TreeSitterHighlighter` does this if the package trait `SyntaxHighlighting` is turned on. The colors are a
+    /// part
+    /// of the theme, see ``MarkdownSyntaxColors``.
+    ///
+    /// - Parameter highlighter: The highlighter, or `nil` to show all code in one color.
+    public nonisolated func markdownSyntaxHighlighter(_ highlighter: (any MarkdownSyntaxHighlighter)?) -> some View {
+        environment(\.markdownSyntaxHighlighter, MarkdownExtension(highlighter))
     }
 }

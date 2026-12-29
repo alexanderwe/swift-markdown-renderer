@@ -1,0 +1,4 @@
+module MarkdownTreeSitter {
+    header "MarkdownTreeSitter.h"
+    export *
+}

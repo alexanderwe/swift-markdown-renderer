@@ -36,6 +36,7 @@ struct PerformanceStageView: View {
             }
         }
         .markdownContentObserver(runner.probe)
+        .markdownSyntaxHighlighter(LaunchOptions.highlightsCode ? TreeSitterHighlighter() : nil)
         .background {
             // Finds out how much space a document will have.
             DocumentContent {

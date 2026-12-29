@@ -180,6 +180,18 @@ extension MarkdownTextView {
         }
     }
 
+    /// Finds the keywords, strings and so on in code blocks, or `nil` to show all code in one color.
+    ///
+    /// By default, this is a `TreeSitterHighlighter` if the package trait `SyntaxHighlighting` is turned on, and `nil` otherwise.
+    /// The colors are a part of the ``theme``, see ``MarkdownSyntaxColors``.
+    public var syntaxHighlighter: (any MarkdownSyntaxHighlighter)? {
+        get { controller.syntaxHighlighter }
+        set {
+            guard newValue.map({ AnyHashable($0) }) != syntaxHighlighter.map({ AnyHashable($0) }) else { return }
+            controller.syntaxHighlighter = newValue
+        }
+    }
+
     /// How new text appears if the document is replaced with an animation.
     public var streamingAnimation: any MarkdownStreamingAnimation {
         get { controller.streamingAnimation }

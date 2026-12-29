@@ -83,6 +83,8 @@ struct StackedRow: Identifiable {
     let indentation: CGFloat
     let quoteBars: [QuoteBar]
     let markers: [Marker]
+    /// The whole code block that the segment is a part of, or `nil` for code without a language.
+    var code: BlockCode?
 
     var id: MarkdownSegment.ID { segment.id }
     var isQuoted: Bool { !quoteBars.isEmpty }
@@ -96,6 +98,8 @@ struct StackedRow: Identifiable {
     ) -> [StackedRow] {
         let segments = segments.joiningTables
         let directions = segments.areRightToLeft(default: isRightToLeft)
+        let codes = Dictionary(grouping: segments.filter { $0.codeChunk != nil }, by: \.id.block)
+            .compactMapValues { BlockCode($0.compactMap(\.codeChunk)) }
         var previous: MarkdownSegment?
         // The other rows of a list item have to be indented like the first one, which contains the marker.
         var indentations: [MarkdownBlock.ID: CGFloat] = [:]
@@ -126,6 +130,7 @@ struct StackedRow: Identifiable {
                 indentation: leading,
                 quoteBars: quoteBars,
                 markers: markers,
+                code: codes[segment.id.block],
             )
         }
     }
@@ -185,7 +190,7 @@ struct StackedRowView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .environment(\.markdownBlockViews, CustomBlockViews())
         } else {
-            StackedSegment(segment: row.segment, isQuoted: row.isQuoted)
+            StackedSegment(segment: row.segment, isQuoted: row.isQuoted, code: row.code)
         }
     }
 

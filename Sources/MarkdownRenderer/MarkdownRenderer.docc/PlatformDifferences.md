@@ -19,6 +19,7 @@ All platforms need version 26 or later.
 | Wide code scrolls sideways | Yes | Yes | With the remote | No, lines wrap |
 | Streaming animations | Yes | Yes | Yes | No |
 | Your own views for blocks | Yes | Yes | Yes | Yes |
+| Code colors with the trait `SyntaxHighlighting` | Yes | Yes | Yes | Yes |
 | Formulas with the trait `Math` | Yes | Yes | LaTeX source | LaTeX source |
 
 tvOS and watchOS have no pasteboard, so there is no text selection and no button that copies code. watchOS has no text system for custom layouts. The view consists of SwiftUI texts there. The library cannot highlight text inside of your own views for blocks, because it does not know where that text is.

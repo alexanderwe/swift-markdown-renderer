@@ -6,6 +6,8 @@ import SwiftUI
 struct StackedSegment: View {
     let segment: MarkdownSegment
     let isQuoted: Bool
+    /// The whole code block that the segment is a part of.
+    let code: BlockCode?
 
     @Environment(\.markdownTheme) private var theme
     @Environment(\.font) private var font
@@ -32,7 +34,7 @@ struct StackedSegment: View {
         case let .heading(level, inlines):
             heading(level: level, inlines)
         case let .code(chunk):
-            StackedCode(chunk: chunk, font: codeFont)
+            StackedCode(chunk: chunk, font: codeFont, block: code, part: segment.id.part)
         case let .table(table):
             StackedTable(table: table)
                 .foregroundStyle(textColor)

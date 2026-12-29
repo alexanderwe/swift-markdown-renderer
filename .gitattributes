@@ -1,0 +1,7 @@
+# Copies of other projects, see Scripts/update-parsers.py.
+Sources/MarkdownTreeSitter/Languages/** linguist-vendored
+Sources/MarkdownTreeSitter/Runtime/** linguist-vendored
+Sources/MarkdownTreeSitter/Licenses/** linguist-vendored
+
+# These are generated, so their changes say nothing to a reader. The scanners next to them are written by hand.
+Sources/MarkdownTreeSitter/Languages/**/parser.c linguist-generated -diff
