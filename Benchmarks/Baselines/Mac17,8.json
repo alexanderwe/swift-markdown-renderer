@@ -1,6 +1,6 @@
 {
-  "date" : "2026-12-27T11:17:02Z",
-  "duration" : 10.270081043243408,
+  "date" : "2026-12-30T16:37:53Z",
+  "duration" : 10.369307041168213,
   "environment" : {
     "configuration" : "release",
     "device" : "Mac17,8",
@@ -18,21 +18,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 3.0202850877192984
+          "value" : 3.4089537037037037
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 3.1630131578947367
+          "value" : 3.6444814814814817
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 40.476311490288616
+          "value" : 35.86144331240986
         }
       ],
       "title" : "Parse: Short Replies (per reply)"
@@ -45,21 +45,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 270.552
+          "value" : 334.7916666666667
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 282.4375
+          "value" : 350.778
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 73.39069753688754
+          "value" : 59.3085252022402
         }
       ],
       "title" : "Parse: Long Answer"
@@ -72,21 +72,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 135.33928571428572
+          "value" : 131.10114285714286
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 142.90471428571428
+          "value" : 138.17857142857142
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 22.454677398073624
+          "value" : 23.180575956622366
         }
       ],
       "title" : "Parse: Many Tables"
@@ -99,21 +99,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 63.330533333333335
+          "value" : 81.75754545454545
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 65.2556
+          "value" : 85.68936363636364
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 61.25007631916358
+          "value" : 47.445162136828074
         }
       ],
       "title" : "Parse: Much Code"
@@ -126,21 +126,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 48.05042105263158
+          "value" : 50.039235294117645
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 49.80705263157895
+          "value" : 53.161764705882355
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 48.116123633288716
+          "value" : 46.20374365057067
         }
       ],
       "title" : "Parse: Right-to-Left and Emoji"
@@ -153,21 +153,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 98.48611111111111
+          "value" : 110.29757142857143
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 102.13433333333333
+          "value" : 116.90471428571429
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 35.17247214779297
+          "value" : 31.40594987844571
         }
       ],
       "title" : "Parse: Torture Test"
@@ -180,21 +180,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 13900.583
+          "value" : 16682.5
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 14826.542
+          "value" : 17111.833
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 72.00043336311865
+          "value" : 59.99388580848194
         }
       ],
       "title" : "Parse: Generated, 1 MB"
@@ -207,21 +207,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 71794.208
+          "value" : 87682.333
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 74594.75
+          "value" : 95974.833
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 69.66660876041699
+          "value" : 57.042950716195016
         }
       ],
       "title" : "Parse: Generated, 5 MB"
@@ -234,21 +234,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 8778.166
+          "value" : 10187.417
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 9008.083
+          "value" : 10508.416
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 59.775584102647414
+          "value" : 51.506677305935355
         }
       ],
       "title" : "Parse: List with 5,000 items"
@@ -261,21 +261,21 @@
           "isTracked" : true,
           "title" : "Median",
           "unit" : "µs",
-          "value" : 139.54419191919192
+          "value" : 173.33712121212122
         },
         {
           "id" : "time.p95",
           "isTracked" : false,
           "title" : "95 %",
           "unit" : "µs",
-          "value" : 142.62962626262626
+          "value" : 180.08712121212122
         },
         {
           "id" : "throughput",
           "isTracked" : false,
           "title" : "Throughput",
           "unit" : "MB/s",
-          "value" : 71.83184791755264
+          "value" : 57.827873808118994
         }
       ],
       "title" : "Stream: Long Answer (per update)"

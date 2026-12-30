@@ -28,4 +28,4 @@ swift test
 
 `compare` also accepts reports of the Performance Lab. It exits with 1 if a tracked value is more than the tolerance above the baseline or is missing, and with 2 if the reports can't be compared: Debug builds, different devices, renderers or refresh rates. Without a second report, it measures the current code.
 
-A baseline only works on the same model of Mac. `Baselines` contains one for the parser as it was when the benchmarks were added. Replace it when the parser has really changed, not to make a failed comparison pass.
+A baseline only works on the same model of Mac. `Baselines` contains one for the parser as it was before version 0.1.0. Replace it when the parser has really changed, not to make a failed comparison pass.
