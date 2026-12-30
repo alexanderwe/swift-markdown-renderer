@@ -230,7 +230,7 @@ final class StackedImageCache {
     func insert(_ image: MarkdownLoadedImage, for key: Key) {
         images.removeAll { $0.key == key }
         images.append((key, image))
-        while images.count > 1, images.map(\.image.cost).reduce(0, +) > Self.costLimit {
+        while images.count > 1, images.map({ $0.image.cost + $0.key.source.utf8.count }).reduce(0, +) > Self.costLimit {
             images.removeFirst()
         }
     }

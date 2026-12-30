@@ -118,6 +118,27 @@ struct AttachmentControllerTests {
         #expect(loader.requests.count == 2)
     }
 
+    @Test("Images that are part of their address are forgotten if there are too many of them")
+    func longAddressesAreForgotten() async {
+        let store = AttachmentStore(addressCostLimit: 100_000)
+        let loader = StubImageLoader()
+        func key(_ index: Int) -> AttachmentStore.Key {
+            // They have the same length and the same end, so only the comparison tells them apart.
+            let address = "data:image/png;base64,\(100 + index)" + String(repeating: "A", count: 5000)
+            return AttachmentStore.Key(source: .image(address), provider: .images(loader))
+        }
+        for index in 0 ..< 60 {
+            await withCheckedContinuation { continuation in
+                store.load(key(index), for: store) { _ in continuation.resume() }
+            }
+        }
+        #expect(store.addressCost <= 100_000 && store.count < 60)
+        #expect(store.metrics(for: key(0)) == nil && store.metrics(for: key(59)) != nil)
+        // The latest ones can be on screen. They only lose their pixels.
+        store.releasePixels()
+        #expect(store.count == 16 && store.cost == 0 && store.metrics(for: key(59)) != nil)
+    }
+
     @Test("Stops loading when no view needs the image anymore")
     func stopsLoadingWhenNoViewNeedsTheImageAnymore() async throws {
         let (store, loader) = (AttachmentStore(), StubImageLoader(delay: .seconds(60)))

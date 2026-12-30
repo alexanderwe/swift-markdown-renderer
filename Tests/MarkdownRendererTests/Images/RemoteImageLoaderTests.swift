@@ -1,9 +1,10 @@
 import CoreGraphics
 import Foundation
 import ImageIO
-import MarkdownRenderer
+import Synchronization
 import Testing
 import UniformTypeIdentifiers
+@testable import MarkdownRenderer
 
 @Suite(.timeLimit(.minutes(1)))
 struct RemoteImageLoaderTests {
@@ -195,7 +196,21 @@ struct RemoteImageLoaderTests {
         #expect(await failure(StubServer.url(StubAnswer(headers: ["Content-Type": type], data: Self.file))) == nil)
     }
 
-    @Test("Data that is no image is refused, whatever the server says", arguments: [
+    @Test("A JPEG file that refines its image again and again is refused", arguments: [(45, true), (55, false)])
+    func excessiveScansAreRefused(count: Int, isAccepted: Bool) async throws {
+        let file = TestFile.image(width: 40, height: 20, type: .jpeg)
+        // The last scan of the file, repeated before its end.
+        let start = try #require(file.range(of: Data([0xFF, 0xDA]), options: .backwards)).lowerBound
+        let scan = file[start ..< file.count - 2]
+        let crafted = file.dropLast(2) + (1 ..< count).flatMap { _ in scan } + file.suffix(2)
+        #expect(JPEGScans.areExcessive(in: crafted) == !isAccepted)
+        if !isAccepted { #expect(await failure(StubServer.url(StubAnswer(data: crafted))) == "invalidData") }
+        // Phones append a video to the image, which can contain any bytes.
+        let video = Data((0 ..< 500).flatMap { _ in [0xFF, 0xDA] as [UInt8] })
+        #expect(!JPEGScans.areExcessive(in: file + video))
+    }
+
+    @Test("Data that is not an image is refused, whatever the server says", arguments: [
         Data(), Data("Hello".utf8), Data(count: 5000), Data("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n".utf8),
         Data(#"<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>"#.utf8), file.prefix(20), file.dropFirst(4),
     ])
@@ -293,6 +308,50 @@ struct RemoteImageLoaderTests {
         task.cancel()
         #expect(await task.value == "cancelled")
         while !StubServer.isStopped(url) { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test("A text with many images only loads a few of them at the same time")
+    func onlyAFewImagesAreLoadedAtTheSameTime() async throws {
+        let counts = Mutex((running: 0, maximum: 0))
+        let client = StubClient { _ throws(MarkdownImageError) in
+            counts.withLock { $0 = ($0.running + 1, max($0.maximum, $0.running + 1)) }
+            try? await Task.sleep(for: .milliseconds(2))
+            counts.withLock { $0.running -= 1 }
+            return Self.file
+        }
+        let loader = MarkdownRemoteImageLoader(session: client)
+        let widths = try await withThrowingTaskGroup(of: Int.self) { group in
+            for index in 0 ..< 50 {
+                let url = try #require(URL(string: "https://example.com/\(index).png"))
+                group.addTask { try await loader.image(for: url).cgImage.width }
+            }
+            return try await group.reduce(into: []) { $0.append($1) }
+        }
+        #expect(widths == Array(repeating: 40, count: 50))
+        #expect(counts.withLock(\.maximum) <= 8)
+    }
+
+    @Test("Images that wait can be cancelled, and the latest one comes first")
+    func waitingImagesCanBeCancelled() async throws {
+        let limit = ImageLoadingLimit(maximumCount: 1)
+        let order = Mutex<[Int]>([])
+        #expect(await limit.begin())
+        var tasks: [Task<Bool, Never>] = []
+        for index in 0 ..< 4 {
+            tasks.append(Task {
+                guard await limit.begin() else { return false }
+                order.withLock { $0.append(index) }
+                limit.end()
+                return true
+            })
+            while limit.waitingCount <= index { try await Task.sleep(for: .milliseconds(1)) }
+        }
+        tasks[2].cancel()
+        #expect(await !tasks[2].value)
+        limit.end()
+        for (index, task) in tasks.enumerated() { #expect(await task.value == (index != 2)) }
+        #expect(order.withLock(\.self) == [3, 1, 0])
+        #expect(await limit.begin())
     }
 
     @Test("Loaders with equal settings share their images")

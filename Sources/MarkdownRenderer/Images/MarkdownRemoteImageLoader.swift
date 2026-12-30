@@ -1,5 +1,6 @@
 public import CoreGraphics
 public import Foundation
+import os
 
 /// Downloads images and prepares them for the screen. Views use it if no other loader is set.
 ///
@@ -105,10 +106,21 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
 
     // MARK: - Methods
     public func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
-        guard let scheme = url.scheme?.lowercased(), allowedSchemes.contains(scheme) else { throw .unsupportedURL }
-        let session = Self.localSchemes.contains(scheme) ? nil : session?.value
+        guard let scheme = url.scheme?.lowercased(), allowedSchemes.contains(scheme) else {
+            Logger.images.error("""
+            Addresses with the scheme "\(url.scheme ?? "", privacy: .public)" are not allowed. \
+            \(url.logDescription, privacy: .private)
+            """)
+            throw .unsupportedURL
+        }
+        let isLocal = Self.localSchemes.contains(scheme)
+        let limit = isLocal ? ImageLoadingLimit.local : .remote
+        guard await limit.begin() else { throw .cancelled }
+        defer { limit.end() }
+        let session = isLocal ? nil : session?.value
         return try await ImageDecoder.shared.decode(
             data(from: url, session: session ?? URLSession.markdownImages),
+            from: url,
             scale: url.imageScale ?? scale,
             maximumPixelCount: maximumPixelCount,
             maximumPixelLength: maximumPixelLength,

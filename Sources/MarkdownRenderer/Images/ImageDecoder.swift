@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import os
 import UniformTypeIdentifiers
 
 /// Decodes images one after the other, because a single one can need 200 MB of memory for a moment.
@@ -18,12 +19,14 @@ actor ImageDecoder {
 
     // MARK: - Methods
     /// - Parameters:
+    ///   - url: Where the data comes from, for the log.
     ///   - scale: The number of pixels per point.
     ///   - maximumPixelCount: The size of the largest image to decode.
     ///   - maximumPixelLength: The longest side of the result. A smaller image still has the original size in points.
     ///   - includesAnimation: Whether the result can move.
     func decode(
         _ data: Data,
+        from url: URL,
         scale: CGFloat,
         maximumPixelCount: Int,
         maximumPixelLength: Int,
@@ -33,7 +36,11 @@ actor ImageDecoder {
         guard !Task.isCancelled else { throw .cancelled }
         guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
               let type = CGImageSourceGetType(source) as String?, Self.types.contains(type)
-        else { throw .invalidData }
+        else { throw refusal(of: url, because: "The data is not an image in a supported format.") }
+        // Other formats cannot be refined any number of times.
+        guard type != UTType.jpeg.identifier || !JPEGScans.areExcessive(in: data) else {
+            throw refusal(of: url, because: "Decoding the file would take too long.")
+        }
 
         let index = CGImageSourceGetPrimaryImageIndex(source)
         // Reading the properties does not decode the pixels yet.
@@ -42,7 +49,7 @@ actor ImageDecoder {
               let height = properties[kCGImagePropertyPixelHeight] as? Int, height > 0,
               // The product of both could be too large for an integer.
               width <= maximumPixelCount / height
-        else { throw .invalidData }
+        else { throw refusal(of: url, because: "The image is damaged or has more than \(maximumPixelCount) pixels.") }
 
         let length = max(width, height)
         let options: [CFString: Any] = [
@@ -53,7 +60,9 @@ actor ImageDecoder {
             kCGImageSourceShouldCacheImmediately: true,
             kCGImageSourceThumbnailMaxPixelSize: min(length, max(1, maximumPixelLength)),
         ]
-        guard let image = CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary) else { throw .invalidData }
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary) else {
+            throw refusal(of: url, because: "The image is damaged.")
+        }
         let reduction = CGFloat(max(image.width, image.height)) / CGFloat(length)
         var result = MarkdownLoadedImage(cgImage: image, scale: scale * reduction)
         // An image that has to be scaled down would keep a processor busy all the time if it moved.
@@ -61,6 +70,11 @@ actor ImageDecoder {
             result.animation = ImageAnimation(source, pixelLength: length, byteCount: data.count)
         }
         return result
+    }
+
+    private func refusal(of url: URL, because reason: String) -> MarkdownImageError {
+        Logger.images.error("\(reason, privacy: .public) \(url.logDescription, privacy: .private)")
+        return .invalidData
     }
 
     /// Decodes a single frame.
@@ -97,7 +111,7 @@ extension CGImage {
                   bitsPerComponent: 8,
                   bytesPerRow: 0,
                   space: space,
-                  // The order of the screen
+                  // The pixel order of the screen, so that drawing the image needs no conversion.
                   bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue,
               )
         else { return nil }

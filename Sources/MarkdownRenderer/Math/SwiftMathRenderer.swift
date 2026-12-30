@@ -78,7 +78,10 @@ extension SwiftMathRenderer: ImmediateMathRenderer {
         _ latex: String,
         configuration: MarkdownMathConfiguration,
     ) throws(MarkdownMathError) -> MarkdownMathImage {
-        guard latex.utf8.count <= Self.maximumImmediateLength else { throw .renderingFailed(FormulaTypesetter.Busy()) }
+        // Brackets that grow with a tall box take much longer than anything else of this length.
+        guard latex.utf8.count <= Self.maximumImmediateLength, !latex.contains(#"\rule"#) else {
+            throw .renderingFailed(FormulaTypesetter.Busy())
+        }
         return try FormulaTypesetter.renderIfReady(latex, font: font, configuration: configuration)
     }
 }

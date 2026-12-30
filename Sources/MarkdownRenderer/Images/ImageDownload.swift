@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Synchronization
 import UniformTypeIdentifiers
 
@@ -25,6 +26,7 @@ struct ImageDownload {
             completionHandler: @escaping (URLRequest?) -> Void,
         ) {
             if let url = request.url, download.request.allowsRedirect(to: url) { return completionHandler(request) }
+            download.log("The server redirects to an address that is not allowed.")
             continuation.finish(throwing: MarkdownImageError.unsupportedURL)
             completionHandler(nil)
         }
@@ -53,6 +55,7 @@ struct ImageDownload {
                 return count
             }
             guard total <= download.request.maximumByteCount else {
+                download.logSize()
                 continuation.finish(throwing: URLError(.dataLengthExceedsMaximum))
                 return task.cancel()
             }
@@ -72,7 +75,7 @@ struct ImageDownload {
     func data(from session: URLSession) async throws(MarkdownImageError) -> Data {
         let (chunks, continuation) = AsyncThrowingStream.makeStream(of: Data.self)
         let task = session.dataTask(with: request.url)
-        // The convenient functions of the session return all data at the end, or every byte on its own.
+        // The convenience methods of the session return either all data at the end, or every byte on its own.
         task.delegate = Delegate(download: self, continuation: continuation)
         task.resume()
         defer { task.cancel() }
@@ -83,21 +86,36 @@ struct ImageDownload {
         } catch let error as MarkdownImageError {
             throw error
         } catch {
-            throw Task.isCancelled ? .cancelled : .loadingFailed(error)
+            guard !Task.isCancelled else { throw .cancelled }
+            log(error.localizedDescription)
+            throw .loadingFailed(error)
         }
-        // The stream ends without an error in this case.
+        // If the task is cancelled, the stream ends without an error, and the data is incomplete.
         guard !Task.isCancelled else { throw .cancelled }
         return data
     }
 
     private func check(_ response: URLResponse) throws(MarkdownImageError) {
         if let response = response as? HTTPURLResponse, !(200 ..< 300).contains(response.statusCode) {
+            log("The server answered with the status \(response.statusCode).")
             throw .loadingFailed(URLError(.badServerResponse))
         }
         guard response.expectedContentLength <= request.maximumByteCount else {
+            logSize()
             throw .loadingFailed(URLError(.dataLengthExceedsMaximum))
         }
-        guard response.canBeImage else { throw .invalidData }
+        guard response.canBeImage else {
+            log("The server sends the type \(response.mimeType ?? ""), which is not a supported image.")
+            throw .invalidData
+        }
+    }
+
+    private func logSize() {
+        log("The file has more than \(request.maximumByteCount) bytes.")
+    }
+
+    private func log(_ message: String) {
+        Logger.images.error("\(message, privacy: .public) \(request.url.logDescription, privacy: .private)")
     }
 }
 

@@ -1,6 +1,7 @@
 #if SyntaxHighlighting
 import Foundation
 import MarkdownRendererSyntax
+import os
 
 /// Highlights code with [Tree-sitter](https://tree-sitter.github.io), which parses it instead of searching for words.
 ///
@@ -63,13 +64,22 @@ extension TreeSitterHighlighter: IncrementalSyntaxHighlighter {
         let end = ThreadTime.now + Self.maximumTime
         let isCancelled = { Task.isCancelled || ThreadTime.now > end }
         guard let tree = SyntaxTree(code, language: language, previous: tree, isCancelled: isCancelled),
-              // The rules are a part of the package, and a test reads all of them.
-              let tokens = try? tree.tokens(isCancelled: isCancelled)
+              let tokens = tokens(of: tree, isCancelled: isCancelled)
         else { return SyntaxProgress(state: State.gaveUp) }
         return SyntaxProgress(
             tokens: tokens.map { MarkdownSyntaxToken(NSRange($0.range), kind: MarkdownSyntaxToken.Kind($0.kind)) },
             state: State.tree(tree),
         )
+    }
+
+    private func tokens(of tree: SyntaxTree, isCancelled: () -> Bool) -> [SyntaxToken]? {
+        do {
+            return try tree.tokens(isCancelled: isCancelled)
+        } catch {
+            // The rules are a part of the package, and a test reads all of them. So the app was built without its resources.
+            Logger.syntax.fault("The rules for a language are missing. \(String(describing: error), privacy: .public)")
+            return nil
+        }
     }
 }
 

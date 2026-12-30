@@ -26,11 +26,35 @@ struct UnitAttachment: Sendable, Hashable {
         /// The font size belongs to the identity, because a formula in a heading is a different image.
         case math(String, MarkdownMathConfiguration.Style, fontSize: CGFloat)
 
+        // MARK: - Public Properties
         /// The length of the address or the formula. An address can contain a whole image.
         var byteCount: Int {
             switch self {
             case let .image(address): address.utf8.count
             case let .math(latex, _, _): latex.utf8.count
+            }
+        }
+
+        /// Whether the address contains the image itself, or the formula is unusually long.
+        var isLong: Bool { byteCount > Self.shortLength }
+
+        // MARK: - Private Properties
+        private static let shortLength = 1000
+
+        // MARK: - Methods
+        /// Only looks at the length and the end of a long address. Views look up their images all the time while somebody
+        /// scrolls,
+        /// and reading several megabytes for that would take too long.
+        func hash(into hasher: inout Hasher) {
+            switch self {
+            case let .image(address) where isLong:
+                hasher.combine(byteCount)
+                hasher.combine(address.utf8.suffix(100).reduce(into: 0) { $0 = $0 &* 31 &+ Int($1) })
+            case let .image(address): hasher.combine(address)
+            case let .math(latex, style, fontSize):
+                hasher.combine(latex)
+                hasher.combine(style)
+                hasher.combine(fontSize)
             }
         }
     }

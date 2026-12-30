@@ -2,6 +2,7 @@
 import CoreGraphics
 import Foundation
 import MarkdownRendererCore
+import os
 import QuartzCore
 
 /// Loads images and formulas, and keeps them for all views.
@@ -45,11 +46,13 @@ final class AttachmentStore {
         /// Only the opacity of the pixels matters.
         case formula(CGImage)
 
+        // MARK: - Public Properties
         /// How far the animation has come, or `nil` if there is none.
         var playback: Playback? {
             if case let .image(_, playback) = self { playback } else { nil }
         }
 
+        // MARK: - Private Properties
         fileprivate var cost: Int {
             switch self {
             case let .image(image, playback): image.bytesPerRow * image.height + (playback?.animation.byteCount ?? 0)
@@ -65,15 +68,8 @@ final class AttachmentStore {
 
     /// Identifies an image by its place in the document, because the same image can appear more than once.
     struct Place: Sendable, Hashable {
-        // MARK: - Public Properties
         let segment: MarkdownSegment.ID?
         let source: UnitAttachment.Source
-
-        // MARK: - Methods
-        /// Leaves out the source. It can contain a whole image, which would take too long to hash.
-        func hash(into hasher: inout Hasher) {
-            hasher.combine(segment)
-        }
     }
 
     /// What the user has done with an image: paused or played it.
@@ -120,6 +116,12 @@ final class AttachmentStore {
         var lastUse: Int
     }
 
+    /// What the user has done with the images of a document.
+    private struct DocumentChoices {
+        let choices: [Place: PlaybackChoice]
+        let lastUse: Int
+    }
+
     private struct Load {
         let task: Task<Void, Never>
         var observers: [ObjectIdentifier: (Failure?) -> Void]
@@ -137,35 +139,49 @@ final class AttachmentStore {
 
     /// The memory use of all pixels in bytes.
     private(set) var cost = 0
+    /// The memory use of all long addresses in bytes. An address can contain a whole image.
+    private(set) var addressCost = 0
+    /// The number of images and formulas whose size is known.
+    var count: Int { entries.count }
 
     // MARK: - Private Properties
     /// How many formulas are measured before the main thread learns their sizes.
     private static let measuredCount = 64
     /// How late a frame can be without delaying all that follow.
     private static let maximumDelay: TimeInterval = 0.1
+    /// The number of documents whose images stay paused.
+    private static let maximumChoiceCount = 100
+    /// How many images with a long address are always kept. Otherwise those on screen could replace each other forever.
+    private static let minimumLongCount = 16
 
     private let costLimit: Int
+    private let addressCostLimit: Int
     private let countLimit: Int
     private var entries: [Key: Entry] = [:]
     private var invalidKeys: Set<Key> = []
     /// What could not be loaded the last time.
     private var unavailableKeys: Set<Key> = []
+    /// The approximate memory use of both sets.
+    private var failureCost = 0
     private var loads: [Key: Load] = [:]
     private var frameRequests: [Key: FrameRequest] = [:]
     /// The images that the user has paused or played, by the source of their document.
     ///
     /// A list throws away the view of a message that scrolls out of sight. Thanks to this, a paused image is still paused when
     /// the message comes back.
-    private var choices: [String: [Place: PlaybackChoice]] = [:]
+    private var choices: [String: DocumentChoices] = [:]
     private var clock = 0
     private let memoryPressure: any DispatchSourceMemoryPressure
 
     // MARK: - Initializers
     /// - Parameters:
     ///   - costLimit: The number of bytes to keep. What is on screen does not need them, because layers have their own copy.
+    ///   - addressCostLimit: The number of bytes to keep of long addresses. They only need memory of their own once the document
+    ///     they come from is gone.
     ///   - countLimit: The number of sizes to keep.
-    init(costLimit: Int = 48 << 20, countLimit: Int = 10000) {
+    init(costLimit: Int = 48 << 20, addressCostLimit: Int = 48 << 20, countLimit: Int = 10000) {
         self.costLimit = costLimit
+        self.addressCostLimit = addressCostLimit
         self.countLimit = countLimit
         self.memoryPressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
         memoryPressure.setEventHandler { [weak self] in
@@ -369,11 +385,14 @@ final class AttachmentStore {
 
     /// Remembers which images the user has paused or played, until a view shows the same document again.
     func setChoices(_ choices: [Place: PlaybackChoice], in document: MarkdownDocument) {
-        self.choices[document.source] = choices
+        clock += 1
+        self.choices[document.source] = DocumentChoices(choices: choices, lastUse: clock)
+        guard self.choices.count > Self.maximumChoiceCount else { return }
+        if let oldest = self.choices.min(by: { $0.value.lastUse < $1.value.lastUse })?.key { self.choices[oldest] = nil }
     }
 
     func choices(in document: MarkdownDocument) -> [Place: PlaybackChoice] {
-        choices.isEmpty ? [:] : choices[document.source] ?? [:]
+        choices.isEmpty ? [:] : choices[document.source]?.choices ?? [:]
     }
 
     func removeChoices() {
@@ -397,12 +416,17 @@ final class AttachmentStore {
     private func insert(_ attachment: Attachment, for key: Key, keepsPixels: Bool = true) {
         clock += 1
         let pixels = keepsPixels ? attachment.pixels : nil
-        cost += (pixels?.cost ?? 0) - (entries[key]?.pixels?.cost ?? 0)
+        removeEntry(key)
+        cost += pixels?.cost ?? 0
+        addressCost += key.addressCost
         entries[key] = Entry(metrics: attachment.metrics, pixels: pixels, lastUse: clock)
         unavailableKeys.remove(key)
         if cost > costLimit {
             // Making more room than necessary avoids sorting again for every new image.
             removePixels(downTo: costLimit / 4 * 3)
+        }
+        if addressCost > addressCostLimit {
+            removeLongEntries(downTo: addressCostLimit / 4 * 3)
         }
         if entries.count > countLimit {
             removeEntries(downTo: countLimit / 4 * 3)
@@ -413,11 +437,23 @@ final class AttachmentStore {
         let keys = failure == .invalid ? \AttachmentStore.invalidKeys : \.unavailableKeys
         if self[keyPath: keys].count >= countLimit { self[keyPath: keys] = [] }
         self[keyPath: keys].insert(key)
+        failureCost += key.addressCost
+        if failureCost > addressCostLimit / 4 { removeLongFailures() }
     }
 
-    /// Forgets everything that can be loaded again. The sizes stay known.
+    /// The views that ask for these images still remember that they failed.
+    private func removeLongFailures() {
+        guard failureCost > 0 else { return }
+        invalidKeys = invalidKeys.filter { !$0.source.isLong }
+        unavailableKeys = unavailableKeys.filter { !$0.source.isLong }
+        failureCost = 0
+    }
+
+    /// Forgets everything that can be loaded again. The sizes stay known, except for old images with a long address.
     func releasePixels() {
         removePixels(downTo: 0)
+        removeLongEntries(downTo: 0)
+        removeLongFailures()
     }
 
     private func removePixels(downTo limit: Int) {
@@ -428,15 +464,31 @@ final class AttachmentStore {
         }
     }
 
-    private func removeEntries(downTo limit: Int) {
-        for (key, entry) in entries.sorted(by: { $0.value.lastUse < $1.value.lastUse }).prefix(entries.count - limit) {
-            cost -= entry.pixels?.cost ?? 0
-            entries[key] = nil
+    private func removeLongEntries(downTo limit: Int) {
+        let entries = entries.filter(\.key.source.isLong).sorted { $0.value.lastUse < $1.value.lastUse }
+        for (key, _) in entries.dropLast(Self.minimumLongCount) {
+            guard addressCost > limit else { return }
+            removeEntry(key)
         }
+    }
+
+    private func removeEntries(downTo limit: Int) {
+        for (key, _) in entries.sorted(by: { $0.value.lastUse < $1.value.lastUse }).prefix(entries.count - limit) {
+            removeEntry(key)
+        }
+    }
+
+    private func removeEntry(_ key: Key) {
+        guard let entry = entries.removeValue(forKey: key) else { return }
+        cost -= entry.pixels?.cost ?? 0
+        addressCost -= key.addressCost
     }
 }
 
 extension AttachmentStore.Key {
+    /// The memory for a long address in bytes. Short ones do not count.
+    fileprivate var addressCost: Int { source.isLong ? source.byteCount : 0 }
+
     /// Whether the loader can handle the address, as far as that is known without asking it.
     fileprivate var isSupported: Bool {
         guard case let .images(loader as MarkdownRemoteImageLoader) = provider,
@@ -471,7 +523,10 @@ extension AttachmentStore.Failure {
 
     fileprivate init(_ error: MarkdownMathError) {
         switch error {
-        case .invalidFormula: self = .invalid
+        case let .invalidFormula(reason):
+            // Text that is still being received contains many formulas that are not complete yet. So this is not an error.
+            Logger.math.info("A formula is shown as its source: \(reason, privacy: .private)")
+            self = .invalid
         case .renderingFailed: self = .unavailable
         }
     }
