@@ -5,6 +5,13 @@ import Testing
 
 struct LocalizationTests {
     // MARK: - Private Properties
+    /// The languages that Apple translates its own interface into, so an app rarely needs one that is missing here.
+    private static let languages = [
+        "ar", "ca", "cs", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "hr", "hu", "id", "it", "ja", "ko",
+        "ms", "nb", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "sk", "sl", "sv", "th", "tr", "uk", "vi", "zh-Hans",
+        "zh-Hant",
+    ]
+
     /// The tests run on the Mac that built them, so the source files are still there.
     private static let sources = URL(filePath: #filePath)
         .deletingLastPathComponent()
@@ -25,7 +32,7 @@ struct LocalizationTests {
         return keys
     }
 
-    @Test("Every text has a translation, and there are no others", arguments: ["en", "de"])
+    @Test("Every text has a translation, and there are no others", arguments: languages)
     func everyTextIsTranslated(language: String) throws {
         let url = try #require(Bundle.module.url(
             forResource: "Localizable",
@@ -37,6 +44,8 @@ struct LocalizationTests {
         let keys = try keys()
         #expect(keys.count > 5 && Set(table.keys) == keys)
         #expect(table.values.allSatisfy { !$0.isEmpty })
+        // A translation without the placeholder would leave out the name of the programming language.
+        #expect(table.allSatisfy { $0.key.contains("%@") == $0.value.contains("%@") })
     }
 }
 #endif
