@@ -16,6 +16,18 @@ final class TestWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
 
+enum TestScrollBars {
+    /// Without a trackpad, scroll bars are always visible and take up space. AppKit only finds out about that some time after the
+    /// start, and then the text of a test would suddenly get narrower. The setting only changes for this process.
+    static func useSameStyleEverywhere() {
+        let domain = UserDefaults.argumentDomain
+        var arguments = UserDefaults.standard.volatileDomain(forName: domain)
+        guard arguments["AppleShowScrollBars"] == nil else { return }
+        arguments["AppleShowScrollBars"] = "WhenScrolling"
+        UserDefaults.standard.setVolatileDomain(arguments, forName: domain)
+    }
+}
+
 /// Shows views in a window and sends events to them, without using the real mouse and keyboard.
 @MainActor
 final class TestStage {
@@ -39,6 +51,7 @@ final class TestStage {
         controller: DocumentController = DocumentController(),
         font: NSFont? = nil,
     ) {
+        TestScrollBars.useSameStyleEverywhere()
         let content = NSRect(origin: .zero, size: size)
         self.window = TestWindow(contentRect: content, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

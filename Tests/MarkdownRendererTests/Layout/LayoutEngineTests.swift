@@ -103,10 +103,11 @@ struct LayoutEngineTests {
         let engine = LayoutEngine.isolated()
         let request = LayoutRequest(TestDocuments.long(paragraphs: 3000))
         let task = Task { try await engine.completeLayout(request) }
-        while engine.cache.statistics.layouts < 20 {
-            await Task.yield()
+        // The layout can keep all threads for tasks busy, so another one has to cancel it.
+        Thread.detachNewThread {
+            while engine.cache.statistics.layouts < 20 { usleep(100) }
+            task.cancel()
         }
-        task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(engine.cache.statistics.layouts < request.document.segments.count)
     }

@@ -58,7 +58,6 @@ struct AppKitWideContentTests {
     // MARK: Trackpad and mouse wheel
     private func stage() -> (TestStage, Surroundings) {
         let stage = TestStage(Self.source, isScrolling: false)
-        stage.view.scrollerStyle = .overlay
         let surroundings = Surroundings()
         stage.view.nextResponder = surroundings
         return (stage, surroundings)

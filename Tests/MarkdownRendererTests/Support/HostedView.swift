@@ -52,6 +52,7 @@ final class HostedView<Content: View> {
         window.rootViewController = controller
         window.isHidden = false
         #else
+        TestScrollBars.useSameStyleEverywhere()
         controller = NSHostingController(rootView: content)
         controller.sizingOptions = []
         window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)

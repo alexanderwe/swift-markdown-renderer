@@ -138,17 +138,20 @@ struct ScrollTargetTests {
     func scrollsToARowThatDidNotExist(parsesInBackground: Bool) async throws {
         let model = Model(count: 300)
         let host = HostedView(Conversation(model: model, parsesInBackground: parsesInBackground))
+        let screen = CGRect(x: 0, y: 0, width: 400, height: 600)
         for message in [150, 151, 7, 299, 0, 298] {
             model.find(in: message)
             await host.wait { model.target == nil }
             #expect(model.target == nil)
+            // On a slow machine, the rows around it can still be getting their real heights.
+            await host.wait { frame(ofNeedleIn: message, model: model, host: host).map(screen.contains) == true }
             // SwiftUI also scrolls, and must not have the last word.
             for _ in 0 ..< 20 {
                 try await Task.sleep(for: .milliseconds(10))
                 host.layOut()
             }
             let frame = try #require(frame(ofNeedleIn: message, model: model, host: host), "Message \(message)")
-            #expect(CGRect(x: 0, y: 0, width: 400, height: 600).contains(frame), "Message \(message)")
+            #expect(screen.contains(frame), "Message \(message)")
         }
     }
 

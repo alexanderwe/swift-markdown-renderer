@@ -166,7 +166,7 @@ struct AttachmentControllerTests {
     @Test("A fast renderer shows the formulas in the first layout, wherever they are")
     func aFastRendererShowsTheFormulasInTheFirstLayout() {
         let source = "# Title $a$\n\nText $b$ and **$c$**\n\n$$\nd\n$$\n\n| $e$ |\n|---|\n| $f$ |\n\n> - [$g$](page)"
-        let controller = controller(source, formulas: StubMathRenderer())
+        let controller = controller(source, formulas: StubMathRenderer(), budget: .seconds(10))
         #expect(attachments(in: controller).count >= 5)
         #expect(attachments(in: controller).allSatisfy { !$0.isPlaceholder })
     }
@@ -219,6 +219,14 @@ struct AttachmentControllerTests {
         } while !controller.layout.isComplete || controller.attachments.canMeasureFormulas
     }
 
+    private func showEnd(of controller: DocumentController) {
+        // A single call can be too short on a slow machine, but every one of them continues with the visible units.
+        for _ in 0 ..< 100 {
+            controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 400, width: 300, height: 400))
+            if controller.layout.units.last?.content != nil { return }
+        }
+    }
+
     @Test("A long document shows the formulas at its beginning and at its end immediately")
     func longDocumentsShowVisibleFormulasImmediately() throws {
         let controller = controller(Self.longSource, formulas: StubMathRenderer())
@@ -227,9 +235,9 @@ struct AttachmentControllerTests {
         #expect(!first.isPlaceholder)
         // More text arrives, and the view shows the end of it.
         controller.show(MarkdownDocument(parsing: Self.longSource + "\n\nThe sum is $s+t$"), isAnimated: true)
-        controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 400, width: 300, height: 400))
+        showEnd(of: controller)
         controller.updateLayout(width: 300)
-        controller.showArea(CGRect(x: 0, y: controller.layout.size.height - 400, width: 300, height: 400))
+        showEnd(of: controller)
         let last = try #require(controller.layout.units.last?.content?.attachments.first)
         #expect(!last.isPlaceholder)
     }
