@@ -90,7 +90,7 @@ final class TestStage {
         }
     }
 
-    /// Waits until everything is laid out, also what happens in the background.
+    /// Waits until everything is laid out, including what happens in the background.
     func settleCompletely() async throws {
         settle()
         while !view.controller.layout.isComplete {
@@ -131,7 +131,7 @@ final class TestStage {
         clicks: Int = 1,
         flags: NSEvent.ModifierFlags = [],
         after delay: TimeInterval = 0.01,
-    ) throws -> NSEvent {
+    ) throws(EventError) -> NSEvent {
         time += delay
         guard let event = NSEvent.mouseEvent(
             with: type,
@@ -147,12 +147,12 @@ final class TestStage {
         return event
     }
 
-    func click(at point: CGPoint, clicks: Int = 1, flags: NSEvent.ModifierFlags = []) throws {
+    func click(at point: CGPoint, clicks: Int = 1, flags: NSEvent.ModifierFlags = []) throws(EventError) {
         try drag(from: point, to: [], clicks: clicks, flags: flags)
     }
 
     /// Presses the button, moves the mouse and releases the button at the last point.
-    func drag(from start: CGPoint, to points: [CGPoint], clicks: Int = 1, flags: NSEvent.ModifierFlags = []) throws {
+    func drag(from start: CGPoint, to points: [CGPoint], clicks: Int = 1, flags: NSEvent.ModifierFlags = []) throws(EventError) {
         try send(mouse(.leftMouseDown, at: start, clicks: clicks, flags: flags))
         for point in points {
             try send(mouse(.leftMouseDragged, at: point, clicks: clicks, flags: flags))
@@ -180,11 +180,11 @@ final class TestStage {
     }
 
     /// Sends an event of a trackpad, or of a mouse wheel if there is no phase.
-    func scroll(at point: CGPoint, x: Int32, y: Int32, phase: NSEvent.Phase = []) throws {
+    func scroll(at point: CGPoint, x: Int32, y: Int32, phase: NSEvent.Phase = []) throws(EventError) {
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0,
         ) else { throw EventError() }
-        // The values are other ones than those of AppKit.
+        // The values are different from those of AppKit.
         let phase: CGScrollPhase? =
             switch phase {
             case .began: .began
@@ -203,7 +203,7 @@ final class TestStage {
         view.scrollWheel(with: event)
     }
 
-    func press(_ key: TestKey, _ flags: NSEvent.ModifierFlags = []) throws {
+    func press(_ key: TestKey, _ flags: NSEvent.ModifierFlags = []) throws(EventError) {
         guard let event = NSEvent.keyEvent(
             with: .keyDown,
             location: .zero,

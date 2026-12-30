@@ -65,7 +65,7 @@ struct UIKitAccessibilityTests {
         #expect(elements.map(\.accessibilityLabel) == ["A cat", "One", "Two", "A dog", "example.com"])
         #expect(elements.allSatisfy { $0.accessibilityTraits.contains(.image) && !$0.accessibilityTraits.contains(.staticText) })
         #expect(elements.map { $0.accessibilityTraits.contains(.link) } == [false, false, false, true, true])
-        // The frame is the one of the image and not as wide as the text.
+        // The frame belongs to the image and is not as wide as the text.
         #expect(elements.allSatisfy { $0.accessibilityFrame.width > 0 && $0.accessibilityFrame.width < 200 })
     }
 

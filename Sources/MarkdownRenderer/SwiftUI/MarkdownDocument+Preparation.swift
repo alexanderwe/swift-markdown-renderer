@@ -4,7 +4,7 @@ public import SwiftUI
 
 @MainActor
 extension MarkdownDocument {
-    /// Lays out the document in the background, so that a view can show it without any work on the main thread for that.
+    /// Lays out the document in the background, so that the main thread has nothing left to do when a view shows it.
     ///
     /// A ``MarkdownRenderer/MarkdownView`` lays out what is visible when it appears, which is fast enough for most messages. If
     /// messages are long or a lot of them appear at once, prepare them before you add them to your model:
@@ -56,8 +56,8 @@ extension MarkdownDocument {
 
 #if !os(watchOS)
 extension MarkdownTextView {
-    /// Lays out another document in the background with the settings of this view, so that a view with the same settings can show
-    /// it without any work on the main thread for that.
+    /// Lays out another document in the background with the settings of this view. A view with the same settings can then show
+    /// it without doing that work on the main thread.
     ///
     /// Use this if you know which messages will appear soon, for example in `collectionView(_:prefetchItemsAt:)`. The view itself
     /// does not change and does not have to be visible:

@@ -3,11 +3,11 @@ public import Foundation
 
 /// Provides the images of a document.
 ///
-/// ``MarkdownRemoteImageLoader`` is the standard loader. Create your own one for images that are part of the app or come from a
+/// ``MarkdownRemoteImageLoader`` is the standard loader. Create your own for images that are part of the app or come from a
 /// service that needs more than a URL.
 ///
-/// Only the images of a ``MarkdownRemoteImageLoader`` can move. If your loader finds GIF files in another place, let it pass them
-/// on to that one, and return the result unchanged:
+/// Only a ``MarkdownRemoteImageLoader`` can create animated images. If your loader finds GIF files somewhere else, let it pass
+/// them on to that one, and return the result unchanged:
 ///
 /// ```swift
 /// struct AppImageLoader: MarkdownImageLoader {
@@ -29,9 +29,12 @@ public import Foundation
 /// If you only have the data of a file, pass it on as a `data` URL.
 ///
 /// Images are kept and shared by all views whose loaders are equal. Structures get the `Hashable` conformance for free if all
-/// their properties are hashable, classes and actors are compared by their identity.
+/// their properties are hashable. Classes and actors are compared by their identity.
 public protocol MarkdownImageLoader: Sendable, Hashable {
     /// Returns the image for a URL. Throwing an error shows the alternative text instead.
+    ///
+    /// The function can only throw a ``MarkdownImageError``. Wrap the errors of other functions in
+    /// ``MarkdownImageError/loadingFailed(_:)``.
     func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage
 }
 
@@ -62,24 +65,25 @@ public enum MarkdownImageError: Error {
     case cancelled
 }
 
+/// An image together with its scale. The images of a ``MarkdownRemoteImageLoader`` can also be animated.
 public struct MarkdownLoadedImage: Sendable {
     // MARK: - Public Properties
-    /// The pixels. If the image moves, these are the ones of the first frame.
+    /// The pixels. For an animated image, this is the first frame.
     public let cgImage: CGImage
 
     /// The number of pixels per point.
     public let scale: CGFloat
+
+    /// The other frames, if there are some.
+    var animation: ImageAnimation?
 
     /// The size in points.
     public var size: CGSize {
         CGSize(width: CGFloat(cgImage.width) / scale, height: CGFloat(cgImage.height) / scale)
     }
 
-    /// The other frames, if there are some.
-    var animation: ImageAnimation?
-
     // MARK: - Initializers
-    /// Creates an image that does not move.
+    /// Creates an image without an animation.
     ///
     /// To show all frames of a GIF file, let a ``MarkdownRemoteImageLoader`` read it, and return its result unchanged.
     public init(cgImage: CGImage, scale: CGFloat = 1) {

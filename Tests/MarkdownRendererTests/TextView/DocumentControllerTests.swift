@@ -24,7 +24,7 @@ struct DocumentControllerTests {
         let cache = LayoutCache()
         let engine = LayoutEngine(cache: cache)
         let controller = DocumentController(document: MarkdownDocument(parsing: TestDocuments.everything), engine: engine)
-        // Everything is in the cache, so the time on the main thread is enough also on a busy machine.
+        // Everything is in the cache, so the time on the main thread is enough even on a busy machine.
         _ = engine.finishedLayout(LayoutRequest(TestDocuments.everything, width: 300, style: controller.style))
         var changes = 0
         controller.didChangeLayout = { _ in changes += 1 }

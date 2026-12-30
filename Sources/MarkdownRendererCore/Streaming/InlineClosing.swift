@@ -339,6 +339,7 @@ private enum Destination {
         var rest = text.drop(while: isSpace)
 
         if rest.first == UInt8(ascii: "<") {
+            // A destination in angle brackets, which can contain spaces.
             let end = rest.dropFirst().firstIndex { "<>\n".utf8.contains($0) }
             guard let end, rest[end] == UInt8(ascii: ">") else {
                 self = end == nil ? .incomplete : .invalid
@@ -346,6 +347,7 @@ private enum Destination {
             }
             rest = rest[(end + 1)...]
         } else {
+            // Any other destination ends at a space, or at the parenthesis that closes the link.
             var depth = 0
             var position = rest.startIndex
             while position < rest.endIndex, !isSpace(rest[position]) {
@@ -364,6 +366,7 @@ private enum Destination {
 
         rest = rest.drop(while: isSpace)
         if let quote = rest.first, "\"'(".utf8.contains(quote) {
+            // The title in quotes or parentheses.
             let closingQuote = quote == UInt8(ascii: "(") ? UInt8(ascii: ")") : quote
             guard let end = rest.dropFirst().firstIndex(of: closingQuote) else {
                 self = .incomplete

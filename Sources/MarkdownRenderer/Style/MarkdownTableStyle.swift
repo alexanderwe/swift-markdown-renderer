@@ -23,7 +23,9 @@ public protocol MarkdownTableStyle: Sendable, Hashable {
     typealias TableConfiguration = MarkdownTableConfiguration
     typealias CellConfiguration = MarkdownTableCellConfiguration
 
+    /// Returns the background, the border and the lines of a table.
     func tableAppearance(configuration: TableConfiguration) -> MarkdownTableAppearance
+    /// Returns how a single cell looks.
     func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance
 }
 
@@ -95,6 +97,7 @@ extension MarkdownStroke? {
 
 /// The appearance of a single cell.
 public struct MarkdownTableCellAppearance: Sendable, Hashable {
+    /// The position of the text in a cell that is higher than its text.
     public enum VerticalAlignment: Sendable, Hashable {
         case top
         case center

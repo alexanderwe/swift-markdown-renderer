@@ -3,7 +3,7 @@ public import SwiftUI
 
 /// A part of the text with a background, such as the match of a search or a quote.
 ///
-/// Highlights don't change the layout, and the text stays selectable. If you don't choose an appearance, they look like the
+/// Highlights do not change the layout, and the text stays selectable. If you do not choose an appearance, they look like the
 /// matches of a search:
 ///
 /// ```swift
@@ -13,6 +13,8 @@ public import SwiftUI
 ///
 /// Assistive technologies do not announce highlights. Offer another way to get to them, for example a button for the next match
 /// that uses ``SwiftUICore/View/markdownScrollTarget(_:)``.
+///
+/// Blocks that are replaced by a view of your app do not show highlights.
 public struct MarkdownHighlight: Sendable {
     // MARK: - Public Properties
     /// The highlighted part of ``MarkdownRendererCore/MarkdownDocument/text``, in UTF-16 code units.
@@ -30,7 +32,7 @@ public struct MarkdownHighlight: Sendable {
 
 /// How a ``MarkdownHighlight`` looks.
 ///
-/// Every line of the text gets a shape of its own. The shape can be any `Shape` of SwiftUI, also in UIKit and AppKit:
+/// Every line of the text gets its own shape. You can use any SwiftUI `Shape`, even in UIKit and AppKit:
 ///
 /// ```swift
 /// MarkdownHighlightAppearance(background: .green.opacity(0.3), shape: .capsule)

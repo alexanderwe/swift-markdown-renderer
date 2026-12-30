@@ -119,7 +119,7 @@ public final class MarkdownTextView: NSView {
     /// Whether the pointer is over the text, and not over another view above it.
     var isTextPointerVisible = false
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
-    // Others
+    // Menu, find bar and accessibility
     /// Creates the commands of a SwiftUI app for the selected text. They have a fixed place in the menu, whatever else is in it.
     var appMenuItems: (NSRange) -> [NSMenuItem] = { _ in [] }
     var pasteboard = NSPasteboard.general

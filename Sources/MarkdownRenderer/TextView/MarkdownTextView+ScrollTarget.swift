@@ -30,8 +30,8 @@ struct ScrollRequest {
 extension MarkdownTextView {
     /// Scrolls the views around this one until a range is visible, and code or a table that is too wide as well.
     ///
-    /// Nothing moves if the range is visible already or does not exist. If the view was not laid out yet, for example because
-    /// it was only just added to a list, it scrolls as soon as it has a layout.
+    /// Nothing moves if the range is already visible with a little space around it, or if it does not exist. If the view was
+    /// not laid out yet, for example because it was only just added to a list, it scrolls as soon as it has a layout.
     ///
     /// - Parameter range: A part of ``MarkdownRendererCore/MarkdownDocument/text``.
     public func scrollRangeToVisible(_ range: NSRange) {
@@ -58,7 +58,7 @@ extension MarkdownTextView {
         #endif
     }
 
-    /// Has to be called after every layout.
+    /// Call this after every layout.
     func fulfillScrollRequest() {
         guard var request = scrollRequest, window != nil, bounds.width > 0, !controller.needsLayout else { return }
         // Scrolling leads to another layout, which must not start again.

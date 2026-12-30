@@ -13,8 +13,9 @@ public import AppKit
 public protocol MarkdownTextViewDelegate: AnyObject {
     /// Asks whether the system should open a link. Return `false` to handle or to ignore the link.
     ///
-    /// Without an implementation, all links are opened except those to files, which could start any app on a Mac. Documents
-    /// from untrusted sources can still contain links to any app that has registered a URL scheme.
+    /// Without an implementation, all links are opened except those to files and file servers, which could start any app on a
+    /// Mac or connect it to a stranger's server. Documents from untrusted sources can still contain links to any app that has
+    /// registered a URL scheme.
     func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool
 
     /// Called after the user or the app changed ``MarkdownTextView/selectedRange``.
@@ -36,8 +37,8 @@ public protocol MarkdownTextViewDelegate: AnyObject {
     /// }
     /// ```
     ///
-    /// VoiceOver doesn't select text. It offers the actions of your menu for each paragraph instead, and asks for them with the
-    /// range of the whole paragraph and without suggested actions. Always use the range you receive, and not
+    /// VoiceOver does not select text. It offers the actions of your menu for each paragraph instead, and asks for them with
+    /// the range of the whole paragraph and without suggested actions. Always use the range you receive, and not
     /// ``MarkdownTextView/selectedRange``.
     ///
     /// - Parameters:
@@ -68,8 +69,8 @@ public protocol MarkdownTextViewDelegate: AnyObject {
     /// }
     /// ```
     ///
-    /// The word under the pointer is already selected at this point if nothing else was. The method is not called if the view
-    /// has a `menu` of its own.
+    /// If the text can be selected and the click was not on the selection, the word under the pointer is selected at this
+    /// point. The method is not called if the view has a `menu` of its own.
     ///
     /// - Parameters:
     ///   - textView: The view that shows the menu.

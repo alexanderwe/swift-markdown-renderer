@@ -10,7 +10,7 @@ import SwiftUI
 /// The view forwards its size and its visible area, and draws ``layout`` whenever ``didChangeLayout`` is called:
 ///
 /// - ``size(fitting:)`` answers how much space the document needs.
-/// - ``updateLayout(width:)`` lays out the visible part at once and the rest in the background.
+/// - ``updateLayout(width:budget:)`` lays out the visible part at once and the rest in the background.
 /// - ``showArea(_:)`` makes sure that the visible part never consists of estimates while scrolling.
 @MainActor
 final class DocumentController {
@@ -34,8 +34,8 @@ final class DocumentController {
     /// The colors of the code.
     let syntax: SyntaxController
 
-    /// Called after images or formulas have arrived. The view has to draw them, and to lay out again if
-    /// ``needsLayout`` is `true`. Without any, only the size of a view in ``customBlocks`` has changed.
+    /// Called after images or formulas have arrived. The view has to draw them, and to lay out again if ``needsLayout`` is
+    /// `true`. The set is empty if only the size of a view in ``customBlocks`` has changed.
     var didLoadAttachments: ((Set<UnitAttachment.Source>) -> Void)?
 
     /// Called after code has got its colors. The view has to show ``layout`` again, in which nothing has moved.
@@ -60,7 +60,7 @@ final class DocumentController {
     /// Whether ``layout`` belongs to an older document, style or attachment.
     private(set) var needsLayout = true
 
-    /// Called with the previous layout after a new one is available, also when it was completed in the background.
+    /// Called with the previous layout after a new one is available, even if it was completed in the background.
     var didChangeLayout: ((_ previous: DocumentLayout) -> Void)?
 
     /// Called after wide content was scrolled horizontally.
@@ -226,7 +226,7 @@ final class DocumentController {
         if let size = measuredSizes.exactSize(for: width) { return size }
         let measured = measuredLayout(fitting: width)
         measuredSizes.insert(measured, for: width)
-        // The view can have another width, so finishing its own layout would never answer this question.
+        // The view can have a different width, so finishing its own layout would never answer this question.
         if !measured.isComplete, !needsLayout, completion == nil { completeLayout() }
         return measured.size
     }
@@ -450,7 +450,7 @@ final class DocumentController {
     // MARK: Custom blocks
     /// Shows certain blocks with views of the app.
     ///
-    /// - Parameter environment: The environment for these views, or `nil` if they inherit the one of the platform view.
+    /// - Parameter environment: The environment for these views, or `nil` to inherit it from the platform view.
     func use(_ views: CustomBlockViews, environment: EnvironmentValues? = nil) {
         guard customBlocks.use(views, environment: environment) else { return }
         invalidate()

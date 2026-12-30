@@ -25,7 +25,7 @@ final class CopyButton: UIButton {
         self.configuration = configuration
         showSymbol()
         isPointerInteractionEnabled = true
-        // ``UIKitCopyElement`` describes it, also while it is not on screen.
+        // ``UIKitCopyElement`` describes it, even while it is not on screen.
         isAccessibilityElement = false
         addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
     }

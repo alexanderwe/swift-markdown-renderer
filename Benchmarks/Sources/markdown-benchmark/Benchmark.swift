@@ -44,7 +44,7 @@ struct Benchmark {
 
 extension Benchmark {
     // MARK: - Public Properties
-    /// All benchmarks. Layout follows as soon as the library has a public function for it.
+    /// All benchmarks. They cover parsing. The Performance Lab of the sample app measures layout and scrolling.
     static var all: [Benchmark] {
         var generator = DocumentGenerator()
         return [parsingReplies]

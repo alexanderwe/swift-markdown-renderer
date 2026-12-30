@@ -34,7 +34,7 @@ struct SwiftMathRendererTests {
         }
         // Round letters are slightly lower than the baseline.
         #expect(try await (0 ... 2).contains(descent(of: "x")))
-        // Without a height, SwiftMath positions a formula in another way.
+        // Without a height, SwiftMath positions a formula differently.
         #expect(try await (-30 ... -15).contains(descent(of: "-")))
         #expect(try await (18 ... 24).contains(descent(of: "y")))
         #expect(try await (24 ... 26).contains(descent(of: "(x)")))

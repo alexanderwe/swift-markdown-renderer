@@ -68,7 +68,7 @@ public final class MarkdownStream {
     ///
     /// - Parameters:
     ///   - source: The beginning of the text, if there is one already. It appears at once and without an animation.
-    ///   - options: The syntax extensions. The stream does not use the ones of the environment.
+    ///   - options: The syntax extensions. The stream does not use those from the environment.
     public init(_ source: String = "", options: MarkdownParsingOptions = MarkdownParsingOptions()) {
         parser = MarkdownIncrementalParser(options: options)
         parser.append(source)
@@ -85,7 +85,7 @@ public final class MarkdownStream {
 
     /// Marks the end of the text, so that markup without an end is shown as normal text.
     ///
-    /// Call this also if the text breaks off, for example after an error.
+    /// Call it even if the text breaks off early, for example after an error.
     public func finish() {
         guard !isEnding else { return }
         isEnding = true

@@ -22,8 +22,7 @@ enum CodeLanguage {
     /// Returns the name for the word after the opening fence of a code block.
     ///
     /// Only languages whose name is written differently are listed. Everything else is shown as it is, because a wrong guess
-    /// would
-    /// be worse than a lowercase letter.
+    /// would be worse than a lowercase letter.
     static func displayName(for language: String) -> String {
         names[language.lowercased()] ?? language
     }

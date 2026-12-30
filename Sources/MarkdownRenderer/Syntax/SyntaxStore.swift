@@ -68,7 +68,7 @@ final class SyntaxStore {
     // MARK: - Public Properties
     static let shared = SyntaxStore()
 
-    /// The other processors are needed for the app.
+    /// How many code blocks are highlighted at once. The other processor cores stay free for the app.
     static let maximumRunningCount = 2
 
     /// The approximate memory use in bytes.

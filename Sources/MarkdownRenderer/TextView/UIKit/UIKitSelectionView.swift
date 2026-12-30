@@ -419,8 +419,8 @@ final class UIKitSelectionView: UIView, UITextInput {
         let layout = controller.layout
         let isRightToLeft = layout.isRightToLeft(at: range.location)
         var frames = layout.selectionRects(for: range, near: controller.visibleArea)
-        // The system always shows two handles. The one of an end that is cut off by the edge of wide content has to be
-        // somewhere outside of the screen.
+        // The system always shows two handles. If the edge of wide content cuts off an end, its handle has to be somewhere
+        // outside of the screen.
         let outside = CGRect(x: -10000, y: frames.first?.minY ?? 0, width: 0, height: 20)
         let (isStartVisible, isEndVisible) = layout.visibleEnds(of: range)
         if !isStartVisible { frames.insert(outside, at: 0) }

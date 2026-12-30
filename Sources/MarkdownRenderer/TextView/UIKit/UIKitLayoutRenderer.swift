@@ -309,7 +309,7 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
         }
     }
 
-    /// Prevents that Core Animation fades or moves the layers when they change.
+    /// Keeps Core Animation from fading or moving the layers when they change.
     func action(for _: CALayer, forKey _: String) -> (any CAAction)? {
         NSNull()
     }

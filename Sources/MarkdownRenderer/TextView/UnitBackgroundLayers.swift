@@ -31,7 +31,7 @@ final class UnitBackgroundLayers {
     // MARK: - Methods
     /// Shows the backgrounds of the units that touch an area.
     ///
-    /// Has to be called with the current appearance or trait collection, because it decides about the colors.
+    /// Call this with the current appearance or trait collection, because the colors depend on it.
     func show(_ layout: DocumentLayout, in area: CGRect, reveals: [Reveal], displayScale: CGFloat) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)

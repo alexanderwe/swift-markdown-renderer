@@ -4,7 +4,7 @@ import os
 
 /// Downloads images and prepares them for the screen. Views use it if no other loader is set.
 ///
-/// The loader is careful, because you may not have checked where the text comes from: it only follows secure connections, also
+/// The loader is careful, because you may not have checked where the text comes from: it only uses secure connections, even
 /// after a redirect, sends no cookies, stops at a certain number of bytes and refuses images that would need too much memory.
 /// Large images are scaled down while they are decoded.
 ///
@@ -73,7 +73,7 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
         #endif
     }()
 
-    /// Whether images with several frames can move, which GIF, PNG, WebP, HEIC and AVIF files can have.
+    /// Whether animated images play. GIF, PNG, WebP, HEIC and AVIF files can contain several frames.
     ///
     /// Images that are larger than ``maximumPixelLength`` always show their first frame. Playing them needs a lot of energy.
     public var loadsAnimations = true

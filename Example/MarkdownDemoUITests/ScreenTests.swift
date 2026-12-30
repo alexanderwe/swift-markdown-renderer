@@ -249,7 +249,7 @@ final class ScreenTests: XCTestCase {
         text(containing: "The last paragraph.").tap(withNumberOfTaps: 3, numberOfTouches: 1)
         chooseQuote(expecting: "The last paragraph.", at: 0)
         guard UIDevice.current.userInterfaceIdiom == .pad else { return }
-        // This menu belongs to the library, and must not get in the way of the one of the system.
+        // This menu belongs to the library, and must not get in the way of the system's menu.
         clickWithPointer(on: "Text selection")
         chooseQuote(expecting: "Text", at: 1)
     }

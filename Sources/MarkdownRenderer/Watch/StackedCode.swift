@@ -109,7 +109,7 @@ struct StackedCode: View {
 }
 
 extension AttributedString {
-    /// Creates the text of a code block. What has no color of its own gets the one of the view.
+    /// Creates the text of a code block. What has no color of its own gets the color of the view.
     init(code: String, tokens: [MarkdownSyntaxToken], colors: MarkdownSyntaxColors) {
         self.init(code)
         for token in tokens {

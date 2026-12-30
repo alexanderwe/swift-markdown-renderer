@@ -3,7 +3,6 @@ import Testing
 @testable import MarkdownRendererCore
 
 struct InlineHTMLTests {
-    // MARK: - Methods
     private func inlines(_ source: String, options: MarkdownParsingOptions = MarkdownParsingOptions()) -> [MarkdownInline]? {
         guard case let .paragraph(inlines) = MarkdownDocument(parsing: source, options: options).blocks.first?.kind else {
             return nil

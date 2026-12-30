@@ -3,9 +3,9 @@ import CoreGraphics
 
 /// What a ``DocumentController`` knows about the size of its document for the widths its container has asked about.
 ///
-/// A container often asks again after the view was laid out with another width, for example because the text is narrower than
-/// the available space. The layout for its question is gone by then. Without this memory, it could get an estimate although
-/// the size was already known, and the view would keep the wrong size.
+/// A container often asks again after the view was laid out with a different width, for example because the text is narrower
+/// than the available space. The layout for its question is gone by then. Without this memory, it could get an estimate
+/// although the size was already known, and the view would keep the wrong size.
 struct MeasuredSizes {
     // MARK: - Public Properties
     /// The widths for which the last answer was an estimate, starting with the oldest one.

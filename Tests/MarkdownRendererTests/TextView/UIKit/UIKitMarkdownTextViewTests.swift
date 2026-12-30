@@ -43,7 +43,7 @@ struct UIKitMarkdownTextViewTests {
 
     @Test("SwiftUI learns the real width when the first answer was an estimate")
     func swiftUILearnsTheRealWidth() async {
-        // An estimate does not know that these letters are narrow. The numbers prevent that a repeated test finds them in the
+        // An estimate does not know that these letters are narrow. The numbers keep a repeated test from finding them in the
         // cache.
         let start = Int.random(in: 100_000 ..< 900_000)
         let source = (start ..< start + 3000).map { "\($0) " + String(repeating: "i", count: 55) }.joined(separator: "\n\n")
@@ -294,7 +294,7 @@ private final class StubbornScrollView: UIScrollView {
     }
 }
 
-/// Moves its content after it got another height, but only after the text view was laid out, like a collection view.
+/// Moves its content after it got a new height, but only after the text view was laid out, like a collection view.
 private final class LateScrollView: UIScrollView {
     // MARK: - Public Properties
     var height: CGFloat?

@@ -12,6 +12,9 @@ import UIKit
 /// Describes the button on an animated image: where it goes, how it looks and which image it pauses or plays.
 struct PlaybackButtonPlacement: Equatable {
     // MARK: - Public Properties
+    /// On an image with a shorter side than this, the button would cover too much of the picture.
+    static let minimumImageLength: CGFloat = 88
+
     let place: AttachmentStore.Place
     let state: AttachmentStore.PlaybackState
     let imageFrame: CGRect
@@ -44,9 +47,6 @@ struct PlaybackButtonPlacement: Equatable {
         case .stopped: "play.fill"
         }
     }
-
-    /// On an image with a shorter side than this, the button would cover too much of the picture.
-    static let minimumImageLength: CGFloat = 88
 
     // MARK: - Private Properties
     #if canImport(AppKit) && !targetEnvironment(macCatalyst)

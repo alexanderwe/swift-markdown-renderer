@@ -72,6 +72,7 @@ public struct MarkdownHeading: Sendable, Hashable {
 
 /// An ordered, unordered or task list.
 public struct MarkdownList: Sendable, Hashable {
+    /// An item of a list. It can contain several blocks, for example another list.
     public struct Item: Sendable, Hashable {
         // MARK: - Public Properties
         /// The state of the checkbox, or `nil` if this is not a task list item.
@@ -85,6 +86,7 @@ public struct MarkdownList: Sendable, Hashable {
         }
     }
 
+    /// The state of an item in a task list.
     public enum Checkbox: Sendable, Hashable {
         case checked
         case unchecked
@@ -94,7 +96,7 @@ public struct MarkdownList: Sendable, Hashable {
     /// The number of the first item, or `nil` for an unordered list.
     public let start: Int?
 
-    /// Whether the items are separated by blank lines in the source.
+    /// Whether there are blank lines between the items, or between the blocks of an item.
     public let isLoose: Bool
     public let items: [Item]
 
@@ -124,6 +126,7 @@ public struct MarkdownCodeBlock: Sendable, Hashable {
 
 /// A table with one header row.
 public struct MarkdownTable: Sendable, Hashable {
+    /// The side to which the text of a column is aligned.
     public enum Alignment: Sendable, Hashable {
         case leading
         case center
@@ -201,6 +204,7 @@ public indirect enum MarkdownInline: Sendable, Hashable {
     case lineBreak
 }
 
+/// A link and the text that opens it.
 public struct MarkdownLink: Sendable, Hashable {
     // MARK: - Public Properties
     public let destination: String
@@ -215,12 +219,14 @@ public struct MarkdownLink: Sendable, Hashable {
     }
 }
 
+/// An image as it is written in the source. A view loads it when it is needed.
 public struct MarkdownImage: Sendable, Hashable {
     // MARK: - Public Properties
     public let source: String
     public let title: String?
 
-    /// The description of the image, used by assistive technologies and while loading.
+    /// The description of the image. Assistive technologies read it, and it is shown if the image cannot be loaded or images
+    /// are turned off.
     public let alternativeText: String
 
     // MARK: - Initializers

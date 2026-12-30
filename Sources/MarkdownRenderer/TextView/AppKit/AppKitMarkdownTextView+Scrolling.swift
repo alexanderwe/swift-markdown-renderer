@@ -221,7 +221,7 @@ extension MarkdownTextView {
         return area.minY >= visible.minY - 1 && area.maxY <= visible.maxY + 1 ? .finished : .hidden
     }
 
-    /// Scrolls so that the text on screen stays where it is although something above it got another height.
+    /// Scrolls so that the text on screen stays where it is when the height of something above it changes.
     func keepTextInPlace(since previous: DocumentLayout) {
         guard shownArea.minY > 0, let clipView = enclosingScrollView?.contentView else { return }
         let distance = controller.displacement(of: shownArea.minY, since: previous)
@@ -245,7 +245,7 @@ extension MarkdownTextView {
 
     @objc
     func showNextFrame() {
-        // Has to be known before drawing. Otherwise the animation could end in between, without its final appearance.
+        // This has to be known before drawing. Otherwise the animation could end in between, without its final appearance.
         let isFinished = controller.animatedUnits().isEmpty
         updateLayers()
         if isFinished {

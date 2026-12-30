@@ -36,7 +36,7 @@ public import SwiftUI
 /// ### Opening links
 ///
 /// Links open with the `openURL` action of the environment. Replace it to ask for confirmation first or to handle links in your
-/// app, which is recommended for text you don't trust. Links to files do nothing by default, see
+/// app, which is recommended for text you do not trust. Links to files and file servers do nothing by default, see
 /// ``SwiftUICore/View/markdownOpensFileLinks(_:)``.
 public struct MarkdownView: View {
     private enum Content {

@@ -18,9 +18,9 @@ extension EnvironmentValues {
     @Entry var markdownSyntaxHighlighter = MarkdownExtension<any MarkdownSyntaxHighlighter>.standard
 }
 
-/// How a view gets something the app can replace or turn off.
+/// Something the library provides, such as the image loader, and that an app can replace or turn off.
 enum MarkdownExtension<Value: Sendable>: Sendable {
-    /// The one of the library.
+    /// Uses what comes with the library.
     case standard
     case custom(Value)
     case none
@@ -46,7 +46,7 @@ public enum MarkdownTextSelectability: Sendable, Hashable {
     case disabled
 }
 
-/// All modifiers can be applied to a whole screen and change the ``MarkdownView``s in it without creating them again.
+/// Most modifiers can be applied to a whole screen. All of them change the ``MarkdownView``s in it without creating them again.
 extension View {
     /// Sets the colors, fonts and distances for ``MarkdownView``s within this view.
     ///
@@ -117,9 +117,9 @@ extension View {
 
     /// Reads and changes the selection of the ``MarkdownView`` within this view.
     ///
-    /// The range counts UTF-16 code units in ``MarkdownRendererCore/MarkdownDocument/text``, which is the text on screen and not
-    /// its
-    /// source. It is `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
+    /// The range counts UTF-16 code units in ``MarkdownRendererCore/MarkdownDocument/text``, which is the text on screen and
+    /// not its source. It is `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
+    /// On tvOS, only the app can select text. The modifier has no effect on watchOS.
     ///
     /// Apply this modifier to a single ``MarkdownView``, because a range means something different in every document.
     ///
@@ -154,9 +154,8 @@ extension View {
     /// Scrolls the views around the ``MarkdownView`` within this view until a range is visible.
     ///
     /// Set the binding to a range of ``MarkdownRendererCore/MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the
-    /// range is
-    /// visible, so the text does not jump back when the user scrolls away and the view is created again. If the text does not
-    /// exist yet, the view scrolls when it arrives.
+    /// range is visible, so the text does not jump back when the user scrolls away and the view is created again. If the text
+    /// does not exist yet, the view scrolls when it arrives. The modifier has no effect on watchOS.
     ///
     /// A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a
     /// `ScrollViewReader` until it exists, and set the binding afterwards. <doc:HighlightingText> shows how.
@@ -207,7 +206,8 @@ extension View {
 
     /// Sets the object that draws the formulas for ``MarkdownView``s within this view.
     ///
-    /// By default, `SwiftMathRenderer` draws them if the package trait `Math` is turned on.
+    /// By default, `SwiftMathRenderer` draws them if the package trait `Math` is turned on. On watchOS, formulas always appear
+    /// as their source, whatever the renderer is.
     ///
     /// - Parameter renderer: The renderer, or `nil` to show the LaTeX source instead.
     public nonisolated func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View {
@@ -217,8 +217,7 @@ extension View {
     /// Sets the object that finds the keywords, strings and so on in the code blocks of ``MarkdownView``s within this view.
     ///
     /// By default, `TreeSitterHighlighter` does this if the package trait `SyntaxHighlighting` is turned on. The colors are a
-    /// part
-    /// of the theme, see ``MarkdownSyntaxColors``.
+    /// part of the theme, see ``MarkdownSyntaxColors``.
     ///
     /// - Parameter highlighter: The highlighter, or `nil` to show all code in one color.
     public nonisolated func markdownSyntaxHighlighter(_ highlighter: (any MarkdownSyntaxHighlighter)?) -> some View {

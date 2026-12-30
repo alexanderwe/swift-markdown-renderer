@@ -40,7 +40,7 @@ extension MarkdownTextView {
         useBlockViews(views)
     }
 
-    /// - Parameter environment: The environment for the views, or `nil` if they inherit the one of this view.
+    /// - Parameter environment: The environment for the views, or `nil` to inherit it from this view.
     func useBlockViews(_ views: CustomBlockViews, environment: EnvironmentValues? = nil) {
         controller.use(views, environment: environment)
         if controller.needsLayout { documentOrStyleDidChange() }

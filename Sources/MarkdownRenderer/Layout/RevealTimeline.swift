@@ -36,7 +36,7 @@ struct RevealTimeline: Sendable {
     // MARK: - Methods
     /// Starts to reveal the text that is new in a document.
     ///
-    /// Text that was visible before never starts again, even if it moves or gets another formatting.
+    /// Text that was visible before never starts again, even if it moves or its formatting changes.
     mutating func update(to document: MarkdownDocument, at time: TimeInterval) {
         let change = Change(from: segments, to: document.segments)
         segments = document.segments

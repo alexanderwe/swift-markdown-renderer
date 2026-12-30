@@ -9,13 +9,17 @@ import os
 /// up several megabytes. Turn it on in `Package.swift`:
 ///
 /// ```swift
-/// .package(url: "https://github.com/…/swift-markdown-renderer.git", from: "1.0.0", traits: ["SyntaxHighlighting"])
+/// .package(
+///     url: "https://github.com/alexanderwe/swift-markdown-renderer",
+///     .upToNextMinor(from: "0.1.0"),
+///     traits: ["SyntaxHighlighting"]
+/// )
 /// ```
 ///
 /// In Xcode, select the project, then the tab *Package Dependencies*, and turn on `SyntaxHighlighting` in the column *Traits*.
 ///
-/// Every view then uses this highlighter. The language is the first word after the opening fence of a code block, also in its
-/// short form such as `js` or `py`:
+/// Every view then uses this highlighter. The language is the first word after the opening fence of a code block. Short forms
+/// such as `js` or `py` work as well:
 ///
 /// Bash, C, CSS, Diff, Go, HTML, Java, JavaScript, JSON, JSX, Python, Ruby, Rust, Swift, TOML, TSX, TypeScript, XML, YAML
 ///

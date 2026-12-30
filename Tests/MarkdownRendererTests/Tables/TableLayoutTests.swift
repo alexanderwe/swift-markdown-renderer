@@ -50,7 +50,7 @@ struct TableLayoutTests {
                 return layout.units[index].key.identity.table == nil
             }
         }
-        // Repeated calls lay out everything that is visible, also with a budget that is far too short.
+        // Repeated calls lay out everything that is visible, even with a budget that is far too short.
         var first = engine.layout(request, budget: .nanoseconds(1))
         while first.units[first.unitIndices(in: request.visibleRect)].contains(where: { $0.content == nil }) {
             first = engine.layout(request, reusing: first, budget: .nanoseconds(1))
@@ -61,7 +61,7 @@ struct TableLayoutTests {
         #expect(unmeasured(complete).isEmpty && complete.isComplete)
         #expect(abs(first.size.height / complete.size.height - 1) < 0.2)
 
-        // From now on, all tables are known, also after a change.
+        // From now on, all tables are known, even after a change.
         request = LayoutRequest(Self.manyTables + "\n\nMore", style: request.style)
         #expect(unmeasured(engine.layout(request, reusing: complete, budget: .zero)).isEmpty)
     }

@@ -10,7 +10,7 @@ class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementPr
     weak var view: MarkdownTextView?
 
     // MARK: - Methods
-    /// The protocol wants a string that is not optional, other than the class.
+    /// Unlike the class, the protocol requires a string that is not optional.
     override func accessibilityIdentifier() -> String {
         super.accessibilityIdentifier() ?? ""
     }

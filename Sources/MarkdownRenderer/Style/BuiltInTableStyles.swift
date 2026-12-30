@@ -33,7 +33,7 @@ public struct GridMarkdownTableStyle: MarkdownTableStyle {
     }
 }
 
-/// Tints every other row instead of drawing lines.
+/// Tints every other row, and only draws a line below the header.
 public struct StripedMarkdownTableStyle: MarkdownTableStyle {
     // MARK: - Initializers
     public init() {}

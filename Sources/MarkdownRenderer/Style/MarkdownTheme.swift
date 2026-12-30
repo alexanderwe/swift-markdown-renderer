@@ -26,12 +26,13 @@ public struct MarkdownTheme: Sendable, Hashable {
 }
 
 extension MarkdownTheme {
+    /// The colors of the text, and how links look.
     public struct Text: Sendable, Hashable {
         // MARK: - Public Properties
         public var color = Color.primary
         public var secondaryColor = Color.secondary
 
-        /// The color of links, or `nil` to use the tint of the view.
+        /// The color of links, or `nil` to use the tint of the view. On macOS, `nil` stands for the accent color.
         public var linkColor: Color?
 
         /// Whether links are underlined.
@@ -43,13 +44,14 @@ extension MarkdownTheme {
 
     /// Defines when links are underlined.
     public enum LinkUnderline: Sendable, Hashable {
-        /// Only if the user has turned on Button Shapes or Differentiate Without Color in the accessibility settings, and always
-        /// on tvOS.
+        /// Only if the user has turned on Show Borders (Button Shapes in older versions) or Differentiate Without Color in the
+        /// accessibility settings, and always on tvOS.
         case automatic
         case always
         case never
     }
 
+    /// The size, weight and color of headings.
     public struct Headings: Sendable, Hashable {
         // MARK: - Public Properties
         /// The font sizes for level 1 to 6 relative to the size of the body font.
@@ -67,6 +69,7 @@ extension MarkdownTheme {
         public init() {}
     }
 
+    /// The look of code within a line of text.
     public struct InlineCode: Sendable, Hashable {
         // MARK: - Public Properties
         /// The font size relative to the surrounding text.
@@ -78,6 +81,7 @@ extension MarkdownTheme {
         public init() {}
     }
 
+    /// The look of code blocks. A ``MarkdownCodeBlockStyle`` can replace all of it except the size of the font.
     public struct CodeBlock: Sendable, Hashable {
         // MARK: - Public Properties
         /// The font size relative to the body font.
@@ -105,6 +109,7 @@ extension MarkdownTheme {
         }
     }
 
+    /// The look of quotes and of the bar next to them.
     public struct BlockQuote: Sendable, Hashable {
         // MARK: - Public Properties
         public var color: Color? = Color.secondary
@@ -116,6 +121,7 @@ extension MarkdownTheme {
         public init() {}
     }
 
+    /// The size of images, and what surrounds them.
     public struct Image: Sendable, Hashable {
         // MARK: - Public Properties
         /// The largest height of an image that is not part of a line of text. The width is limited by the text.
@@ -129,7 +135,7 @@ extension MarkdownTheme {
 
         /// The space for an image that is still loading.
         ///
-        /// The text moves when the image arrives and has another size, so choose the usual one if you know it.
+        /// The text moves if the image turns out to have a different size, so choose the usual one if you know it.
         public var placeholderSize = CGSize(width: 240, height: 160)
 
         /// Whether people can pause and play an animated image with a button in its corner.
@@ -143,6 +149,7 @@ extension MarkdownTheme {
         public init() {}
     }
 
+    /// The distances in lists, and the color of their markers.
     public struct List: Sendable, Hashable {
         // MARK: - Public Properties
         /// The width reserved for the markers of every level.

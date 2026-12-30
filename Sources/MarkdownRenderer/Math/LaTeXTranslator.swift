@@ -176,7 +176,7 @@ struct LaTeXTranslator {
         case "rule":
             result += try #"\rule{\#(length(of: name))}{\#(length(of: name))}"#
         case "raise", "lower", "raisebox", "enclose", "bbox":
-            // They can have a size that is not checked here.
+            // Their arguments can contain lengths, which would bypass the limit in `length(of:)`.
             throw .invalidFormula(reason: #"Unsupported command \\#(name)"#)
         default:
             // A star behind a symbol is a multiplication.

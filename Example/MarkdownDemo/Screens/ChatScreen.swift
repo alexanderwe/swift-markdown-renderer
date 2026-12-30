@@ -18,7 +18,7 @@ struct ChatScreen: View {
     // MARK: - State Properties
     @State private var history = History.short
     /// The messages exist before the first frame. If they are added later, SwiftUI sometimes leaves rows at the end of the lazy
-    /// stack hidden on tvOS 27.3. That happens with every UIKit view in the rows, also with a `UILabel`.
+    /// stack hidden on tvOS 27.3. That happens with every UIKit view in the rows, even with a `UILabel`.
     @State private var messages = ChatMessage.samples()
     @State private var reply: StreamingReply?
     @State private var tokensPerSecond = 60.0

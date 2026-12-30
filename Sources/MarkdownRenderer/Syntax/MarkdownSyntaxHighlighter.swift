@@ -1,6 +1,6 @@
 public import Foundation
 
-/// Finds the keywords, strings, comments and so on in the code of code blocks.
+/// Finds the keywords, strings, comments and other parts of a code block that get their own color.
 ///
 /// The highlighter is called on a background thread, so the code is visible before it has its colors. The colors themselves are
 /// a part of the theme, see ``MarkdownSyntaxColors``.
@@ -21,7 +21,7 @@ public import Foundation
 /// ```
 ///
 /// Results are kept and shared by all views whose highlighters are equal. Structures get the `Hashable` conformance for free if
-/// all their properties are hashable, classes and actors are compared by their identity.
+/// all their properties are hashable. Classes and actors are compared by their identity.
 public protocol MarkdownSyntaxHighlighter: Sendable, Hashable {
     /// Returns the parts of the code that can have a color of their own.
     ///

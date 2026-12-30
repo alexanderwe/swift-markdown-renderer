@@ -10,7 +10,7 @@ final class StreamingReply {
     /// The part of the answer that has arrived so far. Only the view that shows it is updated when it grows.
     let text: MarkdownStream
 
-    /// Whether nothing is missing anymore, or nothing more is wanted.
+    /// Whether the answer is complete or was stopped.
     private(set) var isFinished: Bool
 
     // MARK: - Private Properties

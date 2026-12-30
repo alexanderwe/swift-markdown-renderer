@@ -76,8 +76,8 @@ extension MarkdownBlockType where Content == String {
     /// An empty line ends most blocks of HTML. An element with empty lines consists of several blocks, and the text between them
     /// is Markdown.
     ///
-    /// - Important: HTML can contain scripts and load content from any server. Don't pass it to a web view unchecked if it comes
-    ///   from other users or from a language model.
+    /// - Important: HTML can contain scripts and load content from any server. Do not pass it to a web view unchecked if it
+    ///   comes from other people or from a language model.
     public static var html: Self { html(.html(element: nil)) }
 
     // MARK: - Methods

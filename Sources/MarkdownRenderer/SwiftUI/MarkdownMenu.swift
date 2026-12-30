@@ -25,7 +25,7 @@ public struct MarkdownTextSelection: Sendable, Hashable {
 
 /// A command in the menu for selected text, see ``SwiftUICore/View/markdownEditMenu(menu:)``.
 ///
-/// It is created in the same way as a `Button`.
+/// It is created in the same way as a `Button`. The role has no effect on macOS.
 public struct MarkdownMenuButton: Sendable {
     // MARK: - Public Properties
     var item: MarkdownMenuContent.Item
@@ -83,7 +83,7 @@ public struct MarkdownMenuButton: Sendable {
     }
 
     // MARK: - Methods
-    /// Controls whether the command is disabled. A disabled command stays visible, but the user can't choose it.
+    /// Controls whether the command is disabled. A disabled command stays visible, but the user cannot choose it.
     public func disabled(_ isDisabled: Bool = true) -> Self {
         var button = self
         // Like for a view, a command that is disabled once cannot be enabled again.
@@ -291,7 +291,7 @@ extension View {
     /// ```
     ///
     /// Apply this modifier to a single view or to a whole screen. The innermost one wins if there are several. It has no effect
-    /// on tvOS and watchOS, where text can't be selected.
+    /// on tvOS and watchOS, where text cannot be selected.
     ///
     /// - Parameter menu: Creates the commands for a selection. It is called whenever the menu opens. On iOS, VoiceOver also
     ///   offers the commands as actions of each paragraph, and calls the closure for the whole text of it.

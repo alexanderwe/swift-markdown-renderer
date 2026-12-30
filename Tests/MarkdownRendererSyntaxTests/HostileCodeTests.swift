@@ -11,7 +11,7 @@ struct HostileCodeTests {
 
     // MARK: - Methods
     /// Returns the time of this thread, because the other tests run at the same time.
-    private func parse(_ code: String, _ language: SyntaxLanguage) throws -> Duration {
+    private func parse(_ code: String, _ language: SyntaxLanguage) throws(SyntaxQueryError) -> Duration {
         func now() -> Duration { .nanoseconds(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) }
         let start = now()
         let isCancelled = { now() - start > Self.limit }

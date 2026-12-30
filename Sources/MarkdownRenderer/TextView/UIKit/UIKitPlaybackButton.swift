@@ -6,10 +6,12 @@ final class PlaybackButton: UIButton {
     // MARK: - Private Properties
     private static let minimumTouchLength: CGFloat = 44
 
+    private var placement: PlaybackButtonPlacement?
+
     private static var baseConfiguration: UIButton.Configuration {
         #if os(visionOS)
         // Buttons have no Liquid Glass here, so this one is a dark circle. You never know which colors an image has, so the
-        // button brings its own ones that work everywhere.
+        // button brings its own colors, which work everywhere.
         var configuration = UIButton.Configuration.filled()
         configuration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.6)
         configuration.baseForegroundColor = .white
@@ -21,8 +23,6 @@ final class PlaybackButton: UIButton {
         return .glass()
         #endif
     }
-
-    private var placement: PlaybackButtonPlacement?
 
     // MARK: - Initializers
     init(action: @escaping @MainActor (PlaybackButtonPlacement) -> Void) {

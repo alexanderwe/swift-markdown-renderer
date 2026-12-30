@@ -49,7 +49,7 @@ struct SyntaxTokenList {
     // MARK: - Methods
     /// Adds a part that starts at or after the previous one, and ends within all others that contain its start.
     ///
-    /// It wins over them, also if it has the same range as another one.
+    /// It wins over them, even if it has the same range as another one.
     ///
     /// - Parameter kind: `nil` for a part that looks like normal code, such as the code within a string.
     mutating func append(_ range: Range<Int>, kind: SyntaxToken.Kind?) {

@@ -60,7 +60,6 @@ platforms=(
 # Symbols are only written when a target is compiled, so an earlier build that failed must not leave anything behind.
 rm -rf "${BUILD_DIR}" "${DOCCARCHIVE_PATH}" "${WEBSITE_OUTPUT_PATH}"
 
-# Iterate over available platforms
 for SCHEME in "${SCHEMES[@]}"; do
     echo "Building documentation symbols for ${SCHEME}"
     for input in "${platforms[@]}"; do
@@ -106,7 +105,6 @@ find "${WEBSITE_OUTPUT_PATH}" -name 'index.html' -exec \
 
 echo "${VERSION}" >"${WEBSITE_OUTPUT_PATH}/.docs-version"
 
-# Clean up.
 rm -rf "${BUILD_DIR}"
 
 echo "✅ Documentation built successfully (version: ${VERSION})"

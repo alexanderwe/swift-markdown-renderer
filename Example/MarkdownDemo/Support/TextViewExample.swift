@@ -118,7 +118,7 @@ final class TextViewController: UIViewController {
 }
 
 #if !os(tvOS)
-/// The find bar of the system, also for the shortcuts ⌘F, ⌘G and ⇧⌘G.
+/// The system find bar, which also reacts to the shortcuts ⌘F, ⌘G and ⇧⌘G.
 extension TextViewController: UIFindInteractionDelegate {
     // MARK: - Public Properties
     override var canBecomeFirstResponder: Bool { true }

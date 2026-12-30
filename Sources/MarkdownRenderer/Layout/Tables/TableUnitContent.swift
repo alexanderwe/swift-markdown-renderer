@@ -95,6 +95,7 @@ final class TableUnitContent: UnitContent {
                     key: cell.key,
                 ))
                 leading += spacing + width
+                // Skips the tab or line break behind the cell.
                 offset = NSMaxRange(range) + 1
             }
             y += height
@@ -111,6 +112,7 @@ final class TableUnitContent: UnitContent {
             .filter { $0.range.length > 0 }
             .reduce(frame) { $0.union($1.text.drawingBounds.offsetBy(dx: $1.textOrigin.x, dy: $1.textOrigin.y)) }
             .integral
+        // A table at the left edge stays there in any width. All others depend on the available width.
         self.reusableWidths = isRightToLeft || alignment != .leading ? key.width ... key.width : 0 ... .infinity
         self.attachments = cells.flatMap { cell in
             cell.text.attachments.map { attachment in
@@ -141,7 +143,7 @@ final class TableUnitContent: UnitContent {
         }
     }
 
-    /// The keys of the cells in the last row that have another text in a newer version of the chunk.
+    /// The keys of the cells in the last row whose text is different in a newer version of the chunk.
     func outdatedCells(replacedBy chunk: MarkdownSegment.TableChunk) -> [UnitKey] {
         cells.suffix(format.columnCount).compactMap { cell in
             guard cell.row < chunk.rows.count, case let .paragraph(inlines) = cell.key.identity.content,

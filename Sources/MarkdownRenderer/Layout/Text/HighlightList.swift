@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The highlights of a document, prepared for finding those in a small part of it.
 struct HighlightList {
-    /// Identifies a list. A list with the same highlights can have another version.
+    /// Identifies a list. Two lists with the same highlights can have different versions.
     typealias Version = UUID
 
     // MARK: - Public Properties
@@ -72,7 +72,7 @@ struct UnitHighlight: Equatable {
 }
 
 extension [UnitHighlight] {
-    /// The parts of the text that get another color.
+    /// The parts of the text that get a different color.
     var textColors: [TextColorSpan] {
         compactMap { highlight in
             highlight.appearance.textColor.map { TextColorSpan(range: highlight.range, color: PlatformColor($0)) }

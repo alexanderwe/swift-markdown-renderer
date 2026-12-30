@@ -6,7 +6,11 @@
 /// SwiftMath and its fonts. Turn it on in `Package.swift`:
 ///
 /// ```swift
-/// .package(url: "https://github.com/…/swift-markdown-renderer.git", from: "1.0.0", traits: ["Math"])
+/// .package(
+///     url: "https://github.com/alexanderwe/swift-markdown-renderer",
+///     .upToNextMinor(from: "0.1.0"),
+///     traits: ["Math"]
+/// )
 /// ```
 ///
 /// In Xcode, select the project, then the tab *Package Dependencies*, and turn on `Math` in the column *Traits*.
@@ -22,9 +26,8 @@
 ///
 /// The trait has no effect on tvOS and watchOS, where SwiftMath is not available.
 ///
-/// > Note: The renderer sets `MTLayoutConventions.current` of SwiftMath to `.tex`. This also changes the formulas of an app that
-/// uses
-/// > SwiftMath itself.
+/// - Note: The renderer sets `MTLayoutConventions.current` of SwiftMath to `.tex`. This also changes the formulas of an app that
+///   uses SwiftMath itself.
 public struct SwiftMathRenderer: MarkdownMathRenderer {
     /// The fonts that come with SwiftMath. A usual text font has no symbols that grow with their content.
     public enum Font: Sendable, Hashable, CaseIterable {
@@ -43,10 +46,13 @@ public struct SwiftMathRenderer: MarkdownMathRenderer {
         case euler
         /// A light serif font.
         case kpLight
-        /// The fonts without serifs match the system font best.
+        /// Without serifs, so it matches the system font.
         case kpSans
+        /// Without serifs, so it matches the system font.
         case firaSans
+        /// Without serifs, so it matches the system font.
         case leteSans
+        /// Without serifs, so it matches the system font.
         case notoSans
     }
 

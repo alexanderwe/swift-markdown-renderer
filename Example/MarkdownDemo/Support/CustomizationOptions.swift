@@ -2,7 +2,7 @@ import CoreGraphics
 import MarkdownRenderer
 import SwiftUI
 
-/// Themes that show how an app defines its own one.
+/// Themes that show how an app defines its own.
 enum DemoTheme: String, CaseIterable {
     case standard = "Standard"
     case editorial = "Editorial"

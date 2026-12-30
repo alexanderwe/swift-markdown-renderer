@@ -23,7 +23,7 @@ final class HighlightLayers: NSObject, CALayerDelegate {
     // MARK: - Methods
     /// Shows the highlights of the units that touch an area.
     ///
-    /// Has to be called with the current appearance or trait collection, because it decides about the colors.
+    /// Call this with the current appearance or trait collection, because the colors depend on it.
     ///
     /// - Parameter reveals: The parts of the document that are still appearing. Their highlights appear with them.
     func show(
@@ -67,7 +67,7 @@ final class HighlightLayers: NSObject, CALayerDelegate {
         return layer
     }
 
-    /// Prevents that Core Animation fades or moves the layers when they change.
+    /// Keeps Core Animation from fading or moving the layers when they change.
     func action(for _: CALayer, forKey _: String) -> (any CAAction)? {
         NSNull()
     }

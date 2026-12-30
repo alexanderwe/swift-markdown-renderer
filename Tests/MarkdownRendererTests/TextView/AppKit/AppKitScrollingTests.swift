@@ -83,7 +83,7 @@ struct AppKitScrollingTests {
         stage.window.contentView?.addSubview(scrollView)
         stage.settle()
         let shown = view.shownArea
-        // For example because a row above it got another height, while the scroll view stays where it is.
+        // For example because the height of a row above it changed, while the scroll view stays where it is.
         row.frame.origin.y -= 1000
         stage.settle()
         #expect(abs(view.shownArea.minY - shown.minY) == 1000 && view.shownArea == view.visibleRect)

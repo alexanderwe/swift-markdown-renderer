@@ -22,6 +22,7 @@ public import SwiftUI
 public protocol MarkdownCodeBlockStyle: Sendable, Hashable {
     typealias CodeBlockConfiguration = MarkdownCodeBlockConfiguration
 
+    /// Returns how a code block looks.
     func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance
 }
 

@@ -24,13 +24,12 @@ public import Foundation
 /// - Important: The text decides which servers receive a request. If you add a token or cookies, do it only for your own servers.
 ///
 /// Images are kept and shared by all views whose loaders are equal, and equal loaders have equal sessions. Structures get the
-/// `Hashable` conformance for free if all their properties are hashable, classes and actors are compared by their identity.
+/// `Hashable` conformance for free if all their properties are hashable. Classes and actors are compared by their identity.
 public protocol MarkdownImageSession: Sendable, Hashable {
     /// Returns the contents of a file.
     ///
-    /// Throw an error if the server answers with a status code that stands for a failure. Otherwise the page with the error
-    /// counts
-    /// as a damaged image, and is not requested again.
+    /// Throw an error if the server answers with a status code that stands for a failure. Otherwise the loader takes the error
+    /// page for a damaged image and does not request it again.
     ///
     /// If the task is cancelled, the image is requested again when it is needed the next time, whatever error you throw.
     func data(for request: MarkdownImageRequest) async throws(MarkdownImageError) -> Data

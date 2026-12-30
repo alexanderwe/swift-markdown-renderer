@@ -14,7 +14,7 @@ package final class SyntaxTree: @unchecked Sendable {
     private let pointer: OpaquePointer
 
     // MARK: - Initializers
-    /// Parses code, also if it is incomplete or contains mistakes.
+    /// Parses code, even if it is incomplete or contains mistakes.
     ///
     /// - Parameters:
     ///   - previous: The tree of a previous version of the code. Everything before the first difference is used again.
@@ -142,7 +142,7 @@ package final class SyntaxTree: @unchecked Sendable {
         let query = try SyntaxQuery.query(for: language)
         let cursor = markdown_ts_query_cursor_new()
         defer { markdown_ts_query_cursor_delete(cursor) }
-        // More of them would only be needed by rules that match a list of any length.
+        // How many unfinished matches Tree-sitter follows at once. Only rules for lists of any length would need more.
         markdown_ts_query_cursor_set_match_limit(cursor, 256)
         markdown_ts_query_cursor_set_byte_range(cursor, UInt32(range.lowerBound * 2), UInt32(range.upperBound * 2))
 

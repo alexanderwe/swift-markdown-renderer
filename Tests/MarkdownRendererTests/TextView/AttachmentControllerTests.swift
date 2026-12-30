@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct AttachmentControllerTests {
     // MARK: - Private Properties
-    /// Too long to render all formulas before the first drawing. Every formula is another one.
+    /// Too long to render all formulas before the first drawing. Every formula is different.
     private static let longSource = (100 ..< 500)
         .map { "Paragraph with $x_{\($0)}$ and some more words, so that it needs a second line somewhere." }
         .joined(separator: "\n\n")

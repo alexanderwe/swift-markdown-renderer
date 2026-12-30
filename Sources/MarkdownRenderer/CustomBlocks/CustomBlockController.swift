@@ -7,7 +7,7 @@ import SwiftUI
 /// The views of the app in the document of a ``MarkdownTextView``.
 ///
 /// 1. ``sizes`` tells the layout which blocks are replaced, and how large their views are as far as that is known.
-/// 2. ``measure(_:near:)`` creates the views near the visible area. If their size is another one, a new layout is necessary.
+/// 2. ``measure(_:near:)`` creates the views near the visible area. If their size has changed, a new layout is necessary.
 /// 3. ``show(_:in:of:reveals:)`` puts them in their place and removes those that are far away.
 @MainActor
 final class CustomBlockController {
@@ -19,7 +19,7 @@ final class CustomBlockController {
     /// The replaced blocks from top to bottom.
     private(set) var blocks: [CustomBlock] = []
     private(set) var sizes = CustomBlockSizes()
-    /// Called when a view has another size and ``DocumentController`` has to update its layout.
+    /// Called when the size of a view has changed and ``DocumentController`` has to update its layout.
     var didChangeSize: (() -> Void)?
 
     // MARK: - Private Properties
@@ -45,7 +45,7 @@ final class CustomBlockController {
         findBlocks(replacing: previous)
     }
 
-    /// - Parameter environment: The environment for the views, or `nil` if they inherit the one of the platform view.
+    /// - Parameter environment: The environment for the views, or `nil` to inherit it from the platform view.
     /// - Returns: Whether other blocks are replaced than before, so that a new layout is necessary.
     func use(_ views: CustomBlockViews, environment: EnvironmentValues? = nil) -> Bool {
         let isChanged = views.kinds != self.views.kinds
@@ -161,7 +161,7 @@ final class CustomBlockController {
         }
     }
 
-    /// Has to be called before the text view moves to another window.
+    /// Call this before the text view moves to another window.
     func detachViews() {
         hosts.values.forEach { $0.detach() }
     }

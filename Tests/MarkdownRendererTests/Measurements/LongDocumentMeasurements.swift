@@ -17,7 +17,7 @@ struct LongDocumentMeasurements {
     @Test("Measures a list of 5,000 items", arguments: [false, true])
     func measuresList(hasFormulas: Bool) async {
         let items = (0 ..< 5000).map { index in
-            // Every formula is another one, so that none of them is known already.
+            // Every formula is different, so that none of them is known already.
             let formula = hasFormulas && index.isMultiple(of: 8) ? "With $n = \(index)$, one" : "The"
             return "- **Item \(index)** \(formula) calm river follows a narrow bridge, and the old lantern stays bright."
         }

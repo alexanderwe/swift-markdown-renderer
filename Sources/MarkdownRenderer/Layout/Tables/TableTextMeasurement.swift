@@ -11,12 +11,13 @@ import Synchronization
 /// so close that only a few cells have to be laid out to be sure.
 struct TableTextMeasurement {
     // MARK: - Public Properties
-    /// The width of the longest line if the text only wraps at its own line breaks.
-    var width: CGFloat { max(longestLine, line) }
     /// The width of the longest part that cannot be divided.
     private(set) var longestWord: CGFloat = 0
     /// Whether the width of all characters is known.
     private(set) var isPrecise = true
+
+    /// The width of the longest line if the text only wraps at its own line breaks.
+    var width: CGFloat { max(longestLine, line) }
 
     /// No line of the text is longer than this.
     var maximumWidth: CGFloat {

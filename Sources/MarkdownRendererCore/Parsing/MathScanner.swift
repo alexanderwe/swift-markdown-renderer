@@ -12,7 +12,7 @@ struct MathScanner {
         var masked: [UInt8]?
         /// The offsets of the lines that can be read without knowing what comes before them.
         var independentLines: [Int] = []
-        /// The first delimiter that may get another meaning once more text is appended.
+        /// The first delimiter whose meaning may change once more text is appended.
         var firstUndecided = Int.max
 
         /// How the source ends, which is where streamed text continues.

@@ -39,7 +39,7 @@ struct ColoredCodeTests {
     }
 
     /// - Parameter tolerance: How much a value between 0 and 255 can differ. Emoji are pictures. On iOS, TextKit draws them at
-    ///   another fraction of a pixel.
+    ///   a different fraction of a pixel.
     @Test("Colored code has exactly the same shape as code in one color", arguments: [(code, 3), ("\"👩‍👩‍👧 🇩🇪 a 👍🏽\"", 64)])
     func drawsTheSamePixels(_ code: String, tolerance: Int) {
         var layout = layout(code)

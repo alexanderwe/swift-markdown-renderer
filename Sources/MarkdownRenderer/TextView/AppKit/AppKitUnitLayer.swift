@@ -192,7 +192,7 @@ extension UnitLayer: CALayerDelegate {
         }
     }
 
-    /// Prevents that Core Animation blends the previous pixels with the new ones.
+    /// Keeps Core Animation from blending the previous pixels with the new ones.
     ///
     /// It would stretch them to the new size, so a line that grows while a message is received would wobble. Turning off the
     /// actions of a transaction is not enough, because a layer is drawn when that transaction is already over.
@@ -290,7 +290,7 @@ extension DecorationLayer: CALayerDelegate {
         }
     }
 
-    /// Prevents that Core Animation blends a marker with the one the layer has shown before.
+    /// Keeps Core Animation from blending a marker with the one the layer showed before.
     func action(for _: CALayer, forKey _: String) -> (any CAAction)? {
         NSNull()
     }

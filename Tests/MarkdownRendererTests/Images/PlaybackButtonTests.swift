@@ -15,18 +15,20 @@ import AppKit
 @MainActor
 struct PlaybackButtonTests {
     // MARK: - Private Properties
+    private nonisolated static let image = image(width: 200, height: 100)
+
     /// Every test has its own store, so an image that is paused here keeps playing in the other tests.
     private let store = AttachmentStore()
 
     #if canImport(UIKit)
     private let host: HostedTextView
     private var view: MarkdownTextView { host.textView }
+    private var drawingCount: Int { view.renderer.drawCount }
     #else
     private let stage: TestStage
     private var view: MarkdownTextView { stage.view }
+    private var drawingCount: Int { view.layers.units.values.reduce(0) { $0 + $1.drawingCount } }
     #endif
-
-    private nonisolated static let image = image(width: 200, height: 100)
 
     private var button: PlaybackButton? { view.playbackButtons.values.first }
 
@@ -63,12 +65,10 @@ struct PlaybackButtonTests {
     private func press(_ button: PlaybackButton) { button.sendActions(for: .primaryActionTriggered) }
     private func layOut() { host.window.layoutIfNeeded() }
     private func display() { view.renderer.visibleLayers.forEach { $0.displayIfNeeded() } }
-    private var drawingCount: Int { view.renderer.drawCount }
     #else
     private func press(_ button: PlaybackButton) { button.performClick(nil) }
     private func layOut() { stage.settle() }
     private func display() { view.layers.units.values.forEach { $0.layer.displayIfNeeded() } }
-    private var drawingCount: Int { view.layers.units.values.reduce(0) { $0 + $1.drawingCount } }
     #endif
 
     /// Shows a document and waits for its images.

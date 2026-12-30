@@ -25,7 +25,7 @@ final class CopyButton: NSButton {
         toolTip = String(localized: "Copy Code", bundle: .module)
         target = self
         self.action = #selector(press)
-        // ``CopyAccessibilityElement`` describes it, also while it is not on screen.
+        // ``CopyAccessibilityElement`` describes it, even while it is not on screen.
         setAccessibilityElement(false)
         showSymbol()
     }

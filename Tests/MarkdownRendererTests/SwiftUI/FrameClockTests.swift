@@ -8,7 +8,6 @@ import Testing
 @Suite(.timeLimit(.minutes(5)))
 @MainActor
 struct FrameClockTests {
-    // MARK: - Methods
     /// Waits for a frame and returns as soon as the clock knows about it.
     private func startWaiting(for clock: FrameClock, from earliest: TimeInterval) async -> Task<TimeInterval, Never> {
         let count = clock.waiterCount

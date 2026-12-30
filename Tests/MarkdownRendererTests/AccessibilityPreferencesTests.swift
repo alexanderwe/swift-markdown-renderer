@@ -4,7 +4,6 @@ import Testing
 @testable import MarkdownRenderer
 
 struct AccessibilityPreferencesTests {
-    // MARK: - Methods
     @Test("Animated images only play on their own if all settings allow it", arguments: [
         (true, false, true), (true, true, false), (false, false, false), (false, true, false),
     ])

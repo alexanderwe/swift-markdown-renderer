@@ -50,7 +50,7 @@ extension LayoutUnit {
 
     /// How much wider the content is than the space for it, or 0 if it fits.
     var excessWidth: CGFloat {
-        // The width of a content is rounded up, the one of the unit is not.
+        // The width of the content is rounded up, but the width of the unit is not.
         let difference = (content?.size.width ?? 0) - frame.width
         return difference < 1 ? 0 : difference
     }

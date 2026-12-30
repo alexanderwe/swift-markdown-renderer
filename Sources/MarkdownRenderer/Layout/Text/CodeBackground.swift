@@ -34,6 +34,7 @@ struct CodeBackground {
                 isAtLineStart: isAtLineStart,
                 containsEnd: endsHere,
             )
+            // Only the ends of the span have a padding. In between, the background reaches to the edge of the line.
             let left = isLeftRounded ? segment.frame.minX + added.left - span.padding : segment.frame.minX
             let right = isRightRounded
                 ? segment.frame.maxX - added.right + span.padding

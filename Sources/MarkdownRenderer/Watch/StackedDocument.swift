@@ -52,7 +52,7 @@ struct StackedDocument: View {
         .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
         .environment(\.markdownTheme, theme)
         .environment(\.openURL, openURL.filteringFiles(!opensFileLinks))
-        // A design that was set with `fontDesign(_:)` would also replace the one of code. The resolved font contains it.
+        // A design that was set with `fontDesign(_:)` would also replace the design of code. The resolved font contains it.
         .font(Font(bodyFont.ctFont))
         .fontDesign(nil)
     }

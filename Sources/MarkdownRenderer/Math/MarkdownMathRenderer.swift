@@ -4,9 +4,10 @@ public import CoreGraphics
 ///
 /// The renderer is called on a background thread. If it throws, the LaTeX source is shown instead.
 ///
-/// Images are kept and shared by all views whose renderers are equal. Structures get the `Hashable` conformance for free if
-/// all their properties are hashable, classes and actors are compared by their identity.
+/// Images are kept and shared by all views whose renderers are equal. Structures get the `Hashable` conformance for free if all
+/// their properties are hashable. Classes and actors are compared by their identity.
 public protocol MarkdownMathRenderer: Sendable, Hashable {
+    /// Returns the image of a formula. Throwing an error shows the LaTeX source instead.
     func render(
         _ latex: String,
         configuration: MarkdownMathConfiguration,
@@ -40,13 +41,15 @@ protocol ImmediateMathRenderer: MarkdownMathRenderer {
 @nonexhaustive
 #endif
 public enum MarkdownMathError: Error {
-    /// The LaTeX source is malformed or uses commands the renderer does not know.
+    /// The LaTeX source is malformed or uses commands the renderer does not know. The renderer is not asked again.
     case invalidFormula(reason: String)
-    /// The formula is valid, but no image could be created.
+    /// The formula is valid, but no image could be created. A view does not try it again, but the next one does.
     case renderingFailed(any Error)
 }
 
+/// The place where a formula appears, and the size it needs there.
 public struct MarkdownMathConfiguration: Sendable, Hashable {
+    /// Whether a formula is part of a sentence or stands on its own.
     public enum Style: Sendable, Hashable {
         /// The formula is part of a line of text.
         case inline

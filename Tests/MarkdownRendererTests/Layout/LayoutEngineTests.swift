@@ -173,7 +173,7 @@ struct LayoutEngineTests {
     func equalParagraphsShareOneContent() {
         let engine = LayoutEngine.isolated()
         let layout = engine.finishedLayout(LayoutRequest("Same\n\nOther\n\nSame\n\n> Same"))
-        // Quoted text has another color.
+        // Quoted text has a different color.
         #expect(engine.cache.statistics.layouts == 3)
         #expect(layout.units[0].content === layout.units[2].content)
         let again = engine.finishedLayout(LayoutRequest("Same\n\nNew\n\nOther"))

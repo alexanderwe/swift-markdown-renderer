@@ -8,7 +8,7 @@ import UIKit
 /// belongs to the text view instead, where the gestures for selecting text and for opening links see the same touches.
 final class UIKitWideContentScrollView: UIScrollView, UIScrollViewDelegate {
     // MARK: - Public Properties
-    /// Called for every movement by the user, also beyond the edges.
+    /// Called for every movement by the user, even beyond the edges.
     var didScroll: ((CGFloat) -> Void)?
 
     // MARK: - Private Properties

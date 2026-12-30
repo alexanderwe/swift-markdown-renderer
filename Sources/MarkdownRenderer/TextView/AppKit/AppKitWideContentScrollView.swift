@@ -12,7 +12,7 @@ final class AppKitWideContentScrollView: NSScrollView {
     }
 
     // MARK: - Public Properties
-    /// Called for every movement by the user, also beyond the edges.
+    /// Called for every movement by the user, even beyond the edges.
     var didScroll: ((CGFloat) -> Void)?
 
     /// With responsive scrolling, the scroll view would move before the text, which follows on the main thread.
@@ -112,7 +112,7 @@ extension MarkdownTextView {
             if event.phase == .began { scrollTarget = .undecided(id, began: event) }
             return
         }
-        // From now on, a gesture keeps its direction, also while the content moves on by itself.
+        // From now on, a gesture keeps its direction, even while the content moves on by itself.
         scrollTarget = x > y ? .content(id) : .surroundings
         for event in [began, event].compactMap(\.self) { send(event, to: scrollTarget) }
     }

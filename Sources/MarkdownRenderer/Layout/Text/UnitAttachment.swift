@@ -43,8 +43,7 @@ struct UnitAttachment: Sendable, Hashable {
 
         // MARK: - Methods
         /// Only looks at the length and the end of a long address. Views look up their images all the time while somebody
-        /// scrolls,
-        /// and reading several megabytes for that would take too long.
+        /// scrolls, and reading several megabytes for that would take too long.
         func hash(into hasher: inout Hasher) {
             switch self {
             case let .image(address) where isLong:

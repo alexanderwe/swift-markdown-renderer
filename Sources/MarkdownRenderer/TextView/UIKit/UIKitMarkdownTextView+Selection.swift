@@ -13,7 +13,7 @@ extension MarkdownTextView {
     private static let selectedViews = NSHashTable<MarkdownTextView>.weakObjects()
 
     // MARK: - Methods
-    /// Has to be called after everything that can change the selection.
+    /// Call this after everything that can change the selection.
     func selectionDidChange() {
         guard reportedRange != selectedRange else { return }
         reportedRange = selectedRange

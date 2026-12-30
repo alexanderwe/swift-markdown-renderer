@@ -94,7 +94,7 @@ struct DocumentGenerator {
     }
 }
 
-// MARK: - Blocks
+// MARK: Blocks
 extension DocumentGenerator {
     private mutating func block() -> String {
         switch Int.random(in: 0 ..< 12, using: &random) {
@@ -148,7 +148,7 @@ extension DocumentGenerator {
     }
 }
 
-// MARK: - Text
+// MARK: Text
 extension DocumentGenerator {
     // MARK: - Private Properties
     private static let nouns = [

@@ -2,7 +2,7 @@
 import MarkdownRenderer
 import SwiftUI
 
-/// Finds text in a conversation, also in messages that are not on screen.
+/// Finds text in a conversation, even in messages that are not on screen.
 ///
 /// The library shows the highlights and scrolls to them. What to look for and how it looks is up to the app.
 struct FindScreen: View {

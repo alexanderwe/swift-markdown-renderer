@@ -21,7 +21,7 @@ import AppKit
 ///
 /// Colors in the text itself would be another way, but every change of the tokens would need a new layout.
 ///
-/// The result looks the same. Only emoji can be at another fraction of a pixel, except on macOS.
+/// The result looks the same. Only emoji can be shifted by a fraction of a pixel, except on macOS.
 @MainActor
 struct ColoredCode {
     /// Everything that determines the colors, for the appearance in which they were resolved.
@@ -76,7 +76,7 @@ struct ColoredCode {
     }
 
     // MARK: - Methods
-    /// - Returns: `false` if the line has to be drawn in another way.
+    /// - Returns: `false` if the line has to be drawn in a different way.
     mutating func draw(_ line: TextLine, in context: CGContext) -> Bool {
         guard line.range.length <= Self.maximumLineLength else { return false }
         let typesetLine = lines[line.range.location]

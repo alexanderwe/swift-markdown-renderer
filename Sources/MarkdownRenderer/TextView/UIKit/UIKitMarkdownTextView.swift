@@ -268,7 +268,7 @@ public final class MarkdownTextView: UIView {
         }
     }
 
-    /// Moves the scroll view along if text above the visible area got another height.
+    /// Moves the scroll view along if the height of the text above the visible area has changed.
     ///
     /// Heights are estimated at first in long documents. Without this, the text on screen would jump as soon as the real ones
     /// are known.
@@ -286,7 +286,7 @@ public final class MarkdownTextView: UIView {
         let isUpsideDown = distance(ofTop: 1, in: scrollView) < distance(ofTop: 0, in: scrollView)
         if isSameText || !isUpsideDown {
             let movement = movement(of: anchor, in: scrollView)
-            // Setting the property keeps the scroll view moving, other than `setContentOffset(_:animated:)`.
+            // Unlike `setContentOffset(_:animated:)`, setting the property does not stop a scroll view that is still moving.
             if movement != 0 { scrollView.contentOffset.y += movement }
         }
         return isSameText ? anchor : nil
@@ -307,7 +307,8 @@ public final class MarkdownTextView: UIView {
     // MARK: Layout and drawing
     override public func willMove(toWindow newWindow: UIWindow?) {
         super.willMove(toWindow: newWindow)
-        // Their view controllers belong to the one of the previous window. The next layout adds them again.
+        // The view controllers of custom blocks still belong to the controller in the previous window. The next layout adds
+        // them to the new one.
         controller.customBlocks.detachViews()
     }
 

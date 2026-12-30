@@ -47,7 +47,7 @@ extension MarkdownTextView {
         reportSelectionChange()
     }
 
-    /// Calls the delegate if the selection is another one than the last time.
+    /// Calls the delegate if the selection has changed since the last call.
     func reportSelectionChange() {
         guard selectedRange != reportedSelection else { return }
         reportedSelection = selectedRange
@@ -264,7 +264,7 @@ extension MarkdownTextView {
         isPerformingKeyCommand = perform(command: selector)
     }
 
-    /// Text that is typed is not interesting.
+    /// Ignores typed text, because the document cannot be edited.
     override public func insertText(_: Any) {}
 
     /// Returns `false` for commands the view does not know or that would have no effect.

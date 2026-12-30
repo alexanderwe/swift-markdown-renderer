@@ -42,7 +42,7 @@ struct MarkdownViewSizeTests {
         }
         let markdown = size(MarkdownView(source))
         let text = size(Text(LocalizedStringKey(source)))
-        // The line height of a Text is rounded in another way.
+        // The line height of a Text is rounded differently.
         #expect(abs(markdown.width - text.width) <= 12, "\(markdown) \(text)")
         #expect(abs(markdown.height - text.height) <= text.height * 0.1 + 2, "\(markdown) \(text)")
     }

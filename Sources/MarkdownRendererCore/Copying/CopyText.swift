@@ -12,10 +12,10 @@ extension MarkdownDocument {
 
     /// Creates the plain text to copy for a selection.
     ///
-    /// Other than ``text``, it can be read without the rendering:
+    /// Unlike ``text``, it also makes sense without the rendering:
     /// - Images are replaced by their alternative text, and formulas by their LaTeX source with delimiters.
     /// - List items and footnotes get their marker, and nested ones are indented. This does not happen if the selection lies
-    ///   within a single item, because then only its text is of interest.
+    ///   within a single block of a longer document, because then only its text is of interest.
     /// - The cells of a table are separated by tabs, so that they can be pasted into a spreadsheet. Line breaks within a cell
     ///   become spaces for the same reason.
     ///

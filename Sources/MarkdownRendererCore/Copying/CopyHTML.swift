@@ -79,7 +79,7 @@ private struct HTMLBuilder {
     // MARK: - Methods
 
     // MARK: Containers
-    /// Closes the containers a segment does not belong to, and opens its own ones.
+    /// Closes the containers a segment does not belong to, and opens its own.
     ///
     /// - Parameter segments: All segments up to this one. The marker of a list item is only known by its first segment.
     mutating func openContainers(of segment: MarkdownSegment, in segments: ArraySlice<MarkdownSegment>) {

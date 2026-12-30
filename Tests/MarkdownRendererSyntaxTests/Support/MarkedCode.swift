@@ -2,7 +2,7 @@ import Foundation
 @testable import MarkdownRendererSyntax
 
 /// Returns the code with the kind of each part, for example `⟨let:keyword⟩ a = ⟨1:number⟩`.
-func marked(_ code: String, as language: SyntaxLanguage) throws -> String {
+func marked(_ code: String, as language: SyntaxLanguage) throws(SyntaxQueryError) -> String {
     guard let tokens = try SyntaxTree(code, language: language, isCancelled: { false })?.tokens(isCancelled: { false })
     else { return "cancelled" }
     let characters = Array(code.utf16)
@@ -22,7 +22,11 @@ func unmarked(_ code: String) -> String {
 
 extension SyntaxTree {
     /// Returns the parts of code that no other tree is needed for.
-    static func tokens(in code: String, language: SyntaxLanguage, previous: SyntaxTree? = nil) throws -> [SyntaxToken]? {
+    static func tokens(
+        in code: String,
+        language: SyntaxLanguage,
+        previous: SyntaxTree? = nil,
+    ) throws(SyntaxQueryError) -> [SyntaxToken]? {
         try SyntaxTree(code, language: language, previous: previous, isCancelled: { false })?.tokens(isCancelled: { false })
     }
 }

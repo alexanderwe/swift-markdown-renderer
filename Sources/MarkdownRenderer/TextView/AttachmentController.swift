@@ -137,7 +137,7 @@ final class AttachmentController {
     // MARK: Sizes
     /// Returns all sizes that are known. Renders formulas that are probably visible if there is time for it.
     ///
-    /// Stops to load what is not a part of the document anymore.
+    /// Stops loading what is no longer part of the document.
     func sizes(in document: MarkdownDocument, style: ResolvedStyle) -> AttachmentSizes {
         let previous = shown
         var sizes: AttachmentSizes = [:]

@@ -41,7 +41,7 @@ extension PerformanceReport {
         var osVersion: String
         var configuration: Configuration
 
-        /// `real`, or `nil` if nothing was rendered. Reports from before the renderer existed contain `placeholder`.
+        /// `real`, or `nil` if nothing was rendered.
         var renderer: String?
 
         /// The refresh rate of the screen during the run, or `nil` if nothing was displayed.
