@@ -27,7 +27,7 @@ struct InvoiceTableStyle: MarkdownTableStyle {
         let isTotal = configuration.row == configuration.table.rowCount - 1
         return MarkdownTableCellAppearance(
             background: configuration.isHeader ? accent : isTotal ? accent.opacity(0.25) : nil,
-            foreground: configuration.isHeader ? .white : isTotal ? accent : nil,
+            textColor: configuration.isHeader ? .white : isTotal ? accent : nil,
             font: configuration.column == 0 || configuration.isHeader ? nil : .callout,
             fontWeight: configuration.isHeader || isTotal ? .bold : nil,
             padding: EdgeInsets(top: 6, leading: padding, bottom: 6, trailing: padding),
@@ -47,5 +47,12 @@ extension RenderStyle {
 
 extension DocumentLayout {
     var tables: [TableUnitContent] { units.compactMap { $0.content as? TableUnitContent } }
+}
+
+extension EdgeInsets {
+    /// The same distance on all sides.
+    init(_ distance: CGFloat) {
+        self.init(top: distance, leading: distance, bottom: distance, trailing: distance)
+    }
 }
 #endif

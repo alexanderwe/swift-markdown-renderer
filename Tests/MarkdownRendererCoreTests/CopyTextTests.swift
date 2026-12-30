@@ -60,24 +60,24 @@ struct CopyTextTests {
     @Test("Never splits a character")
     func neverSplitsACharacter() {
         let document = MarkdownDocument(parsing: "a👩‍🚀b e\u{301}")
-        #expect(document.copyText(in: NSRange(location: 0, length: 6)) == "a👩‍🚀")
-        #expect(document.copyText(in: NSRange(location: 7, length: 2)) == " e")
+        #expect(document.plainText(in: NSRange(location: 0, length: 6)) == "a👩‍🚀")
+        #expect(document.plainText(in: NSRange(location: 7, length: 2)) == " e")
     }
 
     @Test("Ignores ranges outside of the text", arguments: [
         NSRange(location: 10, length: 5), NSRange(location: NSNotFound, length: 0), NSRange(location: 1, length: 0),
     ])
     func ignoresRangesOutsideOfTheText(range: NSRange) {
-        #expect(MarkdownDocument(parsing: "abc").copyText(in: range).isEmpty)
-        #expect(MarkdownDocument(parsing: "").copyText(in: range).isEmpty)
+        #expect(MarkdownDocument(parsing: "abc").plainText(in: range).isEmpty)
+        #expect(MarkdownDocument(parsing: "").plainText(in: range).isEmpty)
     }
 
     private func copyAll(_ source: String) -> String {
         let document = MarkdownDocument(parsing: source)
-        return document.copyText(in: NSRange(location: 0, length: document.text.utf16.count))
+        return document.plainText(in: NSRange(location: 0, length: document.text.utf16.count))
     }
 
     private func copy(_ text: String, of document: MarkdownDocument) -> String {
-        document.copyText(in: (document.text as NSString).range(of: text))
+        document.plainText(in: (document.text as NSString).range(of: text))
     }
 }

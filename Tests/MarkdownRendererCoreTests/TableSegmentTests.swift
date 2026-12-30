@@ -61,18 +61,18 @@ struct TableSegmentTests {
     func copyingDoesNotShowWhereATableWasSplit() {
         let rows = (0 ..< 40).map { row in (0 ..< 5).map { "r\(row)c\($0)" }.joined(separator: "\t") }
         let table = MarkdownDocument(parsing: source(rows: 40))
-        #expect(table.copyText(in: NSRange(location: 0, length: 10000)) == (["h0\th1\th2\th3\th4"] + rows)
+        #expect(table.plainText(in: NSRange(location: 0, length: 10000)) == (["h0\th1\th2\th3\th4"] + rows)
             .joined(separator: "\n"))
-        #expect(table.copyText(in: (table.text as NSString).range(of: "c4\nr11c0\tr11")) == "c4\nr11c0\tr11")
+        #expect(table.plainText(in: (table.text as NSString).range(of: "c4\nr11c0\tr11")) == "c4\nr11c0\tr11")
 
         // Within a single list item, only the text itself is of interest.
         let indented = source(rows: 40).replacing("\n", with: "\n  ")
         let list = MarkdownDocument(parsing: "- \(indented)\n- Next")
         let whole = (list.text as NSString).range(of: table.text)
-        #expect(list.copyText(in: whole) == table.text)
+        #expect(list.plainText(in: whole) == table.text)
         let partial = NSRange(location: whole.location + 1, length: whole.length - 1)
-        #expect(list.copyText(in: partial) == String(table.text.dropFirst()))
+        #expect(list.plainText(in: partial) == String(table.text.dropFirst()))
         let expected = "- " + table.text.replacing("\n", with: "\n    ") + "\n- Next"
-        #expect(list.copyText(in: NSRange(location: 0, length: 10000)) == expected)
+        #expect(list.plainText(in: NSRange(location: 0, length: 10000)) == expected)
     }
 }

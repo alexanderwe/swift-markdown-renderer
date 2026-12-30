@@ -30,7 +30,7 @@ public protocol MarkdownTextViewDelegate: AnyObject {
     ///     _ textView: MarkdownTextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement],
     /// ) -> UIMenu? {
     ///     let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
-    ///         self?.quote(textView.document.copyText(in: range))
+    ///         self?.quote(textView.document.plainText(in: range))
     ///     }
     ///     return UIMenu(children: suggestedActions + [quote])
     /// }

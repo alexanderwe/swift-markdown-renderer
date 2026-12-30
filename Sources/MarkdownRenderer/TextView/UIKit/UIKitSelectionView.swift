@@ -192,8 +192,8 @@ final class UIKitSelectionView: UIView, UITextInput {
         guard let range = controller.selectedRange else { return }
         // Other apps choose the type they can handle.
         textView?.pasteboard.setItems([[
-            UTType.utf8PlainText.identifier: controller.document.copyText(in: range),
-            UTType.html.identifier: Data(controller.document.copyHTML(in: range).utf8),
+            UTType.utf8PlainText.identifier: controller.document.plainText(in: range),
+            UTType.html.identifier: Data(controller.document.html(in: range).utf8),
         ]])
     }
 

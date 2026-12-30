@@ -16,11 +16,11 @@ struct CodeBlockMetrics: Sendable {
         /// The width of the area with the copy button at the trailing edge, or 0 without a button.
         let buttonWidth: CGFloat
         /// The distance between the edges and the language.
-        let padding: CGFloat
+        let padding: LayoutUnit.Padding
         /// Whether the header looks like an area of its own, so the code needs the full distance to it.
         var isSeparate: Bool { appearance.background != nil || appearance.separator != nil }
         /// The width with which nothing is cut off.
-        var width: CGFloat { padding + languageWidth + max(buttonWidth, padding) }
+        var width: CGFloat { padding.leading + languageWidth + max(buttonWidth, padding.trailing) }
     }
 
     // MARK: - Public Properties
@@ -31,7 +31,7 @@ struct CodeBlockMetrics: Sendable {
     let header: Header?
 
     #if os(tvOS)
-    /// There is no pasteboard.
+    /// tvOS has no pasteboard, so there is nothing a button could copy to.
     static let canCopy = false
     #else
     static let canCopy = true
@@ -42,7 +42,7 @@ struct CodeBlockMetrics: Sendable {
         let configuration = MarkdownCodeBlockConfiguration(language: language, theme: style.theme)
         self.appearance = style.codeBlockStyle.codeBlockAppearance(configuration: configuration)
         self.colors = CodeColors(
-            base: appearance.color.map { PlatformColor($0) },
+            base: appearance.textColor.map { PlatformColor($0) },
             palette: SyntaxPalette(appearance.syntaxColors(in: style.theme)),
         )
 
@@ -59,14 +59,14 @@ struct CodeBlockMetrics: Sendable {
         let font = Self.headerFont(for: style)
         let lineHeight = font.lineHeight.rounded(.up)
         // Without a padding, the header would still need some air.
-        let padding = max(6, appearance.padding)
+        let padding = (vertical: max(6, appearance.padding.top), trailing: max(6, appearance.padding.trailing))
         self.header = Header(
             appearance: header,
             language: name,
             languageWidth: name.map { font.width(of: $0).rounded(.up) } ?? 0,
-            height: lineHeight + (padding * 4 / 3).rounded(),
-            buttonWidth: hasButton ? lineHeight + 2 * padding : 0,
-            padding: appearance.padding,
+            height: lineHeight + (padding.vertical * 4 / 3).rounded(),
+            buttonWidth: hasButton ? lineHeight + 2 * padding.trailing : 0,
+            padding: LayoutUnit.Padding(leading: appearance.padding.leading, trailing: appearance.padding.trailing),
         )
     }
 
@@ -79,9 +79,10 @@ struct CodeBlockMetrics: Sendable {
     func padding(of chunk: MarkdownSegment.CodeChunk) -> LayoutUnit.Padding {
         let hasSpace = header?.isSeparate ?? true
         return LayoutUnit.Padding(
-            horizontal: appearance.padding,
-            top: chunk.isFirst && hasSpace ? appearance.padding : 0,
-            bottom: chunk.isLast ? appearance.padding : 0,
+            leading: appearance.padding.leading,
+            trailing: appearance.padding.trailing,
+            top: chunk.isFirst && hasSpace ? appearance.padding.top : 0,
+            bottom: chunk.isLast ? appearance.padding.bottom : 0,
         )
     }
 }

@@ -12,7 +12,7 @@ struct CopyHTMLTests {
         let text = document.text as NSString
         let range = part.map { text.range(of: $0) } ?? NSRange(location: 0, length: text.length)
         try #require(range.location != NSNotFound)
-        let html = document.copyHTML(in: range)
+        let html = document.html(in: range)
         try #require(html.hasPrefix(Self.encoding))
         return String(html.dropFirst(Self.encoding.count))
     }
@@ -96,11 +96,11 @@ struct CopyHTMLTests {
         let length = document.text.utf16.count
         for location in stride(from: -1, through: length + 1, by: 3) {
             for end in stride(from: location, through: length + 1, by: 7) {
-                let html = document.copyHTML(in: NSRange(location: location, length: end - location))
+                let html = document.html(in: NSRange(location: location, length: end - location))
                 let opening = html.matches(of: /<(?!meta|br|hr)[a-z]/).count
                 #expect(opening == html.matches(of: /<\//).count, "\(html)")
             }
         }
-        #expect(document.copyHTML(in: NSRange(location: NSNotFound, length: 1)).isEmpty)
+        #expect(document.html(in: NSRange(location: NSNotFound, length: 1)).isEmpty)
     }
 }

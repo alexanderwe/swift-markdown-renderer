@@ -177,7 +177,7 @@ extension TextViewController: MarkdownTextViewDelegate {
         editMenuForTextIn range: NSRange,
         suggestedActions: [UIMenuElement],
     ) -> UIMenu? {
-        let text = textView.document.copyText(in: range)
+        let text = textView.document.plainText(in: range)
         let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
             self?.appendQuote(text)
         }
@@ -251,7 +251,7 @@ final class TextViewController: NSViewController {
     @objc
     private func quoteSelection() {
         guard let range = textView.selectedRange else { return }
-        parser.append("\n\(textView.document.copyText(in: range).asQuote)\n")
+        parser.append("\n\(textView.document.plainText(in: range).asQuote)\n")
         textView.setDocument(parser.document, animated: true)
     }
 }

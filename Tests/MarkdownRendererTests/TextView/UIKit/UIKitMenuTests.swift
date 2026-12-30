@@ -100,7 +100,7 @@ struct UIKitMenuTests {
     func theItemsOfTheModifier() throws {
         var chosen: [String] = []
         let host = HostedView(MarkdownView("Hello [world](https://example.com)").markdownEditMenu { selection in
-            MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.text) }
+            MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.plainText) }
             MarkdownMenuButton("Delete", role: .destructive) {}.disabled()
             MarkdownMenu("More", systemImage: "folder") { MarkdownMenuButton("Nested") { chosen.append("nested") } }
         })
@@ -198,7 +198,7 @@ struct UIKitMenuTests {
         let host = HostedView(
             MarkdownView("Some text")
                 .markdownEditMenu { _ in MarkdownMenuButton("Quote") {} }
-                .markdownEditMenuRemoveCommands([.copy, .selectAll, .lookUp, .share]),
+                .markdownEditMenu(removing: [.copy, .selectAll, .lookUp, .share]),
         )
         let view = try #require(host.textView)
         #expect(try groups(of: menu(of: view, removing: view.removedMenuCommands)) == [["Cut"], ["Quote"], ["Speak"]])
@@ -210,9 +210,9 @@ struct UIKitMenuTests {
         var chosen: [String] = []
         let source = "First *paragraph*\n\n| A | |\n|---|---|\n| [Cell](https://a.b) [2](https://a.b) | B |"
         let host = HostedView(MarkdownView(source).markdownEditMenu { selection in
-            MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.text) }
+            MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.plainText) }
             MarkdownMenuButton("Unavailable") {}.disabled()
-            MarkdownMenu("Rewrite") { MarkdownMenuButton("Shorter") { chosen.append("Shorter: \(selection.text)") } }
+            MarkdownMenu("Rewrite") { MarkdownMenuButton("Shorter") { chosen.append("Shorter: \(selection.plainText)") } }
         })
         let view = try #require(host.textView)
         let actions = try #require(textElements(view).first?.accessibilityCustomActions)

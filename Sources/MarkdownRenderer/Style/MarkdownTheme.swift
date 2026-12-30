@@ -18,8 +18,8 @@ public struct MarkdownTheme: Sendable, Hashable {
     /// The distance between two blocks.
     public var blockSpacing: CGFloat = 12
 
-    /// The color of thematic breaks.
-    public var separator = Color.secondary.opacity(0.35)
+    /// The line of a thematic break, which is written as `---`.
+    public var thematicBreak = MarkdownStroke.separator
 
     // MARK: - Initializers
     public init() {}
@@ -88,10 +88,21 @@ extension MarkdownTheme {
         public var syntaxColors = MarkdownSyntaxColors()
         public var background = Color.markdownFill
         public var cornerRadius: CGFloat = 10
-        public var padding: CGFloat = 12
+        /// The distance between the code and the edges.
+        public var padding = MarkdownCodeBlockAppearance.defaultPadding
 
         // MARK: - Initializers
         public init() {}
+
+        // MARK: - Methods
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(scale)
+            hasher.combine(color)
+            hasher.combine(syntaxColors)
+            hasher.combine(background)
+            hasher.combine(cornerRadius)
+            hasher.combine(padding)
+        }
     }
 
     public struct BlockQuote: Sendable, Hashable {

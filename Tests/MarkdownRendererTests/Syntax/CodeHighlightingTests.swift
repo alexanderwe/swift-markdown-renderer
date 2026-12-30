@@ -15,7 +15,7 @@ struct CodeHighlightingTests {
 
         // MARK: - Methods
         func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
-            MarkdownCodeBlockAppearance(background: .white, color: color, syntaxColors: syntaxColors)
+            MarkdownCodeBlockAppearance(background: .white, textColor: color, syntaxColors: syntaxColors)
         }
     }
 

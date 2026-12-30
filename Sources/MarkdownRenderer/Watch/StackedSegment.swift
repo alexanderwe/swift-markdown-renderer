@@ -58,8 +58,8 @@ struct StackedSegment: View {
                 .leftToRight()
         case .thematicBreak:
             Rectangle()
-                .fill(theme.separator)
-                .frame(height: 1)
+                .fill(theme.thematicBreak.color)
+                .frame(height: max(0, theme.thematicBreak.width))
                 .accessibilityHidden(true)
         }
     }

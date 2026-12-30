@@ -98,7 +98,7 @@ struct DocumentArranger {
             } else {
                 (codeBlock, padding) = (nil, LayoutUnit.Padding())
             }
-            let unitWidth = max(minimumWidth, width - leading - 2 * padding.horizontal)
+            let unitWidth = max(minimumWidth, width - leading - padding.leading - padding.trailing)
             let isQuoted = segment.containers.contains(where: \.isBlockQuote)
             var tableFormat: TableFormat?
             if customBlock == nil, case let .table(chunk) = segment.content {
@@ -129,7 +129,7 @@ struct DocumentArranger {
                     ),
                     width: unitWidth,
                 ),
-                leading: leading + padding.horizontal,
+                leading: leading + padding.leading,
                 indentations: indentations,
                 spacingBefore: previous.map {
                     theme.spacing(between: $0.segment, and: segment, lineSpacing: style.style.lineSpacing)
@@ -223,8 +223,8 @@ struct DocumentArranger {
             unit.codeColors = slot.codeBlock?.colors
             units.append(unit)
             let contentWidth = slot.content?.size.width ?? slot.estimate?.size.width ?? 0
-            usedWidth = max(usedWidth, slot.leading + slot.padding.horizontal + min(contentWidth, slot.key.width))
-            usedWidth = max(usedWidth, slot.leading - slot.padding.horizontal + (header?.width ?? 0))
+            usedWidth = max(usedWidth, slot.leading + slot.padding.trailing + min(contentWidth, slot.key.width))
+            usedWidth = max(usedWidth, slot.leading - slot.padding.leading + (header?.width ?? 0))
 
             let textOffset = slot.segment.textRange.location
             func add(

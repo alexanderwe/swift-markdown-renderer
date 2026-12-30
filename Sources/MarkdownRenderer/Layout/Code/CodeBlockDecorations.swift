@@ -32,11 +32,11 @@ extension CodeBlockMetrics {
             ))
         }
         if let language = header.language {
-            let available = size.width - header.padding - max(header.buttonWidth, header.padding)
+            let available = size.width - header.padding.leading - max(header.buttonWidth, header.padding.trailing)
             let width = max(0, min(header.languageWidth, available))
             result.append((
                 .codeLanguage(language, header.appearance.color),
-                CGRect(x: header.padding, y: 0, width: width, height: height),
+                CGRect(x: header.padding.leading, y: 0, width: width, height: height),
             ))
         }
         if header.buttonWidth > 0, let block {
@@ -117,7 +117,7 @@ extension LayoutDecoration.Kind {
     func solidArea(theme: MarkdownTheme) -> DecorationArea? {
         switch self {
         case .quoteBar: DecorationArea(color: theme.blockQuote.barColor, cornerRadius: .infinity)
-        case .thematicBreak: DecorationArea(color: theme.separator)
+        case .thematicBreak: DecorationArea(color: theme.thematicBreak.color)
         case let .codeBackground(color, radius): DecorationArea(color: color, cornerRadius: radius)
         case let .codeHeader(color, radius): DecorationArea(color: color, cornerRadius: radius, isRoundedAtBottom: false)
         case let .codeSeparator(color): DecorationArea(color: color)

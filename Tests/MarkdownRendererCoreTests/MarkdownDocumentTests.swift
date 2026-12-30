@@ -22,7 +22,7 @@ struct MarkdownDocumentTests {
         """)
 
         #expect(document.blocks.map(\.kind) == [
-            .heading(level: 1, [.text("Title")]),
+            .heading(MarkdownHeading(level: 1, content: [.text("Title")])),
             .paragraph([
                 .text("Some "), .emphasis([.text("emphasized")]), .text(" and "),
                 .strong([.text("strong")]), .text(" "), .code("code"), .text("."),

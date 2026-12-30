@@ -46,6 +46,11 @@ extension MarkdownImageLoader where Self: AnyObject {
 }
 
 /// The reasons why an image cannot be shown.
+///
+/// Later versions can add other reasons, so a `switch` over them needs an `@unknown default`.
+#if hasAttribute(nonexhaustive)
+@nonexhaustive
+#endif
 public enum MarkdownImageError: Error {
     /// The loader does not handle this kind of URL. It is not asked again.
     case unsupportedURL

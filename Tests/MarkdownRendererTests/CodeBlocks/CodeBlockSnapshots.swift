@@ -15,8 +15,8 @@ struct CodeBlockSnapshots {
                 background: .black,
                 border: MarkdownStroke(color: .green, width: 2),
                 cornerRadius: 6,
-                padding: 16,
-                color: .green,
+                padding: EdgeInsets(16),
+                textColor: .green,
                 header: MarkdownCodeBlockAppearance.Header(
                     background: .gray.opacity(0.4),
                     color: .white,

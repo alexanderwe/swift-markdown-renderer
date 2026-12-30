@@ -23,7 +23,7 @@ enum DemoTheme: String, CaseIterable {
             theme.headings.scales = [1.2, 1.1, 1, 1, 1, 1]
             theme.headings.spacingBefore = 2
             theme.blockSpacing = 6
-            theme.codeBlock.padding = 8
+            theme.codeBlock.padding = EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
         case .colorful:
             theme.headings.color = .indigo
             theme.text.linkColor = .pink
@@ -84,7 +84,7 @@ struct HighlightedColumnTableStyle: MarkdownTableStyle {
     func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
         MarkdownTableCellAppearance(
             background: configuration.column == 0 ? .orange.opacity(0.15) : nil,
-            foreground: configuration.isHeader ? .orange : nil,
+            textColor: configuration.isHeader ? .orange : nil,
             fontWeight: configuration.column == 0 || configuration.isHeader ? .semibold : nil,
         )
     }
@@ -122,7 +122,7 @@ struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
             background: .black,
             border: MarkdownStroke(color: .gray),
             cornerRadius: 6,
-            color: .green,
+            textColor: .green,
             syntaxColors: Self.syntaxColors,
             header: MarkdownCodeBlockAppearance.Header(background: Color(white: 0.2), color: .white),
         )

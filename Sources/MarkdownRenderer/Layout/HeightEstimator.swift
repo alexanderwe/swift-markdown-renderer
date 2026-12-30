@@ -92,7 +92,7 @@ struct HeightEstimator {
                 attachments: content.attachmentSources(style: style),
             )
         case .thematicBreak:
-            return Estimate(size: CGSize(width: 0, height: RuleUnitContent.height), firstBaseline: 0)
+            return Estimate(size: CGSize(width: 0, height: RuleUnitContent.height(in: style.style.theme)), firstBaseline: 0)
         }
     }
 

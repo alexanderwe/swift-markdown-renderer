@@ -373,7 +373,7 @@ struct TableLayoutTests {
                 let isRed = (configuration.row + configuration.column).isMultiple(of: 2)
                 return MarkdownTableCellAppearance(
                     background: isRed ? Color(red: 1, green: 0, blue: 0) : Color(red: 0, green: 1, blue: 0),
-                    foreground: .clear,
+                    textColor: .clear,
                 )
             }
         }
@@ -433,7 +433,7 @@ struct TableLayoutTests {
         struct RedStyle: MarkdownTableStyle {
             func tableAppearance(configuration _: TableConfiguration) -> MarkdownTableAppearance { MarkdownTableAppearance() }
             func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance {
-                MarkdownTableCellAppearance(foreground: configuration.isHeader ? nil : Color(red: 1, green: 0, blue: 0))
+                MarkdownTableCellAppearance(textColor: configuration.isHeader ? nil : Color(red: 1, green: 0, blue: 0))
             }
         }
         let engine = LayoutEngine.isolated()

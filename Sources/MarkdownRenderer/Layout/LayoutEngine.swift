@@ -322,7 +322,7 @@ struct UnitContentFactory: Sendable {
             return TextUnitContent(composer.html(html), width: key.width)
         case let .table(chunk):
             // The arranger creates a format for every table.
-            guard let format = key.identity.table else { return RuleUnitContent() }
+            guard let format = key.identity.table else { return RuleUnitContent(theme: style.style.theme) }
             return TableUnitContent(chunk, format: format, key: key, factory: self)
         case let .math(latex):
             let source = UnitAttachment.Source.math(latex, .display, fontSize: style.bodyMetrics.pointSize)
@@ -330,7 +330,7 @@ struct UnitContentFactory: Sendable {
             let formulaWidth = attachmentSizes[source]?.size.width ?? 0
             return TextUnitContent(composer.displayMath(latex), width: max(key.width, formulaWidth.rounded(.up)))
         case .thematicBreak:
-            return RuleUnitContent()
+            return RuleUnitContent(theme: style.style.theme)
         }
     }
 }

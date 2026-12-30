@@ -28,7 +28,7 @@ struct HostileInputTests {
             parser.append(source)
             parser.append("a")
             let document = parser.provisionalDocument
-            _ = document.copyText(in: NSRange(location: 0, length: document.text.utf16.count))
+            _ = document.plainText(in: NSRange(location: 0, length: document.text.utf16.count))
         }
         // This takes a few milliseconds, but would take minutes with quadratic effort.
         #expect(duration < .seconds(30))

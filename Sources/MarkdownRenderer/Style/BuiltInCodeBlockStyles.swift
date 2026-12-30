@@ -39,7 +39,7 @@ extension MarkdownCodeBlockAppearance {
             background: theme.codeBlock.background,
             cornerRadius: theme.codeBlock.cornerRadius,
             padding: theme.codeBlock.padding,
-            color: theme.codeBlock.color,
+            textColor: theme.codeBlock.color,
             syntaxColors: theme.codeBlock.syntaxColors,
             header: nil,
         )

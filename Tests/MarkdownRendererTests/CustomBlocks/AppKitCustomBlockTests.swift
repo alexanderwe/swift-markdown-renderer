@@ -95,7 +95,7 @@ struct AppKitCustomBlockTests {
         try stage.drag(from: stage.start(of: "Before"), to: [CGPoint(x: 20, y: frame.maxY - 10)])
         let range = try #require(stage.view.selectedRange)
         #expect(range == NSRange(location: 0, length: 14))
-        #expect(stage.view.document.copyText(in: range).contains("one\ntwo"))
+        #expect(stage.view.document.plainText(in: range).contains("one\ntwo"))
         #expect(stage.view.controller.customBlocks.isSelected(at: 0))
         try stage.click(at: stage.point(at: "After"))
         #expect(!stage.view.controller.customBlocks.isSelected(at: 0))

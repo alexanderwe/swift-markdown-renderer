@@ -131,7 +131,8 @@ struct LayoutUnit: Sendable, Identifiable {
 
     /// The distance between a unit and the edges of the background around it.
     struct Padding: Sendable, Hashable {
-        var horizontal: CGFloat = 0
+        var leading: CGFloat = 0
+        var trailing: CGFloat = 0
         var top: CGFloat = 0
         var bottom: CGFloat = 0
     }

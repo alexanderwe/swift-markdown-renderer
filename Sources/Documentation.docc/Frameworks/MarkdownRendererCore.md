@@ -23,6 +23,7 @@ When you parse Markdown, you get a ``MarkdownDocument``. It contains the blocks 
 
 ### Contents of blocks
 
+- ``MarkdownHeading``
 - ``MarkdownCodeBlock``
 - ``MarkdownList``
 - ``MarkdownTable``

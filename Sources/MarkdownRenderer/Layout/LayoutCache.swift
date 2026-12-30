@@ -211,7 +211,7 @@ extension RenderStyle {
         style.tableStyle = AutomaticMarkdownTableStyle()
         style.layoutDirection = .leftToRight
         style.theme.blockSpacing = defaults.blockSpacing
-        style.theme.separator = defaults.separator
+        style.theme.thematicBreak.color = defaults.thematicBreak.color
         style.theme.list = defaults.list
         style.theme.headings.spacingBefore = defaults.headings.spacingBefore
         style.theme.blockQuote.barColor = defaults.blockQuote.barColor

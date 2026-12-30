@@ -66,7 +66,7 @@ struct TerminalStyle: MarkdownCodeBlockStyle {
     func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
         MarkdownCodeBlockAppearance(
             background: .black,
-            color: .green,
+            textColor: .green,
             header: MarkdownCodeBlockAppearance.Header(color: .gray, separator: .separator)
         )
     }

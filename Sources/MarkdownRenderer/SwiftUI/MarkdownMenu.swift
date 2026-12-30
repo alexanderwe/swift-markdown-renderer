@@ -14,7 +14,7 @@ public struct MarkdownTextSelection: Sendable, Hashable {
     ///
     /// List items have their markers, for example. Use ``MarkdownRendererCore/MarkdownDocument/sourceRange(forTextRange:)`` to
     /// find the Markdown.
-    public var text: String { document.copyText(in: range) }
+    public var plainText: String { document.plainText(in: range) }
 
     // MARK: - Initializers
     public init(document: MarkdownDocument, range: NSRange) {
@@ -273,18 +273,18 @@ private struct MarkdownEditMenuModifier: ViewModifier {
 extension View {
     /// Adds your commands to the menu that appears when the user selects text in ``MarkdownView``s within this view.
     ///
-    /// Your commands appear next to those of the system, such as Copy. Use ``markdownEditMenuRemoveCommands(_:)`` to remove
+    /// Your commands appear next to those of the system, such as Copy. Use ``markdownEditMenu(removing:)`` to remove
     /// system commands.
     ///
     /// ```swift
     /// MarkdownView(message.text)
     ///     .markdownEditMenu { selection in
     ///         MarkdownMenuButton("Quote", systemImage: "text.quote") {
-    ///             draft.quote(selection.text)
+    ///             draft.quote(selection.plainText)
     ///         }
     ///         MarkdownMenu("Rewrite", systemImage: "wand.and.sparkles") {
     ///             for tone in Tone.allCases {
-    ///                 MarkdownMenuButton(tone.name) { rewrite(selection.text, tone) }
+    ///                 MarkdownMenuButton(tone.name) { rewrite(selection.plainText, tone) }
     ///             }
     ///         }
     ///     }
@@ -305,7 +305,7 @@ extension View {
     ///
     /// ```swift
     /// MarkdownView(message.text)
-    ///     .markdownEditMenuRemoveCommands([.lookUp, .share])
+    ///     .markdownEditMenu(removing: [.lookUp, .share])
     /// ```
     ///
     /// Several of these modifiers add up. The commands of ``markdownEditMenu(menu:)`` stay in any case. If there are no commands
@@ -315,7 +315,7 @@ extension View {
     /// disable the selection with ``markdownTextSelection(_:)``.
     ///
     /// - Parameter commands: The commands to remove. An empty set changes nothing.
-    public nonisolated func markdownEditMenuRemoveCommands(_ commands: MarkdownSystemCommands) -> some View {
+    public nonisolated func markdownEditMenu(removing commands: MarkdownSystemCommands) -> some View {
         transformEnvironment(\.markdownRemovedMenuCommands) { $0.formUnion(commands) }
     }
 }

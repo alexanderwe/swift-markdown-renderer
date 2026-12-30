@@ -14,7 +14,7 @@ extension MarkdownTextView {
     // MARK: - Private Properties
     /// The selected text as it is copied, or `nil` if nothing is selected.
     private var selectedText: String? {
-        selectedRange.map(controller.document.copyText(in:)).flatMap { $0.isEmpty ? nil : $0 }
+        selectedRange.map(controller.document.plainText(in:)).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Apps can find the item by its action, to add their own items next to it.
@@ -30,7 +30,7 @@ extension MarkdownTextView {
         guard let selectedText, let selectedRange else { return nil }
         let item = NSPasteboardItem()
         if types.contains(.string) { item.setString(selectedText, forType: .string) }
-        if types.contains(.html) { item.setString(controller.document.copyHTML(in: selectedRange), forType: .html) }
+        if types.contains(.html) { item.setString(controller.document.html(in: selectedRange), forType: .html) }
         return item.types.isEmpty ? nil : item
     }
 

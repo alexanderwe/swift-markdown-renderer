@@ -78,7 +78,7 @@ final class TableCellFormat: Sendable, Hashable {
         self.textStyle = textStyle
         self.measuringStyle = measuringStyle
         self.background = appearance.background.map { PlatformColor($0) }
-        self.foreground = appearance.foreground.map { PlatformColor($0) }
+        self.foreground = appearance.textColor.map { PlatformColor($0) }
     }
 
     // MARK: - Methods

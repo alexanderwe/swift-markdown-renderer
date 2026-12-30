@@ -41,15 +41,18 @@ struct StackedCode: View {
             if let header { language(header, appearance: appearance) }
             text(colors: colors, key: key)
                 .font(font)
-                .foregroundStyle(appearance.color ?? theme.text.color)
+                .foregroundStyle(appearance.textColor ?? theme.text.color)
                 .accessibilityTextContentType(.sourceCode)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // Code is always written from left to right.
                 .environment(\.layoutDirection, .leftToRight)
-                .padding(.horizontal, appearance.padding)
-                .padding(.top, chunk.isFirst && isSeparate ? appearance.padding : 0)
-                .padding(.bottom, chunk.isLast ? appearance.padding : 0)
+                .padding(EdgeInsets(
+                    top: chunk.isFirst && isSeparate ? appearance.padding.top : 0,
+                    leading: appearance.padding.leading,
+                    bottom: chunk.isLast ? appearance.padding.bottom : 0,
+                    trailing: appearance.padding.trailing,
+                ))
         }
         .background { appearance.background.map { shape(radius: appearance.cornerRadius).fill($0) } }
         .overlay { appearance.border.map { border($0, radius: appearance.cornerRadius) } }
@@ -75,8 +78,9 @@ struct StackedCode: View {
             .foregroundStyle(header.color)
             .lineLimit(1)
             .accessibilityLabel(chunk.spokenTitle)
-            .padding(.horizontal, appearance.padding)
-            .padding(.vertical, max(6, appearance.padding) * 2 / 3)
+            .padding(.leading, appearance.padding.leading)
+            .padding(.trailing, appearance.padding.trailing)
+            .padding(.vertical, max(6, appearance.padding.top) * 2 / 3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { header.background.map { shape(radius: appearance.cornerRadius).fill($0) } }
             .overlay(alignment: .bottom) {

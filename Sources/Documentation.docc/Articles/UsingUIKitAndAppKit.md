@@ -25,7 +25,7 @@ final class NoteController: MarkdownTextViewDelegate {
 
     func markdownTextViewDidChangeSelection(_ textView: MarkdownTextView) {
         guard let range = textView.selectedRange else { return }
-        show(quote: textView.document.copyText(in: range))
+        show(quote: textView.document.plainText(in: range))
     }
 
     private func show(quote: String) {}

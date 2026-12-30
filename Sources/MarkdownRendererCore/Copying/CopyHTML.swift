@@ -9,7 +9,8 @@ extension MarkdownDocument {
     // MARK: - Methods
     /// Creates the formatted text to copy for a selection, as a fragment of HTML.
     ///
-    /// Put it on the pasteboard together with ``copyText(in:)``, so that headings, lists and tables survive in apps for formatted
+    /// Put it on the pasteboard together with ``plainText(in:)``, so that headings, lists and tables survive in apps for
+    /// formatted
     /// text. It contains no colors and fonts, because the text should look like the one around it.
     ///
     /// Documents can come from untrusted sources, and nobody sees what is copied. Images are therefore replaced by their
@@ -17,7 +18,7 @@ extension MarkdownDocument {
     /// kept.
     ///
     /// - Parameter range: A range in ``text``, in UTF-16 code units. Parts outside of the text are ignored.
-    public func copyHTML(in range: NSRange) -> String {
+    public func html(in range: NSRange) -> String {
         guard let selection = selection(for: range), !selection.isEmpty else { return "" }
         let selected = segments.indices.filter { index in
             let textRange = segments[index].textRange

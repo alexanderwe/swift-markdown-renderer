@@ -81,9 +81,9 @@ struct MarkdownMenuTests {
     func theTextOfASelection() {
         let document = MarkdownDocument(parsing: "- One\n- **Two**")
         let everything = NSRange(location: 0, length: document.text.utf16.count)
-        #expect(MarkdownTextSelection(document: document, range: everything).text == "- One\n- Two")
+        #expect(MarkdownTextSelection(document: document, range: everything).plainText == "- One\n- Two")
         let word = (document.text as NSString).range(of: "Two")
-        #expect(MarkdownTextSelection(document: document, range: word).text == "Two")
+        #expect(MarkdownTextSelection(document: document, range: word).plainText == "Two")
     }
 
     @Test("The Markdown of a selection can be found as the documentation shows it")

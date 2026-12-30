@@ -112,7 +112,7 @@ private struct StackedCell: View {
             }
         Text(AttributedString(inlines, font: font, theme: theme))
             .font(appearance.fontWeight.map { font.weight($0) } ?? font)
-            .foregroundStyle(appearance.foreground.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.foreground))
+            .foregroundStyle(appearance.textColor.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.foreground))
             .multilineTextAlignment(textAlignment)
             .padding(appearance.padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: horizontal, vertical: vertical))

@@ -47,6 +47,11 @@ extension MarkdownSyntaxHighlighter where Self: AnyObject {
 /// A part of the code that can have a color of its own.
 public struct MarkdownSyntaxToken: Sendable, Hashable {
     /// What a part of the code is. ``MarkdownSyntaxColors`` has a color for each of them.
+    ///
+    /// Later versions can add other kinds, so a `switch` over them needs an `@unknown default`.
+    #if hasAttribute(nonexhaustive)
+    @nonexhaustive
+    #endif
     public enum Kind: Sendable, Hashable, CaseIterable {
         /// Something that adds information to a declaration, such as `@MainActor`, or a directive such as `#include`.
         case attribute

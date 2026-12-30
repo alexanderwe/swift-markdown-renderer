@@ -96,10 +96,10 @@ struct AppKitMenuTests {
     func theItemsOfTheModifier() throws {
         var chosen: [String] = []
         let host = HostedView(MarkdownView("Hello world").markdownEditMenu { selection in
-            MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.text) }
+            MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.plainText) }
             MarkdownMenuButton("Unavailable") {}.disabled()
             MarkdownMenu("More") {
-                MarkdownMenuButton("Nested", role: .destructive) { chosen.append("nested \(selection.text)") }
+                MarkdownMenuButton("Nested", role: .destructive) { chosen.append("nested \(selection.plainText)") }
                 MarkdownMenuButton("Also unavailable") {}.disabled()
             }
         })
@@ -177,7 +177,7 @@ struct AppKitMenuTests {
         let host = HostedView(
             MarkdownView("Hello world")
                 .markdownEditMenu { _ in MarkdownMenuButton("Quote") {} }
-                .markdownEditMenuRemoveCommands(commands),
+                .markdownEditMenu(removing: commands),
         )
         let view = try #require(host.textView)
         view.selectedRange = NSRange(location: 0, length: 5)

@@ -19,7 +19,7 @@ struct MathTests {
         #expect(inlines("Text \(formula) $y$") == [.text("Text "), .displayMath("x"), .text(" "), .math("y")])
         let document = MarkdownDocument(parsing: "Text \(formula) $y$")
         #expect(document.segments.count == 1)
-        #expect(document.copyText(in: NSRange(location: 0, length: 8)) == "Text $$x$$ $y$")
+        #expect(document.plainText(in: NSRange(location: 0, length: 8)) == "Text $$x$$ $y$")
     }
 
     @Test("A display formula on its own line is shown separately", arguments: [
@@ -53,7 +53,7 @@ struct MathTests {
             if case .listItem(_, _?, _) = segment.containers.first { true } else { false }
         }
         #expect(markers == [true, false, false, true])
-        #expect(document.copyText(in: NSRange(location: 0, length: 17)) == "- Text:\n    $$x$$\n    More\n- Next")
+        #expect(document.plainText(in: NSRange(location: 0, length: 17)) == "- Text:\n    $$x$$\n    More\n- Next")
         #expect(document.sourceRange(forTextRange: NSRange(location: 6, length: 1)) == 10 ..< 15)
         #expect(document.sourceRange(forTextRange: NSRange(location: 8, length: 4)) == 18 ..< 22)
         #expect(document.textRange(forSourceRange: 18 ..< 22) == NSRange(location: 8, length: 4))
@@ -93,7 +93,7 @@ struct MathTests {
     func keepsOtherFormulasInTheirParagraph() {
         #expect(kinds("$x$") == [.paragraph([.math("x")])])
         #expect(kinds("a\n$$\nx\n$$") == [.paragraph([.text("a"), .softBreak, .displayMath("x")])])
-        #expect(kinds("# $x$") == [.heading(level: 1, [.math("x")])])
+        #expect(kinds("# $x$") == [.heading(MarkdownHeading(level: 1, content: [.math("x")]))])
     }
 
     @Test("Display formulas can contain blank lines and Markdown syntax")

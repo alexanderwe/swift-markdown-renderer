@@ -24,7 +24,7 @@ struct EditMenuModifierTests {
             let count = model.count
             Reader(model: model)
                 .markdownEditMenu { selection in
-                    MarkdownMenuButton("Choose \(count)") { model.chosen.append("\(count) \(selection.text)") }
+                    MarkdownMenuButton("Choose \(count)") { model.chosen.append("\(count) \(selection.plainText)") }
                 }
         }
     }
@@ -53,8 +53,8 @@ struct EditMenuModifierTests {
         // MARK: - Subviews
         var body: some View {
             MarkdownView("Hello world")
-                .markdownEditMenuRemoveCommands(model.count.isMultiple(of: 2) ? [] : .copy)
-                .markdownEditMenuRemoveCommands([.share, .lookUp])
+                .markdownEditMenu(removing: model.count.isMultiple(of: 2) ? [] : .copy)
+                .markdownEditMenu(removing: [.share, .lookUp])
         }
     }
 
@@ -83,7 +83,7 @@ struct EditMenuModifierTests {
                     MarkdownView(MarkdownDocument(parsing: block.content.code))
                 }
                 .markdownEditMenu { selection in
-                    MarkdownMenuButton("Inner") { model.chosen.append(selection.text) }
+                    MarkdownMenuButton("Inner") { model.chosen.append(selection.plainText) }
                 }
                 .markdownEditMenu { _ in MarkdownMenuButton("Outer") {} },
         )

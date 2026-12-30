@@ -107,7 +107,7 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
     public var background: Color?
 
     /// The text color, or `nil` to use the color of the theme.
-    public var foreground: Color?
+    public var textColor: Color?
 
     /// The font, or `nil` to use the font of the document.
     public var font: Font?
@@ -121,7 +121,7 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
     // MARK: - Initializers
     public init(
         background: Color? = nil,
-        foreground: Color? = nil,
+        textColor: Color? = nil,
         font: Font? = nil,
         fontWeight: Font.Weight? = nil,
         padding: EdgeInsets = Self.defaultPadding,
@@ -129,7 +129,7 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
         verticalAlignment: VerticalAlignment = .top,
     ) {
         self.background = background
-        self.foreground = foreground
+        self.textColor = textColor
         self.font = font
         self.fontWeight = fontWeight
         self.padding = padding
@@ -140,13 +140,10 @@ public struct MarkdownTableCellAppearance: Sendable, Hashable {
     // MARK: - Methods
     public func hash(into hasher: inout Hasher) {
         hasher.combine(background)
-        hasher.combine(foreground)
+        hasher.combine(textColor)
         hasher.combine(font)
         hasher.combine(fontWeight)
-        hasher.combine(padding.top)
-        hasher.combine(padding.leading)
-        hasher.combine(padding.bottom)
-        hasher.combine(padding.trailing)
+        hasher.combine(padding)
         hasher.combine(alignment)
         hasher.combine(verticalAlignment)
     }

@@ -10,7 +10,7 @@ When a user selects text, the system shows a menu with commands such as Copy and
 MarkdownView(message.text)
     .markdownEditMenu { selection in
         MarkdownMenuButton("Quote", systemImage: "text.quote") {
-            draft.quote(selection.text)
+            draft.quote(selection.plainText)
         }
     }
 ```
@@ -32,7 +32,7 @@ The closure runs every time the menu opens, so your commands can depend on the s
     }
     MarkdownMenu("Rewrite", systemImage: "wand.and.sparkles") {
         for tone in Tone.allCases {
-            MarkdownMenuButton(tone.name) { rewrite(selection.text, tone) }
+            MarkdownMenuButton(tone.name) { rewrite(selection.plainText, tone) }
                 .disabled(!assistant.isAvailable)
         }
     }
@@ -43,14 +43,14 @@ An iPhone only has room for one or two of your commands before the user has to e
 
 ### Remove system commands
 
-If a system command doesn't fit your app, or if you replace it with your own, remove it with ``/MarkdownRenderer/SwiftUICore/View/markdownEditMenuRemoveCommands(_:)``:
+If a system command doesn't fit your app, or if you replace it with your own, remove it with ``/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(removing:)``:
 
 ```swift
 MarkdownView(message.text)
     .markdownEditMenu { selection in
-        MarkdownMenuButton("Translate", systemImage: "translate") { translate(selection.text) }
+        MarkdownMenuButton("Translate", systemImage: "translate") { translate(selection.plainText) }
     }
-    .markdownEditMenuRemoveCommands(.lookUp)
+    .markdownEditMenu(removing: .lookUp)
 ```
 
 In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands`` instead. You can remove these commands:
@@ -69,7 +69,7 @@ Removing a command only changes the menu. Without Copy, users can still copy tex
 
 ### Get the Markdown of the selection
 
-``/MarkdownRenderer/MarkdownTextSelection/text`` contains the text as it would be copied, without its formatting. If you need the Markdown, use the range of the selection to find the matching part of the source:
+``/MarkdownRenderer/MarkdownTextSelection/plainText`` contains the text as it would be copied, without its formatting. If you need the Markdown, use the range of the selection to find the matching part of the source:
 
 ```swift
 let source = selection.document.source.utf8
@@ -89,7 +89,7 @@ func markdownTextView(
     editMenuForTextIn range: NSRange,
     suggestedActions: [UIMenuElement],
 ) -> UIMenu? {
-    let text = textView.document.copyText(in: range)
+    let text = textView.document.plainText(in: range)
     let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
         self?.quote(text)
     }

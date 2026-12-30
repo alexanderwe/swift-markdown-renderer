@@ -203,7 +203,7 @@ struct UIKitSelectionTests {
         #expect(selection.canPerformAction(#selector((any UIResponderStandardEditActions).copy(_:)), withSender: nil))
         #expect(!selection.canPerformAction(#selector((any UIResponderStandardEditActions).selectAll(_:)), withSender: nil))
         #expect(!selection.canPerformAction(#selector((any UIResponderStandardEditActions).paste(_:)), withSender: nil))
-        #expect(host.textView.document.copyText(in: selection.controllerRange) == "- One\n- Two A cat")
+        #expect(host.textView.document.plainText(in: selection.controllerRange) == "- One\n- Two A cat")
     }
 
     @Test("A selection inside of a link offers actions for it")

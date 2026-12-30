@@ -157,7 +157,8 @@ struct TreeConverter {
             }
             return .paragraph(inlines(inBlock: node, id: id, depth: depth))
         case CMARK_NODE_HEADING:
-            return .heading(level: Int(cmark_node_get_heading_level(node)), inlines(inBlock: node, id: id, depth: depth))
+            let level = Int(cmark_node_get_heading_level(node))
+            return .heading(MarkdownHeading(level: level, content: inlines(inBlock: node, id: id, depth: depth)))
         case CMARK_NODE_BLOCK_QUOTE:
             return .blockQuote(blocks(in: node, parent: id, depth: depth))
         case CMARK_NODE_LIST:

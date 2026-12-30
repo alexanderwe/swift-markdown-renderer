@@ -112,7 +112,7 @@ struct SelectionScreen: View {
     @MarkdownMenuBuilder
     private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
         MarkdownMenuButton("Quote", systemImage: "text.quote") {
-            quotes.append(selection.text)
+            quotes.append(selection.plainText)
         }
         if highlights.contains(where: { NSIntersectionRange($0, selection.range).length > 0 }) {
             MarkdownMenuButton("Remove Highlight", systemImage: "eraser", role: .destructive) {
@@ -124,8 +124,8 @@ struct SelectionScreen: View {
             }
         }
         MarkdownMenu("Quote As", systemImage: "textformat") {
-            MarkdownMenuButton("Uppercase") { quotes.append(selection.text.localizedUppercase) }
-            MarkdownMenuButton("Lowercase") { quotes.append(selection.text.localizedLowercase) }
+            MarkdownMenuButton("Uppercase") { quotes.append(selection.plainText.localizedUppercase) }
+            MarkdownMenuButton("Lowercase") { quotes.append(selection.plainText.localizedLowercase) }
         }
     }
 

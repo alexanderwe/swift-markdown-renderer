@@ -10,7 +10,7 @@ public import SwiftUI
 ///     func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
 ///         .init(
 ///             background: .black,
-///             color: .green,
+///             textColor: .green,
 ///             header: .init(color: .gray, showsLanguage: configuration.language != "sh"),
 ///         )
 ///     }
@@ -72,18 +72,20 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
     }
 
     // MARK: - Public Properties
+    public static let defaultPadding = EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
+
     public var background: Color?
     public var border: MarkdownStroke?
     public var cornerRadius: CGFloat
     /// The distance between the code and the edges.
-    public var padding: CGFloat
+    public var padding: EdgeInsets
 
     /// The color of the code, or `nil` to use the color of normal text.
-    public var color: Color?
+    public var textColor: Color?
 
     /// The colors of keywords, strings and so on.
     ///
-    /// `nil` stands for those of the theme. If the style has a ``color`` of its own, the whole code has this one, because the
+    /// `nil` stands for those of the theme. If the style has a ``textColor`` of its own, the whole code has this one, because the
     /// theme does not know the background.
     public var syntaxColors: MarkdownSyntaxColors?
 
@@ -95,8 +97,8 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         background: Color? = nil,
         border: MarkdownStroke? = nil,
         cornerRadius: CGFloat = 10,
-        padding: CGFloat = 12,
-        color: Color? = nil,
+        padding: EdgeInsets = Self.defaultPadding,
+        textColor: Color? = nil,
         syntaxColors: MarkdownSyntaxColors? = nil,
         header: Header? = Header(),
     ) {
@@ -104,14 +106,24 @@ public struct MarkdownCodeBlockAppearance: Sendable, Hashable {
         self.border = border
         self.cornerRadius = cornerRadius
         self.padding = padding
-        self.color = color
+        self.textColor = textColor
         self.syntaxColors = syntaxColors
         self.header = header
     }
 
     // MARK: - Methods
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(background)
+        hasher.combine(border)
+        hasher.combine(cornerRadius)
+        hasher.combine(padding)
+        hasher.combine(textColor)
+        hasher.combine(syntaxColors)
+        hasher.combine(header)
+    }
+
     /// The colors of the parts of the code, in a certain theme.
     func syntaxColors(in theme: MarkdownTheme) -> MarkdownSyntaxColors {
-        syntaxColors ?? (color == nil ? theme.codeBlock.syntaxColors : .plain)
+        syntaxColors ?? (textColor == nil ? theme.codeBlock.syntaxColors : .plain)
     }
 }

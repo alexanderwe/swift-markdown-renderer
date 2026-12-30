@@ -20,7 +20,7 @@ extension MarkdownDocument {
     ///   become spaces for the same reason.
     ///
     /// - Parameter range: A range in ``text``, in UTF-16 code units. Parts outside of the text are ignored.
-    public func copyText(in range: NSRange) -> String {
+    public func plainText(in range: NSRange) -> String {
         guard let selection = selection(for: range),
               let length = segments.last.map({ NSMaxRange($0.textRange) }) else { return "" }
         var result = ""

@@ -128,7 +128,7 @@ extension MarkdownTextView {
 
     // MARK: Selection
     override public func accessibilitySelectedText() -> String? {
-        selectedRange.map(document.copyText(in:)) ?? ""
+        selectedRange.map(document.plainText(in:)) ?? ""
     }
 
     override public func accessibilitySelectedTextRange() -> NSRange {

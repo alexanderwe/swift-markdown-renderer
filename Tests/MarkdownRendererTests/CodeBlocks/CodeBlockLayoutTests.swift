@@ -19,7 +19,7 @@ struct CodeBlockLayoutTests {
 
         // MARK: - Methods
         func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
-            MarkdownCodeBlockAppearance(background: background, padding: padding, color: color, header: header)
+            MarkdownCodeBlockAppearance(background: background, padding: EdgeInsets(padding), textColor: color, header: header)
         }
     }
 
@@ -96,11 +96,37 @@ struct CodeBlockLayoutTests {
     }
 
     // MARK: Style
+    @Test("Every edge can have another distance, and the sides are mirrored for right-to-left text", arguments: [
+        LayoutDirection.leftToRight, .rightToLeft,
+    ])
+    func everyEdgeCanHaveItsOwnDistance(direction: LayoutDirection) throws {
+        struct UnevenStyle: MarkdownCodeBlockStyle {
+            func codeBlockAppearance(configuration _: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
+                let padding = EdgeInsets(top: 10, leading: 20, bottom: 30, trailing: 40)
+                return MarkdownCodeBlockAppearance(background: .gray, padding: padding, header: nil)
+            }
+        }
+        let source = "```\n" + String(repeating: "wide ", count: 100) + "\n```"
+        var style = style(UnevenStyle())
+        style.layoutDirection = direction
+        let layout = engine.finishedLayout(LayoutRequest(source, style: style))
+        let unit = layout.units[0]
+        #expect(unit.frame.minX == (direction == .leftToRight ? 20 : 40) && unit.frame.width == 300)
+        #expect(unit.frame.minY == 10 && layout.size.height == unit.frame.maxY + 30)
+        // Long lines are cut off at the edges of the background.
+        #expect(unit.visibleFrame.minX == 0 && unit.visibleFrame.maxX == 360)
+        #expect(try #require(layout.wideContent(ofUnitAt: 0)).frame == CGRect(origin: .zero, size: layout.size))
+    }
+
     @Test("A style sees the language as it is written")
     func theStyleSeesTheLanguage() {
         struct LanguageStyle: MarkdownCodeBlockStyle {
             func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
-                MarkdownCodeBlockAppearance(cornerRadius: 0, padding: configuration.language == "sh" ? 30 : 5, header: nil)
+                MarkdownCodeBlockAppearance(
+                    cornerRadius: 0,
+                    padding: EdgeInsets(configuration.language == "sh" ? 30 : 5),
+                    header: nil,
+                )
             }
         }
         let layout = layout("```sh\na\n```\n\n```swift\na\n```\n\n```\na\n```", LanguageStyle())
@@ -121,7 +147,7 @@ struct CodeBlockLayoutTests {
     @Test("The theme only sets the look of the automatic style")
     func theThemeSetsTheAutomaticStyle() {
         var style = style(.automatic)
-        style.theme.codeBlock.padding = 25
+        style.theme.codeBlock.padding = EdgeInsets(25)
         #expect(engine.finishedLayout(LayoutRequest("```\na\n```", style: style)).units[0].frame.minX == 25)
         style.codeBlockStyle = TestStyle()
         #expect(engine.finishedLayout(LayoutRequest("```\na\n```", style: style)).units[0].frame.minX == 12)

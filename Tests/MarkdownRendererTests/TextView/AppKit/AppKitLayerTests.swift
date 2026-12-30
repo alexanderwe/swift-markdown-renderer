@@ -79,7 +79,7 @@ struct AppKitLayerTests {
     func environmentChangesDrawAgain() {
         let stage = TestStage("Hello [link](https://example.com)\n\n- Item")
         stage.window.appearance = NSAppearance(named: .aqua)
-        let units = stage.view.controller.layout.units.map { ObjectIdentifier($0.content ?? RuleUnitContent()) }
+        let units = stage.view.controller.layout.units.map { ObjectIdentifier($0.content ?? RuleUnitContent(theme: .default)) }
         let light = draw(stage.view)
         stage.window.appearance = NSAppearance(named: .darkAqua)
         stage.view.viewDidChangeEffectiveAppearance()
@@ -89,7 +89,8 @@ struct AppKitLayerTests {
         #expect(draw(stage.view).allSatisfy { $0.value == (light[$0.key] ?? 0) + 2 })
         stage.view.tint = .systemRed
         #expect(draw(stage.view).allSatisfy { $0.value == (light[$0.key] ?? 0) + 3 })
-        #expect(stage.view.controller.layout.units.map { ObjectIdentifier($0.content ?? RuleUnitContent()) } == units)
+        #expect(stage.view.controller.layout.units
+            .map { ObjectIdentifier($0.content ?? RuleUnitContent(theme: .default)) } == units)
         // Nothing changed, so there is nothing to draw.
         stage.view.updateLayers()
         #expect(draw(stage.view).allSatisfy { $0.value == (light[$0.key] ?? 0) + 3 })

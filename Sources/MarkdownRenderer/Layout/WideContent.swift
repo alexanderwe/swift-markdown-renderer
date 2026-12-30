@@ -69,10 +69,21 @@ extension LayoutUnit {
         !isOverflowing && (hiddenWidth > 0 || contentOffset != 0)
     }
 
+    /// The area between the left and the right edge of the background.
+    fileprivate var paddedFrame: CGRect {
+        let left = key.identity.isRightToLeft ? padding.trailing : padding.leading
+        return CGRect(
+            x: frame.minX - left,
+            y: frame.minY,
+            width: frame.width + padding.leading + padding.trailing,
+            height: frame.height,
+        )
+    }
+
     /// The area in which the content is visible. Wide content extends into the padding, so that it disappears at the edge of
     /// the background and not somewhere inside of it.
     var visibleFrame: CGRect {
-        if isClipped { return frame.insetBy(dx: -padding.horizontal, dy: 0) }
+        if isClipped { return paddedFrame }
         guard isOverflowing, let content else { return frame }
         return frame.union(CGRect(
             x: frame.minX - contentOffset,
@@ -115,9 +126,9 @@ extension DocumentLayout {
             id: id,
             units: start ..< end,
             frame: CGRect(
-                x: first.frame.minX - first.padding.horizontal,
+                x: first.paddedFrame.minX,
                 y: first.frame.minY - first.padding.top,
-                width: first.frame.width + 2 * first.padding.horizontal,
+                width: first.paddedFrame.width,
                 height: last.frame.maxY + last.padding.bottom - first.frame.minY + first.padding.top,
             ),
             offset: first.contentOffset,

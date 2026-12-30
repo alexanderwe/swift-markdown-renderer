@@ -217,6 +217,18 @@ struct LayoutGeometryTests {
         #expect(content.link(at: CGPoint(x: rect.maxX + 4, y: rect.midY)) == nil)
     }
 
+    // MARK: Lines
+    @Test("The line of a thematic break is as high as the theme says", arguments: [1, 4])
+    func theThemeSetsTheHeightOfThematicBreaks(width: CGFloat) throws {
+        var style = RenderStyle(font: .system(size: 17))
+        style.theme.thematicBreak = MarkdownStroke(color: .red, width: width)
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest("One\n\n---\n\nTwo", style: style))
+        let line = try #require(layout.decorations.first)
+        #expect(layout.decorations.count == 1 && line.frame.height == width && line.frame.width == layout.width)
+        #expect(layout.units[2].frame.minY == line.frame.maxY + style.theme.blockSpacing)
+        #expect(line.kind.solidArea(theme: style.theme)?.color == .red)
+    }
+
     // MARK: Helpers
     private func content(of source: String, width: CGFloat = 360) throws -> TextUnitContent {
         let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(source, width: width))

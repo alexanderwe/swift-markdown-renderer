@@ -197,7 +197,7 @@ struct CustomizationScreen: View {
             .markdownStreamingAnimation(animation.value)
             .markdownTextSelection(isSelectable ? .enabled : .disabled)
             .markdownEditMenu(menu: menuItems)
-            .markdownEditMenuRemoveCommands(systemCommands.removed)
+            .markdownEditMenu(removing: systemCommands.removed)
             .fontDesign(fontDesign.value)
             .environment(\.openURL, OpenURLAction(handler: open))
     }
@@ -328,12 +328,12 @@ struct CustomizationScreen: View {
     @MarkdownMenuBuilder
     private func menuItems(for selection: MarkdownTextSelection) -> MarkdownMenuContent {
         if selectionMenu != .system {
-            MarkdownMenuButton("Quote", systemImage: "text.quote") { quote = selection.text }
+            MarkdownMenuButton("Quote", systemImage: "text.quote") { quote = selection.plainText }
         }
         if selectionMenu == .submenu {
             MarkdownMenu("Quote As", systemImage: "textformat") {
                 MarkdownMenuButton("Markdown") { quote = selection.markdown }
-                MarkdownMenuButton("Uppercase") { quote = selection.text.localizedUppercase }
+                MarkdownMenuButton("Uppercase") { quote = selection.plainText.localizedUppercase }
             }
             MarkdownMenuButton("Clear Quote", systemImage: "trash", role: .destructive) { quote = nil }
                 .disabled(quote == nil)

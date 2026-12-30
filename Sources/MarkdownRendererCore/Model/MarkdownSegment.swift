@@ -143,8 +143,9 @@ struct SegmentBuilder: Sendable {
         switch block.kind {
         case let .paragraph(inlines):
             append(inlines, block: block, containers: containers)
-        case let .heading(level, inlines):
-            emit(.heading(level: level, inlines), text: inlines.renderedText, block: block, containers: containers)
+        case let .heading(heading):
+            let content = MarkdownSegment.Content.heading(level: heading.level, heading.content)
+            emit(content, text: heading.content.renderedText, block: block, containers: containers)
         case let .codeBlock(code):
             append(code, block: block, containers: containers)
         case let .table(table):

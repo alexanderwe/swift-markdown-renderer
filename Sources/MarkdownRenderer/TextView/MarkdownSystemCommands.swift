@@ -1,6 +1,6 @@
 /// The commands of the system in the menu for selected text.
 ///
-/// Remove them with ``SwiftUICore/View/markdownEditMenuRemoveCommands(_:)`` or with
+/// Remove them with ``SwiftUICore/View/markdownEditMenu(removing:)`` or with
 /// `MarkdownTextView.removedMenuCommands`. Not all of them exist on every platform. Removing one that does not exist has no
 /// effect.
 public struct MarkdownSystemCommands: OptionSet, Hashable, Sendable {

@@ -35,9 +35,14 @@ public struct MarkdownBlock: Sendable, Hashable, Identifiable {
 
 extension MarkdownBlock {
     /// The type of a block together with its content.
+    ///
+    /// Later versions can add other types, so a `switch` over them needs an `@unknown default`.
+    #if hasAttribute(nonexhaustive)
+    @nonexhaustive
+    #endif
     public indirect enum Kind: Sendable, Hashable {
         case paragraph([MarkdownInline])
-        case heading(level: Int, [MarkdownInline])
+        case heading(MarkdownHeading)
         case blockQuote([MarkdownBlock])
         case list(MarkdownList)
         case codeBlock(MarkdownCodeBlock)
@@ -48,6 +53,20 @@ extension MarkdownBlock {
         case html(String)
         case thematicBreak
         case footnote(MarkdownFootnote)
+    }
+}
+
+/// The title of a section.
+public struct MarkdownHeading: Sendable, Hashable {
+    // MARK: - Public Properties
+    /// A number from 1 to 6. The most important heading has level 1.
+    public let level: Int
+    public let content: [MarkdownInline]
+
+    // MARK: - Initializers
+    package init(level: Int, content: [MarkdownInline]) {
+        self.level = level
+        self.content = content
     }
 }
 
@@ -144,6 +163,11 @@ public struct MarkdownFootnote: Sendable, Hashable {
 }
 
 /// A piece of text inside a block.
+///
+/// Later versions can add other cases, so a `switch` over them needs an `@unknown default`.
+#if hasAttribute(nonexhaustive)
+@nonexhaustive
+#endif
 public indirect enum MarkdownInline: Sendable, Hashable {
     case text(String)
     case code(String)

@@ -34,6 +34,11 @@ protocol ImmediateMathRenderer: MarkdownMathRenderer {
 }
 
 /// The reasons why a formula cannot be rendered.
+///
+/// Later versions can add other reasons, so a `switch` over them needs an `@unknown default`.
+#if hasAttribute(nonexhaustive)
+@nonexhaustive
+#endif
 public enum MarkdownMathError: Error {
     /// The LaTeX source is malformed or uses commands the renderer does not know.
     case invalidFormula(reason: String)

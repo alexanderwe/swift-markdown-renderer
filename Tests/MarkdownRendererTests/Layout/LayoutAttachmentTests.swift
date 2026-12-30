@@ -72,7 +72,11 @@ struct LayoutAttachmentTests {
                 kind: .paragraph([.text("Let "), .math("x^2"), .text(" be")]),
                 sourceRange: 0 ..< 0,
             ),
-            MarkdownBlock(id: MarkdownBlock.ID(path: [1]), kind: .heading(level: 1, [.math("x^2")]), sourceRange: 0 ..< 0),
+            MarkdownBlock(
+                id: MarkdownBlock.ID(path: [1]),
+                kind: .heading(MarkdownHeading(level: 1, content: [.math("x^2")])),
+                sourceRange: 0 ..< 0,
+            ),
             MarkdownBlock(id: MarkdownBlock.ID(path: [2]), kind: .math(latex), sourceRange: 0 ..< 0),
         ])
         #expect(document.text == "Let \u{FFFC} be\n\u{FFFC}\n\u{FFFC}")
