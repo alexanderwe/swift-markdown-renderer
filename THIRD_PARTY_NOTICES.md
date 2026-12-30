@@ -12,7 +12,7 @@ Apps with MarkdownRenderer also contain code from the projects below. Their lice
 | [GitHub Flavored Markdown specification](https://github.github.com/gfm/) | CC-BY-SA-4.0 | Never, only in the tests |
 | Agent skills by Antoine van der Lee | MIT | Never, only in the repository |
 
-The notices belong to swift-cmark 0.9.0 and SwiftMath 1.8.1, the exact versions in [Package.swift](Package.swift), and to the versions of Tree-sitter and its parsers in [parsers.json](Scripts/parsers.json).
+The notices were taken from swift-cmark 0.9.0 and SwiftMath 1.8.1, the minimum versions in [Package.swift](Package.swift), and from the versions of Tree-sitter and its parsers in [parsers.json](Scripts/parsers.json). Your app can contain a newer version of swift-cmark or SwiftMath. In this case, check whether its license has changed.
 
 ## swift-cmark
 

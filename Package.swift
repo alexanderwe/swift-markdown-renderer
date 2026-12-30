@@ -26,9 +26,10 @@ let package = Package(
         .trait(name: "SyntaxHighlighting", description: "Colors the code in code blocks with Tree-sitter."),
     ],
     dependencies: [
-        // THIRD_PARTY_NOTICES.md contains the licenses of exactly these versions.
-        .package(url: "https://github.com/swiftlang/swift-cmark.git", exact: "0.9.0"),
-        .package(url: "https://github.com/mgriebling/SwiftMath.git", exact: "1.8.1"),
+        // Newer versions are allowed, so apps can combine this package with others that need them. After a change of these
+        // versions, compare the licenses with THIRD_PARTY_NOTICES.md.
+        .package(url: "https://github.com/swiftlang/swift-cmark.git", from: "0.9.0"),
+        .package(url: "https://github.com/mgriebling/SwiftMath.git", from: "1.8.1"),
     ],
     targets: [
         // Parsing and the document model. Contains no user interface code.
