@@ -429,7 +429,7 @@ struct AttachmentControllerTests {
         let store = AttachmentStore()
         let file = TestFile.animation(width: 200, height: 100, delays: [0.02, 0.02], loopCount: loopCount)
         let source = "data:image/gif;base64,\(file.base64EncodedString())"
-        // An image within a line is not much higher than the text.
+        // An image within a line is not much higher than the text, which is largest on tvOS.
         let controller = controller(
             "Small ![A cat](\(source))\n\n![A cat](\(source))",
             store: store,
@@ -438,7 +438,7 @@ struct AttachmentControllerTests {
         controller.attachments.accessibilityPreferences = AccessibilityPreferences()
         await waitForAttachments(controller)
         let widths = attachments(in: controller).map(\.frame.width)
-        #expect(widths.count == 2 && widths[0] < 100 && widths[1] == 200)
+        #expect(widths.count == 2 && widths[0] < 120 && widths[1] == 200, "\(widths)")
         await withCheckedContinuation { continuation in
             controller.attachments.didShowNextFrame = { _ in continuation.resume() }
             draw(controller)
