@@ -10,7 +10,7 @@
 - **Highlights:** any range of the text can get a color and a shape, for example the matches of a search, and the views scroll to it.
 - **Fast:** layouts are created away from the main thread, and only visible parts are drawn.
 - **Streaming:** only new text is parsed and laid out. It can fade in, rise, or use your own animation.
-- **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images and, if you like, LaTeX formulas and colors for code.
+- **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images, simple HTML tags such as `<br>` and `<sub>` and, if you like, LaTeX formulas and colors for code.
 - **Accessible:** VoiceOver with headings, links and real tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
 - **Adaptable:** standard modifiers such as `font(_:)`, themes, styles for tables and code blocks, your own views for blocks such as diagrams, and your own code for images, formulas and the colors of code.
 - Written for Swift 6 with strict concurrency.

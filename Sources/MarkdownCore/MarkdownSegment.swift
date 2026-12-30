@@ -325,8 +325,9 @@ extension MarkdownInline {
     /// The attributed string for a segment has to match this text character by character.
     package var renderedText: String {
         switch self {
-        case let .text(text), let .code(text), let .html(text): text
-        case let .emphasis(children), let .strong(children), let .strikethrough(children): children.renderedText
+        case let .text(text), let .code(text), let .html(text), let .keyboardInput(text): text
+        case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+             let .subscript(children), let .superscript(children): children.renderedText
         case let .link(link): link.content.renderedText
         case .image, .math, .displayMath: Self.attachmentCharacter
         case let .footnoteReference(number, _): String(number)

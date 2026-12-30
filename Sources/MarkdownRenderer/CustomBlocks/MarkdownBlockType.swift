@@ -70,7 +70,8 @@ extension MarkdownBlockType where Content == String {
     // MARK: - Public Properties
     /// All HTML on lines of its own, except for elements with a view of their own. The content is the HTML source.
     ///
-    /// Without a view, HTML is shown as text. HTML next to text is not included, such as `<kbd>` in a sentence.
+    /// Without a view, HTML is shown as text. HTML next to text is not included, such as `<kbd>` in a sentence. Neither are
+    /// lines with nothing but `<br>`, which are empty lines.
     ///
     /// An empty line ends most blocks of HTML. An element with empty lines consists of several blocks, and the text between them
     /// is Markdown.

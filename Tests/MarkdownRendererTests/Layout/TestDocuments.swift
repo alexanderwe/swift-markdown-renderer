@@ -114,7 +114,28 @@ enum TestDocuments {
     AVeryLongWordWithoutAnyBreakOpportunityThatIsWiderThanTheAvailableWidthOfTheDocument
     """
 
-    static let all = [everything, rightToLeft, scripts, oddities, ""]
+    static let inlineHTML = """
+    # H<sub>2</sub>O and E = mc<sup>2</sup>
+
+    Water is H<sub>2</sub>O, an area is 10 m<sup>2</sup>, and x<sup>y<sup>2</sup></sup> is nested. The lines above and below \
+    a subscript such as CO<sub>2</sub> should have about the same distance as all of the others in this paragraph.
+
+    Press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, or use `code`, <sup>`raised`</sup> and <sub>`lowered`</sub> code.
+
+    <u>Underlined with **bold** and a [link](https://example.com)</u>, <b>bold</b>, <i>italic</i> and <s>deleted</s>.<br>A new \
+    line<br><br>and one after an empty line
+
+    <br>
+
+    | Step | Instructions |
+    |------|:------------:|
+    | 1<br>2<br>3 | Open the settings<br>and choose <kbd>Reset</kbd> |
+    | x<sub>1</sub> | One line |
+
+    - مرحبا<br>H<sub>2</sub>O <kbd>Cmd</kbd>
+    """
+
+    static let all = [everything, rightToLeft, scripts, oddities, inlineHTML, ""]
 
     // MARK: - Methods
     /// Text with the usual mix of short and long paragraphs, headings, lists and code. The same for every call.

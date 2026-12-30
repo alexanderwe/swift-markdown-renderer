@@ -98,7 +98,8 @@ struct CustomBlockViewTests {
 
     @Test("Only the chosen element has a view, and all other HTML stays text")
     func otherHTMLStaysText() {
-        let source = "<details>\nA\n</details>\n\n<video></video>\n\nPress <kbd>C</kbd>"
+        // The last paragraph is the widest one, so the width does not depend on the other view.
+        let source = "<details>\nA\n</details>\n\n<video></video>\n\nPress <kbd>Command</kbd> and <kbd>C</kbd> to copy"
         let usual = HostedView(MarkdownView(source).font(.system(size: 17)))
         #expect(usual.textView?.customBlockViews.isEmpty == true && usual.textView?.document.text
             .contains("<video></video>") == true)

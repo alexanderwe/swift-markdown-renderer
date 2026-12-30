@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Without this step, `**bold` would first appear with its asterisks and jump once the closing ones arrive. It only changes a
 /// copy of the text behind the finished blocks and never affects ``MarkdownIncrementalParser/document``:
-/// - Emphasis, code, strikethrough and formulas are closed.
+/// - Emphasis, code, strikethrough, formulas and the tags of ``InlineTag`` are closed.
 /// - Delimiters without any text behind them, and characters that may be the first part of a delimiter, are removed.
 /// - Links are shown as plain text and images are hidden until their destination is complete.
 /// - A table row at the beginning of a table gets the line below it that makes it a table.
@@ -135,7 +135,7 @@ struct ProvisionalClosing {
     // MARK: Text
     private mutating func closeText(from start: Int) {
         guard start < bytes.count else { return }
-        var closing = InlineClosing(bytes[start...], findsFormulas: options.parsesMath)
+        var closing = InlineClosing(bytes[start...], findsFormulas: options.parsesMath, findsTags: options.parsesInlineHTML)
         if let text = closing.close() {
             bytes.replaceSubrange(start..., with: text)
         }

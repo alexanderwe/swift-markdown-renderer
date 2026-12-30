@@ -16,7 +16,8 @@ extension MarkdownDocument {
     /// - Images are replaced by their alternative text, and formulas by their LaTeX source with delimiters.
     /// - List items and footnotes get their marker, and nested ones are indented. This does not happen if the selection lies
     ///   within a single item, because then only its text is of interest.
-    /// - The cells of a table are separated by tabs, so that they can be pasted into a spreadsheet.
+    /// - The cells of a table are separated by tabs, so that they can be pasted into a spreadsheet. Line breaks within a cell
+    ///   become spaces for the same reason.
     ///
     /// - Parameter range: A range in ``text``, in UTF-16 code units. Parts outside of the text are ignored.
     public func copyText(in range: NSRange) -> String {
@@ -63,6 +64,15 @@ private struct CopyTextBuilder {
     var position: Int
     var result = ""
 
+    // MARK: - Private Properties
+    private var lineBreak = "\n"
+
+    // MARK: - Initializers
+    init(selection: Range<Int>, position: Int) {
+        self.selection = selection
+        self.position = position
+    }
+
     // MARK: - Methods
     mutating func append(_ content: MarkdownSegment.Content) {
         switch content {
@@ -76,6 +86,7 @@ private struct CopyTextBuilder {
     }
 
     private mutating func append(_ table: MarkdownSegment.TableChunk) {
+        lineBreak = " "
         for (rowIndex, row) in table.rows.enumerated() {
             if rowIndex > 0 {
                 append("\n")
@@ -92,13 +103,14 @@ private struct CopyTextBuilder {
     private mutating func append(_ inlines: [MarkdownInline]) {
         for inline in inlines {
             switch inline {
-            case let .emphasis(children), let .strong(children), let .strikethrough(children): append(children)
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children): append(children)
             case let .link(link): append(link.content)
             case let .image(image): append(image.alternativeText, insteadOf: inline.renderedText)
             case let .math(latex): append("$\(latex)$", insteadOf: inline.renderedText)
             case let .displayMath(latex): append("$$\(latex)$$", insteadOf: inline.renderedText)
-            case .lineBreak: append("\n", insteadOf: inline.renderedText)
-            case .text, .code, .html, .footnoteReference, .softBreak: append(inline.renderedText)
+            case .lineBreak: append(lineBreak, insteadOf: inline.renderedText)
+            case .text, .code, .html, .keyboardInput, .footnoteReference, .softBreak: append(inline.renderedText)
             }
         }
     }

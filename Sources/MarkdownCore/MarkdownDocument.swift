@@ -82,9 +82,19 @@ public struct MarkdownParsingOptions: Sendable, Hashable {
     /// Recognizes `[^label]` footnotes.
     public var parsesFootnotes: Bool
 
+    /// Recognizes the HTML tags within text that only format it.
+    ///
+    /// - `<br>` starts a new line, which is the only way to do so in a table cell.
+    /// - `<sub>`, `<sup>` and `<kbd>` have no equivalent in Markdown, and neither have `<u>` and `<ins>`.
+    /// - `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<strike>` and `<del>` are the same as emphasis and strikethrough.
+    ///
+    /// Attributes are ignored. All other tags, and those that are never closed, are shown as text.
+    public var parsesInlineHTML: Bool
+
     // MARK: - Initializers
-    public init(parsesMath: Bool = true, parsesFootnotes: Bool = true) {
+    public init(parsesMath: Bool = true, parsesFootnotes: Bool = true, parsesInlineHTML: Bool = true) {
         self.parsesMath = parsesMath
         self.parsesFootnotes = parsesFootnotes
+        self.parsesInlineHTML = parsesInlineHTML
     }
 }

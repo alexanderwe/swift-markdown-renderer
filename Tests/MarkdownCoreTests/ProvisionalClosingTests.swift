@@ -25,6 +25,15 @@ struct ProvisionalClosingTests {
         ("a $x", "a $x$"),
         ("a $x + y", "a $x + y$"),
         ("- $$\n  x\n\n  y", "- $$\n  x\n\n  y\n  $$"),
+        ("H<sub>2", "H<sub>2</sub>"),
+        ("H<sub>2</su", "H<sub>2</sub>"),
+        ("**a <U>b", "**a <U>b</U>**"),
+        ("<u>**a *b", "<u>**a *b***</u>"),
+        ("<u>a <b>b</u> c", "<u>a <b>b</u> c"),
+        ("**a <u>b** c", "**a <u>b** c"),
+        ("<kbd>`a", "<kbd>`a`</kbd>"),
+        ("[<u>a](b) c", "[<u>a](b) c"),
+        ("| a |\n|---|\n| b<br>c <sup>d", "| a |\n|---|\n| b<br>c <sup>d</sup> |"),
     ])
     func closesMarkupAtTheEndWhileStreaming(source: String, closed: String) {
         #expect(provisionalDocument(source).hasSameContent(as: MarkdownDocument(parsing: closed)))
@@ -38,6 +47,8 @@ struct ProvisionalClosingTests {
         ),
         ("a\n\n-", "a"), ("a\n\n*", "a"), ("a\n\n1.", "a"), ("a\n\n##", "a"), ("a\n-", "a"), ("a\n--", "a"), ("a\n=", "a"),
         ("a !", "a"), ("a $", "a"), ("a\n\n| *", "a"), ("```\na\n``", "```\na\n```"), ("- a\n- **", "- a\n- "),
+        ("a <", "a"), ("a <su", "a"), ("a <sub>", "a"), ("a <br", "a"), ("a <br /", "a"), ("a<br>", "a"), ("<kbd>", ""),
+        ("a **<u>", "a"), ("a <b><i>", "a"), ("<u>a</", "<u>a</u>"),
     ])
     func hidesDelimitersWithoutContent(source: String, visible: String) {
         #expect(provisionalDocument(source).hasSameContent(as: MarkdownDocument(parsing: visible)))
@@ -79,7 +90,9 @@ struct ProvisionalClosingTests {
         "2 * 3 * 4", "snake_case", "a **b** c", "`a` b", "[a](b) c", "a [b] c", "$5 and $6", "The price is $5",
         "The $PATH variable",
         "Hello!", "a | b", "a ~ b", "f(x) = [1, 2]; a", "a ![b](c) d", "[^1]", "a - b",
-        "```\n**a", "    **a", "**a\n\nb", "| a |\n|---|\n| b |", "---", "a\n\n", "<b>a", "5 * ", "1. a",
+        "```\n**a", "    **a", "**a\n\nb", "| a |\n|---|\n| b |", "---", "a\n\n", "<x>a", "a <b and c", "a < b", "a <b> </b> c",
+        "5 * ",
+        "1. a",
     ])
     func leavesCompleteTextAlone(source: String) {
         #expect(provisionalDocument(source).hasSameContent(as: MarkdownDocument(parsing: source)))
@@ -88,7 +101,7 @@ struct ProvisionalClosingTests {
     @Test("Never shows Markdown syntax while a message is streamed")
     func neverShowsMarkdownSyntaxWhileAMessageIsStreamed() {
         let source = """
-        The **bold *idea*** is `simple` and [well known](https://example.com/a_b "Title") ~~never~~ ![Image](a.png).
+        The **bold *idea*** is `simple`,<br>H<sub>2</sub>O and <kbd>Cmd</kbd> <u>**are**</u> [well known](https://example.com/a_b "Title") ~~never~~ ![Image](a.png).
 
         - First **item** with $x_1 + \\frac{1}{2}$
         - *Second*
@@ -106,7 +119,7 @@ struct ProvisionalClosingTests {
             parser.append(String(character))
             let text = parser.provisionalDocument.text
             #expect(
-                !text.contains { "*`[]()|~$_\\!".contains($0) },
+                !text.contains { "*`[]()|~$_\\!<>".contains($0) },
                 "\(text.debugDescription) after \(parser.source.debugDescription)",
             )
         }

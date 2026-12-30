@@ -24,6 +24,22 @@ struct TableLayoutTests {
     }
 
     // MARK: Many tables
+    @Test("A line break makes a row higher and its column narrower", arguments: [MarkdownTableLayout.scrolls, .wraps])
+    func aLineBreakMakesARowHigher(tableLayout: MarkdownTableLayout) throws {
+        func table(_ cell: String) throws -> TableUnitContent {
+            let style = RenderStyle(table: .automatic, layout: tableLayout)
+            return try #require(layout("| a | b |\n|---|---|\n| \(cell) | c |", style: style).units[0]
+                .content as? TableUnitContent)
+        }
+        let (broken, whole, longest) = try (
+            table("Some words<br>and more words"),
+            table("Some words and more words"),
+            table("and more words"),
+        )
+        #expect(broken.size.width < whole.size.width && broken.size.width == longest.size.width)
+        #expect(broken.size.height > whole.size.height + 10)
+    }
+
     @Test("Only visible tables are measured on the main thread, and the others in the background")
     func onlyVisibleTablesAreMeasuredOnTheMainThread() async throws {
         let engine = LayoutEngine.isolated()

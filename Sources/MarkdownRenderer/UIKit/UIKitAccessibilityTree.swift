@@ -336,7 +336,8 @@ extension [MarkdownInline] {
     private func collectTexts(into texts: inout [AccessibilityText], position: inout Int, hasOnlyImages: Bool) {
         for inline in self {
             switch inline {
-            case let .emphasis(children), let .strong(children), let .strikethrough(children):
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children):
                 children.collectTexts(into: &texts, position: &position, hasOnlyImages: hasOnlyImages)
             default:
                 let length = inline.renderedText.utf16.count

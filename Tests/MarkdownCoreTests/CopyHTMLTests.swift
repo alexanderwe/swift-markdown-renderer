@@ -69,6 +69,8 @@ struct CopyHTMLTests {
         ("1. a\n\n   b\n2. c", "b\nc", "<ol><li><p>b</p></li><li><p>c</p></li></ol>"),
         ("| a | b |\n|---|---|\n| cd | e |", "d", "d"),
         ("| a | b |\n|---|---|\n| cd | e |", "b\nc", "<table><tr><th></th><th>b</th></tr><tr><td>c</td><td></td></tr></table>"),
+        ("H<sub>2</sub>O <u>*is*</u> <kbd>Cmd</kbd>", "2O is Cm", "<sub>2</sub>O <u><em>is</em></u> <kbd>Cm</kbd>"),
+        ("| a |\n|---|\n| b<br>c<sup>d</sup> |", "b\u{2028}cd", "b<br>c<sup>d</sup>"),
         ("a [link](https://b.c) d", "in", "<a href=\"https://b.c\">in</a>"),
         ("👍🏽 é", "é", "é"),
     ])
@@ -80,6 +82,7 @@ struct CopyHTMLTests {
         ("[a](javascript:alert(1))", "<p>a</p>"), ("[a](file:///etc/passwd)", "<p>a</p>"), ("[a](page.html)", "<p>a</p>"),
         ("![cat](https://a.b/c.png)", "<p>cat</p>"), ("<script>x</script>", "<pre>&lt;script&gt;x&lt;/script&gt;</pre>"),
         ("a <img src=x onerror=y>", "<p>a &lt;img src=x onerror=y&gt;</p>"),
+        ("a <b onclick=x>b</b>", "<p>a <strong>b</strong></p>"),
         ("[a](https://b.c/\"onclick=\"x)", "<p><a href=\"https://b.c/&quot;onclick=&quot;x\">a</a></p>"),
         ("[a](HTTPS://b.c?d&e)", "<p><a href=\"HTTPS://b.c?d&amp;e\">a</a></p>"),
     ])

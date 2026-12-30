@@ -102,9 +102,7 @@ final class ResolvedStyle: Sendable {
         if isCode {
             size *= traits.role == .codeBlock ? theme.codeBlock.scale : theme.inlineCode.scale
         }
-        if traits.isSuperscript {
-            size *= TextTraits.superscriptScale
-        }
+        size *= pow(TextTraits.scriptScale, CGFloat(min(traits.scriptLevel, TextTraits.maximumScriptLevel)))
 
         // The design is not part of the resolved font, because the modifier `fontDesign(_:)` of a view would replace it.
         let base: ResolvedFont =
@@ -130,13 +128,17 @@ struct TextTraits: Sendable, Hashable {
         case codeBlock
     }
 
-    static let superscriptScale: CGFloat = 0.7
+    /// The size of subscripts and superscripts relative to the text they belong to.
+    static let scriptScale: CGFloat = 0.7
+    /// Text that is nested deeper does not become smaller, because nobody could read it.
+    static let maximumScriptLevel = 2
 
     var role = Role.body
     var isBold = false
     var isItalic = false
     var isCode = false
-    var isSuperscript = false
+    /// The number of subscripts and superscripts around the text.
+    var scriptLevel = 0
 }
 
 struct FontMetrics: Sendable, Hashable {

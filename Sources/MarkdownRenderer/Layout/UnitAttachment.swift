@@ -94,9 +94,10 @@ extension [MarkdownInline] {
         contains { inline in
             switch inline {
             case .image, .math, .displayMath: true
-            case let .emphasis(children), let .strong(children), let .strikethrough(children): children.containsAttachment
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children): children.containsAttachment
             case let .link(link): link.content.containsAttachment
-            case .text, .code, .html, .footnoteReference, .softBreak, .lineBreak: false
+            case .text, .code, .keyboardInput, .html, .footnoteReference, .softBreak, .lineBreak: false
             }
         }
     }
@@ -107,10 +108,11 @@ extension [MarkdownInline] {
             switch inline {
             case let .image(image): sources.append(.image(image.source))
             case let .math(latex), let .displayMath(latex): sources.append(.math(latex, .inline, fontSize: fontSize))
-            case let .emphasis(children), let .strong(children), let .strikethrough(children):
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children):
                 children.collectAttachments(into: &sources, fontSize: fontSize)
             case let .link(link): link.content.collectAttachments(into: &sources, fontSize: fontSize)
-            case .text, .code, .html, .footnoteReference, .softBreak, .lineBreak: break
+            case .text, .code, .keyboardInput, .html, .footnoteReference, .softBreak, .lineBreak: break
             }
         }
     }

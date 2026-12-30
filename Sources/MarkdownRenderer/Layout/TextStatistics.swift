@@ -64,8 +64,9 @@ extension [MarkdownInline] {
         for inline in self {
             switch inline {
             case let .text(text), let .html(text): body(text, false)
-            case let .code(code): body(code, true)
-            case let .emphasis(children), let .strong(children), let .strikethrough(children): children.forEachText(body)
+            case let .code(text), let .keyboardInput(text): body(text, true)
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children): children.forEachText(body)
             case let .link(link): link.content.forEachText(body)
             case let .image(image): body(image.alternativeText, false)
             case let .math(latex), let .displayMath(latex): body(latex, true)

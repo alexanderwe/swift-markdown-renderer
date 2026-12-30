@@ -19,6 +19,8 @@ struct ComposedText {
         let width: CGFloat
         let ascent: CGFloat
         let descent: CGFloat
+        /// How far the text is above the baseline of the line.
+        let baselineOffset: CGFloat
         /// The distance between the text and the edge of the background.
         let padding: CGFloat
     }
@@ -139,6 +141,8 @@ struct InlineBuilder {
     private var color: PlatformColor
     private var isStruckThrough = false
     private var isUnderlined = false
+    /// How far subscripts and superscripts are above the baseline of the line.
+    private var baselineOffset: CGFloat = 0
 
     private var text = ""
     private var length = 0
@@ -167,7 +171,7 @@ struct InlineBuilder {
         switch inline {
         case let .text(text):
             append(text)
-        case let .code(code):
+        case let .code(code), let .keyboardInput(code):
             append(code: code)
         case let .html(html):
             with(\.color, composer.style.secondaryColor) { $0.append(html) }
@@ -177,6 +181,12 @@ struct InlineBuilder {
             with(\.traits.isBold, true) { $0.append(children) }
         case let .strikethrough(children):
             with(\.isStruckThrough, true) { $0.append(children) }
+        case let .underline(children):
+            with(\.isUnderlined, true) { $0.append(children) }
+        case let .subscript(children):
+            appendScript(isRaised: false) { $0.append(children) }
+        case let .superscript(children):
+            appendScript(isRaised: true) { $0.append(children) }
         case let .link(link):
             append(link)
         case let .image(image):
@@ -184,11 +194,7 @@ struct InlineBuilder {
         case let .math(latex), let .displayMath(latex):
             append(latex: latex, style: .inline)
         case let .footnoteReference(number, _):
-            // The smaller text ends where the surrounding text ends, so the reference does not push the line down.
-            let ascent = composer.style.font(for: traits).font.ascent
-            with(\.traits.isSuperscript, true) {
-                $0.append(String(number), extra: [.baselineOffset: (ascent * (1 - TextTraits.superscriptScale)).rounded(.down)])
-            }
+            appendScript(isRaised: true) { $0.append(String(number)) }
         case .softBreak:
             append(" ")
         case .lineBreak:
@@ -207,6 +213,9 @@ struct InlineBuilder {
             // A negative width, in percent of the font size, fills the glyphs in addition to the outline.
             attributes[.strokeWidth] = -3
         }
+        if baselineOffset != 0 {
+            attributes[.baselineOffset] = baselineOffset
+        }
         if isStruckThrough {
             attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
         }
@@ -214,6 +223,22 @@ struct InlineBuilder {
             attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
         }
         runs.append(Run(range: range, attributes: attributes.merging(extra) { $1 }))
+    }
+
+    /// Appends a subscript or a superscript.
+    private mutating func appendScript(isRaised: Bool, content: (inout Self) -> Void) {
+        let font = composer.style.font(for: traits).font
+        let offset =
+            if isRaised {
+                // The smaller text ends where the surrounding text ends, so it does not push the line down.
+                (font.ascent * (1 - TextTraits.scriptScale)).rounded(.down)
+            } else {
+                // Without making the line much higher, this is far enough to be recognized.
+                -(font.pointSize * 0.12).rounded(.up)
+            }
+        with(\.baselineOffset, baselineOffset + offset) { builder in
+            builder.with(\.traits.scriptLevel, builder.traits.scriptLevel + 1, body: content)
+        }
     }
 
     private mutating func append(code: String) {
@@ -231,13 +256,14 @@ struct InlineBuilder {
             width: font.width(of: code),
             ascent: font.ascent,
             descent: font.descent,
+            baselineOffset: baselineOffset,
             padding: (font.pointSize * 0.25).rounded(),
         ))
     }
 
     private mutating func append(_ link: MarkdownLink) {
         let start = length
-        let (linkColor, isUnderlined) = (composer.style.linkColor, composer.style.underlinesLinks)
+        let (linkColor, isUnderlined) = (composer.style.linkColor, isUnderlined || composer.style.underlinesLinks)
         with(\.color, linkColor ?? color) { builder in
             builder.with(\.isUnderlined, isUnderlined) { $0.append(link.content) }
         }

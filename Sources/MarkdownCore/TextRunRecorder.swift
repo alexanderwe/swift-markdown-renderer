@@ -114,6 +114,24 @@ struct InlineRunBuilder {
         }
     }
 
+    /// Records a part of a text whose beginning or end is not shown.
+    mutating func append(_ text: UnsafeBufferPointer<UInt8>, of node: Node) {
+        hasEscapes = true
+        let omitted = node.pointee.as.literal.bytes.baseAddress.flatMap { start in text.baseAddress.map { $0 - start } } ?? 0
+        appendText(text, at: start(of: node).map { $0 + omitted })
+    }
+
+    /// Records a tag that is shown as a line break, or skips one that is not shown at all.
+    mutating func append(tag node: Node, renderedLength: Int) {
+        let tag = node.pointee.as.literal.bytes
+        hasEscapes = false
+        guard let start = firstMatch(tag, at: start(of: node)) else { return fail(renderedLength) }
+        if renderedLength > 0 {
+            appendWhole(start ..< start + tag.count, length: renderedLength)
+        }
+        position = start + tag.count
+    }
+
     private mutating func fail(_ length: Int) {
         isComplete = false
         textLength += length
@@ -136,14 +154,18 @@ struct InlineRunBuilder {
 
     // MARK: Text
     private mutating func appendText(_ text: UnsafeBufferPointer<UInt8>, at start: Int?) {
+        if let start = firstMatch(text, at: start) {
+            appendMatchingText(text, at: start)
+        } else {
+            fail(SourceMask.pieces(text).reduce(0) { $0 + $1.renderedLength })
+        }
+    }
+
+    /// - Parameter start: Where the text should be according to cmark.
+    private func firstMatch(_ text: UnsafeBufferPointer<UInt8>, at start: Int?) -> Int? {
         let candidates = [start, position].compactMap(\.self).filter { $0 >= position }
-        for candidate in candidates where matches(text, at: candidate) {
-            return appendMatchingText(text, at: candidate)
-        }
-        for candidate in position ..< max(position, content.count) where matches(text, at: candidate) {
-            return appendMatchingText(text, at: candidate)
-        }
-        fail(SourceMask.pieces(text).reduce(0) { $0 + $1.renderedLength })
+        return candidates.first { matches(text, at: $0) }
+            ?? (position ..< max(position, content.count)).first { matches(text, at: $0) }
     }
 
     private func matches(_ text: UnsafeBufferPointer<UInt8>, at start: Int) -> Bool {
@@ -251,6 +273,7 @@ extension TreeConverter {
     func recordInlines(
         _ inlines: [MarkdownInline],
         of node: Node,
+        depth: Int,
         in block: MarkdownBlock.ID,
         lines: [Range<Int>],
         fallback: Range<Int>,
@@ -261,7 +284,7 @@ extension TreeConverter {
         let content = UnsafeBufferPointer(start: node.pointee.content.ptr, count: Int(node.pointee.content.size))
         if let sourceOffsets = sourceOffsets(of: content, in: lines) {
             var builder = InlineRunBuilder(block: node, content: content, sourceOffsets: sourceOffsets, textStart: textStart)
-            append(node, to: &builder)
+            appendChildren(of: node, depth: depth, to: &builder)
             if builder.isComplete, builder.runs.last?.text.upperBound ?? textStart == textStart + length {
                 return textRunRecorder.record(builder.runs, for: block)
             }
@@ -270,20 +293,41 @@ extension TreeConverter {
         textRunRecorder.record([run], for: block)
     }
 
-    private func append(_ node: Node, to builder: inout InlineRunBuilder) {
+    private func appendChildren(of node: Node, depth: Int, to builder: inout InlineRunBuilder) {
+        if let parts = parts(of: node, depth: depth) {
+            return append(parts, depth: depth, to: &builder)
+        }
         for child in children(of: node) {
-            let isLeaf = [
-                CMARK_NODE_TEXT, CMARK_NODE_CODE, CMARK_NODE_HTML_INLINE, CMARK_NODE_SOFTBREAK, CMARK_NODE_LINEBREAK,
-                CMARK_NODE_IMAGE,
-            ].contains(type(of: child))
-            if type(of: child) == CMARK_NODE_FOOTNOTE_REFERENCE {
-                let label = cmark_node_parent_footnote_def(child).map { string($0.pointee.as.literal) } ?? ""
-                builder.append(child, renderedLength: String(footnoteNumbers[label] ?? 0).utf16.count)
-            } else if isLeaf {
-                builder.append(child, renderedLength: 1)
-            } else {
-                append(child, to: &builder)
+            append(child, depth: depth, to: &builder)
+        }
+    }
+
+    private func append(_ parts: [InlinePart], depth: Int, to builder: inout InlineRunBuilder) {
+        for part in parts {
+            switch part {
+            case let .node(node): append(node, depth: depth, to: &builder)
+            case let .text(node, text): builder.append(text, of: node)
+            case let .lineBreak(tag): builder.append(tag: tag, renderedLength: 1)
+            case let .element(_, opening, closing, children):
+                builder.append(tag: opening, renderedLength: 0)
+                append(children, depth: depth + 1, to: &builder)
+                builder.append(tag: closing, renderedLength: 0)
             }
+        }
+    }
+
+    private func append(_ node: Node, depth: Int, to builder: inout InlineRunBuilder) {
+        let isLeaf = [
+            CMARK_NODE_TEXT, CMARK_NODE_CODE, CMARK_NODE_HTML_INLINE, CMARK_NODE_SOFTBREAK, CMARK_NODE_LINEBREAK,
+            CMARK_NODE_IMAGE,
+        ].contains(type(of: node))
+        if type(of: node) == CMARK_NODE_FOOTNOTE_REFERENCE {
+            let label = cmark_node_parent_footnote_def(node).map { string($0.pointee.as.literal) } ?? ""
+            builder.append(node, renderedLength: String(footnoteNumbers[label] ?? 0).utf16.count)
+        } else if isLeaf {
+            builder.append(node, renderedLength: 1)
+        } else {
+            appendChildren(of: node, depth: depth + 1, to: &builder)
         }
     }
 

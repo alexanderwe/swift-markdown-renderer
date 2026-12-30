@@ -96,6 +96,7 @@ enum BlockParser {
             documentLength: documentLength,
             preambleLineCount: preamble.count { $0 == UInt8(ascii: "\n") },
             context: context,
+            parsesInlineHTML: options.parsesInlineHTML,
             textRunRecorder: textRunRecorder,
         )
         return converter.convert(root)

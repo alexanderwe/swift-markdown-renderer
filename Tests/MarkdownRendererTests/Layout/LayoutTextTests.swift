@@ -78,6 +78,36 @@ struct LayoutTextTests {
         ])
     }
 
+    @Test("Subscripts and superscripts are smaller and moved, also within each other")
+    func subscriptsAndSuperscriptsAreSmallerAndMoved() throws {
+        let content = try content(of: "a <sub>b</sub> <sup>c <sup>d <sup>e</sup></sup></sup> f[^1]\n\n[^1]: g")
+        func size(_ text: String) throws -> CGFloat {
+            try #require(attribute(.font, of: text, in: content) as? PlatformFont).pointSize
+        }
+        func offset(_ text: String) -> CGFloat {
+            attribute(.baselineOffset, of: text, in: content) as? CGFloat ?? 0
+        }
+        #expect(try size("b") < size("a") && size("b") == size("c") && size("d") < size("c") && size("e") == size("d"))
+        #expect(offset("a") == 0 && offset("b") < 0 && offset("c") > 0 && offset("d") > offset("c") && offset("f") == 0)
+        #expect(try size("1") == size("c") && offset("1") == offset("c"))
+    }
+
+    @Test("Subscripts and superscripts hardly change the height of a line")
+    func subscriptsAndSuperscriptsHardlyChangeTheHeightOfALine() throws {
+        let height = try content(of: "Text").size.height
+        #expect(try content(of: "Text<sup>2</sup>").size.height == height)
+        #expect(try content(of: "Text<sub>2</sub>").size.height <= height + 2)
+    }
+
+    @Test("Underlined text stays underlined within links, and keys look like code")
+    func underlinedTextStaysUnderlinedWithinLinks() throws {
+        let content = try content(of: "plain <u>one [two](https://example.com)</u> <kbd>Cmd</kbd>")
+        #expect(attribute(.underlineStyle, of: "plain", in: content) == nil)
+        #expect(attribute(.underlineStyle, of: "one", in: content) != nil)
+        #expect(attribute(.underlineStyle, of: "two", in: content) != nil)
+        #expect(content.text.codeSpans.map(\.range) == [NSRange(location: 14, length: 3)])
+    }
+
     @Test("The text decides about the writing direction, and code never does")
     func theTextDecidesAboutTheWritingDirection() {
         func directions(_ source: String, _ default: LayoutDirection) -> [Bool] {

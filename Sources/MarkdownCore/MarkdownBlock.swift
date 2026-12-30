@@ -150,6 +150,14 @@ public indirect enum MarkdownInline: Sendable, Hashable {
     case emphasis([MarkdownInline])
     case strong([MarkdownInline])
     case strikethrough([MarkdownInline])
+    /// Text written as `<u>…</u>` or `<ins>…</ins>`.
+    case underline([MarkdownInline])
+    /// Text written as `<sub>…</sub>`.
+    case `subscript`([MarkdownInline])
+    /// Text written as `<sup>…</sup>`.
+    case superscript([MarkdownInline])
+    /// A key or a shortcut, written as `<kbd>…</kbd>`.
+    case keyboardInput(String)
     case link(MarkdownLink)
     case image(MarkdownImage)
     /// A formula within a line of text. The associated value is the LaTeX source.
@@ -158,11 +166,14 @@ public indirect enum MarkdownInline: Sendable, Hashable {
     ///
     /// It is shown separately from the text if it stands on its own line, and like ``math(_:)`` otherwise.
     case displayMath(String)
-    /// Raw HTML, which is shown as text.
+    /// A tag without a meaning, which is shown as text.
+    ///
+    /// ``MarkdownParsingOptions/parsesInlineHTML`` lists the tags that become other elements instead.
     case html(String)
     case footnoteReference(number: Int, label: String)
     /// A line ending in the source that is rendered as a space.
     case softBreak
+    /// A line ending that stays visible, also written as `<br>`.
     case lineBreak
 }
 

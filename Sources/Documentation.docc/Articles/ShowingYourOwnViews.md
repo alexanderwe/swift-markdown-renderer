@@ -38,7 +38,9 @@ In UIKit and AppKit, call ``/MarkdownRenderer/MarkdownTextView/setBlockView(for:
 
 ### Show HTML
 
-HTML is shown as text. Choose the elements your app knows, and all others stay as they are:
+Tags that only format text have an effect: `<br>`, `<sub>`, `<sup>`, `<kbd>`, `<u>`, `<ins>`, and those for bold, italic and deleted text. ``/MarkdownCore/MarkdownParsingOptions/parsesInlineHTML`` turns this off.
+
+All other HTML is shown as text. Choose the elements your app knows, and the rest stays as it is:
 
 ```swift
 MarkdownView(text)

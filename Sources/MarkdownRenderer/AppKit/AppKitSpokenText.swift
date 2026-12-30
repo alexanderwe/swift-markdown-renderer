@@ -105,7 +105,8 @@ struct SpokenText: Equatable {
     private mutating func append(_ inlines: [MarkdownInline]) {
         for inline in inlines {
             switch inline {
-            case let .emphasis(children), let .strong(children), let .strikethrough(children):
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children):
                 append(children)
             case let .link(link):
                 let start = renderedLength
@@ -118,7 +119,7 @@ struct SpokenText: Equatable {
                 links.append(UnitLink(destination: link.destination, range: range))
             case .image, .math, .displayMath, .lineBreak:
                 append([inline].spokenText, insteadOf: inline.renderedText)
-            case .text, .code, .html, .footnoteReference, .softBreak:
+            case .text, .code, .keyboardInput, .html, .footnoteReference, .softBreak:
                 append(inline.renderedText)
             }
         }

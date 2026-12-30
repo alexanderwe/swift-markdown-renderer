@@ -18,6 +18,7 @@ struct SwiftUISnapshots {
         )
         try write(StackedDocument(document: MarkdownDocument(parsing: TestDocuments.rightToLeft)), name: "watch-rtl")
         try write(StackedDocument(document: MarkdownDocument(parsing: TestDocuments.oddities)), name: "watch-oddities")
+        try write(StackedDocument(document: MarkdownDocument(parsing: TestDocuments.inlineHTML)), name: "watch-inline-html")
         try write(
             StackedDocument(document: MarkdownDocument(parsing: "Hello מה שלומך?\n\n" + TestDocuments.rightToLeft)),
             name: "watch-mixed",

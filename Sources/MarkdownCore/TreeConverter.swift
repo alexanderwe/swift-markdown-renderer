@@ -16,6 +16,7 @@ struct TreeConverter {
     let source: UnsafeBufferPointer<UInt8>
     /// The position of `source` in the whole document.
     let offset: Int
+    let parsesInlineHTML: Bool
     let textRunRecorder: TextRunRecorder?
 
     private(set) var footnoteNumbers: [String: Int]
@@ -36,6 +37,7 @@ struct TreeConverter {
         documentLength: Int,
         preambleLineCount: Int,
         context: FinishedContext,
+        parsesInlineHTML: Bool,
         textRunRecorder: TextRunRecorder?,
     ) {
         self.source = source
@@ -43,6 +45,7 @@ struct TreeConverter {
         self.documentLength = documentLength
         self.preambleLineCount = preambleLineCount
         self.context = context
+        self.parsesInlineHTML = parsesInlineHTML
         self.textRunRecorder = textRunRecorder
         self.footnoteNumbers = context.footnoteNumbers
 
@@ -158,6 +161,7 @@ struct TreeConverter {
             return .codeBlock(codeBlock)
         case CMARK_NODE_HTML_BLOCK:
             let html = string(node.pointee.as.literal).trimmingSuffix("\n")
+            guard !containsOnlyLineBreaks(html) else { return .paragraph([]) }
             recordLines(html, in: id, firstLine: Int(node.pointee.start_line))
             return .html(html)
         case CMARK_NODE_THEMATIC_BREAK:
@@ -224,13 +228,13 @@ struct TreeConverter {
             rows.append(cells)
         }
         if textRunRecorder != nil {
-            recordCells(rows, of: node, id: id)
+            recordCells(rows, of: node, id: id, depth: depth)
         }
         let header = rows.isEmpty ? [] : rows.removeFirst()
         return MarkdownTable(alignments: alignments, header: header, rows: rows)
     }
 
-    private func recordCells(_ rows: [[[MarkdownInline]]], of table: Node, id: MarkdownBlock.ID) {
+    private func recordCells(_ rows: [[[MarkdownInline]]], of table: Node, id: MarkdownBlock.ID, depth: Int) {
         var textStart = 0
         for (rowIndex, (row, cells)) in zip(children(of: table), rows).enumerated() {
             // The second line is the one that separates the header from the other rows.
@@ -242,6 +246,7 @@ struct TreeConverter {
                 recordInlines(
                     inlines,
                     of: cell,
+                    depth: depth,
                     in: id,
                     lines: [range],
                     fallback: offset + range.lowerBound ..< offset + range.upperBound,
@@ -274,6 +279,7 @@ struct TreeConverter {
             recordInlines(
                 inlines,
                 of: node,
+                depth: depth,
                 in: id,
                 lines: (lastLine - lineCount + 1 ... lastLine).map { lineStart($0) ..< lineEnd($0) },
                 fallback: position(of: node).range,
@@ -283,15 +289,36 @@ struct TreeConverter {
     }
 
     private mutating func inlineChildren(of node: Node, depth: Int) -> [MarkdownInline] {
+        if let parts = parts(of: node, depth: depth) {
+            return inlines(parts, depth: depth)
+        }
         var result: [MarkdownInline] = []
         for child in children(of: node) {
-            if type(of: child) == CMARK_NODE_TEXT {
-                appendText(child.pointee.as.literal.bytes, to: &result)
-            } else if let inline = inline(child, depth: depth + 1) {
-                result.append(inline)
+            append(child, depth: depth, to: &result)
+        }
+        return result
+    }
+
+    private mutating func inlines(_ parts: [InlinePart], depth: Int) -> [MarkdownInline] {
+        var result: [MarkdownInline] = []
+        for part in parts {
+            switch part {
+            case let .node(node): append(node, depth: depth, to: &result)
+            case let .text(_, text): appendText(text, to: &result)
+            case .lineBreak: result.append(.lineBreak)
+            case let .element(element, _, _, children):
+                result += element.inlines(containing: inlines(children, depth: depth + 1))
             }
         }
         return result
+    }
+
+    private mutating func append(_ node: Node, depth: Int, to result: inout [MarkdownInline]) {
+        if type(of: node) == CMARK_NODE_TEXT {
+            appendText(node.pointee.as.literal.bytes, to: &result)
+        } else if let inline = inline(node, depth: depth + 1) {
+            result.append(inline)
+        }
     }
 
     private func appendText(_ bytes: UnsafeBufferPointer<UInt8>, to result: inout [MarkdownInline]) {

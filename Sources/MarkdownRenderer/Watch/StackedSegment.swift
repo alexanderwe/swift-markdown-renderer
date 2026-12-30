@@ -116,7 +116,7 @@ extension AttributedString {
         case let .html(html):
             self.init(html)
             self.swiftUI.foregroundColor = theme.text.secondaryColor
-        case let .code(code):
+        case let .code(code), let .keyboardInput(code):
             self.init(code)
             self.swiftUI.font = font.monospaced().scaled(by: theme.inlineCode.scale)
             self.swiftUI.foregroundColor = theme.inlineCode.color
@@ -130,6 +130,13 @@ extension AttributedString {
         case let .strikethrough(children):
             self.init(children, font: font, theme: theme)
             self.swiftUI.strikethroughStyle = .single
+        case let .underline(children):
+            self.init(children, font: font, theme: theme)
+            self.swiftUI.underlineStyle = .single
+        case let .subscript(children):
+            self.init(script: children, font: font.scaled(by: 0.7), baselineOffset: -2, theme: theme)
+        case let .superscript(children):
+            self.init(script: children, font: font.scaled(by: 0.7), baselineOffset: 4, theme: theme)
         case let .link(link):
             self.init(link.content, font: font, theme: theme)
             self.link = URL(string: link.destination)
@@ -148,9 +155,16 @@ extension AttributedString {
             self.init(latex)
             self.swiftUI.font = font.monospaced().scaled(by: theme.inlineCode.scale)
         case let .footnoteReference(number, _):
-            self.init(String(number))
-            self.swiftUI.font = font.scaled(by: 0.7)
-            self.swiftUI.baselineOffset = 4
+            self.init(script: [.text(String(number))], font: font.scaled(by: 0.7), baselineOffset: 4, theme: theme)
+        }
+    }
+
+    /// Creates a subscript or a superscript, which can contain another one.
+    private init(script: [MarkdownInline], font: Font, baselineOffset: CGFloat, theme: MarkdownTheme) {
+        self.init(script, font: font, theme: theme)
+        for run in runs {
+            self[run.range].swiftUI.font = run.swiftUI.font ?? font
+            self[run.range].swiftUI.baselineOffset = (run.swiftUI.baselineOffset ?? 0) + baselineOffset
         }
     }
 

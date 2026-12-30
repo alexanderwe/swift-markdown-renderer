@@ -20,6 +20,11 @@ struct SourceRangeTests {
         ("\u{FEFF}# a\n\nb", "b", "b"),
         ("Text $x^2$ here", " here", " here"),
         ("a[^n] b\n\n[^n]: Note *one*", "Note", "Note"),
+        ("<sub>sub</sub> b", "sub", "sub"),
+        ("a <br /> \n b **c**<br>d", "a\u{2028}b", "a <br /> \n b"),
+        ("a <br /> \n b **c**<br>d", "\u{2028}d", "<br>d"),
+        ("| a |\n|---|\n| b \\| <br> <u>c</u> d |", "c d", "c</u> d"),
+        ("*a <kbd>b</kbd> &amp;* c", "b &", "b</kbd> &amp;"),
     ])
     func findsTheSourceOfText(source: String, text: String, expected: String) {
         let document = MarkdownDocument(parsing: source)

@@ -27,6 +27,9 @@ struct LayoutSnapshots {
         write(TestDocuments.rightToLeft, style: large, name: "rtl")
         write(TestDocuments.scripts, style: large, name: "scripts")
         write(TestDocuments.oddities, style: large, name: "oddities")
+        write(TestDocuments.inlineHTML, style: large, name: "inline-html")
+        write(TestDocuments.inlineHTML, style: large, appearance: .dark, name: "inline-html-dark")
+        write(TestDocuments.inlineHTML, style: RenderStyle(dynamicTypeSize: .accessibility3), name: "inline-html-accessibility3")
 
         var mirrored = large
         mirrored.layoutDirection = .rightToLeft

@@ -41,7 +41,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         case .math: "Math"
         case .footnotes: "Footnotes"
         case .thematicBreaks: "Thematic Breaks"
-        case .html: "Raw HTML"
+        case .html: "HTML"
         }
     }
 

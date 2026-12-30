@@ -43,6 +43,7 @@ struct CopyTextTests {
     @Test("Separates table cells with tabs")
     func separatesTableCellsWithTabs() {
         #expect(copyAll("| a | b |\n|---|---|\n| $c$ | **d** |") == "a\tb\n$c$\td")
+        #expect(copyAll("| a<br>b | c |\n|---|---|\n| d | H<sub>2</sub>O |") == "a b\tc\nd\tH2O")
     }
 
     @Test("Copies a part of the text")

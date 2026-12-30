@@ -38,7 +38,7 @@ struct CodeBackground {
             let right = isRightRounded
                 ? segment.frame.maxX - added.right + span.padding
                 : min(segment.frame.maxX, geometry.width ?? .infinity)
-            let baseline = segment.frame.minY + segment.baseline
+            let baseline = segment.frame.minY + segment.baseline - span.baselineOffset
             let rect = CGRect(
                 x: left,
                 y: baseline - span.ascent,

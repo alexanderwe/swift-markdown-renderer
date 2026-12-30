@@ -1,4 +1,4 @@
-/// Closes emphasis, code, links and images in the last paragraph of a source that is still being received.
+/// Closes emphasis, code, tags, links and images in the last paragraph of a source that is still being received.
 ///
 /// This follows the rules of CommonMark for delimiters, but only to find out which of them are still open at the end.
 struct InlineClosing {
@@ -9,8 +9,14 @@ struct InlineClosing {
         let canClose: Bool
         /// The number of characters that are not matched yet.
         var remaining: Int
+        /// The name of the element if this is an opening tag. No other delimiter begins with the character of a tag.
+        var tagName: String?
 
         var isMatched: Bool { remaining <= 0 }
+
+        var closing: [UInt8] {
+            tagName.map { Array("</\($0)>".utf8) } ?? Array(repeating: character, count: remaining)
+        }
     }
 
     private struct Bracket {
@@ -36,6 +42,7 @@ struct InlineClosing {
 
     private let text: ArraySlice<UInt8>
     private let findsFormulas: Bool
+    private let findsTags: Bool
     /// The end of the text that is kept. Delimiters without content behind them are cut off.
     private var end: Int
     private var delimiters: [Delimiter] = []
@@ -45,9 +52,10 @@ struct InlineClosing {
     private var closingBackticks: [UInt8] = []
 
     // MARK: - Initializers
-    init(_ text: ArraySlice<UInt8>, findsFormulas: Bool) {
+    init(_ text: ArraySlice<UInt8>, findsFormulas: Bool, findsTags: Bool) {
         self.text = text
         self.findsFormulas = findsFormulas
+        self.findsTags = findsTags
         self.end = text.endIndex
     }
 
@@ -60,7 +68,7 @@ struct InlineClosing {
         removeOpenBrackets()
         removeDelimitersWithoutContent()
 
-        let suffix = closingBackticks + delimiters.reversed().flatMap { Array(repeating: $0.character, count: $0.remaining) }
+        let suffix = closingBackticks + delimiters.reversed().flatMap(\.closing)
         guard end != trimmedEnd || !suffix.isEmpty || !removed.isEmpty else { return nil }
         return text.indices.prefix { $0 < end }.filter { !removed.contains($0) }.map { text[$0] } + suffix
     }
@@ -81,7 +89,7 @@ struct InlineClosing {
             case UInt8(ascii: "*"), UInt8(ascii: "_"), UInt8(ascii: "~"):
                 position = readDelimiter(at: position)
             case UInt8(ascii: "<"):
-                position = endOfTag(at: position) ?? position + 1
+                position = readTag(at: position)
             case UInt8(ascii: "!") where position + 1 == text.endIndex,
                  UInt8(ascii: "$") where position + 1 == text.endIndex && findsFormulas:
                 // Probably the beginning of an image or formula, unless it belongs to the word before it.
@@ -243,6 +251,34 @@ struct InlineClosing {
 
     private func isFootnote(_ bracket: Bracket) -> Bool {
         !bracket.isImage && bracket.position + 1 < text.endIndex && text[bracket.position + 1] == UInt8(ascii: "^")
+    }
+
+    // MARK: Tags
+    private mutating func readTag(at position: Int) -> Int {
+        guard let next = endOfTag(at: position) else {
+            if findsTags, InlineTag.isBeginning(text[position ..< end]) {
+                end = position
+            }
+            return position + 1
+        }
+        switch findsTags ? InlineTag(text[position ..< next]) : nil {
+        case let .opening(_, name):
+            delimiters.append(Delimiter(
+                character: text[position],
+                position: position,
+                length: next - position,
+                canClose: false,
+                remaining: 1,
+                tagName: name,
+            ))
+        case let .closing(_, name):
+            if let index = delimiters.suffix(Self.maximumDepth).lastIndex(where: { $0.tagName == name }) {
+                delimiters.removeSubrange(index...)
+            }
+        case .lineBreak, nil:
+            break
+        }
+        return next
     }
 
     private func endOfTag(at position: Int) -> Int? {

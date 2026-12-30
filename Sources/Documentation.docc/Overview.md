@@ -25,7 +25,7 @@ struct MessageView: View {
 }
 ```
 
-It supports CommonMark and the extensions of GitHub: tables, task lists, strikethrough, automatic links and footnotes. HTML is shown as text, or by a view of your own. Formulas between `$…$`, `$$…$$`, `\(…\)` and `\[…\]` are drawn if the package trait `Math` is turned on, see <doc:PlatformDifferences>. With the trait `SyntaxHighlighting`, code blocks have colors, see <doc:HighlightingCode>.
+It supports CommonMark and the extensions of GitHub: tables, task lists, strikethrough, automatic links and footnotes. Tags that only format text, such as `<br>` and `<sub>`, have an effect. All other HTML is shown as text, or by a view of your own. Formulas between `$…$`, `$$…$$`, `\(…\)` and `\[…\]` are drawn if the package trait `Math` is turned on, see <doc:PlatformDifferences>. With the trait `SyntaxHighlighting`, code blocks have colors, see <doc:HighlightingCode>.
 
 In UIKit and AppKit, use a ``/MarkdownRenderer/MarkdownTextView``.
 

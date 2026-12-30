@@ -168,7 +168,9 @@ struct CustomBlockTests {
             contents += blocks.compactMap { document.content(of: $0, as: .html(element: "video"))?.content }
         }
         #expect(contents.first == "<video src=\"a.mp4\">" && contents.last == source)
-        #expect(zip(contents, contents.dropFirst()).allSatisfy { $1.hasPrefix($0) })
+        // A space at the end is hidden together with the beginning of the next tag.
+        let visible = contents.map { $0.trimmingCharacters(in: .whitespaces) }
+        #expect(zip(visible, visible.dropFirst()).allSatisfy { $1.hasPrefix($0) })
     }
 
     @Test("Everything is complete when the message is, even without a closing fence")

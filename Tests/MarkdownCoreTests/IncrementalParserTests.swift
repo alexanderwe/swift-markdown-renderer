@@ -5,7 +5,7 @@ struct IncrementalParserTests {
     // MARK: - Private Properties
     private static let allOptions = [
         MarkdownParsingOptions(),
-        MarkdownParsingOptions(parsesMath: false, parsesFootnotes: false),
+        MarkdownParsingOptions(parsesMath: false, parsesFootnotes: false, parsesInlineHTML: false),
     ]
 
     // MARK: - Methods

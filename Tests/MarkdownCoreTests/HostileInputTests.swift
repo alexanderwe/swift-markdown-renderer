@@ -8,7 +8,9 @@ struct HostileInputTests {
         "*", "*a ", "**a ", "_a ", "~~a ", "*a_b ", "`", "`a ", "a``b`", "[", "[a", "![", "![a", "[a](", "[a](b ", "[a][", "]",
         "[^a]",
         "[]",
-        "$a ", "$a$b", "$$ ", "$$a\n", "\\(", "\\( ", "\\[a ", "\\(a\n\n", "\\", "<", "<a ", "<a>", "<!--", "&", "&amp;", "|",
+        "$a ", "$a$b", "$$ ", "$$a\n", "\\(", "\\( ", "\\[a ", "\\(a\n\n", "\\", "<", "<a ", "<a>", "<!--", "<b>", "<b>a",
+        "a</b>",
+        "<b><i>a</b>", "<br>", " <br> ", "<br", "<kbd><b>a</kbd>", "<u>**a</u>", "&", "&amp;", "|",
         "|a",
         "|a|b\n", "| a |\n|---|\n",
         "> ", "- ", "1. ", "- a\n", "#", "# a\n", "\n", "\r", "    a\n", "```\n", "~~~a\n", "$$\n", "[a]: b\n", "[^a]: b\n",
@@ -32,7 +34,10 @@ struct HostileInputTests {
         #expect(duration < .seconds(30))
     }
 
-    @Test("Deep nesting that never ends can be streamed", arguments: ["> ", "- ", "* a\n  ", "**a ", "[a", "$$ \\("])
+    @Test(
+        "Deep nesting that never ends can be streamed",
+        arguments: ["> ", "- ", "* a\n  ", "**a ", "[a", "$$ \\(", "<b>a", "<b>*a"],
+    )
     func deepNestingThatNeverEndsCanBeStreamed(pattern: String) {
         var parser = MarkdownIncrementalParser()
         for _ in 0 ..< 500 {

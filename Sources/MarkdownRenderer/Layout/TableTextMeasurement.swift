@@ -11,8 +11,8 @@ import Synchronization
 /// so close that only a few cells have to be laid out to be sure.
 struct TableTextMeasurement {
     // MARK: - Public Properties
-    /// The width without line breaks.
-    private(set) var width: CGFloat = 0
+    /// The width of the longest line if the text only wraps at its own line breaks.
+    var width: CGFloat { max(longestLine, line) }
     /// The width of the longest part that cannot be divided.
     private(set) var longestWord: CGFloat = 0
     /// Whether the width of all characters is known.
@@ -30,10 +30,12 @@ struct TableTextMeasurement {
 
     // MARK: - Private Properties
     private var word: CGFloat = 0
+    private var line: CGFloat = 0
+    private var longestLine: CGFloat = 0
 
     // MARK: - Methods
     fileprivate mutating func add(_ character: CGFloat) {
-        width += character
+        line += character
         word += character
     }
 
@@ -42,9 +44,15 @@ struct TableTextMeasurement {
         word = 0
     }
 
+    fileprivate mutating func endLine() {
+        endWord()
+        longestLine = max(longestLine, line)
+        line = 0
+    }
+
     /// - Parameter minimum: The width to which the box can shrink.
     fileprivate mutating func addBox(width boxWidth: CGFloat, minimum: CGFloat) {
-        width += boxWidth
+        line += boxWidth
         word += minimum
     }
 
@@ -138,8 +146,11 @@ struct TableTextMeasurer {
         for inline in inlines {
             var traits = traits
             switch inline {
-            case .text, .html, .softBreak, .lineBreak:
+            case .text, .html, .softBreak:
                 break
+            case .lineBreak:
+                measurement.endLine()
+                continue
             case let .emphasis(children):
                 traits.isItalic = true
                 add(children, traits: traits, fonts: &fonts, to: &measurement)
@@ -148,20 +159,24 @@ struct TableTextMeasurer {
                 traits.isBold = true
                 add(children, traits: traits, fonts: &fonts, to: &measurement)
                 continue
-            case let .strikethrough(children):
+            case let .strikethrough(children), let .underline(children):
                 add(children, traits: traits, fonts: &fonts, to: &measurement)
                 continue
             case let .link(link):
                 add(link.content, traits: traits, fonts: &fonts, to: &measurement)
                 continue
-            case .code:
+            case let .subscript(children), let .superscript(children):
+                traits.scriptLevel += 1
+                add(children, traits: traits, fonts: &fonts, to: &measurement)
+                continue
+            case .code, .keyboardInput:
                 traits.isCode = true
                 if style.inlineCodeBackground != nil {
                     // The space for the background on both sides.
                     measurement.add(style.codeMetrics.pointSize)
                 }
             case .footnoteReference:
-                traits.isSuperscript = true
+                traits.scriptLevel += 1
             case let .image(image):
                 addAttachment(.image(image.source), label: image.label, traits: traits, fonts: &fonts, to: &measurement)
                 continue

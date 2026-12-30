@@ -52,7 +52,8 @@ extension [MarkdownInline] {
     var spokenText: String {
         reduce(into: "") { result, inline in
             switch inline {
-            case let .emphasis(children), let .strong(children), let .strikethrough(children): result += children.spokenText
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children): result += children.spokenText
             case let .link(link):
                 let text = link.content.spokenText
                 // A link must not become unreachable, even if its image has no description.
@@ -60,7 +61,7 @@ extension [MarkdownInline] {
             case let .image(image): result += image.label
             case let .math(latex), let .displayMath(latex): result += latex
             case .lineBreak: result += "\n"
-            case .text, .code, .html, .footnoteReference, .softBreak: result += inline.renderedText
+            case .text, .code, .keyboardInput, .html, .footnoteReference, .softBreak: result += inline.renderedText
             }
         }
     }

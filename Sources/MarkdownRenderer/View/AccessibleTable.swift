@@ -107,7 +107,8 @@ extension [MarkdownInline] {
         contains { inline in
             switch inline {
             case .link: true
-            case let .emphasis(children), let .strong(children), let .strikethrough(children): children.containsLink
+            case let .emphasis(children), let .strong(children), let .strikethrough(children), let .underline(children),
+                 let .subscript(children), let .superscript(children): children.containsLink
             default: false
             }
         }

@@ -168,7 +168,8 @@ struct StackedDocumentTests {
         ("![](https://example.com/cat.png)", "cat.png"),
         ("Sum $x^2$", "Sum x^2"),
         ("One  \ntwo\nthree", "One\ntwo three"),
-        ("A<br>B", "A<br>B"),
+        ("A<br>B", "A\nB"),
+        ("A<x>B", "A<x>B"),
     ])
     func imagesAndFormulasAreShownAsText(source: String, expected: String) throws {
         #expect(try String(text(source).characters) == expected)
