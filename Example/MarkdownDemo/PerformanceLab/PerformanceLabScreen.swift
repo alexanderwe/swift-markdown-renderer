@@ -55,7 +55,7 @@ struct PerformanceLabScreen: View {
             Section {
                 notes
             } footer: {
-                Text("A full run takes about a minute. Do not touch the device until it has finished.")
+                Text("A full run takes one to two minutes. Do not touch the device until it has finished.")
             }
             if report != nil {
                 Section {

@@ -41,7 +41,7 @@ With launch arguments, you can jump straight to a screen, for example to take sc
 
 ## Performance Lab
 
-Start it on the screen *Performance Lab*, or let it run unattended. It then runs all scenarios, writes a JSON report and quits. A run takes about two minutes.
+Start it on the screen *Performance Lab*, or let it run unattended. It then runs all scenarios, writes a JSON report and quits. A run takes one to two minutes.
 
 ```sh
 # macOS. The window stays in front and the screen must be unlocked, because a hidden window gets no frames.
