@@ -1,10 +1,10 @@
 # Using UIKit and AppKit
 
-Show Markdown in a view hierarchy without SwiftUI.
+Add Markdown to your view hierarchy without SwiftUI.
 
 ## Overview
 
-``/MarkdownRenderer/MarkdownTextView`` is a `UIView` or an `NSView` with the same features as ``/MarkdownRenderer/MarkdownView``. It has an intrinsic height for the width it gets, so constraints for its position and width are enough. It does not scroll, so put long documents into a scroll view.
+``/MarkdownRenderer/MarkdownTextView`` is a `UIView` or an `NSView` with the same features as ``/MarkdownRenderer/MarkdownView``. It has an intrinsic height for its width, so you only need constraints for its position and width. It doesn't scroll, so put long documents into a scroll view.
 
 ```swift
 let textView = MarkdownTextView(frame: .zero)
@@ -13,9 +13,9 @@ textView.tableStyle = .grid
 textView.imageLoader = nil
 ```
 
-### Follow the selection and links
+### Respond to links and selection changes
 
-``/MarkdownRenderer/MarkdownTextView/selectedRange`` counts UTF-16 code units in the text on screen, which is `document.text` and not the source.
+Implement a ``/MarkdownRenderer/MarkdownTextViewDelegate`` to decide which links to open, and to find out when the selection changes. ``/MarkdownRenderer/MarkdownTextView/selectedRange`` counts UTF-16 code units in ``/MarkdownCore/MarkdownDocument/text``, which is the text on screen and not the source.
 
 ```swift
 final class NoteController: MarkdownTextViewDelegate {
@@ -32,17 +32,17 @@ final class NoteController: MarkdownTextViewDelegate {
 }
 ```
 
-### Change the menu for selected text
+### Change the selection menu
 
-Set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands`` to remove commands of the system, such as Share. The delegate can add commands, with a method like the one of a `UITextViewDelegate` or an `NSTextViewDelegate`. <doc:ExtendingTheSelectionMenu> shows both.
+To remove system commands such as Share, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands``. To add your own commands, implement the menu method of your delegate, which works like the one in `UITextViewDelegate` or `NSTextViewDelegate`. <doc:ExtendingTheSelectionMenu> shows both.
 
 ### Highlight text
 
-Set ``/MarkdownRenderer/MarkdownTextView/highlights`` to mark ranges of the same text, and call ``/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)`` to show one of them. <doc:HighlightingText> explains how to use them for a search.
+Set ``/MarkdownRenderer/MarkdownTextView/highlights`` to mark ranges of the text, and call ``/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)`` to scroll to one of them. To build a search with them, see <doc:HighlightingText>.
 
 ### Show text while it arrives
 
-Set each document of a ``/MarkdownRenderer/MarkdownStream`` with an animation:
+Observe a ``/MarkdownRenderer/MarkdownStream`` and pass each new document to ``/MarkdownRenderer/MarkdownTextView/setDocument(_:animated:)``:
 
 ```swift
 for await document in Observations({ stream.document }) {

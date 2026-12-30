@@ -1,12 +1,12 @@
 # ``MarkdownCore``
 
-The parser and the document model, without any user interface.
+Parse Markdown and work with its structure, without any user interface.
 
 ## Overview
 
-You do not have to import this target. `MarkdownRenderer` exports it, so its types are available together with the views.
+You don't have to import this target yourself. `MarkdownRenderer` exports it, so you get its types together with the views.
 
-A ``MarkdownDocument`` is the result of parsing a Markdown source. It contains the blocks, the text on screen, and the connection between this text and the source.
+When you parse Markdown, you get a ``MarkdownDocument``. It contains the blocks and the text on screen, and it can map ranges of this text to the source and back.
 
 ## Topics
 

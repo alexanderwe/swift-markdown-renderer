@@ -85,7 +85,8 @@ public struct MarkdownParsingOptions: Sendable, Hashable {
     /// Recognizes the HTML tags within text that only format it.
     ///
     /// - `<br>` starts a new line, which is the only way to do so in a table cell.
-    /// - `<sub>`, `<sup>` and `<kbd>` have no equivalent in Markdown, and neither have `<u>` and `<ins>`.
+    /// - `<sub>` and `<sup>` create subscripts and superscripts, `<u>` and `<ins>` underline text, and `<kbd>` shows a key in the
+    ///   style of inline code. Markdown has no equivalent for them.
     /// - `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<strike>` and `<del>` are the same as emphasis and strikethrough.
     ///
     /// Attributes are ignored. All other tags, and those that are never closed, are shown as text.

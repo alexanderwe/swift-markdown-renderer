@@ -3,9 +3,9 @@ public import Foundation
 
 /// Downloads images and prepares them for the screen. Views use it if no other loader is set.
 ///
-/// Images can come from a text nobody has checked, so the loader is careful: it only follows secure connections, also after a
-/// redirect, sends no cookies, stops at a certain number of bytes and refuses images that would need too much memory. Large
-/// images are scaled down while they are decoded, and animated ones show their first frame.
+/// The loader is careful, because you may not have checked where the text comes from: it only follows secure connections, also
+/// after a redirect, sends no cookies, stops at a certain number of bytes and refuses images that would need too much memory.
+/// Large images are scaled down while they are decoded, and animated ones show their first frame.
 ///
 /// ```swift
 /// var loader = MarkdownRemoteImageLoader()
@@ -15,8 +15,8 @@ public import Foundation
 ///     .markdownImageLoader(loader)
 /// ```
 ///
-/// The address of an image can contain information, for example if somebody tricks a language model into writing a part of the
-/// conversation into it. Wrap the loader to accept known servers only:
+/// The URL of an image can still leak data, for example if a language model is tricked into writing a part of the conversation
+/// into it. Wrap the loader to only accept servers you trust:
 ///
 /// ```swift
 /// struct TrustedImageLoader: MarkdownImageLoader {
@@ -33,8 +33,8 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
     /// The kinds of URLs to load, in lowercase letters.
     ///
     /// By default, these are `https` and `data`. A `data` URL contains the image itself, so loading it reveals nothing. Add
-    /// `http` only for servers you know, because everybody in the same network can see and replace such images. Add `file` only
-    /// if you know the text.
+    /// `http` only for servers you know, because anyone in the same network can see and replace such images. Add `file` only if
+    /// you trust the text.
     public var allowedSchemes: Set = ["https", "data"]
 
     /// The size of the largest file to download.

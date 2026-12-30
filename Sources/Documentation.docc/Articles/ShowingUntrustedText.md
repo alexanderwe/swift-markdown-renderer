@@ -1,21 +1,21 @@
-# Showing text you do not trust
+# Rendering untrusted Markdown
 
-Decide what images and links may do in text that comes from other people or from a language model.
+Control what images and links can do in text that comes from other users or from a language model.
 
 ## Overview
 
-Markdown cannot run code. HTML is only shown as text, unless your app has a view for it, see <doc:ShowingYourOwnViews>. A few tags such as `<sub>` format the text within a line, but their attributes are ignored. Images and links still deserve attention, because a document decides where they lead.
+Markdown can't run code. Tags that format text, such as `<sub>`, are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see <doc:ShowingYourOwnViews>. Images and links need your attention, because the document decides where they lead.
 
 ### Images
 
-Loading an image tells its server that the text was read. The URL can contain more than that: a language model can be tricked into writing parts of a conversation into it. The standard ``/MarkdownRenderer/MarkdownRemoteImageLoader`` only uses secure connections, but it loads images from everywhere. Turn images off to show their alternative text instead:
+Loading an image tells its server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it. By default, a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` loads images from any server, as long as the connection is secure. Turn images off to show their alternative text instead:
 
 ```swift
 MarkdownView(document)
     .markdownImageLoader(nil)
 ```
 
-You can also restrict them to servers you know:
+You can also restrict images to servers you trust:
 
 ```swift
 struct TrustedImageLoader: MarkdownImageLoader {
@@ -28,11 +28,11 @@ struct TrustedImageLoader: MarkdownImageLoader {
 }
 ```
 
-This only checks the address in the document. The standard loader also follows a redirect from a server you trust to another one, as long as the connection is secure. If that matters to you, download the data in your own loader.
+This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the data in your own loader.
 
 ### Links
 
-Links are opened with the `openURL` action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask first:
+Links open with the `openURL` action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask for confirmation first:
 
 ```swift
 struct CarefulView: View {
@@ -57,4 +57,4 @@ struct CarefulView: View {
 }
 ```
 
-Links to files do nothing, because they could start any app on a Mac. Turn them on with ``/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)``.
+Links to files do nothing by default, because they could start any app on a Mac. If you trust the text, enable them with ``/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)``.

@@ -4,11 +4,11 @@
     @TechnologyRoot
 }
 
-Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.
+Render Markdown natively in SwiftUI, UIKit and AppKit.
 
 ## Overview
 
-``/MarkdownRenderer/MarkdownView`` shows a Markdown source like the text of the system: people can select it across paragraphs, tables and code blocks, VoiceOver knows its headings, links and tables, and it follows the text size, the writing direction and the appearance of the device.
+Pass your Markdown to a ``/MarkdownRenderer/MarkdownView`` to render it like native text. Your users can select it across paragraphs, tables and code blocks, and navigate its headings, links and tables with VoiceOver. The text follows the text size, writing direction and appearance they have set on their device.
 
 ```swift
 import MarkdownRenderer
@@ -25,9 +25,14 @@ struct MessageView: View {
 }
 ```
 
-It supports CommonMark and the extensions of GitHub: tables, task lists, strikethrough, automatic links and footnotes. Tags that only format text, such as `<br>` and `<sub>`, have an effect. All other HTML is shown as text, or by a view of your own. Formulas between `$…$`, `$$…$$`, `\(…\)` and `\[…\]` are drawn if the package trait `Math` is turned on, see <doc:PlatformDifferences>. With the trait `SyntaxHighlighting`, code blocks have colors, see <doc:HighlightingCode>.
-
 In UIKit and AppKit, use a ``/MarkdownRenderer/MarkdownTextView``.
+
+The library supports CommonMark and GitHub's extensions: tables, task lists, strikethrough, automatic links and footnotes. HTML tags that format text, such as `<br>` and `<sub>`, work as well. All other HTML is shown as text unless you provide a view for it, see <doc:ShowingYourOwnViews>.
+
+Two features are off by default. Enable them with package traits:
+
+- `Math` renders LaTeX formulas between `$…$`, `$$…$$`, `\(…\)` and `\[…\]`, see <doc:PlatformDifferences>.
+- `SyntaxHighlighting` adds colors to code blocks, see <doc:HighlightingCode>.
 
 ## Topics
 
@@ -54,7 +59,7 @@ In UIKit and AppKit, use a ``/MarkdownRenderer/MarkdownTextView``.
 
 ### Targets
 
-The package consists of two targets. Apps import `MarkdownRenderer`, which also contains everything from `MarkdownCore`.
+The package consists of two targets. Import `MarkdownRenderer`, which also gives you everything from `MarkdownCore`.
 
 - ``/MarkdownRenderer``
 - ``/MarkdownCore``

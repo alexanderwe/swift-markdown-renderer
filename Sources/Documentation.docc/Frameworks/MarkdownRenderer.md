@@ -1,10 +1,10 @@
 # ``MarkdownRenderer``
 
-The views that show Markdown, and everything that changes their appearance and behavior.
+Show Markdown in your app, and customize its appearance and behavior.
 
 ## Overview
 
-Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit. The document they show is a ``/MarkdownCore/MarkdownDocument``, which comes with `import MarkdownRenderer`.
+Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit. Both show a ``/MarkdownCore/MarkdownDocument``, which you also get with `import MarkdownRenderer`.
 
 ## Topics
 

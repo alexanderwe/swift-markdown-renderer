@@ -2,7 +2,7 @@ public import DeveloperToolsSupport
 public import MarkdownCore
 public import SwiftUI
 
-/// The text that is selected in a ``MarkdownView`` when somebody opens the menu for it.
+/// The text that is selected in a ``MarkdownView`` when the user opens the menu for it.
 public struct MarkdownTextSelection: Sendable, Hashable {
     // MARK: - Public Properties
     /// The document the text belongs to, as it was when the menu was opened.
@@ -83,7 +83,7 @@ public struct MarkdownMenuButton: Sendable {
     }
 
     // MARK: - Methods
-    /// Controls whether people can choose the command. It stays visible if they cannot.
+    /// Controls whether the command is disabled. A disabled command stays visible, but the user can't choose it.
     public func disabled(_ isDisabled: Bool = true) -> Self {
         var button = self
         // Like for a view, a command that is disabled once cannot be enabled again.
@@ -271,10 +271,10 @@ private struct MarkdownEditMenuModifier: ViewModifier {
 }
 
 extension View {
-    /// Adds commands to the menu that appears when people select text in ``MarkdownView``s within this view.
+    /// Adds your commands to the menu that appears when the user selects text in ``MarkdownView``s within this view.
     ///
-    /// The commands appear next to those of the system, such as Copy. Use ``markdownEditMenuRemoveCommands(_:)`` to remove
-    /// those.
+    /// Your commands appear next to those of the system, such as Copy. Use ``markdownEditMenuRemoveCommands(_:)`` to remove
+    /// system commands.
     ///
     /// ```swift
     /// MarkdownView(message.text)
@@ -291,18 +291,17 @@ extension View {
     /// ```
     ///
     /// Apply this modifier to a single view or to a whole screen. The innermost one wins if there are several. It has no effect
-    /// on tvOS and watchOS, where people cannot select text.
+    /// on tvOS and watchOS, where text can't be selected.
     ///
     /// - Parameter menu: Creates the commands for a selection. It is called whenever the menu opens. On iOS, VoiceOver also
-    /// offers
-    ///   the commands as actions of each paragraph, and calls the closure for the whole text of it.
+    ///   offers the commands as actions of each paragraph, and calls the closure for the whole text of it.
     public nonisolated func markdownEditMenu(
         @MarkdownMenuBuilder menu: @escaping @MainActor (MarkdownTextSelection) -> MarkdownMenuContent,
     ) -> some View {
         modifier(MarkdownEditMenuModifier(menu: menu))
     }
 
-    /// Removes commands of the system from the menu that appears when people select text in ``MarkdownView``s within this view.
+    /// Removes system commands from the menu that appears when the user selects text in ``MarkdownView``s within this view.
     ///
     /// ```swift
     /// MarkdownView(message.text)
@@ -312,8 +311,8 @@ extension View {
     /// Several of these modifiers add up. The commands of ``markdownEditMenu(menu:)`` stay in any case. If there are no commands
     /// at all, no menu appears.
     ///
-    /// This only changes the menu. People can still copy text with the keyboard or drag it to another app. Use
-    /// ``markdownTextSelection(_:)`` if they should not be able to select it.
+    /// This only changes the menu. Users can still copy text with the keyboard or drag it to another app. To prevent that,
+    /// disable the selection with ``markdownTextSelection(_:)``.
     ///
     /// - Parameter commands: The commands to remove. An empty set changes nothing.
     public nonisolated func markdownEditMenuRemoveCommands(_ commands: MarkdownSystemCommands) -> some View {

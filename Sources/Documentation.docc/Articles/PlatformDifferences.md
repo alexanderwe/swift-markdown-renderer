@@ -1,35 +1,37 @@
 # Platform differences
 
-Find out what works on which platform.
+Check which features you can use on each platform.
 
 ## Overview
 
-All platforms need version 26 or later.
+You need version 26 or later of each platform.
 
 | | iOS, iPadOS, visionOS | macOS | tvOS | watchOS |
 |---|---|---|---|---|
 | ``/MarkdownRenderer/MarkdownView`` | Yes | Yes | Yes | Yes |
 | ``/MarkdownRenderer/MarkdownTextView`` | Yes | Yes | Yes | No |
 | Text selection and copying | Yes | Yes | No | No |
-| Your own commands in the menu for selected text | Yes | Yes | No | No |
-| Removing commands of the system from this menu | Yes | Yes | No | No |
+| Custom commands in the selection menu | Yes | Yes | No | No |
+| Removing system commands from the selection menu | Yes | Yes | No | No |
 | Highlights, and scrolling to them | Yes | Yes | Yes | No |
-| Find bar of the system | With a `UIFindInteraction` of the app | If the view is the document view of its scroll view | No | No |
+| Find bar of the system | With your own `UIFindInteraction` | If the view is the document view of its scroll view | No | No |
 | Wide tables scroll sideways | Yes | Yes | With the remote | Yes |
 | Wide code scrolls sideways | Yes | Yes | With the remote | No, lines wrap |
 | Streaming animations | Yes | Yes | Yes | No |
-| Your own views for blocks | Yes | Yes | Yes | Yes |
-| Code colors with the trait `SyntaxHighlighting` | Yes | Yes | Yes | Yes |
+| Custom views for blocks | Yes | Yes | Yes | Yes |
+| Syntax highlighting with the trait `SyntaxHighlighting` | Yes | Yes | Yes | Yes |
 | Formulas with the trait `Math` | Yes | Yes | LaTeX source | LaTeX source |
 
-tvOS and watchOS have no pasteboard, so there is no text selection and no button that copies code. watchOS has no text system for custom layouts. The view consists of SwiftUI texts there. The library cannot highlight text inside of your own views for blocks, because it does not know where that text is.
+tvOS and watchOS have no pasteboard, so there is no text selection, and code blocks have no copy button. watchOS also has no text system for custom layouts, so the view consists of SwiftUI texts there.
+
+On all platforms, you can't highlight text inside your custom block views, because the library doesn't know where that text is.
 
 ### Formulas
 
-SwiftMath draws the formulas. It is not part of the package by default, because it contains several megabytes of fonts. Turn on the trait `Math` where you declare the dependency:
+SwiftMath draws the formulas. It contains several megabytes of fonts, so it isn't included by default. To include it, enable the trait `Math` where you declare the dependency:
 
 ```
 .package(url: "…", from: "…", traits: ["Math"])
 ```
 
-SwiftMath does not support tvOS and watchOS. You can show formulas there, or draw them differently on all platforms, with your own ``/MarkdownRenderer/MarkdownMathRenderer``.
+SwiftMath doesn't support tvOS and watchOS. To show formulas there, or to draw them differently on any platform, implement your own ``/MarkdownRenderer/MarkdownMathRenderer``.

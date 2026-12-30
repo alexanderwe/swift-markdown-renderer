@@ -3,8 +3,8 @@ public import SwiftUI
 
 /// A part of the text with a background, such as the match of a search or a quote.
 ///
-/// Highlights do not change the layout, and people can still select the text. Without an appearance, they look like the matches
-/// of a search:
+/// Highlights don't change the layout, and the text stays selectable. If you don't choose an appearance, they look like the
+/// matches of a search:
 ///
 /// ```swift
 /// MarkdownView(document)

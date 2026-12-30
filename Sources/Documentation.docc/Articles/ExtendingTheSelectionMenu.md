@@ -1,10 +1,10 @@
 # Changing the selection menu
 
-Let people quote, mark or translate the text they have selected, and remove commands they do not need.
+Add your own commands to the menu for selected text, and remove system commands you don't need.
 
 ## Overview
 
-When people select text, a menu with commands of the system appears, such as Copy and Look Up. Add your own next to them:
+When a user selects text, the system shows a menu with commands such as Copy and Look Up. Add your own commands to it with ``/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)``:
 
 ```swift
 MarkdownView(message.text)
@@ -15,9 +15,9 @@ MarkdownView(message.text)
     }
 ```
 
-A ``/MarkdownRenderer/MarkdownMenuButton`` is created like a `Button`, and a ``/MarkdownRenderer/MarkdownMenu`` is a submenu. They are not views, because iOS cannot show SwiftUI views in this menu.
+You create a ``/MarkdownRenderer/MarkdownMenuButton`` like a `Button`, and group commands in a submenu with a ``/MarkdownRenderer/MarkdownMenu``. These types aren't views, because iOS can't show SwiftUI views in this menu.
 
-The closure is called whenever the menu opens. The commands can therefore depend on the selection and on the state of the app:
+The closure runs every time the menu opens, so your commands can depend on the selection and on the state of your app:
 
 ```swift
 .markdownEditMenu { selection in
@@ -39,11 +39,11 @@ The closure is called whenever the menu opens. The commands can therefore depend
 }
 ```
 
-On an iPhone, there is only room for one or two of your commands before people have to open the rest of the menu. Put the most important one first and choose short titles. The images only appear when the whole menu is open, and macOS 27 usually hides them.
+An iPhone only has room for one or two of your commands before the user has to expand the menu. Put the most important one first and keep the titles short. Images only appear in the expanded menu, and macOS 27 usually hides them.
 
-### Remove commands of the system
+### Remove system commands
 
-If a command does not fit your app, or if you have a better one, remove it:
+If a system command doesn't fit your app, or if you replace it with your own, remove it with ``/MarkdownRenderer/SwiftUICore/View/markdownEditMenuRemoveCommands(_:)``:
 
 ```swift
 MarkdownView(message.text)
@@ -53,7 +53,7 @@ MarkdownView(message.text)
     .markdownEditMenuRemoveCommands(.lookUp)
 ```
 
-In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands`` instead. These commands exist:
+In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands`` instead. You can remove these commands:
 
 | | iOS, iPadOS, visionOS | macOS |
 |---|---|---|
@@ -63,13 +63,13 @@ In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommand
 | ``/MarkdownRenderer/MarkdownSystemCommands/share`` | Share | Share |
 | ``/MarkdownRenderer/MarkdownSystemCommands/writingTools`` | Writing Tools, on devices with Apple Intelligence | Writing Tools, on Macs with Apple Intelligence |
 
-Look Up, Translate and Search Web can only be removed together, because the system does not offer a way to tell them apart. The commands for a link stay, and so do those that people have turned on in the accessibility settings, such as Speak.
+You can only remove Look Up, Translate and Search Web together, because the system doesn't offer a way to tell them apart. The commands for links always stay, and so do those a user has enabled in the accessibility settings, such as Speak.
 
-This only changes the menu. People can still copy the text with the keyboard or drag it to another app. If they should not be able to do that, turn off the selection with ``/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)``.
+Removing a command only changes the menu. Without Copy, users can still copy text with the keyboard or drag it to another app. To prevent that, disable the selection with ``/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)``.
 
-### Use the Markdown of the selection
+### Get the Markdown of the selection
 
-``/MarkdownRenderer/MarkdownTextSelection/text`` is what people get when they copy the text. To keep the formatting, find the part of the source:
+``/MarkdownRenderer/MarkdownTextSelection/text`` contains the text as it would be copied, without its formatting. If you need the Markdown, use the range of the selection to find the matching part of the source:
 
 ```swift
 let source = selection.document.source.utf8
@@ -79,9 +79,9 @@ let end = source.index(source.startIndex, offsetBy: range.upperBound)
 let markdown = String(selection.document.source[start ..< end])
 ```
 
-### Change the whole menu in UIKit and AppKit
+### Customize the whole menu in UIKit and AppKit
 
-The delegate of a ``/MarkdownRenderer/MarkdownTextView`` gets the menu without the ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands``. It can add and reorder commands, and remove more of them for a certain selection. In UIKit, the method works like the one of a `UITextViewDelegate`:
+For full control over the menu, implement the menu method of ``/MarkdownRenderer/MarkdownTextViewDelegate``. You receive the menu without the ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands``, and can add, reorder or remove commands depending on the selection. In UIKit, the method works like the one in `UITextViewDelegate`:
 
 ```swift
 func markdownTextView(
@@ -97,7 +97,7 @@ func markdownTextView(
 }
 ```
 
-In AppKit, it works like the one of an `NSTextViewDelegate`:
+In AppKit, it works like the one in `NSTextViewDelegate`:
 
 ```swift
 func markdownTextView(
@@ -114,9 +114,9 @@ func markdownTextView(
 }
 ```
 
-### Consider people who use VoiceOver
+### Support VoiceOver
 
-On iOS, VoiceOver moves from paragraph to paragraph instead of selecting text. It offers your commands as actions of each paragraph and table cell, and calls your code with the whole text of it. Therefore use the text and the range you get, and not the current selection of the view. On macOS, VoiceOver opens the same menu as a click.
+On iOS, VoiceOver moves from paragraph to paragraph and doesn't select text. Instead, it offers your commands as actions of each paragraph and table cell, and passes the whole text of that paragraph or cell to your code. Always use the text and the range you receive, and not the current selection of the view. On macOS, VoiceOver opens the same menu as a click.
 
 ## Topics
 
@@ -128,6 +128,6 @@ On iOS, VoiceOver moves from paragraph to paragraph instead of selecting text. I
 - ``/MarkdownRenderer/MarkdownMenuBuilder``
 - ``/MarkdownRenderer/MarkdownMenuContent``
 
-### Removing commands of the system
+### Removing system commands
 
 - ``/MarkdownRenderer/MarkdownSystemCommands``

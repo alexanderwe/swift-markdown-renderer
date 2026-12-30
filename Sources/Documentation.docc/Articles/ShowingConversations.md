@@ -1,14 +1,14 @@
 # Showing conversations
 
-Keep a chat smooth, with thousands of messages and an answer that is still being written.
+Keep your chat smooth, even with thousands of messages and an answer that is still streaming.
 
 ## Overview
 
-A message is laid out in small parts, one for each paragraph, list item, table row and piece of code. Layouts are created away from the main thread and shared by all views, and a view only draws what is near the visible area. You get the best results if your app helps with two things.
+The library lays out a message in small parts: one for each paragraph, list item, table row and piece of code. It creates these layouts off the main thread, shares them between all views, and only draws what is near the visible area. To get the best performance, parse your messages before you show them and put them into a lazy stack.
 
-### Parse messages before they are shown
+### Parse messages before you show them
 
-Parsing is fast, but a message that scrolls into view should not have to wait for it. Keep a ``/MarkdownCore/MarkdownDocument`` instead of the source:
+Parsing is fast, but a message shouldn't have to wait for it while it scrolls into view. Parse each message with ``/MarkdownCore/MarkdownDocument/parse(_:options:)`` and store the ``/MarkdownCore/MarkdownDocument`` instead of the source:
 
 ```swift
 struct Message: Identifiable {
@@ -21,7 +21,7 @@ func message(from text: String) async -> Message {
 }
 ```
 
-If your messages are long, you can also lay them out ahead with `prepareLayout(width:in:)`. Then only drawing is left when they appear.
+If your messages are long, you can also create their layout in advance with ``/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)``. They then only have to be drawn when they appear.
 
 ### Put messages into a lazy stack
 
@@ -42,11 +42,11 @@ struct ConversationView: View {
 }
 ```
 
-A single long document needs no lazy stack. A `ScrollView` around the ``/MarkdownRenderer/MarkdownView`` is enough.
+For a single long document, you don't need a lazy stack. A `ScrollView` around the ``/MarkdownRenderer/MarkdownView`` is enough.
 
 ### Append text while it arrives
 
-If you receive single pieces, append them to a ``/MarkdownRenderer/MarkdownStream``. Only the end of the document is parsed and laid out again, and markup without an end, such as `**bold`, is shown as if it were closed:
+If you receive text in pieces, add them to a ``/MarkdownRenderer/MarkdownStream`` with ``/MarkdownRenderer/MarkdownStream/append(_:)``, and call ``/MarkdownRenderer/MarkdownStream/finish()`` at the end. Only the end of the document is parsed and laid out again. Unfinished markup such as `**bold` or `H<sub>2` is already shown as if it were closed:
 
 ```swift
 struct AnswerView: View {
@@ -66,7 +66,7 @@ struct AnswerView: View {
 }
 ```
 
-If you receive the whole text every time, pass it on and say whether it is complete. The view finds out what is new:
+If you receive the whole text every time, pass it to ``/MarkdownRenderer/MarkdownView/init(_:isComplete:)`` and tell the view whether the text is complete. The view finds out what is new:
 
 ```swift
 struct GrowingMessageView: View {
@@ -79,9 +79,9 @@ struct GrowingMessageView: View {
 }
 ```
 
-### Create an animation for new text
+### Animate new text
 
-New text can appear with ``/MarkdownRenderer/MarkdownStreamingAnimation/fade``, ``/MarkdownRenderer/MarkdownStreamingAnimation/rise`` or your own animation. An animation only changes how text is drawn, so scrolling, the selection and VoiceOver do not depend on it. If somebody prefers reduced motion, only the opacity is used.
+Apply ``/MarkdownRenderer/SwiftUICore/View/markdownStreamingAnimation(_:)-689bz`` to animate new text with ``/MarkdownRenderer/MarkdownStreamingAnimation/fade``, ``/MarkdownRenderer/MarkdownStreamingAnimation/rise`` or your own ``/MarkdownRenderer/MarkdownStreamingAnimation``. An animation only changes how text is drawn, so it doesn't affect scrolling, the selection or VoiceOver. If a user prefers reduced motion, only the opacity changes.
 
 ```swift
 struct GrowAnimation: MarkdownStreamingAnimation {
@@ -94,7 +94,7 @@ struct GrowAnimation: MarkdownStreamingAnimation {
 }
 ```
 
-The progress is linear. Use `UnitCurve` for another timing, or `Spring` for text that grows a little too large and then settles:
+The progress is linear. Use `UnitCurve` for a different timing, or `Spring` to let the text grow slightly too large before it settles:
 
 ```swift
 struct BounceAnimation: MarkdownStreamingAnimation {
@@ -111,4 +111,4 @@ struct BounceAnimation: MarkdownStreamingAnimation {
 }
 ```
 
-New text is drawn again for every frame until the `duration` is over. A spring needs a long time to rest completely, so the example uses a larger `epsilon` to stop as soon as the rest of the movement is too small to notice.
+New text is redrawn for every frame until the ``/MarkdownRenderer/MarkdownStreamingAnimation/duration`` is over. A spring needs a long time to come to rest, so this example uses a larger `epsilon` to stop as soon as the remaining movement is too small to notice.

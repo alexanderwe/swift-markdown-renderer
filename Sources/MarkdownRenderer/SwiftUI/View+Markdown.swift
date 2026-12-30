@@ -40,7 +40,7 @@ enum MarkdownExtension<Value: Sendable>: Sendable {
     }
 }
 
-/// Whether people can select text.
+/// Whether text can be selected.
 public enum MarkdownTextSelectability: Sendable, Hashable {
     case enabled
     case disabled
@@ -107,7 +107,7 @@ extension View {
         environment(\.markdownStreamingAnimation, animation)
     }
 
-    /// Controls whether people can select the text of ``MarkdownView``s within this view.
+    /// Controls whether the text of ``MarkdownView``s within this view can be selected.
     ///
     /// The text can be selected by default. `textSelection(_:)` has no effect on a ``MarkdownView``. There is no text
     /// selection on tvOS and watchOS.
@@ -153,7 +153,7 @@ extension View {
     /// Scrolls the views around the ``MarkdownView`` within this view until a range is visible.
     ///
     /// Set the binding to a range of ``MarkdownCore/MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the range is
-    /// visible, so the text does not jump back when somebody scrolls away and the view is created again. If the text does not
+    /// visible, so the text does not jump back when the user scrolls away and the view is created again. If the text does not
     /// exist yet, the view scrolls when it arrives.
     ///
     /// A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a

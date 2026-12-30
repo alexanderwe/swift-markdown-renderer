@@ -1,112 +1,246 @@
 # swift-markdown-renderer
 
-**MarkdownRenderer** shows Markdown natively on all Apple platforms. It is made for chat screens with long messages that are still being written, and works in SwiftUI, UIKit and AppKit.
+[![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white)](Package.swift)
+[![iOS, macOS, tvOS, watchOS and visionOS 26](https://img.shields.io/badge/iOS%20%7C%20macOS%20%7C%20tvOS%20%7C%20watchOS%20%7C%20visionOS-26%2B-0A84FF)](#platform-support)
+[![MIT License](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE.md)
+[![Documentation](https://img.shields.io/badge/Documentation-DocC-6E56CF)](https://alexanderwe.github.io/swift-markdown-renderer/)
 
-> The library is under development. Its API can still change.
+A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every Apple platform and draws everything natively, without a web view.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/screenshots-dark.png">
+  <img src=".github/images/screenshots-light.png" alt="Four iPhone screens of the sample app showing a long article, tables, syntax-highlighted code blocks and math formulas.">
+</picture>
 
 ## Features
 
-- **Text like in the system:** one selection across paragraphs, tables and code, with the handles, menus and shortcuts people know. The selection can also be read and set by the app, and the menu can have commands of the app and leave out those of the system.
-- **Highlights:** any range of the text can get a color and a shape, for example the matches of a search, and the views scroll to it.
-- **Fast:** layouts are created away from the main thread, and only visible parts are drawn.
-- **Streaming:** only new text is parsed and laid out. It can fade in, rise, or use your own animation.
-- **Complete:** CommonMark, tables, task lists, strikethrough, automatic links, footnotes, images, simple HTML tags such as `<br>` and `<sub>` and, if you like, LaTeX formulas and colors for code.
-- **Accessible:** VoiceOver with headings, links and real tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
-- **Adaptable:** standard modifiers such as `font(_:)`, themes, styles for tables and code blocks, your own views for blocks such as diagrams, and your own code for images, formulas and the colors of code.
-- Written for Swift 6 with strict concurrency.
+- **Full Markdown support:** CommonMark, images and footnotes, plus GitHub's tables, task lists, strikethrough and automatic links.
+- **HTML:** formatting tags such as `<br>`, `<sub>` and `<kbd>` work out of the box, and you can show other HTML with your own views.
+- **Math:** inline and block formulas written in LaTeX, including matrices and chemical equations.
+- **Syntax highlighting:** code blocks in 17 languages, with colors you can customize.
+- **Native text selection:** select across paragraphs, tables and code blocks with the handles, menus and keyboard shortcuts of the system, and add your own commands to the menu.
+- **Streaming:** render Markdown while it is still arriving, for example from a language model. Only the new text is parsed and laid out, and it can fade in or use an animation of your own.
+- **Performance:** text is laid out off the main thread, and only the visible part of a document is drawn.
+- **Customization:** adjust fonts, colors and spacing, restyle tables and code blocks, or replace them with your own SwiftUI views.
+- **Highlights:** mark any range of text and scroll to it, for example to show search results.
+- **Accessibility:** VoiceOver navigation for headings, links and tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
+
+### Platform support
+
+| | iOS / iPadOS | macOS | visionOS | tvOS | watchOS |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Minimum version | 26 | 26 | 26 | 26 | 26 |
+| SwiftUI | ✅ | ✅ | ✅ | ✅ | ✅ |
+| UIKit / AppKit | ✅ | ✅ | ✅ | ✅ | – |
+| Math¹ | ✅ | ✅ | ✅ | –² | –² |
+| Syntax highlighting¹ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Text selection and copying | ✅ | ✅ | ✅ | – | – |
+| Custom selection menu | ✅ | ✅ | ✅ | – | – |
+| Streaming | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Streaming animations | ✅ | ✅ | ✅ | ✅ | – |
+| Highlights | ✅ | ✅ | ✅ | ✅ | – |
+| Custom block views | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+¹ Off by default, see [Optional features](#optional-features).<br>
+² Formulas appear as LaTeX source.
+
+The documentation covers the [platform differences](Sources/Documentation.docc/Articles/PlatformDifferences.md) in more detail.
+
+## Installation
+
+Add the package to your `Package.swift`. It requires Swift 6.2 or later.
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/alexanderwe/swift-markdown-renderer", .upToNextMinor(from: "0.1.0")),
+],
+targets: [
+    .target(
+        name: "MyApp",
+        dependencies: [
+            .product(name: "MarkdownRenderer", package: "swift-markdown-renderer"),
+        ]
+    ),
+]
+```
+
+In Xcode, choose *File › Add Package Dependencies…* and paste the URL of this repository.
+
+Until version 1.0.0, minor versions can contain breaking API changes. Use `.upToNextMinor`, or *Up to Next Minor Version* in Xcode, to only receive compatible updates.
+
+### Optional features
+
+Additional features that pull in more dependencies or increase the binary size are off by default. You can turn them on with [package traits](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0450-swiftpm-package-traits.md):
+
+| Trait | Feature | Powered by | Added size |
+|---|---|---|---|
+| `Math` | LaTeX formulas | [SwiftMath](https://github.com/mgriebling/SwiftMath) | Several megabytes of fonts |
+| `SyntaxHighlighting` | Syntax highlighting for [17 languages](Sources/Documentation.docc/Articles/HighlightingCode.md) | [Tree-sitter](https://tree-sitter.github.io) | About 14 MB (1.5 MB compressed) |
+
+```swift
+.package(
+    url: "https://github.com/alexanderwe/swift-markdown-renderer",
+    .upToNextMinor(from: "0.1.0"),
+    traits: ["Math", "SyntaxHighlighting"]
+),
+```
+
+In Xcode, you can enable traits in the *Package Dependencies* tab of your project.
 
 ## Usage
+
+### SwiftUI
+
+Pass your Markdown to a `MarkdownView`:
 
 ```swift
 import MarkdownRenderer
 import SwiftUI
 
-struct MessageView: View {
-    let text: String
-    let isComplete: Bool
-
+struct ContentView: View {
     var body: some View {
-        MarkdownView(text, isComplete: isComplete)
-            .font(.callout)
-            .markdownTableStyle(.striped)
-            .markdownStreamingAnimation(.fade)
+        MarkdownView("Hello, **world**!")
     }
 }
 ```
 
-In UIKit and AppKit, use a `MarkdownTextView`:
+### UIKit and AppKit
+
+Use a `MarkdownTextView`, which is a `UIView` or an `NSView` depending on the platform:
 
 ```swift
 let textView = MarkdownTextView(frame: .zero)
-textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
+textView.document = MarkdownDocument(parsing: "Hello, **world**!")
 ```
 
-The documentation explains [conversations](Sources/Documentation.docc/Articles/ShowingConversations.md), [styles](Sources/Documentation.docc/Articles/StylingDocuments.md), [your own views](Sources/Documentation.docc/Articles/ShowingYourOwnViews.md), [highlights and finding text](Sources/Documentation.docc/Articles/HighlightingText.md), [text you do not trust](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) and [UIKit and AppKit](Sources/Documentation.docc/Articles/UsingUIKitAndAppKit.md). All of it is on the [website](https://alexanderwe.github.io/swift-markdown-renderer/).
+### Styling
 
-> [!IMPORTANT]
-> Images are loaded from any server by default. Turn them off with `.markdownImageLoader(nil)` for the output of a language model, because the URL of an image can send parts of a conversation to somebody else.
-
-## Installation
+`MarkdownView` respects standard SwiftUI modifiers such as `font(_:)` and `lineSpacing(_:)`. Use a theme to change colors, headings and spacing, and pick one of the built-in table styles or write your own:
 
 ```swift
-.package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0")
+var theme = MarkdownTheme.default
+theme.text.color = .indigo
+theme.headings.design = .serif
+
+MarkdownView(text)
+    .font(.callout)
+    .markdownTheme(theme)
+    .markdownTableStyle(.striped)
 ```
 
-iOS 26, macOS 26, tvOS 26, watchOS 26 or visionOS 26 is required. Text can be selected on iOS, macOS and visionOS. See [all differences](Sources/Documentation.docc/Articles/PlatformDifferences.md) between the platforms.
+### Streaming
 
-### Formulas
-
-LaTeX formulas are optional, because [SwiftMath](https://github.com/mgriebling/SwiftMath) adds several megabytes of fonts. Turn them on with the package trait `Math`:
+When text arrives in pieces, append them to a `MarkdownStream`. Unfinished markup such as `**bold` is already rendered as bold, so the text doesn't jump once the closing characters arrive.
 
 ```swift
-.package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0", traits: ["Math"])
+struct AnswerView: View {
+    let tokens: AsyncStream<String>
+    @State private var stream = MarkdownStream()
+
+    var body: some View {
+        MarkdownView(stream)
+            .markdownStreamingAnimation(.fade)
+            .task {
+                for await token in tokens {
+                    stream.append(token)
+                }
+                stream.finish()
+            }
+    }
+}
 ```
 
-SwiftMath supports iOS, macOS and visionOS. On tvOS and watchOS, formulas are shown as LaTeX source.
+### Custom views
 
-### Colors for code
-
-The keywords, strings and comments in code blocks can have their own colors. The package contains [Tree-sitter](https://tree-sitter.github.io) and the parsers of 17 languages for this. They add about 14 MB to an app (1.5 MB compressed), so they are optional. Turn them on with the package trait `SyntaxHighlighting`:
+You can replace code blocks, tables, images, formulas and HTML with your own SwiftUI views. This example turns every code block in the language `chart` into a chart:
 
 ```swift
-.package(url: "https://github.com/alexanderwe/swift-markdown-renderer", from: "0.1.0", traits: ["SyntaxHighlighting"])
+MarkdownView(text)
+    .markdownBlockView(for: .codeBlock(language: "chart")) { block in
+        ChartView(source: block.content.code)
+    }
 ```
 
-It works on all platforms and in the background, so text never waits for its colors. The documentation explains the [languages, colors and limits](Sources/Documentation.docc/Articles/HighlightingCode.md).
+### Sample app
 
-## Sample app
+The sample app in `Example/MarkdownDemo.xcodeproj` runs on all platforms and has a screen for every feature. It also includes a performance lab that measures frame times and hitches. Its [README](Example/README.md) explains how to run it.
 
-`Example/MarkdownDemo.xcodeproj` shows every feature on all platforms. Its Performance Lab measures frames, hitches and the time on the main thread. See its [README](Example/README.md).
+## Performance
 
-## Development
+| Task | Result |
+|---|---|
+| Parse a 20 KB document | 0.35 ms |
+| Parse a 1 MB document | 17 ms |
+| Parse and show a 1 MB document | 67 ms |
+| Show a 20 KB message that is already parsed | 25 ms |
+| Scroll through 10,000 messages at 4,000 points per second | 120 fps, with at least 99 % of the frames on time |
+
+These are median values from release builds on a Mac with an M5 Pro, macOS 27 and a 120 Hz display. Other devices give different results. To measure your own, run the [benchmarks](Example/README.md#benchmarks) and the [Performance Lab](Example/README.md#performance-lab) of the sample app.
+
+## Documentation
+
+The [documentation](https://alexanderwe.github.io/swift-markdown-renderer/) contains the full API reference and guides on topics such as styling, streaming and custom views.
+
+## Security considerations
+
+Take extra care when you render Markdown from other users or from a language model.
+
+- **Images** are loaded from any server by default, as long as the connection is secure. An image URL can leak data: a language model can be tricked into putting parts of a conversation into it, and loading the image sends them to a stranger's server. For untrusted text, turn images off or use a loader that only allows servers you know.
+- **Links** can open websites and other apps, and their text doesn't have to match their destination. You can intercept them to ask for confirmation. Links to local files are ignored by default.
+- **HTML** is never executed. Formatting tags such as `<sub>` are rendered without their attributes, and all other HTML is shown as plain text. If you render it with a view of your own, avoid passing it to a web view unchecked.
+
+This turns images off and shows their alternative text instead:
+
+```swift
+MarkdownView(text)
+    .markdownImageLoader(nil)
+```
+
+The guide [Rendering untrusted Markdown](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) has examples for restricting images and confirming links.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. If something renders incorrectly, please include the Markdown source and the platform in your [issue](https://github.com/alexanderwe/swift-markdown-renderer/issues).
+
+The project uses [mise](https://mise.jdx.dev) to manage its tools. Before you open a pull request, format the code and run the tests:
 
 ```sh
-mise run format   # Format the sources
+mise install      # Install the tools
+mise run format   # Format the code
 mise run lint     # Check the code style
+
 swift test        # Run the tests on macOS
 swift test --traits Math
 swift test --traits SyntaxHighlighting
-
-mise run docs:preview   # Show the documentation at http://localhost:8080/documentation/overview, with the symbols of macOS
-mise run docs:build     # Build the website for all platforms. DOCS_VERSION=1.0.0 builds a version, the default is latest
-mise run docs:deploy    # Push the website that was built last to the branch gh-pages
-
-python3 -I Scripts/update-parsers.py   # Copy the parsers again after a change in Scripts/parsers.json
 ```
 
-### How code gets its colors
+<details>
+<summary>Working on the documentation</summary>
 
-1. TextKit 2 lays out the code and draws it in one color, like all other text.
-2. Tree-sitter parses the code in the background and finds the keywords, strings and comments.
-3. Core Text draws the lines again in their colors, at the positions they already have. Nothing is laid out again, and TextKit still handles the selection.
+```sh
+mise run docs:preview   # Preview at http://localhost:8080/documentation/overview, with the macOS symbols
+mise run docs:build     # Build for all platforms. Set DOCS_VERSION=1.0.0 to build a specific version
+mise run docs:deploy    # Push the last build to the gh-pages branch
+```
 
-Core Text is only used for code with colors, because TextKit needs two to four times as long for them. The reasons and measurements are in [`ColoredCode.swift`](Sources/MarkdownRenderer/Layout/ColoredCode.swift). On watchOS, which has no TextKit, SwiftUI draws the colors.
+</details>
+
+<details>
+<summary>Updating the Tree-sitter parsers</summary>
+
+The parsers are copied into this repository. After changing `Scripts/parsers.json`, copy them again:
+
+```sh
+python3 -I Scripts/update-parsers.py
+```
+
+</details>
 
 ## License
 
-MIT, see [LICENSE.md](LICENSE.md), unless a file says otherwise. There are two exceptions:
+This library is available under the [MIT License](LICENSE.md), with two exceptions:
 
-- [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) with the examples of the GitHub Flavored Markdown specification ([CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt)). Only the tests use it, so it never becomes a part of your app.
-- [`Sources/MarkdownTreeSitter`](Sources/MarkdownTreeSitter) with copies of Tree-sitter and its parsers (MIT, and the Unicode license for the headers of ICU). The texts are in its folder [`Licenses`](Sources/MarkdownTreeSitter/Licenses).
+- [`Sources/MarkdownTreeSitter`](Sources/MarkdownTreeSitter) contains copies of Tree-sitter and its parsers. They use the MIT License, and the ICU headers use the Unicode License. All license texts are in the [`Licenses`](Sources/MarkdownTreeSitter/Licenses) folder.
+- [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) contains examples from the GitHub Flavored Markdown specification under [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Only the tests use this file, so it never ends up in your app.
 
-Your app also contains swift-cmark and, with the traits `Math` and `SyntaxHighlighting`, SwiftMath and Tree-sitter with its parsers. Their licenses ask for a notice in the app, which you can copy from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The library builds on [swift-cmark](https://github.com/swiftlang/swift-cmark), and on SwiftMath and Tree-sitter if you enable their traits. Their licenses require a notice in your app, which you can copy from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

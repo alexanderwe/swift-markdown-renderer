@@ -1,24 +1,24 @@
 # Highlighting code
 
-Give the keywords, strings and comments in code blocks their own colors.
+Show the keywords, strings and comments of your code blocks in color.
 
 ## Overview
 
-The library contains the parsers of 17 languages. They take up about 14 MB in an app, or 1.5 MB compressed, so they are not part of the package by default. Turn on the trait `SyntaxHighlighting` where you declare the dependency:
+The library can highlight code in 17 languages. The parsers add about 14 MB to your app, or 1.5 MB compressed, so they aren't included by default. To include them, enable the trait `SyntaxHighlighting` where you declare the dependency:
 
 ```
 .package(url: "…", from: "…", traits: ["SyntaxHighlighting"])
 ```
 
-In Xcode, select the project, then the tab *Package Dependencies*, and turn on the trait in the column *Traits*. Nothing else is necessary. Every view then highlights the code in these languages:
+In Xcode, select your project, open the *Package Dependencies* tab and enable the trait in the *Traits* column. All views then highlight code in these languages:
 
 Bash, C, CSS, Diff, Go, HTML, Java, JavaScript, JSON, Python, Ruby, Rust, Swift, TOML, TSX, TypeScript, YAML
 
-The language is the first word after the opening fence, also in a short form such as `js`, `py` or `sh`. JSX is a part of JavaScript, and XML uses the rules of HTML. Code in other languages, or without a language, stays as it is.
+The first word after the opening fence determines the language. Short forms such as `js`, `py` and `sh` work as well. JSX is part of JavaScript, and XML uses the rules of HTML. Code in other languages, or without a language, keeps a single color.
 
 ### Choose the colors
 
-The colors are a part of the theme. They adapt to the dark appearance and to increased contrast. Change some of them, or start without any:
+The colors are part of the theme and adapt to dark mode and increased contrast. Change individual colors, or start without any:
 
 ```swift
 var theme = MarkdownTheme.default
@@ -30,20 +30,20 @@ quietTheme.codeBlock.syntaxColors = .plain
 quietTheme.codeBlock.syntaxColors.comment = .secondary
 ```
 
-A ``/MarkdownRenderer/MarkdownCodeBlockStyle`` can have colors of its own. If it only sets the color of the text, such as green on black, all of the code gets this color, because those of the theme could be unreadable on its background.
+Your own ``/MarkdownRenderer/MarkdownCodeBlockStyle`` can bring its own colors. If it only sets the text color, such as green on black, all code uses that color, because the colors of the theme might be unreadable on your background.
 
-### Turn it off for a view
+### Turn off highlighting for a view
 
 ```swift
 MarkdownView(document)
     .markdownSyntaxHighlighter(nil)
 ```
 
-A ``/MarkdownRenderer/MarkdownTextView`` has the property `syntaxHighlighter` for this.
+In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/syntaxHighlighter`` to `nil`.
 
 ### Add a language
 
-Implement a ``/MarkdownRenderer/MarkdownSyntaxHighlighter``, which also works without the trait. It returns the ranges of the parts that have a meaning, and the theme decides about their colors:
+To support another language, implement a ``/MarkdownRenderer/MarkdownSyntaxHighlighter``. This also works without the trait. Return the ranges of the tokens and what they mean, and the theme provides their colors:
 
 ```swift
 struct AppHighlighter: MarkdownSyntaxHighlighter {
@@ -64,6 +64,14 @@ MarkdownView(document)
 
 ### What to expect
 
-- **The text comes first.** Code is parsed in the background, starting with the visible blocks. It appears at once and gets its colors a moment later, without moving. After ``/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)``, it has them from the beginning.
-- **Text that is still being written** has colors, too. Only the block that grows is parsed again, and it continues from the previous result.
-- **There are limits.** Code with more than 200,000 characters, and code that takes longer than half a second, stays as it is. A single line with more than 5,000 characters has one color. A model or another person can therefore not slow down the app with unusual code.
+- **Text appears immediately.** Code is parsed in the background, starting with the visible blocks. It gets its colors a moment later, without moving. If you want them to be there from the start, call ``/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)`` first.
+- **Highlighting works while text is streaming.** Only the block that is growing is parsed again, and parsing continues from the previous result.
+- **Very large code stays in one color.** This applies to code with more than 200,000 characters, code that takes longer than half a second to parse, and single lines with more than 5,000 characters. Unusual input can't slow down your app this way.
+
+### How it works
+
+1. TextKit 2 lays out the code and draws it in a single color, like any other text.
+2. Tree-sitter parses the code in the background and finds keywords, strings, comments and so on.
+3. Core Text redraws the lines in color at their existing positions. The layout doesn't change, and TextKit still handles the selection.
+
+Core Text takes over the drawing because TextKit needs two to four times as long for colored code. On watchOS, where TextKit isn't available, SwiftUI draws the colors.
