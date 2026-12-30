@@ -164,7 +164,7 @@ struct CustomizationScreen: View {
         .onAppear {
             if horizontalSizeClass == .compact { showsOptions = true }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.width >= 640 } action: { hasRoom in
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 760 } action: { hasRoom in
             // Without enough room, the column would cover the text. One example is an upright iPad with the list of screens.
             if horizontalSizeClass == .regular { showsOptions = hasRoom }
         }
