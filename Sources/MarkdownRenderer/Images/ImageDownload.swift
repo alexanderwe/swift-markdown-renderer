@@ -87,7 +87,7 @@ struct ImageDownload {
             throw error
         } catch {
             guard !Task.isCancelled else { throw .cancelled }
-            log(error.localizedDescription)
+            log(error)
             throw .loadingFailed(error)
         }
         // If the task is cancelled, the stream ends without an error, and the data is incomplete.
@@ -112,6 +112,15 @@ struct ImageDownload {
 
     private func logSize() {
         log("The file has more than \(request.maximumByteCount) bytes.")
+    }
+
+    /// The description can contain the name of the server, which is a part of the text.
+    private func log(_ error: any Error) {
+        let error = error as NSError
+        Logger.images.error("""
+        The download failed with the error \(error.code, privacy: .public) of \(error.domain, privacy: .public). \
+        \(error.localizedDescription, privacy: .private) \(request.url.logDescription, privacy: .private)
+        """)
     }
 
     private func log(_ message: String) {
