@@ -108,15 +108,4 @@ Measured on an iPhone 11 or the oldest device available:
 
 ## Benchmarks
 
-A command line tool for everything that needs no screen. At the moment that is parsing.
-
-```sh
-cd Benchmarks
-swift run -c release markdown-benchmark run --json new.json
-swift run -c release markdown-benchmark compare Baselines/<your Mac>.json new.json --tolerance 15
-swift test
-```
-
-`compare` also accepts reports of the Performance Lab. It exits with 1 if a tracked value is more than the tolerance above the baseline or is missing, and with 2 if the reports cannot be compared: Debug builds, different devices, renderers or refresh rates. Without a second report it measures the current code.
-
-A baseline only works on the same model of Mac. `Baselines` contains one for the parser as it was when the benchmarks were added. Replace it on purpose, and not because a comparison failed.
+Parsing needs no screen, so a command line tool measures it. Its [README](../Benchmarks/README.md) explains how to run it and lists the results, including those of the Performance Lab.

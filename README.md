@@ -167,15 +167,7 @@ The sample app in `Example/MarkdownDemo.xcodeproj` runs on all platforms and has
 
 ## Performance
 
-| Task | Result |
-|---|---|
-| Parse a 20 KB document | 0.35 ms |
-| Parse a 1 MB document | 17 ms |
-| Parse and show a 1 MB document | 67 ms |
-| Show a 20 KB message that is already parsed | 25 ms |
-| Scroll through 10,000 messages at 4,000 points per second | 120 fps, with at least 99 % of the frames on time |
-
-These are median values from release builds on a Mac with an M5 Pro, macOS 27 and a 120 Hz display. Other devices give different results. To measure your own, run the [benchmarks](Example/README.md#benchmarks) and the [Performance Lab](Example/README.md#performance-lab) of the sample app.
+See the [benchmarks](Benchmarks/README.md) for measurements of parsing, displaying and scrolling, and for how to run them yourself.
 
 ## Documentation
 
