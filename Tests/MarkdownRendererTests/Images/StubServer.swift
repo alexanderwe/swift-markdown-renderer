@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import MarkdownRenderer
 import Synchronization
 import UniformTypeIdentifiers
 
@@ -98,6 +99,26 @@ final class StubServer: URLProtocol {
         isStopped.withLock { $0 = true }
         guard let url = request.url else { return }
         _ = Self.stopped.withLock { $0.insert(url) }
+    }
+}
+
+/// Stands for the type an app uses for all of its requests.
+actor StubClient: MarkdownImageSession {
+    // MARK: - Public Properties
+    private(set) var requests: [MarkdownImageRequest] = []
+
+    // MARK: - Private Properties
+    private let answer: @Sendable (MarkdownImageRequest) async throws(MarkdownImageError) -> Data
+
+    // MARK: - Initializers
+    init(answer: @escaping @Sendable (MarkdownImageRequest) async throws(MarkdownImageError) -> Data) {
+        self.answer = answer
+    }
+
+    // MARK: - Methods
+    func data(for request: MarkdownImageRequest) async throws(MarkdownImageError) -> Data {
+        requests.append(request)
+        return try await answer(request)
     }
 }
 

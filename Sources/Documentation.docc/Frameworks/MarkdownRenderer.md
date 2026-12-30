@@ -41,6 +41,7 @@ Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit
 
 - ``MarkdownImageLoader``
 - ``MarkdownRemoteImageLoader``
+- ``MarkdownImageSession``
 - ``MarkdownMathRenderer``
 
 ### Selection and highlights

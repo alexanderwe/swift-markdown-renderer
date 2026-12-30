@@ -212,6 +212,77 @@ struct RemoteImageLoaderTests {
         #endif
     }
 
+    // MARK: Sessions of an app
+    @Test("An app can download the files with its own type")
+    func appsCanDownloadTheFiles() async throws {
+        let client = StubClient { request throws(MarkdownImageError) in
+            guard request.url.path() == "/photo@2x.gif" else { throw .loadingFailed(URLError(.badServerResponse)) }
+            return TestFile.animation()
+        }
+        var tests = self
+        tests.loader = MarkdownRemoteImageLoader(session: client)
+        let url = try #require(URL(string: "https://example.com/photo@2x.gif"))
+        #expect(try await tests.loader.image(for: url).size == CGSize(width: 20, height: 10))
+        let missing = try #require(URL(string: "https://example.com/missing.gif"))
+        #expect(await tests.failure(missing) == failure(.badServerResponse))
+        #expect(await client.requests.map(\.url) == [url, missing])
+    }
+
+    @Test("The limits also apply to the session of an app")
+    func theLimitsApplyToOtherSessions() async throws {
+        let client = StubClient { _ in Data(count: 101) }
+        var tests = self
+        tests.loader = MarkdownRemoteImageLoader(session: client)
+        let url = try #require(URL(string: "https://example.com/a.png"))
+        #expect(await tests.failure(url) == "invalidData")
+        tests.loader.maximumByteCount = 100
+        #expect(await tests.failure(url) == failure(.dataLengthExceedsMaximum))
+        #expect(await client.requests.map(\.maximumByteCount) == [20_000_000, 100])
+        #expect(try await tests.failure(#require(URL(string: "http://example.com/a.png"))) == "unsupportedURL")
+        #expect(await client.requests.count == 2)
+    }
+
+    @Test("The session of an app only gets addresses of servers")
+    func otherSessionsAreOnlyAskedForServers() async throws {
+        let client = StubClient { _ in Data() }
+        let loader = MarkdownRemoteImageLoader(session: client)
+        let url = try #require(URL(string: "data:image/png;base64,\(Self.file.base64EncodedString())"))
+        #expect(try await loader.image(for: url).cgImage.width == 40)
+        #expect(await client.requests.isEmpty)
+    }
+
+    @Test("The session of an app can ask whether a redirect is allowed", arguments: [
+        ("https://example.com/b.png", true), ("HTTPS://example.com/b.png", true), ("http://example.com/b.png", false),
+        ("file:///b.png", false), ("data:image/png;base64,", false), ("b.png", false),
+    ])
+    func otherSessionsCanCheckRedirects(address: String, isAllowed: Bool) async throws {
+        let client = StubClient { _ in Self.file }
+        var loader = MarkdownRemoteImageLoader(session: client)
+        loader.allowedSchemes.insert("file")
+        _ = try await loader.image(for: #require(URL(string: "https://example.com/a.png")))
+        let request = try #require(await client.requests.first)
+        #expect(try request.allowsRedirect(to: #require(URL(string: address))) == isAllowed)
+    }
+
+    @Test("An image that is cancelled can be loaded later, whatever the session of an app says")
+    func otherSessionsCanBeCancelled() async throws {
+        let client = StubClient { _ throws(MarkdownImageError) in
+            do {
+                try await Task.sleep(for: .seconds(100))
+                return Data()
+            } catch {
+                throw .loadingFailed(error)
+            }
+        }
+        var tests = self
+        tests.loader = MarkdownRemoteImageLoader(session: client)
+        let url = try #require(URL(string: "https://example.com/a.png"))
+        let task = Task { [tests] in await tests.failure(url) }
+        while await client.requests.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        task.cancel()
+        #expect(await task.value == "cancelled")
+    }
+
     // MARK: Tasks
     @Test("Cancelling the task stops the download")
     func cancellingStopsTheDownload() async throws {
@@ -231,5 +302,11 @@ struct RemoteImageLoaderTests {
         var other = loader
         other.maximumPixelLength = 100
         #expect(other != loader)
+
+        let client = StubClient { _ in Data() }
+        #expect(MarkdownRemoteImageLoader(session: client) == MarkdownRemoteImageLoader(session: client))
+        #expect(MarkdownRemoteImageLoader(session: client) != MarkdownRemoteImageLoader(session: StubClient { _ in Data() }))
+        #expect(MarkdownRemoteImageLoader(session: client) != loader)
+        #expect(MarkdownRemoteImageLoader(session: StubServer.session) == loader)
     }
 }

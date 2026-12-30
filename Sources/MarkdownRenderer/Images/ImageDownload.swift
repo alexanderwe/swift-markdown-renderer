@@ -24,7 +24,7 @@ struct ImageDownload {
             newRequest request: URLRequest,
             completionHandler: @escaping (URLRequest?) -> Void,
         ) {
-            if let url = request.url, download.allowsRedirect(url) { return completionHandler(request) }
+            if let url = request.url, download.request.allowsRedirect(to: url) { return completionHandler(request) }
             continuation.finish(throwing: MarkdownImageError.unsupportedURL)
             completionHandler(nil)
         }
@@ -52,7 +52,7 @@ struct ImageDownload {
                 count += data.count
                 return count
             }
-            guard total <= download.maximumByteCount else {
+            guard total <= download.request.maximumByteCount else {
                 continuation.finish(throwing: URLError(.dataLengthExceedsMaximum))
                 return task.cancel()
             }
@@ -65,14 +65,13 @@ struct ImageDownload {
     }
 
     // MARK: - Public Properties
-    let maximumByteCount: Int
-    let allowsRedirect: @Sendable (URL) -> Bool
+    let request: MarkdownImageRequest
 
     // MARK: - Methods
     /// Cancelling the task stops the download.
-    func data(from url: URL, session: URLSession) async throws(MarkdownImageError) -> Data {
+    func data(from session: URLSession) async throws(MarkdownImageError) -> Data {
         let (chunks, continuation) = AsyncThrowingStream.makeStream(of: Data.self)
-        let task = session.dataTask(with: url)
+        let task = session.dataTask(with: request.url)
         // The convenient functions of the session return all data at the end, or every byte on its own.
         task.delegate = Delegate(download: self, continuation: continuation)
         task.resume()
@@ -95,7 +94,7 @@ struct ImageDownload {
         if let response = response as? HTTPURLResponse, !(200 ..< 300).contains(response.statusCode) {
             throw .loadingFailed(URLError(.badServerResponse))
         }
-        guard response.expectedContentLength <= maximumByteCount else {
+        guard response.expectedContentLength <= request.maximumByteCount else {
             throw .loadingFailed(URLError(.dataLengthExceedsMaximum))
         }
         guard response.canBeImage else { throw .invalidData }

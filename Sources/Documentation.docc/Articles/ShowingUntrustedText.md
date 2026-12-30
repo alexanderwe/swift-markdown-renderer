@@ -38,7 +38,7 @@ struct TrustedImageLoader: MarkdownImageLoader {
 }
 ```
 
-This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the data in your own loader, see <doc:LoadingImages>.
+This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see <doc:LoadingImages>.
 
 ### Links
 

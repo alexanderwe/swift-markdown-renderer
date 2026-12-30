@@ -4,7 +4,44 @@ Show images that are part of your app or come from a place the default loader ca
 
 ## Overview
 
-By default, a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` downloads images through secure connections. To get them from somewhere else, implement a ``/MarkdownRenderer/MarkdownImageLoader``. It receives the URL from the document and returns the image, or throws an error to show the alternative text instead.
+By default, a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` downloads images through secure connections. To download them with the networking code of your app, give that loader your own session. To get them from somewhere else, implement a ``/MarkdownRenderer/MarkdownImageLoader``.
+
+### Use the networking code of your app
+
+``/MarkdownRenderer/MarkdownRemoteImageLoader/init(session:)`` accepts a `URLSession`, for example one with other timeouts. If your app has its own type for requests, conform it to ``/MarkdownRenderer/MarkdownImageSession``:
+
+```swift
+extension APIClient: MarkdownImageSession {
+    func data(for request: MarkdownImageRequest) async throws(MarkdownImageError) -> Data {
+        do {
+            return try await download(request.url)
+        } catch {
+            throw .loadingFailed(error)
+        }
+    }
+}
+```
+
+Then create the loader with it:
+
+```swift
+MarkdownView(text)
+    .markdownImageLoader(MarkdownRemoteImageLoader(session: client))
+```
+
+The loader still checks the address, the size and the contents of every file, and animated images work without any changes.
+
+> Important: The text decides which servers receive a request. Whichever session you use, only add tokens and cookies for your own servers. Otherwise a stranger could receive them.
+
+A `URLSession` handles the following points for you. In your own type, take care of them yourself:
+
+- **Status codes:** Throw an error if the server reports a failure. Otherwise the page with the error counts as a damaged image, and isn't requested again.
+- **Redirects:** If your code follows them, check each address with ``/MarkdownRenderer/MarkdownImageRequest/allowsRedirect(to:)``.
+- **Size:** The loader refuses files that are larger than ``/MarkdownRenderer/MarkdownImageRequest/maximumByteCount``, but only when they have arrived. Stop the download earlier if you can.
+
+### Load images from other places
+
+A ``/MarkdownRenderer/MarkdownImageLoader`` receives the URL from the document and returns the image, or throws an error to show the alternative text instead.
 
 This loader shows files from the bundle of your app for URLs such as `app:ball.gif`:
 
@@ -62,8 +99,6 @@ final class StoredImageLoader: MarkdownImageLoader {
 }
 ```
 
-Create a loader that is a class only once, and not in the `body` of a view. Views share their images if their loaders are equal, and two objects never are.
+Create a loader or a session that is a class only once, and not in the `body` of a view. Views share their images if their loaders are equal, and two objects never are.
 
 The limits of the inner loader also apply to your files. An image that is larger than ``/MarkdownRenderer/MarkdownRemoteImageLoader/maximumPixelLength`` shows only its first frame. To keep all images still, set ``/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations`` to `false`.
-
-If your server only needs other settings, such as a longer timeout, you don't need your own loader. Pass a session to ``/MarkdownRenderer/MarkdownRemoteImageLoader/init(session:)`` instead, and animated images work without any changes.

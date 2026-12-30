@@ -32,6 +32,21 @@ public import Foundation
 /// }
 /// ```
 public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
+    /// Compares sessions of any type.
+    private struct Session: Sendable, Hashable {
+        // MARK: - Public Properties
+        let value: any MarkdownImageSession
+
+        // MARK: - Methods
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            AnyHashable(lhs.value) == AnyHashable(rhs.value)
+        }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(AnyHashable(value))
+        }
+    }
+
     // MARK: - Public Properties
     /// The kinds of URLs to load, in lowercase letters.
     ///
@@ -67,7 +82,10 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
 
     // MARK: - Private Properties
     /// `nil` creates the standard session when the first image is loaded, and not already when a view is created.
-    private let session: URLSession?
+    private let session: Session?
+
+    /// The addresses that no server is needed for. Sessions of an app may only know servers.
+    private static let localSchemes: Set = ["data", "file"]
 
     // MARK: - Initializers
     /// Creates a loader with a session that keeps images on disk, and gives up after 60 seconds.
@@ -75,24 +93,22 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
         session = nil
     }
 
-    /// Creates a loader with your own session, for example to send a header with every request.
+    /// Creates a loader with your own session, which can be a `URLSession` or a type of your app.
     ///
-    /// The configuration of the session determines the timeouts and the cache. By default, a server that keeps sending data can
-    /// take seven days, so set `timeoutIntervalForResource`.
-    public init(session: URLSession) {
-        self.session = session
+    /// The session determines the timeouts and the cache. By default, a server that keeps sending data to a `URLSession` can take
+    /// seven days, so set `timeoutIntervalForResource` in its configuration.
+    ///
+    /// Addresses with the schemes `data` and `file` need no server, so the session is not asked for them.
+    public init(session: any MarkdownImageSession) {
+        self.session = Session(value: session)
     }
 
     // MARK: - Methods
     public func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
-        guard allows(url) else { throw .unsupportedURL }
-        let download = ImageDownload(maximumByteCount: maximumByteCount) { url in
-            // A server must not decide to show a file of this device.
-            url.scheme?.lowercased().hasPrefix("http") == true && allows(url)
-        }
-        let data = try await download.data(from: url, session: session ?? .markdownImages)
+        guard let scheme = url.scheme?.lowercased(), allowedSchemes.contains(scheme) else { throw .unsupportedURL }
+        let session = Self.localSchemes.contains(scheme) ? nil : session?.value
         return try await ImageDecoder.shared.decode(
-            data,
+            data(from: url, session: session ?? URLSession.markdownImages),
             scale: url.imageScale ?? scale,
             maximumPixelCount: maximumPixelCount,
             maximumPixelLength: maximumPixelLength,
@@ -100,8 +116,17 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
         )
     }
 
-    private func allows(_ url: URL) -> Bool {
-        url.scheme.map { allowedSchemes.contains($0.lowercased()) } ?? false
+    private func data(from url: URL, session: any MarkdownImageSession) async throws(MarkdownImageError) -> Data {
+        let request = MarkdownImageRequest(url: url, maximumByteCount: maximumByteCount, allowedSchemes: allowedSchemes)
+        let data: Data
+        do {
+            data = try await session.data(for: request)
+        } catch {
+            // Most sessions report that like any other error, and then a view would not ask for the image again.
+            throw Task.isCancelled ? .cancelled : error
+        }
+        guard data.count <= maximumByteCount else { throw .loadingFailed(URLError(.dataLengthExceedsMaximum)) }
+        return data
     }
 
     /// Whether an address has one of the allowed schemes. Does not create a URL, because an address can contain a whole image.
