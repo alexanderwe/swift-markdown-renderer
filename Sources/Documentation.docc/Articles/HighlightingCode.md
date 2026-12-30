@@ -7,7 +7,7 @@ Show the keywords, strings and comments of your code blocks in color.
 The library can highlight code in 17 languages. The parsers add about 14 MB to your app, or 1.5 MB compressed, so they aren't included by default. To include them, enable the trait `SyntaxHighlighting` where you declare the dependency:
 
 ```
-.package(url: "…", from: "…", traits: ["SyntaxHighlighting"])
+.package(url: "…", .upToNextMinor(from: "…"), traits: ["SyntaxHighlighting"])
 ```
 
 In Xcode, select your project, open the *Package Dependencies* tab and enable the trait in the *Traits* column. All views then highlight code in these languages:
@@ -33,6 +33,8 @@ quietTheme.codeBlock.syntaxColors.comment = .secondary
 Your own ``/MarkdownRenderer/MarkdownCodeBlockStyle`` can bring its own colors. If it only sets the text color, such as green on black, all code uses that color, because the colors of the theme might be unreadable on your background.
 
 ### Turn off highlighting for a view
+
+To keep the code of a single view in one color, remove its highlighter:
 
 ```swift
 MarkdownView(document)

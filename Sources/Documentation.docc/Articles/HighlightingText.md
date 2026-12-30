@@ -101,9 +101,9 @@ struct Conversation: View {
 
 > Important: Call `scrollTo(_:)` without an anchor, and don't use a `ScrollPosition`. Otherwise, SwiftUI keeps returning to the edge of the row on iOS instead of staying at the text.
 
-If your conversation mixes very short messages with messages that are many screens high, a `LazyVStack` can miss a row that is far away, whatever it contains. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
+If your conversation mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
 
-### Use the find bar of the system
+### Use the system find bar
 
 On iOS, iPadOS and visionOS, add a `UIFindInteraction` to show the find bar. It asks your `UIFindSession` for the matches, and the session highlights them:
 

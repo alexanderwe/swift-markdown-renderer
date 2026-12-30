@@ -9,9 +9,9 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Gallery | Every Markdown feature on its own page, and long test documents. Each page can also show its source | `GalleryScreen` |
 | Chat | An answer that arrives piece by piece, with several animations for new text. The history can have 10,000 messages | `ChatScreen`, `StreamingReply` |
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
-| Selection | Selecting text from code, reading what the user has selected, and commands of the app in the menu for it. Not on tvOS | `SelectionScreen` |
-| Find | Finding text in a whole conversation, also in messages that are not on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
-| Customization | Themes, table styles, the colors of code, a streaming animation of its own, highlights, the commands of the app and of the system in the menu for selected text, links, images, and views of its own for a chart in a code block and for the HTML element `details`. The options are in an inspector, which is a sheet on an iPhone | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock`, `DetailsBlock` |
+| Selection | Selecting text from code, reading the current selection, and adding your own commands to its menu. Not on tvOS | `SelectionScreen` |
+| Find | Finding text in a whole conversation, even in messages that aren't on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
+| Customization | Everything you can change: themes, table and code block styles, code colors, streaming animations, highlights, the selection menu, links and images, plus custom views for a `chart` code block and the HTML element `details`. The options open in an inspector, or in a sheet on iPhone | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock`, `DetailsBlock` |
 | UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate, a command in the menu for selected text and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
 | Performance Lab | See below | `PerformanceRunner` |
 
@@ -27,15 +27,16 @@ Open `MarkdownDemo.xcodeproj` and choose a scheme:
 | `MarkdownDemoWatch` | The watchOS app |
 | `Performance Lab` | The app as a Release build without a debugger, opened at the Performance Lab |
 
-For a real device, select your team under *Signing & Capabilities*. The project contains none.
+To run the app on a device, select your own team under *Signing & Capabilities*. The project doesn't come with one.
 
-Launch arguments open a certain place directly, for example to take screenshots with a script:
+With launch arguments, you can jump straight to a screen, for example to take screenshots with a script:
 
 - `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `find`, `customization`, `platform-views` or `performance`.
 - `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
-- `-screen find -query <text>` looks for a text at once.
+- `-screen find -query <text>` searches for a text right away.
 - `-screen customization -highlights <name>` highlights some words: `Automatic`, `Prominent` or `Custom`.
 - `-screen customization -syntaxColors <name>` chooses the colors of code: `Standard`, `Custom` or `Off`.
+- `-screen customization -codeBlockStyle <name>` chooses the style of code blocks: `Automatic`, `Plain` or `"Terminal (Custom)"`.
 - `-screen customization -images <name>` chooses an image loader: `Standard`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
 
 ## Performance Lab
@@ -55,9 +56,9 @@ xcrun devicectl device process launch --console --device <device> com.test.Markd
 
 Add `-perf-scenarios first-display,scrolling-list` to run only some of them, for example while working on a certain problem. The names are the IDs in the report. Add `-perf-highlighting off` to leave code in one color, and compare both reports to see what the colors cost.
 
-The exit code is 0 for a complete report, 1 if it could not be written and 2 if a scenario failed. A failed scenario has a `note` instead of metrics.
+The exit code is 0 for a complete report, 1 if it couldn't be written and 2 if a scenario failed. A failed scenario has a `note` instead of metrics.
 
-**For numbers that count:** use a Release build on a real device, without a debugger, with a charged battery and Low Power Mode turned off. Do not touch the device, and do not take screenshots during a run. A simulator uses the processor of the Mac, so its numbers say nothing about a device.
+**For numbers that count:** use a Release build on a real device, without a debugger, with a charged battery and Low Power Mode turned off. Don't touch the device, and don't take screenshots during a run. A simulator uses the processor of the Mac, so its numbers say nothing about a device.
 
 **Look at the control first.** It contains no Markdown, so if it changed between two runs, the device was busy and the other differences mean nothing either. On a simulator, two runs of the same build differed by up to 40 % while other work was going on.
 
@@ -78,7 +79,7 @@ Every document has a different text, so a layout cache cannot make the first dis
 
 ### What the numbers mean
 
-| Number | How it is measured | What it does not tell |
+| Number | How it is measured | What it doesn't tell |
 |---|---|---|
 | Main thread | Time between waking up and falling asleep of the main run loop, including the commit to the render server | It is elapsed time. Other busy apps make it longer |
 | Main thread per update | All main thread time from one update until the next one, so delayed work counts as well | Includes the display link, about 0.1 ms per frame |

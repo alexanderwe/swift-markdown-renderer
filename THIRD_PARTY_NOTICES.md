@@ -106,7 +106,7 @@ SOFTWARE.
 
 ### Fonts
 
-The app contains the fonts in `mathFonts.bundle`, together with the texts of both licenses (`OFL.txt` and `GUST-FONT-LICENSE.txt`). Every font also names its authors and its license in its own metadata.
+The app contains the fonts in `mathFonts.bundle`, together with the texts of both licenses (`OFL.txt` and `GUST-FONT-LICENSE.txt`). Most fonts also name their license in their own metadata. XITS Math still refers to the former terms of the STIX fonts there, although it is published under the license listed here.
 
 | License | Fonts |
 |---|---|

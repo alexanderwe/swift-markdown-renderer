@@ -4,7 +4,7 @@ Keep your chat smooth, even with thousands of messages and an answer that is sti
 
 ## Overview
 
-The library lays out a message in small parts: one for each paragraph, list item, table row and piece of code. It creates these layouts off the main thread, shares them between all views, and only draws what is near the visible area. To get the best performance, parse your messages before you show them and put them into a lazy stack.
+The library lays out a message in small parts: one for each paragraph and list item, and for every few table rows or lines of code. It creates these layouts off the main thread, shares them between all views, and only draws what is near the visible area. To get the best performance, parse your messages before you show them and put them into a lazy stack.
 
 ### Parse messages before you show them
 
@@ -24,6 +24,8 @@ func message(from text: String) async -> Message {
 If your messages are long, you can also create their layout in advance with ``/MarkdownRendererCore/MarkdownDocument/prepareLayout(width:in:)``. They then only have to be drawn when they appear.
 
 ### Put messages into a lazy stack
+
+A `LazyVStack` only creates the messages near the visible area:
 
 ```swift
 struct ConversationView: View {
@@ -81,7 +83,9 @@ struct GrowingMessageView: View {
 
 ### Animate new text
 
-Apply ``/MarkdownRenderer/SwiftUICore/View/markdownStreamingAnimation(_:)-689bz`` to animate new text with ``/MarkdownRenderer/MarkdownStreamingAnimation/fade``, ``/MarkdownRenderer/MarkdownStreamingAnimation/rise`` or your own ``/MarkdownRenderer/MarkdownStreamingAnimation``. An animation only changes how text is drawn, so it doesn't affect scrolling, the selection or VoiceOver. If a user prefers reduced motion, only the opacity changes.
+Apply ``/MarkdownRenderer/SwiftUICore/View/markdownStreamingAnimation(_:)-689bz`` to animate new text with ``/MarkdownRenderer/MarkdownStreamingAnimation/fade``, ``/MarkdownRenderer/MarkdownStreamingAnimation/rise`` or your own ``/MarkdownRenderer/MarkdownStreamingAnimation``. An animation only changes how text is drawn, so it doesn't affect scrolling, the selection or VoiceOver. If someone prefers reduced motion, only the opacity changes.
+
+This animation lets new text grow into place:
 
 ```swift
 struct GrowAnimation: MarkdownStreamingAnimation {

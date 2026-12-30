@@ -12,6 +12,7 @@ Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit
 
 - ``MarkdownView``
 - ``MarkdownTextView``
+- ``MarkdownTextViewDelegate``
 
 ### Conversations
 
@@ -42,6 +43,9 @@ Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit
 - ``MarkdownImageLoader``
 - ``MarkdownRemoteImageLoader``
 - ``MarkdownImageSession``
+- ``MarkdownImageRequest``
+- ``MarkdownLoadedImage``
+- ``MarkdownImageError``
 - ``MarkdownMathRenderer``
 
 ### Selection and highlights

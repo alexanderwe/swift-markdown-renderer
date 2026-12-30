@@ -8,7 +8,7 @@ Render Markdown natively in SwiftUI, UIKit and AppKit.
 
 ## Overview
 
-Pass your Markdown to a ``/MarkdownRenderer/MarkdownView`` to render it like native text. Your users can select it across paragraphs, tables and code blocks, and navigate its headings, links and tables with VoiceOver. The text follows the text size, writing direction and appearance they have set on their device.
+Pass your Markdown to a ``/MarkdownRenderer/MarkdownView`` to render it like native text. People can select it across paragraphs, tables and code blocks, and navigate its headings, links and tables with VoiceOver. The text follows the text size, writing direction and appearance they have set on their device.
 
 ```swift
 import MarkdownRenderer
@@ -58,9 +58,9 @@ Two features are off by default. Enable them with package traits:
 - <doc:HighlightingText>
 - <doc:ExtendingTheSelectionMenu>
 
-### Targets
+### Modules
 
-The package consists of two targets. Import `MarkdownRenderer`, which also gives you everything from `MarkdownRendererCore`.
+The library has two public modules. Import `MarkdownRenderer`, which also gives you everything from `MarkdownRendererCore`.
 
 - ``/MarkdownRenderer``
 - ``/MarkdownRendererCore``

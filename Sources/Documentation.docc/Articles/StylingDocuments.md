@@ -14,7 +14,7 @@ MarkdownView(document)
     .tint(.purple)
 ```
 
-SwiftUI doesn't share the values of some modifiers with other views. Use these alternatives:
+SwiftUI keeps the values of some modifiers to itself, so a ``/MarkdownRenderer/MarkdownView`` can't read them. Use these instead:
 
 - Instead of `foregroundStyle(_:)`, set ``/MarkdownRenderer/MarkdownTheme/Text/color``.
 - Instead of `textSelection(_:)`, use ``/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)``.
@@ -71,6 +71,15 @@ struct TerminalStyle: MarkdownCodeBlockStyle {
         )
     }
 }
+```
+
+Apply your styles to a single view or to a whole screen:
+
+```swift
+MarkdownView(document)
+    .markdownTableStyle(InvoiceTableStyle())
+    .markdownTableLayout(.wraps)
+    .markdownCodeBlockStyle(TerminalStyle())
 ```
 
 To change the colors of keywords, strings and comments, see <doc:HighlightingCode>.

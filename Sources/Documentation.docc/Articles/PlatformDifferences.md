@@ -14,7 +14,7 @@ You need version 26 or later of each platform.
 | Custom commands in the selection menu | Yes | Yes | No | No |
 | Removing system commands from the selection menu | Yes | Yes | No | No |
 | Highlights, and scrolling to them | Yes | Yes | Yes | No |
-| Find bar of the system | With your own `UIFindInteraction` | If the view is the document view of its scroll view | No | No |
+| System find bar | With your own `UIFindInteraction` | If the view is the document view of its scroll view | No | No |
 | Wide tables scroll sideways | Yes | Yes | With the remote | Yes |
 | Wide code scrolls sideways | Yes | Yes | With the remote | No, lines wrap |
 | Streaming animations | Yes | Yes | Yes | No |
@@ -24,7 +24,7 @@ You need version 26 or later of each platform.
 | Syntax highlighting with the trait `SyntaxHighlighting` | Yes | Yes | Yes | Yes |
 | Formulas with the trait `Math` | Yes | Yes | LaTeX source | LaTeX source |
 
-tvOS and watchOS have no pasteboard, so there is no text selection, and code blocks have no copy button. watchOS also has no text system for custom layouts, so the view consists of SwiftUI texts there.
+tvOS and watchOS have no pasteboard, so there is no text selection, and code blocks have no copy button. watchOS also has no text system for custom layouts, so the view is made of SwiftUI `Text` views there.
 
 On all platforms, you can't highlight text inside your custom block views, because the library doesn't know where that text is.
 
@@ -33,7 +33,9 @@ On all platforms, you can't highlight text inside your custom block views, becau
 SwiftMath draws the formulas. It contains several megabytes of fonts, so it isn't included by default. To include it, enable the trait `Math` where you declare the dependency:
 
 ```
-.package(url: "…", from: "…", traits: ["Math"])
+.package(url: "…", .upToNextMinor(from: "…"), traits: ["Math"])
 ```
 
-SwiftMath doesn't support tvOS and watchOS. To show formulas there, or to draw them differently on any platform, implement your own ``/MarkdownRenderer/MarkdownMathRenderer``.
+To use another font for your formulas, pass a renderer to ``/MarkdownRenderer/SwiftUICore/View/markdownMathRenderer(_:)``, for example `SwiftMathRenderer(font: .euler)`.
+
+SwiftMath doesn't support tvOS and watchOS. To show formulas on tvOS, or to draw them differently on another platform, implement your own ``/MarkdownRenderer/MarkdownMathRenderer`` and set it with the same modifier. On watchOS, formulas always appear as LaTeX source.

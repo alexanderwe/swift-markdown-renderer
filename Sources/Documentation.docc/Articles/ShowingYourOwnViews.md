@@ -63,15 +63,13 @@ MarkdownView(text)
 
 To handle all HTML yourself, including comments and closing tags, use ``/MarkdownRenderer/MarkdownBlockType/html``.
 
-- The library doesn't interpret HTML. You receive the source and have to read the attributes yourself.
-- Only HTML on lines of its own is a block. You can't replace HTML within a sentence, such as `<span>`, and lines with nothing but `<br>` become empty lines.
-- An empty line ends most HTML blocks. If a `<details>` element contains empty lines, you receive several blocks, with Markdown between them.
+Your view receives the source of the element, so you read its attributes yourself. Only HTML on lines of its own becomes a block. HTML within a sentence, such as `<span>`, stays text, and lines with nothing but `<br>` become empty lines. An empty line also ends most HTML blocks, so a `<details>` element with empty lines arrives as several blocks, with Markdown between them.
 
-> Important: HTML can contain scripts and load content from any server. Don't pass it to a web view unchecked if it comes from other users or from a language model.
+> Important: HTML can contain scripts and load content from any server. Don't pass it to a web view unchecked if it comes from other people or from a language model.
 
 ### Choose between a view and a style
 
-A custom view costs more than a block the library draws, and users can't select the text in it. If you only want to change the appearance, create a ``/MarkdownRenderer/MarkdownTableStyle`` or a ``/MarkdownRenderer/MarkdownCodeBlockStyle`` instead, see <doc:StylingDocuments>.
+A custom view costs more than a block the library draws, and people can't select the text in it. If you only want to change the appearance, create a ``/MarkdownRenderer/MarkdownTableStyle`` or a ``/MarkdownRenderer/MarkdownCodeBlockStyle`` instead, see <doc:StylingDocuments>.
 
 ### What to expect
 

@@ -14,16 +14,17 @@ A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every App
 
 ## Features
 
-- **Full Markdown support:** CommonMark, images, animated GIFs and footnotes, plus GitHub's tables, task lists, strikethrough and automatic links.
-- **HTML:** formatting tags such as `<br>`, `<sub>` and `<kbd>` work out of the box, and you can show other HTML with your own views.
+- **Markdown:** CommonMark with images, including animated GIFs, and GitHub's tables, task lists, strikethrough, footnotes and automatic links.
+- **HTML:** formatting tags such as `<br>`, `<sub>` and `<kbd>` are rendered, and you can show other HTML with your own views.
 - **Math:** inline and block formulas written in LaTeX, including matrices and chemical equations.
 - **Syntax highlighting:** code blocks in 17 languages, with colors you can customize.
-- **Native text selection:** select across paragraphs, tables and code blocks with the handles, menus and keyboard shortcuts of the system, and add your own commands to the menu.
+- **Native text selection:** select across paragraphs, tables and code blocks with the system's handles, menus and keyboard shortcuts, and add your own commands to the menu.
 - **Streaming:** render Markdown while it is still arriving, for example from a language model. Only the new text is parsed and laid out, and it can fade in or use an animation of your own.
 - **Performance:** text is laid out off the main thread, and only the visible part of a document is drawn.
 - **Customization:** adjust fonts, colors and spacing, restyle tables and code blocks, or replace them with your own SwiftUI views.
 - **Highlights:** mark any range of text and scroll to it, for example to show search results.
 - **Accessibility:** VoiceOver navigation for headings, links and tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
+- **Localization:** buttons, menu commands and VoiceOver texts are translated into 33 languages. They appear in the languages your app supports.
 
 ### Platform support
 
@@ -40,15 +41,17 @@ A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every App
 | Streaming animations | ✅ | ✅ | ✅ | ✅ | – |
 | Highlights | ✅ | ✅ | ✅ | ✅ | – |
 | Custom block views | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Animated images | ✅ | ✅ | ✅ | ✅ | ✅³ |
 
 ¹ Off by default, see [Optional features](#optional-features).<br>
-² Formulas appear as LaTeX source.
+² Formulas appear as LaTeX source.<br>
+³ Not within a line of text, and no WebP files.
 
 The documentation covers the [platform differences](Sources/Documentation.docc/Articles/PlatformDifferences.md) in more detail.
 
 ## Installation
 
-Add the package to your `Package.swift`. It requires Swift 6.2 or later.
+Add the package to your `Package.swift`. It requires Xcode 26.1 or later.
 
 ```swift
 dependencies: [
@@ -175,10 +178,10 @@ The [documentation](https://alexanderwe.github.io/swift-markdown-renderer/) cont
 
 ## Security considerations
 
-Take extra care when you render Markdown from other users or from a language model.
+Take extra care when you render Markdown from other people or from a language model.
 
 - **Images** are loaded from any server by default, as long as the connection is secure. An image URL can leak data: a language model can be tricked into putting parts of a conversation into it, and loading the image sends them to a stranger's server. For untrusted text, turn images off or use a loader that only allows servers you know.
-- **Links** can open websites and other apps, and their text doesn't have to match their destination. You can intercept them to ask for confirmation. Links to local files are ignored by default.
+- **Links** can open websites and other apps, and their text doesn't have to match their destination. You can intercept them to ask for confirmation. Links to files and file servers are ignored by default.
 - **HTML** is never executed. Formatting tags such as `<sub>` are rendered without their attributes, and all other HTML is shown as plain text. If you render it with a view of your own, avoid passing it to a web view unchecked.
 
 This turns images off and shows their alternative text instead:
