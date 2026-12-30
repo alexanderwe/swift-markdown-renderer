@@ -183,6 +183,7 @@ Take extra care when you render Markdown from other people or from a language mo
 - **Images** are loaded from any server by default, as long as the connection is secure. An image URL can leak data: a language model can be tricked into putting parts of a conversation into it, and loading the image sends them to a stranger's server. For untrusted text, turn images off or use a loader that only allows servers you know.
 - **Links** can open websites and other apps, and their text doesn't have to match their destination. You can intercept them to ask for confirmation. Links to files and file servers are ignored by default.
 - **HTML** is never executed. Formatting tags such as `<sub>` are rendered without their attributes, and all other HTML is shown as plain text. If you render it with a view of your own, avoid passing it to a web view unchecked.
+- **Size** is limited where it matters: a text with thousands of images, formulas or nested lists can't use up your app's memory. The length of a text has no limit, so set your own if somebody else decides about it.
 
 This turns images off and shows their alternative text instead:
 
@@ -191,7 +192,7 @@ MarkdownView(text)
     .markdownImageLoader(nil)
 ```
 
-The guide [Rendering untrusted Markdown](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) has examples for restricting images and confirming links.
+The guide [Rendering untrusted Markdown](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) has examples for restricting images and confirming links, and lists all built-in limits.
 
 ## Contributing
 

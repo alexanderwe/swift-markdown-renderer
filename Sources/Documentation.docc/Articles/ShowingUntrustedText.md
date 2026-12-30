@@ -1,12 +1,12 @@
 # Rendering untrusted Markdown
 
-Control what images and links can do in text that comes from other people or from a language model.
+Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.
 
 ## Overview
 
 Markdown can't run code. Tags that format text, such as `<sub>`, are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see <doc:ShowingYourOwnViews>. Images and links need your attention, because the document decides where they lead.
 
-A text can't use up your app's memory either: the library only loads a few images at the same time, refuses images that would need too much memory, and shows at most 1,000 images and formulas in a paragraph. After that, their alternative text or source appears instead.
+A few kilobytes of Markdown can also contain thousands of images and formulas. Limits that are always on keep such a text from using up your app's memory, see [Built-in limits](#Built-in-limits).
 
 ### Images
 
@@ -72,3 +72,29 @@ struct CarefulView: View {
 ```
 
 Links to files and to file servers, such as `smb` addresses, do nothing by default, because they could start any app on a Mac or connect it to a stranger's server. If you trust the text, enable them with ``/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)``.
+
+### Built-in limits
+
+Whatever a text contains, the library stops before it gets too expensive and shows something simpler instead. You don't have to set anything up:
+
+| Content | Limit | What appears instead |
+|---|---|---|
+| Images and formulas in a paragraph or table cell | 1,000 | The alternative text or the LaTeX source |
+| Quotes, lists and formatting inside each other | 48 levels | Plain text |
+| Image files | 20 MB, 50 megapixels, and 50 passes for a progressive JPEG | The alternative text |
+| Formulas with the trait `Math` | 4,000 bytes, 100 rows and 20 nested levels | The LaTeX source |
+| Highlighted code with the trait `SyntaxHighlighting` | 200,000 characters and half a second of work | Code in a single color |
+
+The library also loads at most eight images from the internet at the same time, or three on watchOS. The others wait, and the ones that were requested last go first, because they're most likely still on screen.
+
+You can change the limits for image files with ``/MarkdownRenderer/MarkdownRemoteImageLoader/maximumByteCount`` and ``/MarkdownRenderer/MarkdownRemoteImageLoader/maximumPixelCount``. All limits for images belong to the ``/MarkdownRenderer/MarkdownRemoteImageLoader``, except for the number in a paragraph. If you write your own loader, pass the files on to that one, as shown in <doc:LoadingImages>, or check them yourself.
+
+### Limit the length of a text
+
+There is no limit for the length of a text. Long documents are no problem as long as they consist of many paragraphs, because the library only lays out the visible ones right away. A single paragraph or HTML block, however, is always laid out as a whole. From about 50 KB, this can block the main thread for a tenth of a second or more.
+
+If somebody else decides how long a text is, shorten it before you parse it:
+
+```swift
+let document = await MarkdownDocument.parse(String(answer.prefix(100_000)))
+```
