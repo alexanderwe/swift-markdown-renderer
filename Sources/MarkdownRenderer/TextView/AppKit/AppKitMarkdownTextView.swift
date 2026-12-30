@@ -14,7 +14,7 @@ import SwiftUI
 /// ```
 public final class MarkdownTextView: NSView {
     // MARK: - Public Properties
-    let controller = DocumentController()
+    let controller: DocumentController
     private(set) lazy var layers = DocumentLayers(attachments: controller.attachments)
 
     public weak var delegate: (any MarkdownTextViewDelegate)?
@@ -100,6 +100,9 @@ public final class MarkdownTextView: NSView {
     var wideContentScrollViews: [MarkdownSegment.ID: AppKitWideContentScrollView] = [:]
     /// The buttons near the visible area.
     var copyButtons: [MarkdownBlock.ID: CopyButton] = [:]
+    var playbackButtons: [MarkdownSegment.ID: PlaybackButton] = [:]
+    /// Where the pointer was last seen, in the coordinate system of the window. The buttons on animated images depend on it.
+    var pointerLocation: CGPoint?
     var scrollerStyle = NSScroller.preferredScrollerStyle
     var scrollTarget = ScrollTarget.surroundings
     var isScrollingContent = false
@@ -125,11 +128,26 @@ public final class MarkdownTextView: NSView {
     var knownAccessibilityElements: [MarkdownSegment.ID: any BlockAccessibilityElement] = [:]
     private(set) lazy var accessibilityRotors = AccessibilityRotors(view: self)
 
+    /// The accessibility settings that this view follows. They are updated whenever the user changes them.
+    var accessibilityPreferences: AccessibilityPreferences {
+        get { controller.attachments.accessibilityPreferences }
+        set {
+            let isLinkChanged = newValue.underlinesLinks != accessibilityPreferences.underlinesLinks
+            controller.attachments.accessibilityPreferences = newValue
+            if isLinkChanged { updateLinks() }
+        }
+    }
+
     // MARK: - Private Properties
     private var colorGeneration = 0
 
     // MARK: - Initializers
-    override public init(frame: CGRect) {
+    override public convenience init(frame: CGRect) {
+        self.init(frame: frame, controller: DocumentController())
+    }
+
+    init(frame: CGRect, controller: DocumentController) {
+        self.controller = controller
         super.init(frame: frame)
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
@@ -147,12 +165,13 @@ public final class MarkdownTextView: NSView {
         controller.attachments.isWindowVisible = { [weak self] in
             self?.window?.occlusionState.contains(.visible) ?? false
         }
+        controller.attachments.didChangePlayback = { [weak self] in self?.updateLayers() }
         controller.didHighlightCode = { [weak self] in self?.updateLayers() }
         focusRingType = .exterior
         updateFont()
         updateLayoutDirection()
         updateLinks()
-        SystemLinkUnderline.addObserver(self, selector: #selector(updateLinks))
+        AccessibilityPreferences.addObserver(self, selector: #selector(accessibilitySettingsDidChange))
         _ = Self.registersServices
     }
 
@@ -195,6 +214,13 @@ public final class MarkdownTextView: NSView {
         if controller.needsLayout { documentOrStyleDidChange() }
         // The pixels can change without another size.
         layers.redraw(sources)
+        // An image has to arrive before the view knows whether it is animated and needs a button.
+        if !controller.needsLayout { updateLayers() }
+    }
+
+    @objc
+    private func accessibilitySettingsDidChange() {
+        accessibilityPreferences = .current
     }
 
     private func updateFont() {
@@ -202,9 +228,8 @@ public final class MarkdownTextView: NSView {
         updateStyle { $0.bodyFont = ResolvedFont(ctFont: font) }
     }
 
-    @objc
     private func updateLinks() {
-        updateStyle { $0.underlinesLinks = SystemLinkUnderline.isPreferredByUser }
+        updateStyle { $0.underlinesLinks = accessibilityPreferences.underlinesLinks }
     }
 
     private func updateLayoutDirection() {

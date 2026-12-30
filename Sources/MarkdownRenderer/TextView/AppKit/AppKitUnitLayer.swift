@@ -184,6 +184,7 @@ extension UnitLayer: CALayerDelegate {
             reveals: reveals,
             codeColors: codeColors,
             highlightColors: highlightColors,
+            segment: segment?.id,
             drawAttachment: attachments.draw,
         )
         context.draw(with: environment.appearance) {

@@ -99,6 +99,9 @@ struct DrawingEnvironment {
     /// The colors of highlighted text, which replace all others. Only used for a single segment.
     var highlightColors: [TextColorSpan] = []
 
+    /// Tells an image which part of the document it belongs to. Only used for a single segment.
+    var segment: MarkdownSegment.ID?
+
     /// Draws an image or a formula. Without it, or if it returns `false`, the placeholder is drawn.
     var drawAttachment: (@MainActor (AttachmentDrawing) -> Bool)?
 
@@ -110,6 +113,7 @@ struct DrawingEnvironment {
         highlightColors: [TextColorSpan] = [],
     ) -> DrawingEnvironment {
         var environment = self
+        environment.segment = segment.id
         environment.reveals = reveals.relative(to: segment)
         environment.codeColors = codeColors
         environment.highlightColors = highlightColors

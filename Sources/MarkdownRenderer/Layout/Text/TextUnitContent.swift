@@ -328,6 +328,7 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         let highlight = environment.highlightColors.last { NSLocationInRange(attachment.offset, $0.range) }
         let drawing = AttachmentDrawing(
             attachment: attachment,
+            segment: environment.segment,
             context: context,
             frame: attachment.frame,
             textColor: highlight?.color ?? (isTinted ? environment.tint : color ?? .black),

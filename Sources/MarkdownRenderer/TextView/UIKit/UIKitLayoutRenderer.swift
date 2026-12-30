@@ -353,6 +353,8 @@ private struct LayerContent {
         let decoration: LayoutDecoration.Kind?
         /// The content of the unit, or the style of the decoration. Both never change, and the layer keeps them alive.
         let object: ObjectIdentifier
+        /// The place of an image that stands on its own. One copy of an image can be paused while another one is playing.
+        let image: MarkdownSegment.ID?
         let codeColors: CodeColors?
         let highlightColors: [TextColorSpan]
         let isRightToLeft: Bool
@@ -394,6 +396,8 @@ private struct LayerContent {
         self.codeColors = codeColors
         self.isRevealing = isRevealing
         self.streamingAppearance = streamingAppearance
+        let image: MarkdownSegment.ID? = if case let .unit(segment, content) = source, segment.textRange.length == 1,
+                                            !content.attachments.isEmpty { segment.id } else { nil }
         let (decoration, object, isRightToLeft): (LayoutDecoration.Kind?, ObjectIdentifier, Bool) =
             switch source {
             case let .unit(_, content): (nil, ObjectIdentifier(content), false)
@@ -402,6 +406,7 @@ private struct LayerContent {
         self.appearance = Appearance(
             decoration: decoration,
             object: object,
+            image: image,
             codeColors: codeColors,
             highlightColors: highlightColors,
             isRightToLeft: isRightToLeft,

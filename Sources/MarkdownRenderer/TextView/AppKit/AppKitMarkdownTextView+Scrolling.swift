@@ -46,6 +46,8 @@ extension MarkdownTextView {
         if window == nil {
             stopAnimation()
             stopAutoscroll()
+            pointerLocation = nil
+            controller.attachments.keepChoices(for: document)
         } else {
             updateDisplayScale()
             visibleAreaDidChange()
@@ -59,11 +61,19 @@ extension MarkdownTextView {
         controller.attachments.resumeAnimations()
     }
 
+    @objc
+    private func windowDidResignKey() {
+        updateSelectionHighlight()
+        // In the background, the window no longer hears from the pointer, so the last known position would soon be wrong.
+        pointerLocation = nil
+        revealPlaybackButtons()
+    }
+
     private func observeWindow() {
         let center = NotificationCenter.default
         let observers: [(name: Notification.Name, action: Selector, object: AnyObject?)] = [
             (NSWindow.didBecomeKeyNotification, #selector(updateSelectionHighlight), window),
-            (NSWindow.didResignKeyNotification, #selector(updateSelectionHighlight), window),
+            (NSWindow.didResignKeyNotification, #selector(windowDidResignKey), window),
             (NSWindow.didChangeOcclusionStateNotification, #selector(windowVisibilityDidChange), window),
             (NSColor.systemColorsDidChangeNotification, #selector(systemColorsDidChange), nil),
             (NSApplication.didBecomeActiveNotification, #selector(applicationDidBecomeActive), nil),
@@ -178,7 +188,7 @@ extension MarkdownTextView {
             area = area.union(overdrawArea)
         }
         let time = CACurrentMediaTime()
-        let reveals = controller.reveals(at: time, reducesMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        let reveals = controller.reveals(at: time, reducesMotion: accessibilityPreferences.reducesMotion)
         layers.show(
             controller.layout,
             in: area,
@@ -190,6 +200,7 @@ extension MarkdownTextView {
         updateSelectionHighlight()
         updateWideContentScrollViews()
         updateCopyButtons(in: area, reveals: reveals)
+        updatePlaybackButtons(in: area, reveals: reveals)
         scheduleToolTipUpdate()
     }
 

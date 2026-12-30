@@ -32,8 +32,7 @@ struct UIKitAttachmentTests {
     func showsTheFramesOfAnImageThatMoves() async {
         let host = HostedTextView("![A cat](data:image/gif;base64,\(TestFile.animation().base64EncodedString()))\n\nText")
         let attachments = host.textView.controller.attachments
-        attachments.playsAnimations = { true }
-        attachments.reducesMotion = { false }
+        attachments.accessibilityPreferences = AccessibilityPreferences()
         host.textView.imageLoader = MarkdownRemoteImageLoader()
         host.window.layoutIfNeeded()
         let layers = { host.textView.renderer.visibleLayers }

@@ -13,7 +13,7 @@ struct StackedDocument: View {
     @Environment(\.lineSpacing) private var lineSpacing
     @Environment(\.multilineTextAlignment) private var alignment
     @Environment(\.layoutDirection) private var layoutDirection
-    @Environment(\.underlinesLinks) private var underlinesLinks
+    @Environment(\.accessibilityPreferences) private var accessibilityPreferences
 
     // MARK: - Public Properties
     /// Creating all rows at once takes too long from about this number on. A lazy stack only creates the visible ones, but it
@@ -26,7 +26,8 @@ struct StackedDocument: View {
     var body: some View {
         let bodyFont = RenderStyle(font: font, fontContext: fontContext).bodyFont
         var theme = theme
-        theme.text.linkUnderline = theme.text.linkUnderline.isVisible(automatic: underlinesLinks) ? .always : .never
+        theme.text.linkUnderline = theme.text.linkUnderline
+            .isVisible(automatic: accessibilityPreferences.underlinesLinks) ? .always : .never
         let customBlocks = document.customBlocks(of: blockViews.kinds)
         let rows = StackedRow.rows(
             for: document.segments.joiningParts(of: customBlocks),

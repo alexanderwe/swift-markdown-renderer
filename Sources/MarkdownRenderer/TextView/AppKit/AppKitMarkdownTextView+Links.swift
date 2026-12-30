@@ -34,7 +34,7 @@ extension MarkdownTextView {
         guard trackingAreas.isEmpty else { return }
         addTrackingArea(NSTrackingArea(
             rect: .zero,
-            options: [.mouseMoved, .cursorUpdate, .activeInKeyWindow, .inVisibleRect],
+            options: [.mouseMoved, .mouseEnteredAndExited, .cursorUpdate, .activeInKeyWindow, .inVisibleRect],
             owner: self,
         ))
     }
@@ -52,6 +52,22 @@ extension MarkdownTextView {
     override public func mouseMoved(with event: NSEvent) {
         super.mouseMoved(with: event)
         updateCursor(with: event)
+        pointerDidMove(with: event)
+    }
+
+    override public func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        pointerDidMove(with: event)
+    }
+
+    override public func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        pointerDidMove(with: event)
+    }
+
+    private func pointerDidMove(with event: NSEvent) {
+        pointerLocation = event.locationInWindow
+        revealPlaybackButtons()
     }
 
     private func updateCursor(with event: NSEvent) {
@@ -59,7 +75,7 @@ extension MarkdownTextView {
         let view = window?.contentView?.superview?.hitTest(event.locationInWindow)
         guard view === self else {
             // The view of a custom block decides about the pointer, but not all views change the one for text.
-            if view is NSScroller || view is CopyButton || isTextPointerVisible { NSCursor.arrow.set() }
+            if view is NSScroller || view is CopyButton || view is PlaybackButton || isTextPointerVisible { NSCursor.arrow.set() }
             isTextPointerVisible = false
             return
         }
@@ -97,8 +113,10 @@ extension MarkdownTextView {
     /// The method of `NSViewToolTipOwner`, which would otherwise be a part of the public API.
     @objc(view:stringForToolTip:point:userData:)
     func view(_: NSView, toolTip _: ToolTipTag, at point: CGPoint, userData _: UnsafeMutableRawPointer?) -> String {
+        // An image can be a link and have a button. Over the button, its own tooltip is the right one.
+        if playbackButtons.values.contains(where: { $0.isRevealed && $0.frame.contains(point) }) { return "" }
         // Shows the real destination, because the text of a link can claim to be another one.
-        controller.layout.link(at: point)?.destination ?? ""
+        return controller.layout.link(at: point)?.destination ?? ""
     }
 
     // MARK: Keyboard

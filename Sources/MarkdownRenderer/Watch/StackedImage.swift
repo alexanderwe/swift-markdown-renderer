@@ -123,7 +123,7 @@ extension StackedImage.Phase {
 /// Shows an image, and plays it if it has several frames.
 private struct MovingImage: View {
     // MARK: - Environment Properties
-    @Environment(\.accessibilityPlayAnimatedImages) private var playsAnimations
+    @Environment(\.accessibilityPreferences) private var accessibilityPreferences
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     // MARK: - State Properties
@@ -136,7 +136,7 @@ private struct MovingImage: View {
 
     // MARK: - Subviews
     var body: some View {
-        let isPlaying = playsAnimations && !isLuminanceReduced
+        let isPlaying = accessibilityPreferences.playsAnimatedImages && !isLuminanceReduced
         Image(frame ?? image.cgImage, scale: image.scale, label: Text(verbatim: label))
             .resizable()
             .task(id: isPlaying) {

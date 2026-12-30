@@ -20,6 +20,7 @@ You need version 26 or later of each platform.
 | Streaming animations | Yes | Yes | Yes | No |
 | Custom views for blocks | Yes | Yes | Yes | Yes |
 | Animated images | Yes | Yes | Yes | Not within a line of text, and no WebP files |
+| Button to pause animated images | Yes | Yes | No | No |
 | Syntax highlighting with the trait `SyntaxHighlighting` | Yes | Yes | Yes | Yes |
 | Formulas with the trait `Math` | Yes | Yes | LaTeX source | LaTeX source |
 

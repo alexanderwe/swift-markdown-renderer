@@ -29,7 +29,7 @@ struct AppKitAttachmentTests {
         let stage = TestStage("![A cat](cat.png)")
         let controller = AttachmentController(store: store)
         controller.imageLoader = loader
-        controller.reducesMotion = { false }
+        controller.accessibilityPreferences.reducesMotion = false
         controller.fadeDuration = .seconds(60)
         let layers = DocumentLayers(attachments: controller)
         var animations: [String]?
@@ -60,8 +60,7 @@ struct AppKitAttachmentTests {
     func showsTheFramesOfAnImageThatMoves() async throws {
         let stage = TestStage("![A cat](data:image/gif;base64,\(TestFile.animation().base64EncodedString()))\n\nText")
         let attachments = stage.view.controller.attachments
-        attachments.playsAnimations = { true }
-        attachments.reducesMotion = { false }
+        attachments.accessibilityPreferences = AccessibilityPreferences()
         stage.view.imageLoader = MarkdownRemoteImageLoader()
         stage.settle()
         while stage.view.controller.layout.units[0].content?.attachments.first?.isPlaceholder != false {

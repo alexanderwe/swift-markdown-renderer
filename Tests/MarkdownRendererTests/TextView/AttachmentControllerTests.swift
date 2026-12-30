@@ -25,7 +25,12 @@ struct AttachmentControllerTests {
         budget: Duration = DocumentController.budget,
     ) -> DocumentController {
         let document = MarkdownDocument(parsing: source)
-        let controller = DocumentController(document: document, engine: .isolated(), attachmentStore: store)
+        let controller = DocumentController(
+            document: document,
+            engine: .isolated(),
+            attachmentStore: store,
+            accessibilityPreferences: AccessibilityPreferences(),
+        )
         controller.imageLoader = images
         controller.mathRenderer = formulas
         controller.updateLayout(width: 300, budget: budget)
@@ -309,7 +314,6 @@ struct AttachmentControllerTests {
             store: store,
             images: MarkdownRemoteImageLoader(),
         )
-        controller.attachments.playsAnimations = { true }
         if attachments(in: controller).contains(where: \.isPlaceholder) { await waitForAttachments(controller) }
         return controller
     }
@@ -348,7 +352,7 @@ struct AttachmentControllerTests {
     @Test("An image does not move if the user has turned that off")
     func anImageDoesNotMoveIfTheUserHasTurnedThatOff() async throws {
         let controller = await movingImage()
-        controller.attachments.playsAnimations = { false }
+        controller.attachments.accessibilityPreferences.animatesImages = false
         var frames = 0
         controller.attachments.didShowNextFrame = { _ in frames += 1 }
         #expect(!isGreen(draw(controller)))
@@ -402,7 +406,7 @@ struct AttachmentControllerTests {
             store: store,
             images: MarkdownRemoteImageLoader(),
         )
-        controller.attachments.playsAnimations = { true }
+        controller.attachments.accessibilityPreferences = AccessibilityPreferences()
         await waitForAttachments(controller)
         let widths = attachments(in: controller).map(\.frame.width)
         #expect(widths.count == 2 && widths[0] < 100 && widths[1] == 200)
@@ -415,6 +419,140 @@ struct AttachmentControllerTests {
         guard case let .image(image, _) = store.pixels(for: key) else { throw CancellationError() }
         // The last frame of an animation with an end has its original size.
         #expect(image.width == (loopCount == 0 ? 400 : 200))
+    }
+
+    // MARK: Stopping animations
+    /// The place of the first image in a document.
+    private func place(in controller: DocumentController) throws -> AttachmentStore.Place {
+        let unit = try #require(controller.layout.units.first { $0.content?.attachments.isEmpty == false })
+        return try AttachmentStore.Place(segment: unit.id, source: #require(unit.content?.attachments.first?.source))
+    }
+
+    /// Draws every frame like a layer on screen would, and counts them.
+    private func playAll(_ controller: DocumentController, count: @escaping (Int) -> Void) {
+        var frames = 0
+        controller.attachments.didShowNextFrame = { _ in
+            frames += 1
+            count(frames)
+            draw(controller)
+        }
+        draw(controller)
+    }
+
+    @Test("The user can pause an image and let it continue")
+    func theUserCanStopAnImage() async throws {
+        let controller = await movingImage()
+        let place = try place(in: controller)
+        var (frames, changes) = (0, 0)
+        controller.attachments.didChangePlayback = { changes += 1 }
+        playAll(controller) { frames = $0 }
+        #expect(controller.attachments.playbackState(at: place) == .playing)
+        while frames < 2 { try await Task.sleep(for: .milliseconds(5)) }
+        controller.attachments.setPlaybackState(.stopped, at: place)
+        #expect(controller.attachments.playbackState(at: place) == .stopped && changes == 1)
+        let stopped = frames
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(frames == stopped)
+        controller.attachments.setPlaybackState(.playing, at: place)
+        #expect(controller.attachments.playbackState(at: place) == .playing && changes == 2)
+        while frames < stopped + 5 { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test("A paused image keeps its frame while another view still plays it")
+    func aStoppedImageKeepsItsFrame() async throws {
+        let store = AttachmentStore()
+        let (stopped, moving) = await (movingImage(store: store), movingImage(store: store))
+        #expect(!isGreen(draw(stopped)))
+        try stopped.attachments.setPlaybackState(.stopped, at: place(in: stopped))
+        var frames = 0
+        playAll(moving) { frames = $0 }
+        while frames < 1 { try await Task.sleep(for: .milliseconds(5)) }
+        moving.attachments.didShowNextFrame = nil
+        #expect(isGreen(draw(moving)))
+        // The frame has to be decoded again.
+        var isReady = false
+        stopped.attachments.didShowNextFrame = { _ in isReady = true }
+        draw(stopped)
+        while !isReady { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(!isGreen(draw(stopped)) && isGreen(draw(moving)))
+    }
+
+    @Test("An image that has reached its end can be played again")
+    func anImageCanBePlayedAgain() async throws {
+        let controller = await movingImage(loopCount: 1)
+        let place = try place(in: controller)
+        var (frames, changes) = (0, 0)
+        controller.attachments.didChangePlayback = { changes += 1 }
+        playAll(controller) { frames = $0 }
+        while frames < 2 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(controller.attachments.playbackState(at: place) == .stopped && changes == 1)
+        #expect(isGreen(draw(controller)))
+        controller.attachments.setPlaybackState(.playing, at: place)
+        #expect(controller.attachments.playbackState(at: place) == .playing)
+        while frames < 4 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(!isGreen(draw(controller)))
+        while controller.attachments.playbackState(at: place) == .playing { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(isGreen(draw(controller)))
+    }
+
+    @Test("The user can play a single image while the settings stop all others, until the settings change")
+    func theChoiceOfTheUserComesFirst() async throws {
+        let controller = await movingImage()
+        let place = try place(in: controller)
+        controller.attachments.accessibilityPreferences.reducesMotion = true
+        var frames = 0
+        playAll(controller) { frames = $0 }
+        #expect(controller.attachments.playbackState(at: place) == .stopped)
+        controller.attachments.setPlaybackState(.playing, at: place)
+        while frames < 4 { try await Task.sleep(for: .milliseconds(5)) }
+        // Images already stand still, so this makes no difference for them.
+        controller.attachments.accessibilityPreferences.animatesImages = false
+        controller.attachments.accessibilityPreferences.showsBorders = true
+        #expect(controller.attachments.playbackState(at: place) == .playing)
+
+        controller.attachments.accessibilityPreferences = AccessibilityPreferences()
+        controller.attachments.accessibilityPreferences.reducesMotion = true
+        #expect(controller.attachments.playbackState(at: place) == .stopped)
+        let stopped = frames
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(frames <= stopped + 1)
+        controller.attachments.accessibilityPreferences.reducesMotion = false
+        #expect(controller.attachments.playbackState(at: place) == .playing)
+        while frames < stopped + 5 { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test("An image stays paused when a list creates its view again, but not in other documents")
+    func theChoiceBelongsToTheDocument() async throws {
+        let store = AttachmentStore()
+        let first = await movingImage(store: store)
+        let place = try place(in: first)
+        first.attachments.setPlaybackState(.stopped, at: place)
+        first.attachments.keepChoices(for: first.document)
+        let second = await movingImage(store: store)
+        #expect(second.attachments.playbackState(at: place) == .stopped)
+
+        // While more text arrives, it is still the same document.
+        second.show(MarkdownDocument(parsing: second.document.source + " and more"), isAnimated: true)
+        second.updateLayout(width: 300)
+        #expect(second.attachments.playbackState(at: place) == .stopped)
+        let text = second.document
+        second.show(MarkdownDocument(parsing: "Other " + first.document.source), isAnimated: false)
+        second.updateLayout(width: 300)
+        #expect(second.attachments.playbackState(at: place) == .playing)
+        second.show(text, isAnimated: false)
+        second.updateLayout(width: 300)
+        #expect(second.attachments.playbackState(at: place) == .stopped)
+    }
+
+    @Test("A view that nobody has touched keeps the images paused in another one")
+    func anUntouchedViewKeepsTheChoiceOfAnotherOne() async throws {
+        let store = AttachmentStore()
+        let (first, untouched) = await (movingImage(store: store), movingImage(store: store))
+        let place = try place(in: first)
+        first.attachments.setPlaybackState(.stopped, at: place)
+        first.attachments.keepChoices(for: first.document)
+        untouched.attachments.keepChoices(for: untouched.document)
+        #expect(await movingImage(store: store).attachments.playbackState(at: place) == .stopped)
     }
 
     @Test("Counts the memory of the current frame only")

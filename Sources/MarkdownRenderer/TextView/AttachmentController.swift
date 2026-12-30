@@ -1,5 +1,4 @@
 #if !os(watchOS)
-import Accessibility
 import CoreGraphics
 import Foundation
 import MarkdownRendererCore
@@ -15,13 +14,21 @@ import AppKit
 /// 1. ``sizes(in:style:)`` tells the layout which sizes are known already.
 /// 2. ``load(_:)`` requests what is missing near the visible area.
 /// 3. ``didLoad`` is called when something has arrived, and ``draw(_:)`` draws it.
-/// 4. ``didShowNextFrame`` is called when an image that was drawn has moved, until it is not drawn anymore.
+/// 4. ``didShowNextFrame`` is called for each new frame of an animated image, until it is out of sight or the user pauses it.
 @MainActor
 final class AttachmentController {
     /// A place in the document, which stays the same while more text arrives.
     private struct Position: Hashable {
         let segment: MarkdownSegment.ID
         let index: Int
+    }
+
+    /// The frame that stays on screen while an image is paused.
+    private struct Still {
+        let step: Int
+        /// The pixels of this frame, in case the store has moved on to another one or only has a smaller version.
+        var image: CGImage?
+        var isLoading = false
     }
 
     // MARK: - Public Properties
@@ -34,26 +41,24 @@ final class AttachmentController {
     var substitutionTime = Duration.seconds(1)
     /// How long after its arrival an image can fade in.
     var fadeDuration = CALayer.fadeDuration
-    /// Whether the user has asked for less movement.
-    var reducesMotion: () -> Bool = {
-        #if canImport(UIKit)
-        UIAccessibility.isReduceMotionEnabled
-        #else
-        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        #endif
+    /// Decides whether images fade in and whether they start to play on their own.
+    var accessibilityPreferences: AccessibilityPreferences {
+        didSet {
+            if accessibilityPreferences.playsAnimatedImages != oldValue.playsAnimatedImages { animationSettingDidChange() }
+        }
     }
 
     /// Called with everything that has arrived since the last time. A size can have changed, or only the pixels.
     var didLoad: ((Set<UnitAttachment.Source>) -> Void)?
-
-    /// Whether images can move. The user can turn that off independently of other movements.
-    var playsAnimations: () -> Bool = { AccessibilitySettings.animatedImagesEnabled }
 
     /// Whether somebody can see the window. Core Animation also draws the layers of a hidden one.
     var isWindowVisible: () -> Bool = { true }
 
     /// Called when images have to be drawn again, because they show their next frame. The size is always the same.
     var didShowNextFrame: ((Set<UnitAttachment.Source>) -> Void)?
+
+    /// Called when an image has started or stopped playing, so that its button can follow. See ``playbackState(at:)``.
+    var didChangePlayback: (() -> Void)?
 
     /// Whether ``measureFormulas()`` has something to do.
     var canMeasureFormulas: Bool {
@@ -88,6 +93,13 @@ final class AttachmentController {
     private var arrivalTimes: [UnitAttachment.Source: ContinuousClock.Instant] = [:]
     /// The images that have stopped, because the window is not visible.
     private var paused: Set<UnitAttachment.Source> = []
+    /// The animated images that were drawn. They stay in here while their pixels are released, so they do not lose their button.
+    private var animated: Set<UnitAttachment.Source> = []
+    /// The images that the user has paused or played. All others follow the settings of the device.
+    private var choices: [AttachmentStore.Place: AttachmentStore.PlaybackChoice] = [:]
+    private var stills: [AttachmentStore.Place: Still] = [:]
+    /// The images that have played to their end. They rest there, even if the same image starts again somewhere else.
+    private var finished: Set<AttachmentStore.Place> = []
 
     /// The formulas that are not near the visible area and have no size yet.
     ///
@@ -102,8 +114,9 @@ final class AttachmentController {
     }
 
     // MARK: - Initializers
-    init(store: AttachmentStore = .shared) {
+    init(store: AttachmentStore = .shared, accessibilityPreferences: AccessibilityPreferences = .current) {
         self.store = store
+        self.accessibilityPreferences = accessibilityPreferences
     }
 
     isolated deinit {
@@ -166,6 +179,7 @@ final class AttachmentController {
         }
         // Something whose size is known can still be loading, because its pixels were released.
         store.cancelLoads(of: self) { !sources.contains($0.source) }
+        animated.formIntersection(sources)
         expiredSubstitutes.formIntersection(missing)
         expireSubstitutesLater()
         return sizes
@@ -258,7 +272,7 @@ final class AttachmentController {
         guard !arrivalTimes.isEmpty, segment.textRange.length == 1, let source = content.attachments.first?.source,
               let time = arrivalTimes[source]
         else { return false }
-        return isRecent(time) && !reducesMotion()
+        return isRecent(time) && !accessibilityPreferences.reducesMotion
     }
 
     private func isRecent(_ time: ContinuousClock.Instant) -> Bool {
@@ -275,9 +289,18 @@ final class AttachmentController {
         }
         let context = drawing.context
         var frame = drawing.pixelAlignedFrame
-        if case .image(_, .some) = pixels {
+        var still: CGImage?
+        if case let .image(image, playback?) = pixels {
+            animated.insert(source)
             frame.size = drawing.pixelAlignedSize
-            playNextFrame(of: source, key: key, size: frame.size.scaled(by: drawing.displayScale))
+            let size = frame.size.scaled(by: drawing.displayScale)
+            let place = AttachmentStore.Place(segment: drawing.segment, source: source)
+            if playback.isFinished { finished.insert(place) }
+            if canPlay(place) {
+                playNextFrame(of: source, key: key, size: size)
+            } else {
+                still = stillImage(at: place, current: image, playback: playback, size: size)
+            }
         }
         context.saveGState()
         defer { context.restoreGState() }
@@ -293,7 +316,7 @@ final class AttachmentController {
                 context.addPath(CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
                 context.clip()
             }
-            context.draw(image, in: bounds)
+            context.draw(still ?? image, in: bounds)
         case let .formula(mask) where mask.isMask:
             // Much faster than a transparency layer.
             context.setFillColor(drawing.textColor.cgColor)
@@ -312,12 +335,109 @@ final class AttachmentController {
 
     // MARK: Animations
     private func playNextFrame(of source: UnitAttachment.Source, key: AttachmentStore.Key, size: CGSize) {
-        guard playsAnimations() else { return }
         store.playNextFrame(of: key, size: size, for: self) { [weak self] in
             guard let self else { return }
             // Without another drawing, nobody asks for the frame after this one.
             if isWindowVisible() { didShowNextFrame?([source]) } else { paused.insert(source) }
+            if store.currentPixels(for: key)?.playback?.isFinished == true { didChangePlayback?() }
         }
+    }
+
+    /// Whether an image has something left to play and is allowed to. What the user has chosen for it comes first, and only then
+    /// the settings of the device.
+    private func canPlay(_ place: AttachmentStore.Place) -> Bool {
+        !finished.contains(place) && (choices[place].map { $0.state == .playing } ?? accessibilityPreferences.playsAnimatedImages)
+    }
+
+    /// Returns `nil` if there is nothing to play, because the image has a single frame or is still loading.
+    func playbackState(at place: AttachmentStore.Place) -> AttachmentStore.PlaybackState? {
+        // Scrolling calls this all the time, and a source can contain a whole image. So this looks it up as rarely as possible.
+        guard let key = key(for: place.source) else { return nil }
+        let pixels = store.currentPixels(for: key)
+        guard pixels?.playback != nil || pixels == nil && animated.contains(place.source) else { return nil }
+        return pixels?.playback?.isFinished != true && canPlay(place) ? .playing : .stopped
+    }
+
+    /// Pauses or plays an image. From then on, it no longer follows the settings of the device, until the user changes them.
+    func setPlaybackState(_ state: AttachmentStore.PlaybackState, at place: AttachmentStore.Place) {
+        guard let key = key(for: place.source) else { return }
+        switch state {
+        case .playing:
+            choices[place] = AttachmentStore.PlaybackChoice(state: .playing)
+            stills[place] = nil
+            finished.remove(place)
+            store.startOver(key)
+        case .stopped:
+            let step = store.currentPixels(for: key)?.playback?.step
+            choices[place] = AttachmentStore.PlaybackChoice(state: .stopped, step: step)
+            stills[place] = step.map { Still(step: $0) }
+            store.cancelNextFrame(of: key, for: self)
+        }
+        // Drawing the image again also asks for its next frame, wherever it is still playing.
+        didShowNextFrame?([place.source])
+        didChangePlayback?()
+    }
+
+    /// Returns the frame at which an image was paused. All copies of an image share the pixels in the store, and those change as
+    /// long as one of the copies is still playing.
+    private func stillImage(
+        at place: AttachmentStore.Place,
+        current: CGImage,
+        playback: AttachmentStore.Playback,
+        size: CGSize,
+    ) -> CGImage {
+        let still = stills[place] ?? Still(step: playback.step)
+        stills[place] = still
+        if let image = still.image { return image }
+        // The frame was made for the size the image had back then. If the view has grown since, it would look blurry.
+        let length = min(max(size.width, size.height), CGFloat(playback.animation.pixelLength))
+        if playback.step == still.step, CGFloat(max(current.width, current.height)) >= length { return current }
+        guard !still.isLoading else { return current }
+        stills[place]?.isLoading = true
+        Task { [weak self] in
+            let image = await ImageDecoder.shared.frame(at: still.step, of: playback.animation)
+            guard let self, let image, stills[place]?.step == still.step else { return }
+            stills[place]?.image = image
+            didShowNextFrame?([place.source])
+        }
+        return current
+    }
+
+    /// Lets all images follow the settings again after the user has changed them, including those that were paused or played.
+    private func animationSettingDidChange() {
+        choices = [:]
+        stills = [:]
+        store.removeChoices()
+        if !accessibilityPreferences.playsAnimatedImages {
+            for key in animated.compactMap(key) { store.cancelNextFrame(of: key, for: self) }
+        }
+        didShowNextFrame?(animated)
+        didChangePlayback?()
+    }
+
+    /// Keeps paused images paused while more text arrives, and starts afresh when the view shows another document.
+    ///
+    /// - Parameter previous: The document that was visible until now, or `nil` if this is the first one.
+    func documentDidChange(from previous: MarkdownDocument?, to document: MarkdownDocument) {
+        if let previous, !previous.source.isEmpty {
+            let isUntouched = choices.isEmpty && stills.isEmpty && finished.isEmpty
+            guard isUntouched || !document.source.hasPrefix(previous.source) else { return }
+            keepChoices(for: previous)
+        }
+        let restored = store.choices(in: document)
+        let changed = finished.union(choices.keys).union(stills.keys).union(restored.keys)
+        choices = restored
+        stills = restored.compactMapValues { choice in choice.step.map { Still(step: $0) } }
+        finished = []
+        // An image can keep its layer when the document changes. In that case, nothing else would draw it again.
+        if !changed.isEmpty { didShowNextFrame?(Set(changed.map(\.source))) }
+    }
+
+    /// Remembers which images are paused, so that the next view with this document can continue from there.
+    func keepChoices(for document: MarkdownDocument) {
+        // A view that nobody has touched must not erase what the user has chosen in another view of the same document.
+        guard !choices.isEmpty else { return }
+        store.setChoices(choices, in: document)
     }
 
     /// Lets images move again after the window has become visible.

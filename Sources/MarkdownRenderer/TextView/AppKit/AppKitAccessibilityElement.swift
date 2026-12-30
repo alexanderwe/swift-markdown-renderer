@@ -14,6 +14,16 @@ class TextAccessibilityElement: NSAccessibilityElement, NSAccessibilityElementPr
     override func accessibilityIdentifier() -> String {
         super.accessibilityIdentifier() ?? ""
     }
+
+    /// Returns the action for pausing or playing the image at a position, or `nil` if it has no button.
+    fileprivate func playbackActions(at textOffset: Int) -> [NSAccessibilityCustomAction]? {
+        let view = view
+        return MainActor.assumeIsolated { view?.playbackButton(at: textOffset)?.title }.map { title in
+            [NSAccessibilityCustomAction(name: title) { [weak view] in
+                MainActor.assumeIsolated { view?.changePlayback(ofImageAt: textOffset) ?? false }
+            }]
+        }
+    }
 }
 
 /// An element directly below the view: a unit or a whole table.
@@ -200,6 +210,12 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
         accessibilityString(for: accessibilitySelectedTextRange())
     }
 
+    // MARK: Animated images
+    /// Lets the user pause and play an image with VoiceOver, just like with its button.
+    override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
+        playbackActions(at: segment.textRange.location) ?? super.accessibilityCustomActions()
+    }
+
     // MARK: Menu
     /// Shows the menu for the selected part of the text, or for all of it.
     override func accessibilityPerformShowMenu() -> Bool {
@@ -311,6 +327,11 @@ final class LinkAccessibilityElement: TextAccessibilityElement {
         let (view, link) = (view, link)
         MainActor.assumeIsolated { view?.open(link) }
         return view != nil
+    }
+
+    /// Lets the user pause and play an image that is also a link, just like with its button.
+    override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
+        playbackActions(at: link.range.location) ?? super.accessibilityCustomActions()
     }
 }
 #endif

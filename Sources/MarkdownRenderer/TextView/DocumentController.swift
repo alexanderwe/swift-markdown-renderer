@@ -146,6 +146,7 @@ final class DocumentController {
         style: RenderStyle = RenderStyle(),
         engine: LayoutEngine = .shared,
         attachmentStore: AttachmentStore = .shared,
+        accessibilityPreferences: AccessibilityPreferences = .current,
         mathRenderer: (any MarkdownMathRenderer)? = StandardMathRenderer.shared,
         syntaxStore: SyntaxStore = .shared,
         syntaxHighlighter: (any MarkdownSyntaxHighlighter)? = StandardSyntaxHighlighter.shared,
@@ -153,11 +154,12 @@ final class DocumentController {
         self.document = document
         self.style = style
         self.engine = engine
-        self.attachments = AttachmentController(store: attachmentStore)
+        self.attachments = AttachmentController(store: attachmentStore, accessibilityPreferences: accessibilityPreferences)
         self.customBlocks = CustomBlockController(document: document)
         self.syntax = SyntaxController(store: syntaxStore)
         self.timeline = RevealTimeline(showing: document, animation: .identity)
         attachments.mathRenderer = mathRenderer
+        attachments.documentDidChange(from: nil, to: document)
         attachments.didLoad = { [weak self] in self?.attachmentsDidLoad($0) }
         syntax.highlighter = syntaxHighlighter
         syntax.didHighlight = { [weak self] in self?.codeWasHighlighted() }
@@ -182,6 +184,7 @@ final class DocumentController {
         let previous = self.document
         self.document = document
         customBlocks.show(document)
+        attachments.documentDidChange(from: previous, to: document)
         syntax.documentDidChange()
         if isAnimated {
             timeline.update(to: document, at: time)

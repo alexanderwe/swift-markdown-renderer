@@ -113,7 +113,8 @@ final class UIKitLinkRecognizer: UIKitPassiveTapRecognizer {
     // MARK: - Methods
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesBegan(touches, with: event)
-        if containsLink?(location(in: view)) != true {
+        // An image can be a link and have a button. Touching the button should not open the link as well.
+        if touches.contains(where: { $0.view is PlaybackButton }) || containsLink?(location(in: view)) != true {
             state = .failed
         }
     }

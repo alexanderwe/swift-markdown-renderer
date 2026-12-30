@@ -63,6 +63,12 @@ final class UIKitAccessibilityTree {
         guard let index = groups.firstIndex(where: { segments[$0.lowerBound].id.block == block }) else { return nil }
         return (element(at: index) as? UIKitUnitElement)?.copyElement
     }
+
+    /// Returns the element of an image that stands on its own, so that the button on it can lead VoiceOver there.
+    func imageElement(for id: MarkdownSegment.ID) -> Any? {
+        guard let index = groups.firstIndex(where: { segments[$0.lowerBound].id == id }) else { return nil }
+        return (element(at: index) as? UIKitUnitElement)?.accessibilityElements?.first
+    }
     #endif
 
     func index(of element: Any) -> Int {
@@ -197,7 +203,7 @@ final class UIKitTextElement: UIAccessibilityElement {
 
     #if !os(tvOS)
     override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
-        get { textView?.menuAccessibilityActions(for: text.range) }
+        get { playbackAction + (textView?.menuAccessibilityActions(for: text.range) ?? []) }
         set {}
     }
     #endif
@@ -205,6 +211,17 @@ final class UIKitTextElement: UIAccessibilityElement {
     // MARK: - Private Properties
     private weak var textView: MarkdownTextView?
     private let text: AccessibilityText
+
+    #if !os(tvOS)
+    /// Lets the user pause and play an animated image with VoiceOver, just like with its button.
+    private var playbackAction: [UIAccessibilityCustomAction] {
+        let offset = text.range.location
+        guard text.isImage, let title = textView?.playbackButton(at: offset)?.title else { return [] }
+        return [UIAccessibilityCustomAction(name: title) { [weak textView] _ in
+            textView?.changePlayback(ofImageAt: offset) ?? false
+        }]
+    }
+    #endif
 
     // MARK: - Initializers
     init(_ text: AccessibilityText, container: UIKitUnitElement, textView: MarkdownTextView?) {

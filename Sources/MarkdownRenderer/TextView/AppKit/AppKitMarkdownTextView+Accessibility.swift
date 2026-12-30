@@ -67,7 +67,9 @@ extension MarkdownTextView {
                   controller.layout.copyButtonFrame(for: button.block) != nil else { return [element] }
             return [button, element]
             // The views in custom blocks are children of the elements for these blocks.
-        } + subviews.filter { !($0 is CopyButton) && !controller.customBlocks.contains($0) }
+        } + subviews.filter {
+            !($0 is CopyButton) && !($0 is PlaybackButton) && !controller.customBlocks.contains($0)
+        }
     }
 
     /// Discards the list of elements after a change of the document.

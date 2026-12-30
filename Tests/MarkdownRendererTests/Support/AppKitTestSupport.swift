@@ -36,6 +36,7 @@ final class TestStage {
         _ source: String,
         size: CGSize = CGSize(width: 320, height: 400),
         isScrolling: Bool = true,
+        controller: DocumentController = DocumentController(),
         font: NSFont? = nil,
     ) {
         let content = NSRect(origin: .zero, size: size)
@@ -43,7 +44,7 @@ final class TestStage {
         window.isReleasedWhenClosed = false
         // The appearance of the system can change in the evening.
         window.appearance = NSAppearance(named: .aqua)
-        self.view = MarkdownTextView(frame: content)
+        self.view = MarkdownTextView(frame: content, controller: controller)
         self.scrollView = NSScrollView(frame: content)
         view.font = font
         view.document = MarkdownDocument(parsing: source)

@@ -13,7 +13,7 @@ public import UIKit
 /// a chat bubble that limits its width with `lessThanOrEqualTo` shrinks to fit.
 public final class MarkdownTextView: UIView {
     // MARK: - Public Properties
-    let controller = DocumentController()
+    let controller: DocumentController
     private(set) lazy var renderer = UIKitLayoutRenderer(attachments: controller.attachments)
     let scrollObserver = UIKitScrollObserver()
     private(set) lazy var accessibilityTree = UIKitAccessibilityTree(textView: self)
@@ -33,6 +33,7 @@ public final class MarkdownTextView: UIView {
     var wideContentScrollViews: [MarkdownSegment.ID: UIKitWideContentScrollView] = [:]
     /// The buttons near the visible area.
     var copyButtons: [MarkdownBlock.ID: CopyButton] = [:]
+    var playbackButtons: [MarkdownSegment.ID: PlaybackButton] = [:]
     /// The link under the finger.
     var pressedLink: UnitLink? {
         didSet { if pressedLink != oldValue { updateHighlights() } }
@@ -94,6 +95,16 @@ public final class MarkdownTextView: UIView {
     /// Whether new text is still appearing.
     var isAnimating: Bool { displayLink.isRunning }
 
+    /// The accessibility settings that this view follows. They are updated whenever the user changes them.
+    var accessibilityPreferences: AccessibilityPreferences {
+        get { controller.attachments.accessibilityPreferences }
+        set {
+            let isLinkChanged = newValue.underlinesLinks != accessibilityPreferences.underlinesLinks
+            controller.attachments.accessibilityPreferences = newValue
+            if isLinkChanged { applyTextTraits() }
+        }
+    }
+
     // MARK: - Private Properties
     private let displayLink = UIKitDisplayLink()
     /// The style that was derived from the traits of this view.
@@ -128,7 +139,12 @@ public final class MarkdownTextView: UIView {
     }
 
     // MARK: - Initializers
-    override public init(frame: CGRect) {
+    override public convenience init(frame: CGRect) {
+        self.init(frame: frame, controller: DocumentController())
+    }
+
+    init(frame: CGRect, controller: DocumentController) {
+        self.controller = controller
         super.init(frame: frame)
         isOpaque = false
         layer.addSublayer(renderer.layer)
@@ -141,6 +157,7 @@ public final class MarkdownTextView: UIView {
             guard let window = self?.window else { return false }
             return window.windowScene?.activationState != .background
         }
+        controller.attachments.didChangePlayback = { [weak self] in self?.showVisibleArea() }
         controller.didHighlightCode = { [weak self] in self?.showVisibleArea() }
         scrollObserver.didScroll = { [weak self] in self?.visibleAreaDidChange() }
         displayLink.onFrame = { [weak self] in self?.showNextFrame() }
@@ -155,7 +172,7 @@ public final class MarkdownTextView: UIView {
         registerForTraitChanges(textTraits) { (view: Self, _: UITraitCollection) in
             view.applyTextTraits()
         }
-        SystemLinkUnderline.addObserver(self, selector: #selector(applyTextTraits))
+        AccessibilityPreferences.addObserver(self, selector: #selector(accessibilitySettingsDidChange))
         for name in [UIScene.willEnterForegroundNotification, UIScene.didActivateNotification] {
             NotificationCenter.default.addObserver(self, selector: #selector(sceneDidAppear), name: name, object: nil)
         }
@@ -174,7 +191,6 @@ public final class MarkdownTextView: UIView {
 
     // MARK: Traits
     /// Adopts the text size, the writing direction and the look of links, which need another layout.
-    @objc
     private func applyTextTraits() {
         // SwiftUI replaces the whole style, and does that again when its environment changes.
         let isReplaced = automaticStyle.map { $0.adoptingAppearance(of: controller.style) != controller.style } ?? false
@@ -185,7 +201,7 @@ public final class MarkdownTextView: UIView {
         var style = RenderStyle(fontContext: environment.fontResolutionContext)
         style.bodyFont = ResolvedFont(ctFont: font ?? .preferredFont(forTextStyle: .body, compatibleWith: traitCollection))
         style.layoutDirection = effectiveUserInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
-        style.underlinesLinks = SystemLinkUnderline.isPreferredByUser
+        style.underlinesLinks = accessibilityPreferences.underlinesLinks
         automaticStyle = style
         updateStyle { $0 = style.adoptingAppearance(of: $0) }
     }
@@ -225,6 +241,13 @@ public final class MarkdownTextView: UIView {
         if controller.needsLayout { documentOrStyleDidChange() }
         // The pixels can change without another size.
         renderer.redraw(sources)
+        // An image has to arrive before the view knows whether it is animated and needs a button.
+        if !controller.needsLayout { showVisibleArea() }
+    }
+
+    @objc
+    private func accessibilitySettingsDidChange() {
+        accessibilityPreferences = .current
     }
 
     private func layoutDidChange(from previous: DocumentLayout) {
@@ -292,6 +315,7 @@ public final class MarkdownTextView: UIView {
         super.didMoveToWindow()
         if window == nil {
             displayLink.stop()
+            controller.attachments.keepChoices(for: document)
         } else {
             setNeedsLayout()
             presentSelection()
@@ -361,13 +385,14 @@ public final class MarkdownTextView: UIView {
         let area = scrollObserver.areaToPrepare(of: self)
         let layout = controller.layout
         shownArea = area
-        let reveals = controller.reveals(at: time, reducesMotion: UIAccessibility.isReduceMotionEnabled)
+        let reveals = controller.reveals(at: time, reducesMotion: accessibilityPreferences.reducesMotion)
         renderer.show(layout, in: area, reveals: reveals, highlights: controller.highlightList)
         controller.customBlocks.show(layout, in: area, of: self, reveals: reveals)
         updateHighlights()
         #if !os(tvOS)
         updateWideContentScrollViews()
         updateCopyButtons(in: area, reveals: reveals)
+        updatePlaybackButtons(in: area, reveals: reveals)
         #endif
 
         let isAnimating = controller.animatedUnits(at: time).intersects(integersIn: layout.unitIndices(in: area))

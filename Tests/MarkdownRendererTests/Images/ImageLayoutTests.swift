@@ -203,26 +203,26 @@ struct ImageLayoutTests {
             return try controller.attachments.isAppearing(unit.segment, content: #require(unit.content))
         }
         let late = controller("![A cat](cat.png)", store: store, loader: loader)
-        late.attachments.reducesMotion = { false }
+        late.attachments.accessibilityPreferences.reducesMotion = false
         late.attachments.fadeDuration = .seconds(60)
         #expect(try !isAppearing(late))
         while height(of: late) == 160 { try await Task.sleep(for: .milliseconds(1)) }
         #expect(try isAppearing(late))
-        late.attachments.reducesMotion = { true }
+        late.attachments.accessibilityPreferences.reducesMotion = true
         #expect(try !isAppearing(late))
-        late.attachments.reducesMotion = { false }
+        late.attachments.accessibilityPreferences.reducesMotion = false
         late.attachments.fadeDuration = .zero
         #expect(try !isAppearing(late))
 
         let known = controller("![A cat](cat.png)", store: store, loader: loader)
-        known.attachments.reducesMotion = { false }
+        known.attachments.accessibilityPreferences.reducesMotion = false
         known.attachments.fadeDuration = .seconds(60)
         #expect(height(of: known) == 20)
         #expect(try !isAppearing(known))
 
         // The text around it would fade as well.
         let inline = controller("Look ![A cat](other.png)", store: store, loader: loader)
-        inline.attachments.reducesMotion = { false }
+        inline.attachments.accessibilityPreferences.reducesMotion = false
         inline.attachments.fadeDuration = .seconds(60)
         while inline.layout.units[0].content?.attachments[0].isPlaceholder != false {
             try await Task.sleep(for: .milliseconds(1))

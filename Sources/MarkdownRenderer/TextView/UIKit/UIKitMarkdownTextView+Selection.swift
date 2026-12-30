@@ -40,7 +40,7 @@ extension MarkdownTextView {
         guard isSelectable, selectionView == nil else { return }
         let view = UIKitSelectionView(textView: self)
         // The buttons need the touches above them.
-        if let button = subviews.first(where: { $0 is CopyButton }) {
+        if let button = subviews.first(where: { $0 is CopyButton || $0 is PlaybackButton }) {
             insertSubview(view, belowSubview: button)
         } else {
             addSubview(view)

@@ -77,7 +77,7 @@ GIF, PNG, WebP, HEIC and AVIF files can contain several frames. The library only
 
 - **Don't decode the file yourself.** A `CGImage` is a single frame. An image you create with ``/MarkdownRenderer/MarkdownLoadedImage/init(cgImage:scale:)`` never moves.
 - **Return the result unchanged.** If you create a new image from its ``/MarkdownRenderer/MarkdownLoadedImage/cgImage``, only the first frame is left.
-- **Don't play anything yourself.** The views show the frames at the right time, stop when nobody can see them, and follow the *Animated Images* setting of the system.
+- **Don't play anything yourself.** The views show the frames at the right time, pause when nobody can see them, and respect the accessibility settings of the device.
 
 If you only have the data of a file, for example from a database or after decrypting it, pass it on as a `data` URL. The type `application/octet-stream` works for all formats, because the library recognizes them by their content:
 
@@ -102,3 +102,23 @@ final class StoredImageLoader: MarkdownImageLoader {
 Create a loader or a session that is a class only once, and not in the `body` of a view. Views share their images if their loaders are equal, and two objects never are.
 
 The limits of the inner loader also apply to your files. An image that is larger than ``/MarkdownRenderer/MarkdownRemoteImageLoader/maximumPixelLength`` shows only its first frame. To keep all images still, set ``/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations`` to `false`.
+
+### Let people pause animated images
+
+Movement next to a text can make it hard to read. That's why animated images that stand on their own come with a button in the corner, so people can pause them and play them again. If an image is also a link, the button only takes up its corner, and the rest of the image still opens the link.
+
+You don't have to set anything up. The button uses Liquid Glass where it's available, and VoiceOver offers the same as an action of the image. On a Mac, the button stays out of the way until you move the pointer over the image. Images within a line of text or a table don't get a button, and neither do images with a side shorter than 88 points, because it would cover too much of them.
+
+The library also follows the accessibility settings of the device. If someone turns on *Reduce Motion* or turns off *Auto-Play Animated Images*, images don't start on their own anymore. People can still use the button to play the ones they want to see.
+
+When someone pauses an image, it stays paused while they scroll and while more text arrives. This lasts until your app closes, or until they turn automatic playback on or off in the settings.
+
+If the button doesn't fit your design, hide it with the theme:
+
+```swift
+var theme = MarkdownTheme.default
+theme.image.showsPlaybackButton = false
+
+MarkdownView(text)
+    .markdownTheme(theme)
+```

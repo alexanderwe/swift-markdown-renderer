@@ -121,6 +121,13 @@ extension MarkdownTheme {
         /// The text moves when the image arrives and has another size, so choose the usual one if you know it.
         public var placeholderSize = CGSize(width: 240, height: 160)
 
+        /// Whether people can pause and play an animated image with a button in its corner.
+        ///
+        /// The button appears on images that stand on their own and are large enough for it. If the image is also a link, the
+        /// rest of it still opens the link. On a Mac, the button shows up when the pointer is over the image, and stays while
+        /// the image is paused. On tvOS and watchOS, images have no button.
+        public var showsPlaybackButton = true
+
         // MARK: - Initializers
         public init() {}
     }
@@ -147,5 +154,16 @@ extension Color {
         #else
         Color.secondary.opacity(0.15)
         #endif
+    }
+}
+
+extension MarkdownTheme.LinkUnderline {
+    /// - Parameter automatic: What to do if the theme leaves the decision to the system, see ``AccessibilityPreferences``.
+    func isVisible(automatic: Bool) -> Bool {
+        switch self {
+        case .automatic: automatic
+        case .always: true
+        case .never: false
+        }
     }
 }

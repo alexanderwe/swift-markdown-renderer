@@ -1,6 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
+import MarkdownRendererCore
 import QuartzCore
 
 /// Loads images and formulas, and keeps them for all views.
@@ -44,6 +45,11 @@ final class AttachmentStore {
         /// Only the opacity of the pixels matters.
         case formula(CGImage)
 
+        /// How far the animation has come, or `nil` if there is none.
+        var playback: Playback? {
+            if case let .image(_, playback) = self { playback } else { nil }
+        }
+
         fileprivate var cost: Int {
             switch self {
             case let .image(image, playback): image.bytesPerRow * image.height + (playback?.animation.byteCount ?? 0)
@@ -52,13 +58,48 @@ final class AttachmentStore {
         }
     }
 
+    enum PlaybackState: Sendable {
+        case playing
+        case stopped
+    }
+
+    /// Identifies an image by its place in the document, because the same image can appear more than once.
+    struct Place: Sendable, Hashable {
+        // MARK: - Public Properties
+        let segment: MarkdownSegment.ID?
+        let source: UnitAttachment.Source
+
+        // MARK: - Methods
+        /// Leaves out the source. It can contain a whole image, which would take too long to hash.
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(segment)
+        }
+    }
+
+    /// What the user has done with an image: paused or played it.
+    struct PlaybackChoice: Sendable {
+        let state: PlaybackState
+        /// The frame at which the user has paused the image, or `nil` if its pixels were not in memory at that moment.
+        var step: Int?
+    }
+
     /// The position within an image that moves.
     struct Playback: Sendable {
+        // MARK: - Public Properties
         let animation: ImageAnimation
         /// See ``ImageAnimation/duration(at:)``.
         fileprivate(set) var step = 0
+
+        /// Whether the image has reached the last frame of its last repetition.
+        var isFinished: Bool { nextStep == nil }
+
+        // MARK: - Private Properties
         /// The time from which the frame counts, on the clock of `CACurrentMediaTime()`. `nil` until somebody sees the first one.
         fileprivate var startTime: TimeInterval?
+        /// Whether to go back to the first frame right away, without waiting until the time of this one is over.
+        fileprivate var startsOver = false
+
+        fileprivate var nextStep: Int? { startsOver ? 0 : animation.step(after: step) }
     }
 
     struct Attachment: Sendable {
@@ -111,6 +152,11 @@ final class AttachmentStore {
     private var unavailableKeys: Set<Key> = []
     private var loads: [Key: Load] = [:]
     private var frameRequests: [Key: FrameRequest] = [:]
+    /// The images that the user has paused or played, by the source of their document.
+    ///
+    /// A list throws away the view of a message that scrolls out of sight. Thanks to this, a paused image is still paused when
+    /// the message comes back.
+    private var choices: [String: [Place: PlaybackChoice]] = [:]
     private var clock = 0
     private let memoryPressure: any DispatchSourceMemoryPressure
 
@@ -144,6 +190,12 @@ final class AttachmentStore {
         clock += 1
         entries[key]?.lastUse = clock
         return pixels
+    }
+
+    /// Returns the same as ``pixels(for:)``, but does not count as a use. Call this if you want to look at the pixels without
+    /// drawing them, so that they do not stay in memory longer than those on screen.
+    func currentPixels(for key: Key) -> Pixels? {
+        entries[key]?.pixels
     }
 
     func hasPixels(for key: Key) -> Bool {
@@ -282,11 +334,10 @@ final class AttachmentStore {
             frameRequests[key]?.observers[id] = completion
             return
         }
-        guard case .image(let image, var playback?) = entries[key]?.pixels,
-              let step = playback.animation.step(after: playback.step) else { return }
+        guard case .image(let image, var playback?) = entries[key]?.pixels, let step = playback.nextStep else { return }
         let animation = playback.animation
         let startTime = playback.startTime ?? CACurrentMediaTime()
-        let time = startTime + animation.duration(at: playback.step)
+        let time = startTime + (playback.startsOver ? 0 : animation.duration(at: playback.step))
         playback.startTime = startTime
         entries[key]?.pixels = .image(image, playback)
         frameRequests[key] = FrameRequest(size: size, observers: [id: completion])
@@ -303,8 +354,35 @@ final class AttachmentStore {
         }
     }
 
+    /// Tells the store that a view no longer needs the next frame. The image stands still unless another view is waiting for it.
+    func cancelNextFrame(of key: Key, for observer: AnyObject) {
+        frameRequests[key]?.observers[ObjectIdentifier(observer)] = nil
+    }
+
+    /// Rewinds an image that has reached its end, so that it can play again. Does nothing if there is still something to play.
+    func startOver(_ key: Key) {
+        guard case .image(let image, var playback?) = entries[key]?.pixels, playback.isFinished else { return }
+        playback.startsOver = true
+        playback.startTime = nil
+        entries[key]?.pixels = .image(image, playback)
+    }
+
+    /// Remembers which images the user has paused or played, until a view shows the same document again.
+    func setChoices(_ choices: [Place: PlaybackChoice], in document: MarkdownDocument) {
+        self.choices[document.source] = choices
+    }
+
+    func choices(in document: MarkdownDocument) -> [Place: PlaybackChoice] {
+        choices.isEmpty ? [:] : choices[document.source] ?? [:]
+    }
+
+    func removeChoices() {
+        choices = [:]
+    }
+
     private func show(_ frame: CGImage?, _ playback: Playback, for key: Key) {
-        let request = frameRequests.removeValue(forKey: key)
+        // If the user has paused the image in the meantime, nobody is waiting for this frame anymore.
+        guard let request = frameRequests.removeValue(forKey: key), !request.observers.isEmpty else { return }
         // A damaged file stops at its last valid frame. If memory is low, the pixels have been released in the meantime, and the
         // image stops until it is drawn the next time.
         guard let frame, let previous = entries[key]?.pixels else { return }
@@ -312,7 +390,7 @@ final class AttachmentStore {
         // This can exceed the limit until the next image arrives. Otherwise images on screen could replace each other forever.
         cost += pixels.cost - previous.cost
         entries[key]?.pixels = pixels
-        request?.observers.values.forEach { $0() }
+        request.observers.values.forEach { $0() }
     }
 
     // MARK: Memory

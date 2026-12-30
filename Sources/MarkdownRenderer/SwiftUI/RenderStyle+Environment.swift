@@ -10,7 +10,7 @@ extension RenderStyle {
         lineSpacing = environment.lineSpacing
         alignment = environment.multilineTextAlignment
         layoutDirection = environment.layoutDirection
-        underlinesLinks = environment.underlinesLinks
+        underlinesLinks = environment.accessibilityPreferences.underlinesLinks
         tableLayout = environment.markdownTableLayout
         tableStyle = environment.markdownTableStyle
         codeBlockStyle = environment.markdownCodeBlockStyle

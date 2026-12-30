@@ -109,6 +109,30 @@
         }
       }
     },
+    "Pause Animation" : {
+      "comment" : "The button on an animated image that is moving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animation anhalten"
+          }
+        }
+      }
+    },
+    "Play Animation" : {
+      "comment" : "The button on an animated image that has stopped.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animation abspielen"
+          }
+        }
+      }
+    },
     "Quote" : {
       "comment" : "Spoken by VoiceOver before the first paragraph of a quote.",
       "extractionState" : "manual",

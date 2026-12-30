@@ -9,11 +9,16 @@ final class HostedTextView {
     // MARK: - Public Properties
     let window = UIWindow.withoutScene()
     let scrollView: UIScrollView
-    let textView = MarkdownTextView(frame: .zero)
+    let textView: MarkdownTextView
 
     // MARK: - Initializers
-    init(_ source: String, in scrollView: UIScrollView = UIScrollView()) {
+    init(
+        _ source: String,
+        in scrollView: UIScrollView = UIScrollView(),
+        controller: DocumentController = DocumentController(),
+    ) {
         self.scrollView = scrollView
+        self.textView = MarkdownTextView(frame: .zero, controller: controller)
         scrollView.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
         window.frame = scrollView.frame
         textView.document = MarkdownDocument(parsing: source)

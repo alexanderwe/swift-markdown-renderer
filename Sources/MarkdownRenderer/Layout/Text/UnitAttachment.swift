@@ -55,6 +55,8 @@ typealias AttachmentSizes = [UnitAttachment.Source: AttachmentMetrics]
 /// The parameters for drawing an attachment.
 struct AttachmentDrawing {
     let attachment: UnitAttachment
+    /// The part of the document around the attachment, which tells two copies of the same image apart.
+    let segment: MarkdownSegment.ID?
     let context: CGContext
     /// The area to fill. The coordinate system is flipped, as for ``UnitContent/draw(in:dirtyRect:environment:)``.
     let frame: CGRect
