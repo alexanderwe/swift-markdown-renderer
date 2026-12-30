@@ -1,6 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
+import QuartzCore
 
 /// Loads images and formulas, and keeps them for all views.
 ///
@@ -38,15 +39,26 @@ final class AttachmentStore {
     }
 
     enum Pixels: Sendable {
-        case image(CGImage)
+        /// An image that moves shows one of its frames.
+        case image(CGImage, Playback?)
         /// Only the opacity of the pixels matters.
         case formula(CGImage)
 
         fileprivate var cost: Int {
             switch self {
-            case let .image(image), let .formula(image): image.bytesPerRow * image.height
+            case let .image(image, playback): image.bytesPerRow * image.height + (playback?.animation.byteCount ?? 0)
+            case let .formula(image): image.bytesPerRow * image.height
             }
         }
+    }
+
+    /// The position within an image that moves.
+    struct Playback: Sendable {
+        let animation: ImageAnimation
+        /// See ``ImageAnimation/duration(at:)``.
+        fileprivate(set) var step = 0
+        /// The time from which the frame counts, on the clock of `CACurrentMediaTime()`. `nil` until somebody sees the first one.
+        fileprivate var startTime: TimeInterval?
     }
 
     struct Attachment: Sendable {
@@ -72,6 +84,13 @@ final class AttachmentStore {
         var observers: [ObjectIdentifier: (Failure?) -> Void]
     }
 
+    /// Views that wait for the next frame of an image.
+    private struct FrameRequest {
+        /// The largest size on screen in pixels.
+        var size: CGSize
+        var observers: [ObjectIdentifier: () -> Void]
+    }
+
     // MARK: - Public Properties
     static let shared = AttachmentStore()
 
@@ -81,6 +100,8 @@ final class AttachmentStore {
     // MARK: - Private Properties
     /// How many formulas are measured before the main thread learns their sizes.
     private static let measuredCount = 64
+    /// How late a frame can be without delaying all that follow.
+    private static let maximumDelay: TimeInterval = 0.1
 
     private let costLimit: Int
     private let countLimit: Int
@@ -89,6 +110,7 @@ final class AttachmentStore {
     /// What could not be loaded the last time.
     private var unavailableKeys: Set<Key> = []
     private var loads: [Key: Load] = [:]
+    private var frameRequests: [Key: FrameRequest] = [:]
     private var clock = 0
     private let memoryPressure: any DispatchSourceMemoryPressure
 
@@ -245,6 +267,54 @@ final class AttachmentStore {
         }
     }
 
+    // MARK: Animations
+    /// Shows the next frame of an image that moves as soon as it is time for it.
+    ///
+    /// This happens only once. A view asks again whenever it draws the image, so nothing moves that nobody sees.
+    ///
+    /// - Parameters:
+    ///   - size: The number of pixels on screen. The same image can have several sizes, and then the largest one counts.
+    ///   - completion: Called when there are other pixels to draw, but not after the last frame.
+    func playNextFrame(of key: Key, size: CGSize, for observer: AnyObject, completion: @escaping () -> Void) {
+        let id = ObjectIdentifier(observer)
+        if let request = frameRequests[key] {
+            if size.width > request.size.width { frameRequests[key]?.size = size }
+            frameRequests[key]?.observers[id] = completion
+            return
+        }
+        guard case .image(let image, var playback?) = entries[key]?.pixels,
+              let step = playback.animation.step(after: playback.step) else { return }
+        let animation = playback.animation
+        let startTime = playback.startTime ?? CACurrentMediaTime()
+        let time = startTime + animation.duration(at: playback.step)
+        playback.startTime = startTime
+        entries[key]?.pixels = .image(image, playback)
+        frameRequests[key] = FrameRequest(size: size, observers: [id: completion])
+        Task { [weak self] in
+            // By now, all layers that are drawn for the same frame of the screen have asked. The last frame stays, and can be
+            // drawn in any size later, so it keeps all of its pixels.
+            let size = animation.step(after: step) == nil ? nil : self?.frameRequests[key]?.size
+            let frame = await ImageDecoder.shared.frame(at: step, of: animation, size: size)
+            try? await Task.sleep(for: .seconds(max(0, time - CACurrentMediaTime())))
+            let now = await FrameClock.shared.nextFrame(from: time)
+            let isLate = now - time > Self.maximumDelay
+            let playback = Playback(animation: animation, step: step, startTime: isLate ? now : time)
+            self?.show(frame, playback, for: key)
+        }
+    }
+
+    private func show(_ frame: CGImage?, _ playback: Playback, for key: Key) {
+        let request = frameRequests.removeValue(forKey: key)
+        // A damaged file stops at its last valid frame. If memory is low, the pixels have been released in the meantime, and the
+        // image stops until it is drawn the next time.
+        guard let frame, let previous = entries[key]?.pixels else { return }
+        let pixels = Pixels.image(frame, playback)
+        // This can exceed the limit until the next image arrives. Otherwise images on screen could replace each other forever.
+        cost += pixels.cost - previous.cost
+        entries[key]?.pixels = pixels
+        request?.observers.values.forEach { $0() }
+    }
+
     // MARK: Memory
     private func insert(_ attachment: Attachment, for key: Key, keepsPixels: Bool = true) {
         clock += 1
@@ -304,7 +374,8 @@ extension AttachmentStore.Key {
 
 extension AttachmentStore.Attachment {
     fileprivate init(_ image: MarkdownLoadedImage) {
-        self.init(metrics: AttachmentMetrics(size: image.size), pixels: .image(image.cgImage))
+        let playback = image.animation.map { AttachmentStore.Playback(animation: $0) }
+        self.init(metrics: AttachmentMetrics(size: image.size), pixels: .image(image.cgImage, playback))
     }
 
     fileprivate init(_ image: MarkdownMathImage) {

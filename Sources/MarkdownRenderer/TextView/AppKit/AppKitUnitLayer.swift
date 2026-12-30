@@ -138,10 +138,12 @@ final class UnitLayer: NSObject {
         fadeInIfAppearing()
     }
 
-    /// Draws the same content again, because an image or a formula in it has arrived.
-    func redraw() {
+    /// Draws the same content again, because an image or a formula in it has other pixels.
+    ///
+    /// - Parameter isNew: Whether it has just arrived, and not only moved to its next frame.
+    func redraw(isNew: Bool) {
         layer.setNeedsDisplay()
-        fadeInIfAppearing()
+        if isNew { fadeInIfAppearing() }
     }
 
     private func fadeInIfAppearing() {

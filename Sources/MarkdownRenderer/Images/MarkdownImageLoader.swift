@@ -6,6 +6,28 @@ public import Foundation
 /// ``MarkdownRemoteImageLoader`` is the standard loader. Create your own one for images that are part of the app or come from a
 /// service that needs more than a URL.
 ///
+/// Only the images of a ``MarkdownRemoteImageLoader`` can move. If your loader finds GIF files in another place, let it pass them
+/// on to that one, and return the result unchanged:
+///
+/// ```swift
+/// struct AppImageLoader: MarkdownImageLoader {
+///     private let loader = {
+///         var loader = MarkdownRemoteImageLoader()
+///         loader.allowedSchemes = ["file"]
+///         return loader
+///     }()
+///
+///     func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
+///         guard url.scheme == "app",
+///               let file = Bundle.main.url(forResource: url.lastPathComponent, withExtension: nil)
+///         else { throw .unsupportedURL }
+///         return try await loader.image(for: file)
+///     }
+/// }
+/// ```
+///
+/// If you only have the data of a file, pass it on as a `data` URL.
+///
 /// Images are kept and shared by all views whose loaders are equal. Structures get the `Hashable` conformance for free if all
 /// their properties are hashable, classes and actors are compared by their identity.
 public protocol MarkdownImageLoader: Sendable, Hashable {
@@ -37,6 +59,7 @@ public enum MarkdownImageError: Error {
 
 public struct MarkdownLoadedImage: Sendable {
     // MARK: - Public Properties
+    /// The pixels. If the image moves, these are the ones of the first frame.
     public let cgImage: CGImage
 
     /// The number of pixels per point.
@@ -47,7 +70,13 @@ public struct MarkdownLoadedImage: Sendable {
         CGSize(width: CGFloat(cgImage.width) / scale, height: CGFloat(cgImage.height) / scale)
     }
 
+    /// The other frames, if there are some.
+    var animation: ImageAnimation?
+
     // MARK: - Initializers
+    /// Creates an image that does not move.
+    ///
+    /// To show all frames of a GIF file, let a ``MarkdownRemoteImageLoader`` read it, and return its result unchanged.
     public init(cgImage: CGImage, scale: CGFloat = 1) {
         self.cgImage = cgImage
         self.scale = scale

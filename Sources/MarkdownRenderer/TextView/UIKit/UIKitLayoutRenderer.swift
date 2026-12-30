@@ -116,13 +116,15 @@ final class UIKitLayoutRenderer: NSObject, CALayerDelegate {
     }
 
     /// Draws the units again that contain certain images or formulas.
-    func redraw(_ sources: Set<UnitAttachment.Source>) {
+    ///
+    /// - Parameter isNew: Whether they have just arrived, and not only moved to their next frame.
+    func redraw(_ sources: Set<UnitAttachment.Source>, isNew: Bool = true) {
         for layer in contentLayers.values.joined() {
             guard case let .unit(_, content) = layer.content?.source,
                   content.attachments.contains(where: { sources.contains($0.source) })
             else { continue }
             layer.setNeedsDisplay()
-            fadeInIfAppearing(layer)
+            if isNew { fadeInIfAppearing(layer) }
         }
     }
 

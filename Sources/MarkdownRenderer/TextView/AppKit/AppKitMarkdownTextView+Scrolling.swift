@@ -50,7 +50,13 @@ extension MarkdownTextView {
             updateDisplayScale()
             visibleAreaDidChange()
             updateAnimation()
+            windowVisibilityDidChange()
         }
+    }
+
+    @objc
+    private func windowVisibilityDidChange() {
+        controller.attachments.resumeAnimations()
     }
 
     private func observeWindow() {
@@ -58,6 +64,7 @@ extension MarkdownTextView {
         let observers: [(name: Notification.Name, action: Selector, object: AnyObject?)] = [
             (NSWindow.didBecomeKeyNotification, #selector(updateSelectionHighlight), window),
             (NSWindow.didResignKeyNotification, #selector(updateSelectionHighlight), window),
+            (NSWindow.didChangeOcclusionStateNotification, #selector(windowVisibilityDidChange), window),
             (NSColor.systemColorsDidChangeNotification, #selector(systemColorsDidChange), nil),
             (NSApplication.didBecomeActiveNotification, #selector(applicationDidBecomeActive), nil),
             (NSScroller.preferredScrollerStyleDidChangeNotification, #selector(preferredScrollerStyleDidChange), nil),

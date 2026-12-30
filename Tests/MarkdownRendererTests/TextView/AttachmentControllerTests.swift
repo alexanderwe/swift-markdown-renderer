@@ -285,6 +285,156 @@ struct AttachmentControllerTests {
         #expect(abs(formula.maxY - frames[1].maxY) <= 1)
     }
 
+    // MARK: Animations
+    /// Draws the whole document, as a layer does when it is visible.
+    @discardableResult
+    private func draw(_ controller: DocumentController) -> TestImage {
+        var environment = DrawingEnvironment(tint: .red, displayScale: 2)
+        environment.drawAttachment = controller.attachments.draw
+        let layout = controller.layout
+        return TestImage(size: layout.size) {
+            layout.draw(in: $0, dirtyRect: CGRect(origin: .zero, size: layout.size), environment: environment)
+        }
+    }
+
+    private func isGreen(_ image: TestImage) -> Bool {
+        !image.bounds { red, green, _, alpha in alpha > 200 && green > 200 && red < 50 }.isNull
+    }
+
+    /// Returns a document with an image that moves, and that was loaded but not drawn yet.
+    private func movingImage(store: AttachmentStore = AttachmentStore(), loopCount: Int = 0) async -> DocumentController {
+        let file = TestFile.animation(loopCount: loopCount).base64EncodedString()
+        let controller = controller(
+            "Look ![A cat](data:image/gif;base64,\(file))",
+            store: store,
+            images: MarkdownRemoteImageLoader(),
+        )
+        controller.attachments.playsAnimations = { true }
+        if attachments(in: controller).contains(where: \.isPlaceholder) { await waitForAttachments(controller) }
+        return controller
+    }
+
+    @Test("An image moves as long as somebody draws it")
+    func anImageMovesAsLongAsSomebodyDrawsIt() async throws {
+        let controller = await movingImage()
+        var frames = 0
+        controller.attachments.didShowNextFrame = { _ in
+            frames += 1
+            if frames < 5 { draw(controller) }
+        }
+        #expect(!isGreen(draw(controller)))
+        while frames < 5 { try await Task.sleep(for: .milliseconds(5)) }
+        // Nobody has drawn the last frame, so the next one does not come.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(frames == 5 && !controller.needsLayout)
+        // Five frames after the first one of three, it is the last one again.
+        #expect(isGreen(draw(controller)))
+    }
+
+    @Test("An image stops after the last repetition")
+    func anImageStopsAfterTheLastRepetition() async throws {
+        let controller = await movingImage(loopCount: 2)
+        var frames = 0
+        controller.attachments.didShowNextFrame = { _ in
+            frames += 1
+            draw(controller)
+        }
+        draw(controller)
+        while frames < 5 { try await Task.sleep(for: .milliseconds(5)) }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(frames == 5 && isGreen(draw(controller)))
+    }
+
+    @Test("An image does not move if the user has turned that off")
+    func anImageDoesNotMoveIfTheUserHasTurnedThatOff() async throws {
+        let controller = await movingImage()
+        controller.attachments.playsAnimations = { false }
+        var frames = 0
+        controller.attachments.didShowNextFrame = { _ in frames += 1 }
+        #expect(!isGreen(draw(controller)))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(frames == 0)
+    }
+
+    @Test("An image pauses while the window is hidden")
+    func anImagePausesWhileTheWindowIsHidden() async throws {
+        let controller = await movingImage()
+        var (frames, questions, isVisible) = (0, 0, false)
+        controller.attachments.isWindowVisible = {
+            questions += 1
+            return isVisible
+        }
+        controller.attachments.didShowNextFrame = { _ in
+            frames += 1
+            draw(controller)
+        }
+        draw(controller)
+        while questions == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        controller.attachments.resumeAnimations()
+        #expect(frames == 0)
+        isVisible = true
+        controller.attachments.resumeAnimations()
+        #expect(frames == 1)
+        while frames < 4 { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test("Views with the same image show the same frame")
+    func viewsWithTheSameImageShowTheSameFrame() async throws {
+        let store = AttachmentStore()
+        let (first, second) = await (movingImage(store: store), movingImage(store: store))
+        var frames = [0, 0]
+        first.attachments.didShowNextFrame = { _ in frames[0] += 1 }
+        second.attachments.didShowNextFrame = { _ in frames[1] += 1 }
+        draw(first)
+        draw(second)
+        while frames != [1, 1] { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(isGreen(draw(first)) && isGreen(draw(second)))
+    }
+
+    @Test("An image that is shown in two sizes has enough pixels for the larger one", arguments: [0, 1])
+    func anImageInTwoSizesHasEnoughPixels(loopCount: Int) async throws {
+        let store = AttachmentStore()
+        let file = TestFile.animation(width: 200, height: 100, delays: [0.02, 0.02], loopCount: loopCount)
+        let source = "data:image/gif;base64,\(file.base64EncodedString())"
+        // An image within a line is not much higher than the text.
+        let controller = controller(
+            "Small ![A cat](\(source))\n\n![A cat](\(source))",
+            store: store,
+            images: MarkdownRemoteImageLoader(),
+        )
+        controller.attachments.playsAnimations = { true }
+        await waitForAttachments(controller)
+        let widths = attachments(in: controller).map(\.frame.width)
+        #expect(widths.count == 2 && widths[0] < 100 && widths[1] == 200)
+        await withCheckedContinuation { continuation in
+            controller.attachments.didShowNextFrame = { _ in continuation.resume() }
+            draw(controller)
+        }
+        controller.attachments.didShowNextFrame = nil
+        let key = AttachmentStore.Key(source: .image(source), provider: .images(MarkdownRemoteImageLoader()))
+        guard case let .image(image, _) = store.pixels(for: key) else { throw CancellationError() }
+        // The last frame of an animation with an end has its original size.
+        #expect(image.width == (loopCount == 0 ? 400 : 200))
+    }
+
+    @Test("Counts the memory of the current frame only")
+    func countsTheMemoryOfTheCurrentFrame() async throws {
+        let store = AttachmentStore()
+        let controller = await movingImage(store: store)
+        let cost = store.cost
+        var frames = 0
+        controller.attachments.didShowNextFrame = { _ in
+            frames += 1
+            draw(controller)
+        }
+        draw(controller)
+        while frames < 4 { try await Task.sleep(for: .milliseconds(5)) }
+        // On screen, the image has twice as many pixels per side.
+        #expect(store.cost > cost && store.cost < 6 * cost)
+        store.releasePixels()
+        #expect(store.cost == 0)
+    }
+
     // MARK: Memory
     /// With almost no time, only the background completes the layout, as on a device that is busy.
     @Test("All images that were released are loaded again, and not only the first one that arrives", arguments: [

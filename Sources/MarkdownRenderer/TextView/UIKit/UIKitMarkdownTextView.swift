@@ -136,6 +136,11 @@ public final class MarkdownTextView: UIView {
         controller.didScrollContent = { [weak self] _ in self?.wideContentDidScroll() }
         controller.didMeasureSize = { [weak self] in self?.requestSizeIfNeeded() }
         controller.didLoadAttachments = { [weak self] in self?.attachmentsDidLoad($0) }
+        controller.attachments.didShowNextFrame = { [weak self] in self?.renderer.redraw($0, isNew: false) }
+        controller.attachments.isWindowVisible = { [weak self] in
+            guard let window = self?.window else { return false }
+            return window.windowScene?.activationState != .background
+        }
         controller.didHighlightCode = { [weak self] in self?.showVisibleArea() }
         scrollObserver.didScroll = { [weak self] in self?.visibleAreaDidChange() }
         displayLink.onFrame = { [weak self] in self?.showNextFrame() }
@@ -151,6 +156,9 @@ public final class MarkdownTextView: UIView {
             view.applyTextTraits()
         }
         SystemLinkUnderline.addObserver(self, selector: #selector(applyTextTraits))
+        for name in [UIScene.willEnterForegroundNotification, UIScene.didActivateNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(sceneDidAppear), name: name, object: nil)
+        }
         let colorTraits = UITraitCollection.systemTraitsAffectingColorAppearance + [UITraitDisplayScale.self]
         registerForTraitChanges(colorTraits) { (view: Self, _: UITraitCollection) in
             view.applyColorTraits()
@@ -287,7 +295,13 @@ public final class MarkdownTextView: UIView {
         } else {
             setNeedsLayout()
             presentSelection()
+            controller.attachments.resumeAnimations()
         }
+    }
+
+    @objc
+    private func sceneDidAppear() {
+        controller.attachments.resumeAnimations()
     }
 
     override public func layoutSubviews() {

@@ -51,6 +51,7 @@ Two features are off by default. Enable them with package traits:
 - <doc:StylingDocuments>
 - <doc:HighlightingCode>
 - <doc:ShowingYourOwnViews>
+- <doc:LoadingImages>
 
 ### Selection and highlights
 

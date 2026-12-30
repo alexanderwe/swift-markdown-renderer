@@ -5,7 +5,10 @@ public import Foundation
 ///
 /// The loader is careful, because you may not have checked where the text comes from: it only follows secure connections, also
 /// after a redirect, sends no cookies, stops at a certain number of bytes and refuses images that would need too much memory.
-/// Large images are scaled down while they are decoded, and animated ones show their first frame.
+/// Large images are scaled down while they are decoded.
+///
+/// Animated images such as GIF files play while they are visible, unless the user has turned that off in the accessibility
+/// settings of the system. Set ``loadsAnimations`` to `false` to only show their first frame.
 ///
 /// ```swift
 /// var loader = MarkdownRemoteImageLoader()
@@ -54,6 +57,11 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
         #endif
     }()
 
+    /// Whether images with several frames can move, which GIF, PNG, WebP, HEIC and AVIF files can have.
+    ///
+    /// Images that are larger than ``maximumPixelLength`` always show their first frame. Playing them needs a lot of energy.
+    public var loadsAnimations = true
+
     /// The number of pixels per point of images whose name does not contain it, such as `photo@2x.png`.
     public var scale: CGFloat = 1
 
@@ -88,6 +96,7 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
             scale: url.imageScale ?? scale,
             maximumPixelCount: maximumPixelCount,
             maximumPixelLength: maximumPixelLength,
+            includesAnimation: loadsAnimations,
         )
     }
 

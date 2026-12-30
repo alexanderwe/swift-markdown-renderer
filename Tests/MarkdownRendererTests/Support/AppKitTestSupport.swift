@@ -6,8 +6,13 @@ import MarkdownRendererCore
 /// A window that is never on screen, but can pretend to be active.
 final class TestWindow: NSWindow {
     var isActive = true
+    /// Whether nothing hides the window.
+    var isUncovered = true {
+        didSet { NotificationCenter.default.post(name: NSWindow.didChangeOcclusionStateNotification, object: self) }
+    }
 
     override var isKeyWindow: Bool { isActive }
+    override var occlusionState: NSWindow.OcclusionState { isUncovered ? .visible : [] }
     override var canBecomeKey: Bool { true }
 }
 

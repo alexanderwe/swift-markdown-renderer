@@ -56,6 +56,39 @@ struct AppKitAttachmentTests {
         #expect(animations == ["fadeIn"])
     }
 
+    @Test("Shows the frames of an image that moves, without fading each of them in")
+    func showsTheFramesOfAnImageThatMoves() async throws {
+        let stage = TestStage("![A cat](data:image/gif;base64,\(TestFile.animation().base64EncodedString()))\n\nText")
+        let attachments = stage.view.controller.attachments
+        attachments.playsAnimations = { true }
+        attachments.reducesMotion = { false }
+        stage.view.imageLoader = MarkdownRemoteImageLoader()
+        stage.settle()
+        while stage.view.controller.layout.units[0].content?.attachments.first?.isPlaceholder != false {
+            try await Task.sleep(for: .milliseconds(1))
+            stage.settle()
+        }
+        let source = try #require(stage.view.controller.layout.units[0].content?.attachments.first?.source)
+        let unit = try #require(stage.view.layers.units.values.first { $0.contains([source]) })
+        unit.layer.removeAllAnimations()
+        let count = unit.drawingCount
+        while unit.drawingCount < count + 5 {
+            // The window is not on screen, so nothing asks the layer for its pixels.
+            unit.layer.displayIfNeeded()
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(unit.layer.animationKeys() == nil)
+
+        // Nobody sees a covered window, but its layers would still be drawn.
+        stage.window.isUncovered = false
+        try await Task.sleep(for: .milliseconds(200))
+        unit.layer.displayIfNeeded()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!unit.layer.needsDisplay())
+        stage.window.isUncovered = true
+        while !unit.layer.needsDisplay() { try await Task.sleep(for: .milliseconds(1)) }
+    }
+
     private func redArea(in stage: TestStage) -> CGRect {
         stage.image().bounds { red, green, _, alpha in alpha > 200 && red > 200 && green < 50 }
     }

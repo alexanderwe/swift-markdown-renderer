@@ -80,8 +80,8 @@ struct StackedImage: View {
         // An image that scrolls back into view must not start with the placeholder.
         if let loaded = key.flatMap(StackedImageCache.shared.image) ?? phase.image {
             StackedImageFrame(size: loaded.size, theme: theme) {
-                Image(loaded.cgImage, scale: loaded.scale, label: Text(verbatim: image.label))
-                    .resizable()
+                MovingImage(image: loaded, label: image.label)
+                    .id(key)
                     .clipShape(StackedImageShape(theme: theme))
             }
             .transition(.opacity)
@@ -117,6 +117,46 @@ struct StackedImage: View {
 extension StackedImage.Phase {
     fileprivate var image: MarkdownLoadedImage? {
         if case let .loaded(image) = self { image } else { nil }
+    }
+}
+
+/// Shows an image, and plays it if it has several frames.
+private struct MovingImage: View {
+    // MARK: - Environment Properties
+    @Environment(\.accessibilityPlayAnimatedImages) private var playsAnimations
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+    // MARK: - State Properties
+    /// The current frame, or `nil` for the first one.
+    @State private var frame: CGImage?
+
+    // MARK: - Public Properties
+    let image: MarkdownLoadedImage
+    let label: String
+
+    // MARK: - Subviews
+    var body: some View {
+        let isPlaying = playsAnimations && !isLuminanceReduced
+        Image(frame ?? image.cgImage, scale: image.scale, label: Text(verbatim: label))
+            .resizable()
+            .task(id: isPlaying) {
+                if isPlaying { await play() }
+            }
+    }
+
+    // MARK: - Methods
+    /// Ends with the last frame, or when the view disappears.
+    private func play() async {
+        guard let animation = image.animation else { return }
+        let clock = ContinuousClock()
+        var (step, time) = (0, clock.now)
+        while let next = animation.step(after: step) {
+            time = max(time + .seconds(animation.duration(at: step)), clock.now)
+            guard let image = await ImageDecoder.shared.frame(at: next, of: animation) else { return }
+            try? await clock.sleep(until: time)
+            guard !Task.isCancelled else { return }
+            (frame, step) = (image, next)
+        }
     }
 }
 
@@ -197,6 +237,6 @@ final class StackedImageCache {
 }
 
 extension MarkdownLoadedImage {
-    fileprivate var cost: Int { cgImage.bytesPerRow * cgImage.height }
+    fileprivate var cost: Int { cgImage.bytesPerRow * cgImage.height + (animation?.byteCount ?? 0) }
 }
 #endif

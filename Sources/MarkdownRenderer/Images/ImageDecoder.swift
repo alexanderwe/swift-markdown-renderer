@@ -21,11 +21,13 @@ actor ImageDecoder {
     ///   - scale: The number of pixels per point.
     ///   - maximumPixelCount: The size of the largest image to decode.
     ///   - maximumPixelLength: The longest side of the result. A smaller image still has the original size in points.
+    ///   - includesAnimation: Whether the result can move.
     func decode(
         _ data: Data,
         scale: CGFloat,
         maximumPixelCount: Int,
         maximumPixelLength: Int,
+        includesAnimation: Bool,
     ) throws(MarkdownImageError) -> MarkdownLoadedImage {
         // Many images can be waiting that nobody needs anymore.
         guard !Task.isCancelled else { throw .cancelled }
@@ -53,6 +55,54 @@ actor ImageDecoder {
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary) else { throw .invalidData }
         let reduction = CGFloat(max(image.width, image.height)) / CGFloat(length)
-        return MarkdownLoadedImage(cgImage: image, scale: scale * reduction)
+        var result = MarkdownLoadedImage(cgImage: image, scale: scale * reduction)
+        // An image that has to be scaled down would keep a processor busy all the time if it moved.
+        if includesAnimation, length <= maximumPixelLength {
+            result.animation = ImageAnimation(source, pixelLength: length, byteCount: data.count)
+        }
+        return result
+    }
+
+    /// Decodes a single frame.
+    ///
+    /// - Parameters:
+    ///   - step: See ``ImageAnimation/duration(at:)``.
+    ///   - size: The number of pixels on screen, or `nil` to keep the original size. Scaling takes much longer than decoding, and
+    ///     would otherwise happen on the main thread when the frame is drawn.
+    func frame(at step: Int, of animation: ImageAnimation, size: CGSize? = nil) -> CGImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            // The limit was only checked for the first frame.
+            kCGImageSourceThumbnailMaxPixelSize: animation.pixelLength,
+        ]
+        let index = step % animation.durations.count
+        guard let image = CGImageSourceCreateThumbnailAtIndex(animation.source, index, options as CFDictionary)
+        else { return nil }
+        return size.flatMap(image.scaled) ?? image
+    }
+}
+
+extension CGImage {
+    /// Returns `nil` if there is nothing to scale, or no memory for it.
+    fileprivate func scaled(to size: CGSize) -> CGImage? {
+        guard size.width >= 1, size.height >= 1, size != CGSize(width: width, height: height),
+              let space = colorSpace?.supportsOutput == true && colorSpace?.model == .rgb
+              ? colorSpace : CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                  data: nil,
+                  width: Int(size.width),
+                  height: Int(size.height),
+                  bitsPerComponent: 8,
+                  bytesPerRow: 0,
+                  space: space,
+                  // The order of the screen
+                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue,
+              )
+        else { return nil }
+        context.interpolationQuality = .high
+        context.draw(self, in: CGRect(origin: .zero, size: size))
+        return context.makeImage()
     }
 }

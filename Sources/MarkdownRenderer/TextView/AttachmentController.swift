@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import Accessibility
 import CoreGraphics
 import Foundation
 import MarkdownRendererCore
@@ -14,6 +15,7 @@ import AppKit
 /// 1. ``sizes(in:style:)`` tells the layout which sizes are known already.
 /// 2. ``load(_:)`` requests what is missing near the visible area.
 /// 3. ``didLoad`` is called when something has arrived, and ``draw(_:)`` draws it.
+/// 4. ``didShowNextFrame`` is called when an image that was drawn has moved, until it is not drawn anymore.
 @MainActor
 final class AttachmentController {
     /// A place in the document, which stays the same while more text arrives.
@@ -43,6 +45,15 @@ final class AttachmentController {
 
     /// Called with everything that has arrived since the last time. A size can have changed, or only the pixels.
     var didLoad: ((Set<UnitAttachment.Source>) -> Void)?
+
+    /// Whether images can move. The user can turn that off independently of other movements.
+    var playsAnimations: () -> Bool = { AccessibilitySettings.animatedImagesEnabled }
+
+    /// Whether somebody can see the window. Core Animation also draws the layers of a hidden one.
+    var isWindowVisible: () -> Bool = { true }
+
+    /// Called when images have to be drawn again, because they show their next frame. The size is always the same.
+    var didShowNextFrame: ((Set<UnitAttachment.Source>) -> Void)?
 
     /// Whether ``measureFormulas()`` has something to do.
     var canMeasureFormulas: Bool {
@@ -75,6 +86,8 @@ final class AttachmentController {
     private var arrived: Set<UnitAttachment.Source> = []
     /// When images arrived that were not there at the first drawing.
     private var arrivalTimes: [UnitAttachment.Source: ContinuousClock.Instant] = [:]
+    /// The images that have stopped, because the window is not visible.
+    private var paused: Set<UnitAttachment.Source> = []
 
     /// The formulas that are not near the visible area and have no size yet.
     ///
@@ -261,7 +274,11 @@ final class AttachmentController {
             return false
         }
         let context = drawing.context
-        let frame = drawing.pixelAlignedFrame
+        var frame = drawing.pixelAlignedFrame
+        if case .image(_, .some) = pixels {
+            frame.size = drawing.pixelAlignedSize
+            playNextFrame(of: source, key: key, size: frame.size.scaled(by: drawing.displayScale))
+        }
         context.saveGState()
         defer { context.restoreGState() }
         // Images are drawn from the bottom to the top.
@@ -270,7 +287,7 @@ final class AttachmentController {
         let bounds = CGRect(origin: .zero, size: frame.size)
         context.interpolationQuality = .high
         switch pixels {
-        case let .image(image):
+        case let .image(image, _):
             let radius = drawing.attachment.cornerRadius
             if radius > 0 {
                 context.addPath(CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
@@ -292,9 +309,35 @@ final class AttachmentController {
         }
         return true
     }
+
+    // MARK: Animations
+    private func playNextFrame(of source: UnitAttachment.Source, key: AttachmentStore.Key, size: CGSize) {
+        guard playsAnimations() else { return }
+        store.playNextFrame(of: key, size: size, for: self) { [weak self] in
+            guard let self else { return }
+            // Without another drawing, nobody asks for the frame after this one.
+            if isWindowVisible() { didShowNextFrame?([source]) } else { paused.insert(source) }
+        }
+    }
+
+    /// Lets images move again after the window has become visible.
+    func resumeAnimations() {
+        guard !paused.isEmpty, isWindowVisible() else { return }
+        let sources = paused
+        paused = []
+        didShowNextFrame?(sources)
+    }
 }
 
 extension AttachmentDrawing {
+    /// The size in whole pixels. A frame that was scaled to it in the background can be copied, which is much faster.
+    fileprivate var pixelAlignedSize: CGSize {
+        CGSize(
+            width: (frame.width * displayScale).rounded() / displayScale,
+            height: (frame.height * displayScale).rounded() / displayScale,
+        )
+    }
+
     /// The frame moved to the closest pixel, because the lines of a formula would be blurred in between.
     fileprivate var pixelAlignedFrame: CGRect {
         CGRect(
@@ -303,6 +346,12 @@ extension AttachmentDrawing {
             width: frame.width,
             height: frame.height,
         )
+    }
+}
+
+extension CGSize {
+    fileprivate func scaled(by scale: CGFloat) -> CGSize {
+        CGSize(width: (width * scale).rounded(), height: (height * scale).rounded())
     }
 }
 #endif

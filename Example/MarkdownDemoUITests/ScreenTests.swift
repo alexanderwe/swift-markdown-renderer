@@ -25,8 +25,8 @@ final class ScreenTests: XCTestCase {
 
     func testGalleryShowsPagesWithOtherContent() {
         visitGalleryPages([
-            "page-code-blocks", "page-tables", "page-wide-tables", "page-images", "page-math", "page-footnotes",
-            "page-thematic-breaks", "page-html",
+            "page-code-blocks", "page-tables", "page-wide-tables", "page-images", "page-animated-images", "page-math",
+            "page-footnotes", "page-thematic-breaks", "page-html",
         ])
     }
 

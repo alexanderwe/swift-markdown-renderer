@@ -14,7 +14,7 @@ A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every App
 
 ## Features
 
-- **Full Markdown support:** CommonMark, images and footnotes, plus GitHub's tables, task lists, strikethrough and automatic links.
+- **Full Markdown support:** CommonMark, images, animated GIFs and footnotes, plus GitHub's tables, task lists, strikethrough and automatic links.
 - **HTML:** formatting tags such as `<br>`, `<sub>` and `<kbd>` work out of the box, and you can show other HTML with your own views.
 - **Math:** inline and block formulas written in LaTeX, including matrices and chemical equations.
 - **Syntax highlighting:** code blocks in 17 languages, with colors you can customize.

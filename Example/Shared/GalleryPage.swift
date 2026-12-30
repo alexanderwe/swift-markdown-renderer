@@ -14,6 +14,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
     case tables
     case wideTables = "wide-tables"
     case images
+    case animatedImages = "animated-images"
     case math
     case footnotes
     case thematicBreaks = "thematic-breaks"
@@ -38,6 +39,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         case .tables: "Tables"
         case .wideTables: "Wide Tables"
         case .images: "Images"
+        case .animatedImages: "Animated Images"
         case .math: "Math"
         case .footnotes: "Footnotes"
         case .thematicBreaks: "Thematic Breaks"
@@ -61,6 +63,7 @@ enum GalleryPage: String, CaseIterable, Identifiable, Hashable {
         case .tables: "tablecells"
         case .wideTables: "arrow.left.and.right"
         case .images: "photo"
+        case .animatedImages: "photo.stack"
         case .math: "function"
         case .footnotes: "textformat.superscript"
         case .thematicBreaks: "minus"

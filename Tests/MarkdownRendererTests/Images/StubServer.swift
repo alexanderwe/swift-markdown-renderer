@@ -125,6 +125,35 @@ enum TestFile {
         return data as Data
     }
 
+    /// An image that moves. The first frame is red and blue, and all others are green.
+    ///
+    /// - Parameters:
+    ///   - delays: How long the frames are visible, in seconds.
+    ///   - loopCount: 0 stands for an animation without an end.
+    static func animation(
+        width: Int = 40,
+        height: Int = 20,
+        type: UTType = .gif,
+        delays: [TimeInterval] = [0.02, 0.02, 0.02],
+        loopCount: Int = 0,
+    ) -> Data {
+        let (dictionary, loopKey, delayKey) = type == .png
+            ? (kCGImagePropertyPNGDictionary, kCGImagePropertyAPNGLoopCount, kCGImagePropertyAPNGDelayTime)
+            : (kCGImagePropertyGIFDictionary, kCGImagePropertyGIFLoopCount, kCGImagePropertyGIFDelayTime)
+        let data = NSMutableData()
+        let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, delays.count, nil)!
+        CGImageDestinationSetProperties(destination, [dictionary: [loopKey: loopCount]] as CFDictionary)
+        for (index, delay) in delays.enumerated() {
+            CGImageDestinationAddImage(
+                destination,
+                pixels(width: width, height: height, isGreen: index > 0),
+                [dictionary: [delayKey: delay]] as CFDictionary,
+            )
+        }
+        CGImageDestinationFinalize(destination)
+        return data as Data
+    }
+
     private static func pixels(width: Int, height: Int, isGreen: Bool = false) -> CGImage {
         let context = CGContext(
             data: nil,
