@@ -1,5 +1,9 @@
 # @format
 name: Test
+
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -8,10 +12,17 @@ on:
     branches:
       - "*"
       - "!gh-pages"
+
+# Only the latest version of a branch is worth testing.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Test ${{ matrix.platform }}
     runs-on: xcode-27
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -22,60 +33,106 @@ jobs:
             destination: "platform=watchOS Simulator,OS=27.2,name=Apple Watch Ultra 4 (49mm)"
           - platform: visionOS
             destination: "platform=visionOS Simulator,OS=27.2,name=Apple Vision Pro"
+            # The simulator is so busy with all tests at once that some of them run out of time.
+            options: "-parallel-testing-enabled NO"
           - platform: tvOS
-            destination: "platform=tvOS Simulator,OS=27.2,name=Apple TV"
+            destination: "platform=tvOS Simulator,OS=27.2,name=Apple TV 4K (4th generation)"
           - platform: macOS
             destination: "platform=macOS"
     steps:
       - name: Select Xcode 27.3
         run: sudo xcode-select -s /Applications/Xcode_27.3.0.app
       - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: mise setup
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: true
         env:
           MISE_HTTP_TIMEOUT: 300
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Test ${{ matrix.platform }}
-        run: >
+        run: |
           set -euo pipefail
-
-          xcodebuild test
-          -scheme swift-markdown-renderer
-          -destination "${{ matrix.destination }}"
-          | xcbeautify
+          xcodebuild test \
+            -scheme swift-markdown-renderer \
+            -destination "${{ matrix.destination }}" \
+            ${{ matrix.options }} \
+            | xcbeautify
 
   traits:
-    name: Test with the ${{ matrix.trait }} trait
+    name: Test with the traits ${{ matrix.traits }}
     runs-on: xcode-27
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        trait: [Math, SyntaxHighlighting]
+        traits: ["Math", "SyntaxHighlighting", "Math,SyntaxHighlighting"]
     steps:
       - name: Select Xcode 27.3
         run: sudo xcode-select -s /Applications/Xcode_27.3.0.app
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test
-        run: swift test --traits ${{ matrix.trait }}
+        run: swift test --traits "${{ matrix.traits }}"
+
+  # The README names this version as the oldest one.
+  oldest-xcode:
+    name: Build with Xcode 26.1
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Select Xcode 26.1
+        run: sudo xcode-select -s /Applications/Xcode_26.1.app
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: swift build --traits Math,SyntaxHighlighting
+
+  example:
+    name: Build the sample app and test the benchmarks
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.0.app
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the app for iOS
+        run: >
+          xcodebuild build -quiet
+          -project Example/MarkdownDemo.xcodeproj
+          -scheme MarkdownDemo
+          -destination "generic/platform=iOS Simulator"
+      - name: Build the app for macOS
+        run: >
+          xcodebuild build -quiet
+          -project Example/MarkdownDemo.xcodeproj
+          -scheme MarkdownDemo
+          -destination "generic/platform=macOS"
+          CODE_SIGNING_ALLOWED=NO
+      - name: Build the app for watchOS
+        run: >
+          xcodebuild build -quiet
+          -project Example/MarkdownDemo.xcodeproj
+          -scheme MarkdownDemoWatch
+          -destination "generic/platform=watchOS Simulator"
+      - name: Test the benchmarks
+        run: swift test --package-path Benchmarks
 
   lint:
     name: Lint
     runs-on: xcode-27
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: mise setup
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: true
         env:
           MISE_HTTP_TIMEOUT: 300
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Lint
-        run: swiftformat Sources Tests --lint --config .swiftformat && swiftlint Sources Tests --strict --config .swiftlint.yml
+        run: mise run lint

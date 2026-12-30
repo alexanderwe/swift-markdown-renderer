@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Lint the project"
 
-if [ -z "$1" ]; then
-  TARGET_DIR="."
-else
-  TARGET_DIR="$1"
-fi
+TARGET_DIR="${1:-.}"
 
-swiftlint $TARGET_DIR --config .swiftlint.yml
+swiftformat "$TARGET_DIR" --lint --config .swiftformat && swiftlint "$TARGET_DIR" --strict --config .swiftlint.yml

@@ -1,5 +1,4 @@
 excluded:
-  - "Package.swift"
   - ".swiftpm/"
   - ".build/"
   - "Sources/Documentation.docc"
@@ -36,12 +35,9 @@ identifier_name:
     - at
     - d
     - id
-    - Id
-    - z
     - x
     - y
     - on
-    - vc
   allowed_symbols:
     - _
 implicitly_unwrapped_optional:

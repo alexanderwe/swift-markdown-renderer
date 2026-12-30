@@ -1,6 +1,5 @@
 # exclusion
---exclude Package.swift, \
-Sources/Documentation.docc/, \
+--exclude Sources/Documentation.docc/, \
 .swiftpm, \
 .deriveddata
 
@@ -8,12 +7,8 @@ Sources/Documentation.docc/, \
 --allman false # use K&R indentation style
 --binarygrouping 4,8
 --closingparen balanced
---commas always
---comments indent
---computedvarattrs same-line
+--computed-var-attributes same-line
 --decimalgrouping 3,6
---elseposition same-line
---empty void
 --exponentcase lowercase
 --exponentgrouping disabled
 --extensionacl on-declarations
@@ -33,10 +28,12 @@ Sources/Documentation.docc/, \
 --patternlet hoist
 --ranges spaced
 --semicolons inline
---storedvarattrs same-line
+--stored-var-attributes same-line
 --stripunusedargs always
+--trailing-commas always
 --trimwhitespace always
 --typeattributes prev-line
+--void-type void
 --wraparguments before-first
 --wrapcollections before-first
 --wrapconditions after-first

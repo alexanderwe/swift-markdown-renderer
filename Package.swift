@@ -16,7 +16,7 @@ let package = Package(
     products: [
         .library(
             name: "MarkdownRenderer",
-            targets: ["MarkdownRenderer"]
+            targets: ["MarkdownRenderer"],
         ),
     ],
     traits: [
@@ -38,7 +38,7 @@ let package = Package(
             dependencies: [
                 .product(name: "cmark-gfm", package: "swift-cmark"),
                 .product(name: "cmark-gfm-extensions", package: "swift-cmark"),
-            ]
+            ],
         ),
         .target(
             name: "MarkdownRenderer",
@@ -48,13 +48,13 @@ let package = Package(
                 .product(
                     name: "SwiftMath",
                     package: "SwiftMath",
-                    condition: .when(platforms: [.iOS, .macOS, .visionOS, .macCatalyst], traits: ["Math"])
+                    condition: .when(platforms: [.iOS, .macOS, .visionOS, .macCatalyst], traits: ["Math"]),
                 ),
                 .target(name: "MarkdownRendererSyntax", condition: .when(traits: ["SyntaxHighlighting"])),
             ],
             resources: [
                 .process("Resources"),
-            ]
+            ],
         ),
         // Finds the keywords, strings and so on in code.
         .target(
@@ -62,7 +62,7 @@ let package = Package(
             dependencies: ["MarkdownRendererTreeSitter"],
             resources: [
                 .process("Queries"),
-            ]
+            ],
         ),
         // Tree-sitter and its parsers. Scripts/update-parsers.py creates everything in this folder.
         .target(
@@ -71,21 +71,21 @@ let package = Package(
             cSettings: [
                 // As in all releases of Tree-sitter. A failed assertion would end the app.
                 .define("NDEBUG"),
-            ]
+            ],
         ),
         .testTarget(
             name: "MarkdownRendererCoreTests",
-            dependencies: ["MarkdownRendererCore"]
+            dependencies: ["MarkdownRendererCore"],
         ),
         .testTarget(
             name: "MarkdownRendererSyntaxTests",
-            dependencies: ["MarkdownRendererSyntax"]
+            dependencies: ["MarkdownRendererSyntax"],
         ),
         .testTarget(
             name: "MarkdownRendererTests",
-            dependencies: ["MarkdownRenderer"]
+            dependencies: ["MarkdownRenderer"],
         ),
-    ]
+    ],
 )
 
 for target in package.targets where target.name != "MarkdownRendererTreeSitter" {
