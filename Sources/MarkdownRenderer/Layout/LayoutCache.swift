@@ -149,6 +149,7 @@ final class LayoutCache: Sendable {
             guard !entries.contains(where: { $0.content.reusableWidths.contains(key.width) }) else { return [] }
             state.clock += 1
             let cost = Self.cost(of: key.identity.content, textLength: textLength)
+                + content.attachments.reduce(0) { $0 + 16000 + $1.source.byteCount }
             entries.append(Entry(content: content, cost: cost, lastUse: state.clock))
             state.entries[key.identity] = entries
             state.statistics.cost += cost

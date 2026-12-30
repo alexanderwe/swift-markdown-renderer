@@ -13,6 +13,12 @@ struct TreeConverter {
     }
 
     // MARK: - Public Properties
+    /// How many images and formulas a paragraph or a table cell can have. The others are shown as text.
+    ///
+    /// Each one needs much more memory than a word. No text for people comes close to this number, but a hostile one could
+    /// bring down an app with a few kilobytes.
+    static let maximumAttachmentCount = 1000
+
     let source: UnsafeBufferPointer<UInt8>
     /// The position of `source` in the whole document.
     let offset: Int
@@ -29,6 +35,8 @@ struct TreeConverter {
     private let lineStarts: [Int]
     private let context: FinishedContext
     private var linkSize = 0
+    /// The number of images and formulas in the current paragraph or table cell.
+    private var attachmentCount = 0
 
     // MARK: - Initializers
     init(
@@ -222,6 +230,7 @@ struct TreeConverter {
         for row in children(of: node) {
             var cells: [[MarkdownInline]] = []
             for cell in children(of: row).prefix(columnCount) {
+                attachmentCount = 0
                 cells.append(inlineChildren(of: cell, depth: depth))
             }
             cells.append(contentsOf: Array(repeating: [], count: columnCount - cells.count))
@@ -270,6 +279,7 @@ struct TreeConverter {
     // MARK: Inlines
     /// Converts the text of a paragraph or heading.
     private mutating func inlines(inBlock node: Node, id: MarkdownBlock.ID, depth: Int) -> [MarkdownInline] {
+        attachmentCount = 0
         let inlines = inlineChildren(of: node, depth: depth)
         if textRunRecorder != nil {
             let lastLine = lastTextLine(of: node)
@@ -321,20 +331,25 @@ struct TreeConverter {
         }
     }
 
-    private func appendText(_ bytes: UnsafeBufferPointer<UInt8>, to result: inout [MarkdownInline]) {
+    private mutating func appendText(_ bytes: UnsafeBufferPointer<UInt8>, to result: inout [MarkdownInline]) {
         for piece in SourceMask.pieces(bytes) {
             switch piece {
             case let .formula(latex, isDisplay):
-                result.append(isDisplay ? .displayMath(latex) : .math(latex))
-            case let .text(text):
-                // cmark splits text at special characters. Merging keeps the tree small.
-                if case let .text(previous) = result.last {
-                    result[result.count - 1] = .text(previous + text)
+                if canAddAttachment() {
+                    result.append(isDisplay ? .displayMath(latex) : .math(latex))
                 } else {
-                    result.append(.text(text))
+                    result.appendText(latex)
                 }
+            case let .text(text):
+                result.appendText(text)
             }
         }
+    }
+
+    /// Counts an image or a formula. Returns `false` if there are too many of them already.
+    private mutating func canAddAttachment() -> Bool {
+        attachmentCount += 1
+        return attachmentCount <= Self.maximumAttachmentCount
     }
 
     private mutating func inline(_ node: Node, depth: Int) -> MarkdownInline? {
@@ -357,6 +372,7 @@ struct TreeConverter {
             ))
         case CMARK_NODE_IMAGE:
             linkSize += Int(node.pointee.as.link.url.len + node.pointee.as.link.title.len)
+            guard canAddAttachment() else { return .text(plainText(of: node)) }
             return .image(MarkdownImage(
                 source: string(node.pointee.as.link.url),
                 title: title(of: node),
@@ -518,6 +534,17 @@ struct TreeConverter {
         let start = lineStart(line)
         return source[start ..< lineStart(line + 1)].lastIndex { $0 != UInt8(ascii: "\n") && $0 != UInt8(ascii: "\r") }
             .map { $0 + 1 } ?? start
+    }
+}
+
+extension [MarkdownInline] {
+    /// cmark splits text at special characters. Merging keeps the tree small.
+    fileprivate mutating func appendText(_ text: String) {
+        guard case var .text(merged) = last else { return append(.text(text)) }
+        // Without the element, the text is not copied for every piece.
+        removeLast()
+        merged += text
+        append(.text(merged))
     }
 }
 

@@ -64,7 +64,7 @@ struct LayoutAttachmentTests {
 
     @Test("Formulas show their source while the text keeps a single character")
     func formulasShowTheirSourceWhileTheTextKeepsASingleCharacter() {
-        // The parser does not know formulas yet, so the document is built by hand.
+        // Built by hand, so that this test does not depend on the parser.
         let latex = #"\frac{a}{b} = \sum_{i=0}^{n} x_i + \sum_{i=0}^{n} y_i + \sum_{i=0}^{n} z_i"#
         let document = MarkdownDocument(source: "", blocks: [
             MarkdownBlock(
@@ -96,6 +96,22 @@ struct LayoutAttachmentTests {
         #expect(second.units[2].frame.width == 300)
         #expect(second.units[2].content?.size == CGSize(width: 500, height: 60))
         #expect(second.units[0].content === first.units[0].content)
+    }
+
+    @Test("Many formulas in a paragraph share one copy of its text")
+    func manyFormulasInAParagraphShareOneCopyOfItsText() throws {
+        let source = (0 ..< 900).map { "$x_{\($0)}$" }.joined(separator: " and ")
+        let string = NSAttributedString(string: source)
+        let storage = SharedTextStorage(sharing: string)
+        let range = NSRange(location: 0, length: string.length)
+        #expect(storage.attributedSubstring(from: range) === storage.attributedSubstring(from: range))
+        #expect(storage.attributedSubstring(from: NSRange(location: 1, length: 3)).string == "x_{")
+
+        let layout = LayoutEngine.isolated().finishedLayout(LayoutRequest(source))
+        let frames = try #require(layout.units.first?.content).attachments.map(\.frame)
+        #expect(frames.count == 900)
+        // They follow each other from line to line, and none of them covers another one.
+        #expect(zip(frames, frames.dropFirst()).allSatisfy { $1.minX >= $0.maxX || $1.minY >= $0.maxY })
     }
 }
 #endif

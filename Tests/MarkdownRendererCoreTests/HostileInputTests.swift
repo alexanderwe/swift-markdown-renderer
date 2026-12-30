@@ -47,4 +47,25 @@ struct HostileInputTests {
         parser.append("a")
         #expect(parser.document == MarkdownDocument(parsing: parser.source))
     }
+
+    @Test(
+        "A paragraph with thousands of images or formulas shows most of them as text",
+        arguments: ["![cat](cat.png) ", "$x^2$ ", "[![cat](cat.png)](a) "],
+    )
+    func aParagraphWithThousandsOfImagesOrFormulasShowsMostOfThemAsText(pattern: String) {
+        let paragraph = String(repeating: pattern, count: 5000)
+        let document = MarkdownDocument(parsing: "\(paragraph)\n\n\(paragraph)")
+        #expect(document.segments.count == 2)
+        for segment in document.segments {
+            let text = (document.text as NSString).substring(with: segment.textRange)
+            #expect(text.count { $0 == "\u{FFFC}" } == 1000)
+            #expect(text.hasSuffix(pattern.hasPrefix("$") ? "x^2 x^2" : "cat cat"))
+        }
+        // The source is known at least for the whole paragraph.
+        #expect(document.sourceRange(forTextRange: NSRange(location: 3000, length: 1)) == document.blocks[0].sourceRange)
+
+        var parser = MarkdownIncrementalParser()
+        for _ in 0 ..< 10 { parser.append(String(repeating: pattern, count: 500)) }
+        #expect(parser.document == MarkdownDocument(parsing: paragraph))
+    }
 }

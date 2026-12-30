@@ -69,7 +69,11 @@ final class TextUnitContent: UnitContent, @unchecked Sendable {
         container.lineFragmentPadding = 0
         layoutManager.textContainer = container
         contentStorage.addTextLayoutManager(layoutManager)
-        contentStorage.textStorage?.setAttributedString(string)
+        if string.containsAttachments(in: NSRange(location: 0, length: string.length)) {
+            contentStorage.textStorage = SharedTextStorage(sharing: string)
+        } else {
+            contentStorage.textStorage?.setAttributedString(string)
+        }
         layoutManager.ensureLayout(for: contentStorage.documentRange)
 
         let usage = layoutManager.usageBoundsForTextContainer

@@ -280,9 +280,12 @@ extension TreeConverter {
         textStart: Int = 0,
     ) {
         guard let textRunRecorder else { return }
-        let length = inlines.renderedText.utf16.count
+        let text = inlines.renderedText.utf16
+        let length = text.count
         let content = UnsafeBufferPointer(start: node.pointee.content.ptr, count: Int(node.pointee.content.size))
-        if let sourceOffsets = sourceOffsets(of: content, in: lines) {
+        // Images and formulas beyond the limit are shown as text, which the builder does not know about.
+        let mayBeLimited = text.count { $0 == 0xFFFC } >= Self.maximumAttachmentCount
+        if !mayBeLimited, let sourceOffsets = sourceOffsets(of: content, in: lines) {
             var builder = InlineRunBuilder(block: node, content: content, sourceOffsets: sourceOffsets, textStart: textStart)
             appendChildren(of: node, depth: depth, to: &builder)
             if builder.isComplete, builder.runs.last?.text.upperBound ?? textStart == textStart + length {

@@ -25,6 +25,14 @@ struct UnitAttachment: Sendable, Hashable {
         case image(String)
         /// The font size belongs to the identity, because a formula in a heading is a different image.
         case math(String, MarkdownMathConfiguration.Style, fontSize: CGFloat)
+
+        /// The length of the address or the formula. An address can contain a whole image.
+        var byteCount: Int {
+            switch self {
+            case let .image(address): address.utf8.count
+            case let .math(latex, _, _): latex.utf8.count
+            }
+        }
     }
 
     let source: Source
