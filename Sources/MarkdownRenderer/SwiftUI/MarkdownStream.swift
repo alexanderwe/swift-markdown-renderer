@@ -1,3 +1,4 @@
+import Foundation
 public import MarkdownCore
 public import Observation
 
@@ -42,8 +43,19 @@ public final class MarkdownStream {
     public private(set) var isFinished = false
 
     // MARK: - Private Properties
+    #if os(watchOS)
     /// The shortest time between two changes of the document. More of them would not be visible.
     private static let updateInterval = Duration.milliseconds(16)
+    #else
+    /// The shortest time in seconds between two changes of the document.
+    ///
+    /// With 60 frames per second, every frame can show new text. With 120, it is every second one, because more changes would
+    /// not be visible.
+    private static let updateInterval = 0.012
+
+    /// The time of the frame in which the document changed last.
+    @ObservationIgnored private var lastUpdate = -TimeInterval.infinity
+    #endif
 
     @ObservationIgnored private var parser: MarkdownIncrementalParser
     /// The text that is not parsed yet.
@@ -86,10 +98,16 @@ public final class MarkdownStream {
             while !isFinished, isEnding || !pending.isEmpty {
                 let (text, isLast) = (pending, isEnding)
                 pending = ""
-                (parser, document) = await Self.parse(text, isLast: isLast, continuing: parser)
-                isFinished = isLast
                 // What arrives in the meantime becomes a part of the next update.
+                let result = await Self.parse(text, isLast: isLast, continuing: parser)
+                #if !os(watchOS)
+                lastUpdate = await FrameClock.shared.nextFrame(from: lastUpdate + Self.updateInterval)
+                #endif
+                (parser, document) = result
+                isFinished = isLast
+                #if os(watchOS)
                 try? await Task.sleep(for: Self.updateInterval)
+                #endif
             }
             task = nil
         }
