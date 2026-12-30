@@ -181,20 +181,11 @@
         {
             "name": "YAML",
             "repository": "tree-sitter-grammars/tree-sitter-yaml",
-            "version": "v0.7.2",
+            "version": "v0.8.0",
             "folders": [
                 "src"
             ],
-            "sha256": "ea7f48f4d2a07b1e8fd7148a0490520cf2bcd8b24a3282fd940c2f0e2cab635e",
-            "fixes": [
-                {
-                    "file": "scanner.c",
-                    "reason": "Wrote beyond the end of the buffer if there were more than 250 levels.",
-                    "link": "https://github.com/tree-sitter-grammars/tree-sitter-yaml/pull/47",
-                    "find": "typ_itr != typ_end && size < TREE_SITTER_SERIALIZATION_BUFFER_SIZE",
-                    "replace": "typ_itr != typ_end && size + 2 * sizeof(int16_t) <= TREE_SITTER_SERIALIZATION_BUFFER_SIZE"
-                }
-            ]
+            "sha256": "cd92bd4825ad569c34ce4fd8ee863874669beef9906e99b42da4951d37f19344"
         }
     ]
 }
