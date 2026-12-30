@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The sizes of the views that replace blocks. The layout only needs these values, so it can run on any thread.
 struct CustomBlockSizes: Sendable {

@@ -1,4 +1,4 @@
-import MarkdownCore
+import MarkdownRendererCore
 public import SwiftUI
 
 /// The views of the app and the blocks they are for.

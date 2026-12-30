@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 // `NSAccessibilityElement` is not bound to the main actor, although AppKit only uses it on the main thread. The methods that
 // depend on the view therefore have to assume that they are called there.

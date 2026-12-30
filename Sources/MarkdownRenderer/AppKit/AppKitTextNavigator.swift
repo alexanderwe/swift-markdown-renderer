@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Finds words, lines and paragraphs in a document. All offsets refer to ``MarkdownDocument/text``.
 @MainActor

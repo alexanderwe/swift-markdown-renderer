@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 public import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Searching the text with the find bar of the scroll view.
 extension MarkdownTextView {

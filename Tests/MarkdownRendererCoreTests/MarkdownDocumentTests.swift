@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MarkdownCore
+@testable import MarkdownRendererCore
 
 struct MarkdownDocumentTests {
     @Test("Parses the common block types")

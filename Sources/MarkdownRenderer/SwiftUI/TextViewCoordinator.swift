@@ -1,5 +1,5 @@
 #if !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Connects a ``MarkdownTextView`` with the environment and the bindings of SwiftUI.

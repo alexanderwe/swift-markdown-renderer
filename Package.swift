@@ -33,7 +33,7 @@ let package = Package(
     targets: [
         // Parsing and the document model. Contains no user interface code.
         .target(
-            name: "MarkdownCore",
+            name: "MarkdownRendererCore",
             dependencies: [
                 .product(name: "cmark-gfm", package: "swift-cmark"),
                 .product(name: "cmark-gfm-extensions", package: "swift-cmark"),
@@ -42,14 +42,14 @@ let package = Package(
         .target(
             name: "MarkdownRenderer",
             dependencies: [
-                "MarkdownCore",
+                "MarkdownRendererCore",
                 // SwiftMath 1.8.1 declares tvOS and watchOS but does not compile there.
                 .product(
                     name: "SwiftMath",
                     package: "SwiftMath",
                     condition: .when(platforms: [.iOS, .macOS, .visionOS, .macCatalyst], traits: ["Math"])
                 ),
-                .target(name: "MarkdownSyntax", condition: .when(traits: ["SyntaxHighlighting"])),
+                .target(name: "MarkdownRendererSyntax", condition: .when(traits: ["SyntaxHighlighting"])),
             ],
             resources: [
                 .process("Resources"),
@@ -57,15 +57,15 @@ let package = Package(
         ),
         // Finds the keywords, strings and so on in code.
         .target(
-            name: "MarkdownSyntax",
-            dependencies: ["MarkdownTreeSitter"],
+            name: "MarkdownRendererSyntax",
+            dependencies: ["MarkdownRendererTreeSitter"],
             resources: [
                 .process("Queries"),
             ]
         ),
         // Tree-sitter and its parsers. Scripts/update-parsers.py creates everything in this folder.
         .target(
-            name: "MarkdownTreeSitter",
+            name: "MarkdownRendererTreeSitter",
             exclude: ["Licenses"],
             cSettings: [
                 // As in all releases of Tree-sitter. A failed assertion would end the app.
@@ -73,12 +73,12 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "MarkdownCoreTests",
-            dependencies: ["MarkdownCore"]
+            name: "MarkdownRendererCoreTests",
+            dependencies: ["MarkdownRendererCore"]
         ),
         .testTarget(
-            name: "MarkdownSyntaxTests",
-            dependencies: ["MarkdownSyntax"]
+            name: "MarkdownRendererSyntaxTests",
+            dependencies: ["MarkdownRendererSyntax"]
         ),
         .testTarget(
             name: "MarkdownRendererTests",
@@ -87,7 +87,7 @@ let package = Package(
     ]
 )
 
-for target in package.targets where target.name != "MarkdownTreeSitter" {
+for target in package.targets where target.name != "MarkdownRendererTreeSitter" {
     target.swiftSettings = target.swiftSettings ?? []
     target.swiftSettings?.append(contentsOf: [
         .enableUpcomingFeature("ExistentialAny"),

@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 public import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The view is a group with an element for every unit and every table, like a web page.
 ///

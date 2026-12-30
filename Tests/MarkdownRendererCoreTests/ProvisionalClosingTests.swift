@@ -1,5 +1,5 @@
 import Testing
-@testable import MarkdownCore
+@testable import MarkdownRendererCore
 
 struct ProvisionalClosingTests {
     @Test("Closes markup at the end while streaming", arguments: [

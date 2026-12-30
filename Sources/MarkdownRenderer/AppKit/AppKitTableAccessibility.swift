@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Describes a table with its rows, columns and cells, in the same way as WebKit does.
 ///

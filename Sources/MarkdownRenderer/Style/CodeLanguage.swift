@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The names of programming languages.
 enum CodeLanguage {

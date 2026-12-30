@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MarkdownCore
+@testable import MarkdownRendererCore
 
 struct SourceRangeTests {
     @Test("Finds the source of text", arguments: [

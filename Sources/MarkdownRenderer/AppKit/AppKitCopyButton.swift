@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Copies the code of a block. The layout keeps a place free for it, see ``CopyButtonPlacement``.
 final class CopyButton: NSButton {

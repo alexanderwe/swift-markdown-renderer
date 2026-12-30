@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copies Tree-sitter and its parsers into Sources/MarkdownTreeSitter.
+"""Copies Tree-sitter and its parsers into Sources/MarkdownRendererTreeSitter.
 
     Scripts/update-parsers.py                  Downloads the versions in parsers.json and checks that nothing in them changed.
     Scripts/update-parsers.py --accept Swift   Accepts new content after you changed the version of a language, or `runtime`.
@@ -7,7 +7,7 @@
 Only needed after a change of parsers.json. The copies are a part of the repository, so nobody needs this script to build.
 
 All C symbols get the prefix `markdown_`. An app could otherwise not contain another copy of Tree-sitter, such as the one of
-a code editor. The queries in Sources/MarkdownSyntax/Queries are our own files and stay as they are. The tests find out
+a code editor. The queries in Sources/MarkdownRendererSyntax/Queries are our own files and stay as they are. The tests find out
 whether they still match a new parser.
 """
 
@@ -26,7 +26,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 LIST = ROOT / "Scripts" / "parsers.json"
-TARGET = ROOT / "Sources" / "MarkdownTreeSitter"
+TARGET = ROOT / "Sources" / "MarkdownRendererTreeSitter"
 PREFIX = "markdown_"
 
 
@@ -104,8 +104,8 @@ def adapted(path, content):
 def umbrella_header(languages):
     functions = "\n".join(f"const TSLanguage *{PREFIX}{function}(void);" for function in languages)
     return f"""// Created by Scripts/update-parsers.py
-#ifndef MARKDOWN_TREE_SITTER_H
-#define MARKDOWN_TREE_SITTER_H
+#ifndef MARKDOWN_RENDERER_TREE_SITTER_H
+#define MARKDOWN_RENDERER_TREE_SITTER_H
 
 #include "tree_sitter/api.h"
 
@@ -172,8 +172,8 @@ def main():
             functions.append(language_function(files))
             apply_fixes(entry, files)
         result |= {path: adapted(path, content) for path, content in files.items()}
-    result["include/MarkdownTreeSitter.h"] = umbrella_header(functions).encode()
-    result["include/module.modulemap"] = b'module MarkdownTreeSitter {\n    header "MarkdownTreeSitter.h"\n    export *\n}\n'
+    result["include/MarkdownRendererTreeSitter.h"] = umbrella_header(functions).encode()
+    result["include/module.modulemap"] = b'module MarkdownRendererTreeSitter {\n    header "MarkdownRendererTreeSitter.h"\n    export *\n}\n'
 
     with tempfile.TemporaryDirectory(dir=TARGET.parent) as temporary:
         folder = Path(temporary) / TARGET.name

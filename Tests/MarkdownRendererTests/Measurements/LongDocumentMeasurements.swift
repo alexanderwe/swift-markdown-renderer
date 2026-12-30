@@ -1,7 +1,7 @@
 #if os(macOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import Testing
 @testable import MarkdownRenderer
 

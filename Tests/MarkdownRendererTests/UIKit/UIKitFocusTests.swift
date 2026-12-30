@@ -1,5 +1,5 @@
 #if os(tvOS)
-import MarkdownCore
+import MarkdownRendererCore
 import Testing
 import UIKit
 @testable import MarkdownRenderer

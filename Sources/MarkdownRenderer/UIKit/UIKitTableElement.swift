@@ -1,5 +1,5 @@
 #if canImport(UIKit) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import UIKit
 
 /// Describes a table, so that VoiceOver announces the rows, the columns and the headers.

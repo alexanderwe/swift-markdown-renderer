@@ -1,8 +1,8 @@
-public import MarkdownCore
+public import MarkdownRendererCore
 
 /// The blocks that an app can show with a view of its own.
 ///
-/// `Content` is what the view gets, for example a ``MarkdownCore/MarkdownTable`` for ``table``:
+/// `Content` is what the view gets, for example a ``MarkdownRendererCore/MarkdownTable`` for ``table``:
 ///
 /// ```swift
 /// MarkdownView(text)

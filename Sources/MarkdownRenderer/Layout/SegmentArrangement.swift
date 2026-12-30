@@ -1,5 +1,5 @@
 import CoreGraphics
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 // The rules for arranging segments that are the same with TextKit and with the stacks on watchOS.

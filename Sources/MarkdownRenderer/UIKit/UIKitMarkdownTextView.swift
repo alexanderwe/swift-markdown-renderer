@@ -1,5 +1,5 @@
 #if canImport(UIKit) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 public import UIKit
 
@@ -73,7 +73,7 @@ public final class MarkdownTextView: UIView {
     var reportedRange: NSRange?
     var scrollRequest: ScrollRequest?
 
-    /// The selected part of ``MarkdownCore/MarkdownDocument/text``, or `nil` if nothing is selected.
+    /// The selected part of ``MarkdownRendererCore/MarkdownDocument/text``, or `nil` if nothing is selected.
     ///
     /// Setting it selects the text as if the user had done it, but never takes the keyboard away from a text field. It does not
     /// scroll the views around the text. Only code that is wider than the view scrolls until the beginning of the selection is

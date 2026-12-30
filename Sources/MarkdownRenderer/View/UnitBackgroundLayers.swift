@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import CoreGraphics
-import MarkdownCore
+import MarkdownRendererCore
 import QuartzCore
 
 #if canImport(UIKit)

@@ -1,6 +1,6 @@
 // Debug builds of all platforms contain these views, so that they can be tested on a Mac.
 #if os(watchOS) || DEBUG
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows a document with the views of SwiftUI, because there is no TextKit on watchOS.

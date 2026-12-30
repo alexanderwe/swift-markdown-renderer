@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 import PDFKit
 import SwiftUI
 import Testing

@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 public import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Opening links, and everything that shows that they can be opened.
 extension MarkdownTextView {

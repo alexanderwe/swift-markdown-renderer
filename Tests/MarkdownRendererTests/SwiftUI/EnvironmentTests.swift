@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import CoreText
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import Testing
 @testable @_spi(Diagnostics) import MarkdownRenderer

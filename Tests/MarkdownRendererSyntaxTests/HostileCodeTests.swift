@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MarkdownSyntax
+@testable import MarkdownRendererSyntax
 
 /// Code can come from anybody. Whatever it is, a parser must neither crash nor run for long after it was cancelled.
 ///

@@ -1,9 +1,9 @@
 import Foundation
-public import MarkdownCore
+public import MarkdownRendererCore
 
 /// A block that is shown by a view of the app.
 public struct MarkdownCustomBlock<Content: Sendable & Hashable>: Sendable, Hashable {
-    /// The parsed block, for example a ``MarkdownCore/MarkdownCodeBlock``.
+    /// The parsed block, for example a ``MarkdownRendererCore/MarkdownCodeBlock``.
     public let content: Content
 
     /// The Markdown source, including the fences around code and the delimiters of a formula.
@@ -13,7 +13,7 @@ public struct MarkdownCustomBlock<Content: Sendable & Hashable>: Sendable, Hasha
     /// middle of a line.
     ///
     /// This is only known if the document comes from a source with `isComplete: false`, from a ``MarkdownStream``, or from
-    /// ``MarkdownCore/MarkdownIncrementalParser/provisionalDocument``. All other documents are complete.
+    /// ``MarkdownRendererCore/MarkdownIncrementalParser/provisionalDocument``. All other documents are complete.
     public let isComplete: Bool
 }
 
@@ -22,9 +22,9 @@ struct CustomBlock: Sendable, Identifiable {
     /// The first segment, which stands for the whole block.
     let id: MarkdownSegment.ID
     let kind: CustomBlockKind
-    /// The indices in ``MarkdownCore/MarkdownDocument/segments``. Long code blocks and tables have more than one.
+    /// The indices in ``MarkdownRendererCore/MarkdownDocument/segments``. Long code blocks and tables have more than one.
     fileprivate(set) var segments: Range<Int>
-    /// The position in ``MarkdownCore/MarkdownDocument/text``.
+    /// The position in ``MarkdownRendererCore/MarkdownDocument/text``.
     fileprivate(set) var textRange: NSRange
 }
 

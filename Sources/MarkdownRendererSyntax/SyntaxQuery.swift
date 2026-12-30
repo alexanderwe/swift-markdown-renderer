@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownTreeSitter
+import MarkdownRendererTreeSitter
 import Synchronization
 
 /// A mistake in the rules of a language. The tests make sure that there is none.

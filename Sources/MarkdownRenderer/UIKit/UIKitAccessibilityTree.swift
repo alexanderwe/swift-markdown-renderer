@@ -1,5 +1,5 @@
 #if canImport(UIKit) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import UIKit
 
 /// The elements that describe the text to VoiceOver, one for every unit and every table.

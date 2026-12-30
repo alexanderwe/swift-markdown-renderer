@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Predicts the size of units that are not laid out yet, so scroll bars and positions are close to the final ones.

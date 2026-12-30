@@ -2,7 +2,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// The appearance of a code block together with everything the layout needs to know about it.

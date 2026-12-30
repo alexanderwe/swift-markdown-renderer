@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// What assistive technologies need to know about a unit.
 struct AccessibilityItem: Hashable {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MarkdownCore
+@testable import MarkdownRendererCore
 
 struct CopyTextTests {
     @Test("Replaces images and formulas by readable text")

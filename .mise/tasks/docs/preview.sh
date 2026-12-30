@@ -8,7 +8,7 @@ PORT="${DOCS_PORT:-8080}"
 
 # The target depends on the other module, so both are built. A module comes before those that export it.
 TARGET="MarkdownRenderer"
-MODULES=("MarkdownCore" "MarkdownRenderer")
+MODULES=("MarkdownRendererCore" "MarkdownRenderer")
 
 DOCC_BUNDLE_PATH="./Sources/Documentation.docc"
 ASSETS_DIR="${PWD}/.mise/tasks/docs/assets"

@@ -1,5 +1,5 @@
 import Foundation
-public import MarkdownCore
+public import MarkdownRendererCore
 public import Observation
 
 /// Markdown that is received piece by piece, such as the answer of a language model.

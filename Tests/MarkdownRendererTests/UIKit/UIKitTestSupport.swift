@@ -1,5 +1,5 @@
 #if canImport(UIKit) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import UIKit
 @testable import MarkdownRenderer
 

@@ -1,5 +1,5 @@
 #if !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows a document with the view of the platform.

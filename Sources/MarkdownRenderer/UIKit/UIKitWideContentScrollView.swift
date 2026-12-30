@@ -1,5 +1,5 @@
 #if canImport(UIKit) && !os(tvOS) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import UIKit
 
 /// Moves wide content with the physics of the system and shows its scroll indicator.

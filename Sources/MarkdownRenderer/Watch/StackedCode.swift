@@ -1,5 +1,5 @@
 #if os(watchOS) || DEBUG
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows a part of a code block. There is no pasteboard on watchOS, so the header only contains the language.

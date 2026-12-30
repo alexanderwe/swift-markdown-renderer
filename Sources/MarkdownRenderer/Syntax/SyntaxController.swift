@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The colors of the code in a view.
 ///

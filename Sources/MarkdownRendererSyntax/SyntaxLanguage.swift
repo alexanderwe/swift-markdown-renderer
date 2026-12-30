@@ -1,4 +1,4 @@
-import MarkdownTreeSitter
+import MarkdownRendererTreeSitter
 
 /// The languages whose parsers are a part of the package.
 package enum SyntaxLanguage: String, CaseIterable, Sendable {

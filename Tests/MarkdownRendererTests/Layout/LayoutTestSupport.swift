@@ -2,7 +2,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import UniformTypeIdentifiers
 @testable import MarkdownRenderer

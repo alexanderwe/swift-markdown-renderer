@@ -37,7 +37,7 @@
 					<string>26.0</string>
 				</dict>
 			</array>
-			<key>MarkdownCore</key>
+			<key>MarkdownRendererCore</key>
 			<array>
 				<dict>
 					<key>name</key>

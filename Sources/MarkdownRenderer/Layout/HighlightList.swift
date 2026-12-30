@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// The highlights of a document, prepared for finding those in a small part of it.

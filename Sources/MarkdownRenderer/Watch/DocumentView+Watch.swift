@@ -1,5 +1,5 @@
 #if os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows a document. New text is there at once, because there are no streaming animations on watchOS.

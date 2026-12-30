@@ -1,4 +1,4 @@
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import Testing
 @testable import MarkdownRenderer

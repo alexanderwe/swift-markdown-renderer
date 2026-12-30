@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import CoreGraphics
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Everything apart from the text that determines how a chunk of a table looks.

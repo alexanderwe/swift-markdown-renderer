@@ -1,4 +1,4 @@
-public import MarkdownCore
+public import MarkdownRendererCore
 public import SwiftUI
 
 /// Shows Markdown with text that can be selected across all paragraphs, code blocks and tables.

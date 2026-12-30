@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 #if canImport(UIKit)
 import UIKit

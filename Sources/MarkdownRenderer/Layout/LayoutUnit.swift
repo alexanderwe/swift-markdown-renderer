@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// The laid out content of a segment.

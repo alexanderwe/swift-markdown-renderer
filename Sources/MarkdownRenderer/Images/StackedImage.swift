@@ -1,5 +1,5 @@
 #if os(watchOS) || DEBUG
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows the images of a paragraph that contains no text.

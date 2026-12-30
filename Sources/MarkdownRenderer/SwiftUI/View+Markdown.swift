@@ -1,4 +1,4 @@
-public import MarkdownCore
+public import MarkdownRendererCore
 public import SwiftUI
 
 extension EnvironmentValues {
@@ -117,7 +117,8 @@ extension View {
 
     /// Reads and changes the selection of the ``MarkdownView`` within this view.
     ///
-    /// The range counts UTF-16 code units in ``MarkdownCore/MarkdownDocument/text``, which is the text on screen and not its
+    /// The range counts UTF-16 code units in ``MarkdownRendererCore/MarkdownDocument/text``, which is the text on screen and not
+    /// its
     /// source. It is `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
     ///
     /// Apply this modifier to a single ``MarkdownView``, because a range means something different in every document.
@@ -152,7 +153,8 @@ extension View {
 
     /// Scrolls the views around the ``MarkdownView`` within this view until a range is visible.
     ///
-    /// Set the binding to a range of ``MarkdownCore/MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the range is
+    /// Set the binding to a range of ``MarkdownRendererCore/MarkdownDocument/text`` to scroll. It becomes `nil` as soon as the
+    /// range is
     /// visible, so the text does not jump back when the user scrolls away and the view is created again. If the text does not
     /// exist yet, the view scrolls when it arrives.
     ///
@@ -187,7 +189,7 @@ extension View {
 
     /// Sets the syntax extensions for ``MarkdownView``s within this view that show a source.
     ///
-    /// A ``MarkdownCore/MarkdownDocument`` is already parsed and keeps its options.
+    /// A ``MarkdownRendererCore/MarkdownDocument`` is already parsed and keeps its options.
     public nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> some View {
         environment(\.markdownParsingOptions, options)
     }

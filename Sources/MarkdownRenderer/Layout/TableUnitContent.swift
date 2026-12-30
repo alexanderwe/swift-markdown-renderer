@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Some rows of a table. Every cell has a text layout of its own.

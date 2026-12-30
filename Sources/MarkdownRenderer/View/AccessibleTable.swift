@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// A whole table for assistive technologies. They must not notice that a long one consists of several segments.
 struct AccessibleTable: Equatable {

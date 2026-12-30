@@ -50,7 +50,7 @@ Tags that format text work without a view of your own:
 | `<i>`, `<em>` | Italic text |
 | `<s>`, `<strike>`, `<del>` | Strikethrough |
 
-Attributes are ignored, and a tag that is never closed stays text. If you want to show these tags as text, set ``/MarkdownCore/MarkdownParsingOptions/parsesInlineHTML`` to `false`. Pass the options to ``/MarkdownRenderer/SwiftUICore/View/markdownParsingOptions(_:)``, or to ``/MarkdownCore/MarkdownDocument/parse(_:options:)`` if you parse the text yourself.
+Attributes are ignored, and a tag that is never closed stays text. If you want to show these tags as text, set ``/MarkdownRendererCore/MarkdownParsingOptions/parsesInlineHTML`` to `false`. Pass the options to ``/MarkdownRenderer/SwiftUICore/View/markdownParsingOptions(_:)``, or to ``/MarkdownRendererCore/MarkdownDocument/parse(_:options:)`` if you parse the text yourself.
 
 All other HTML is shown as text. Provide a view for each element you want to support, and the rest stays as it is:
 

@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 public import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Following the visible area of the scroll views around the view.
 extension MarkdownTextView {

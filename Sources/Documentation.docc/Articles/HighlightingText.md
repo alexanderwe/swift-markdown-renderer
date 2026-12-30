@@ -6,7 +6,7 @@ Mark ranges of text and scroll to them, for example to build a search.
 
 A ``/MarkdownRenderer/MarkdownHighlight`` gives a range of text a background. Use it to mark search results, quotes or comments. The library doesn't search the text itself, so you decide which ranges to highlight.
 
-Ranges count UTF-16 code units in ``/MarkdownCore/MarkdownDocument/text``. This is the text on screen and not the Markdown source, so if you search it for `bold`, you also find `**bo**ld`.
+Ranges count UTF-16 code units in ``/MarkdownRendererCore/MarkdownDocument/text``. This is the text on screen and not the Markdown source, so if you search it for `bold`, you also find `**bo**ld`.
 
 ```swift
 MarkdownView(document)

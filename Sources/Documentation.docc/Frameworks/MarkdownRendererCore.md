@@ -1,4 +1,4 @@
-# ``MarkdownCore``
+# ``MarkdownRendererCore``
 
 Parse Markdown and work with its structure, without any user interface.
 

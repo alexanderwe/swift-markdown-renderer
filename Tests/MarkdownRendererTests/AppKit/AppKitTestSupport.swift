@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 @testable import MarkdownRenderer
 
 /// A window that is never on screen, but can pretend to be active.

@@ -1,5 +1,5 @@
 #if canImport(UIKit) && !os(tvOS) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 public import UIKit
 import UIKit.UIGestureRecognizerSubclass
 

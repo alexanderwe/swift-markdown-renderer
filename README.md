@@ -240,7 +240,7 @@ python3 -I Scripts/update-parsers.py
 
 This library is available under the [MIT License](LICENSE.md), with two exceptions:
 
-- [`Sources/MarkdownTreeSitter`](Sources/MarkdownTreeSitter) contains copies of Tree-sitter and its parsers. They use the MIT License, and the ICU headers use the Unicode License. All license texts are in the [`Licenses`](Sources/MarkdownTreeSitter/Licenses) folder.
-- [`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) contains examples from the GitHub Flavored Markdown specification under [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Only the tests use this file, so it never ends up in your app.
+- [`Sources/MarkdownRendererTreeSitter`](Sources/MarkdownRendererTreeSitter) contains copies of Tree-sitter and its parsers. They use the MIT License, and the ICU headers use the Unicode License. All license texts are in the [`Licenses`](Sources/MarkdownRendererTreeSitter/Licenses) folder.
+- [`SpecificationExamples.swift`](Tests/MarkdownRendererCoreTests/Documents/SpecificationExamples.swift) contains examples from the GitHub Flavored Markdown specification under [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Only the tests use this file, so it never ends up in your app.
 
 The library builds on [swift-cmark](https://github.com/swiftlang/swift-cmark), and on SwiftMath and Tree-sitter if you enable their traits. Their licenses require a notice in your app, which you can copy from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

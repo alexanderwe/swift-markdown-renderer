@@ -1,4 +1,4 @@
-import MarkdownTreeSitter
+import MarkdownRendererTreeSitter
 
 /// The structure of some code.
 ///

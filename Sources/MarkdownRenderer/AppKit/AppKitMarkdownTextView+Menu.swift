@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 public import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Commands for the selected text: the Edit menu, the context menu, services and drag and drop.
 extension MarkdownTextView {

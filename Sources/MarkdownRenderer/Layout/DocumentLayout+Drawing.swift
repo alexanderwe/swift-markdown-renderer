@@ -2,7 +2,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 @MainActor

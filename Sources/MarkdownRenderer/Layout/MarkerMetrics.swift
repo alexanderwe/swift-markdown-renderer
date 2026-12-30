@@ -2,7 +2,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The space needed by the markers of lists and footnotes.
 struct MarkerMetrics {

@@ -1,5 +1,5 @@
 #if os(watchOS) || DEBUG
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows a table with its style. It scrolls horizontally if it is too wide, unless the ``MarkdownTableLayout`` says otherwise.

@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Positions in the whole document. All ranges and offsets refer to ``MarkdownDocument/text``.
 @MainActor

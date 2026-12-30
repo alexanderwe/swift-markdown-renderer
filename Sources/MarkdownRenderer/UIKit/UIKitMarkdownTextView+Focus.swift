@@ -1,5 +1,5 @@
 #if os(tvOS)
-import MarkdownCore
+import MarkdownRendererCore
 public import UIKit
 
 /// The remote moves the focus from link to link and, where there are none, from block to block. The scroll views around the

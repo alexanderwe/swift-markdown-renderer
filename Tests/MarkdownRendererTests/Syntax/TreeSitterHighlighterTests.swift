@@ -1,11 +1,11 @@
 #if SyntaxHighlighting && !os(watchOS)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import Testing
 @testable import MarkdownRenderer
 
-/// What the parsers recognize is tested in `MarkdownSyntaxTests`.
+/// What the parsers recognize is tested in `MarkdownRendererSyntaxTests`.
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct TreeSitterHighlighterTests {

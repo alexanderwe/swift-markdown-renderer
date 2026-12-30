@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import Testing
 @testable import MarkdownRenderer
 

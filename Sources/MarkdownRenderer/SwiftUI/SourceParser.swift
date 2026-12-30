@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import Observation
 
 /// Turns the source of a ``MarkdownView`` into documents while SwiftUI evaluates the body of the view.

@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 extension MarkdownTheme.Image {
     /// Returns the size an image has in the text.

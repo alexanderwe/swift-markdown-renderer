@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Dispatch
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import Synchronization
 

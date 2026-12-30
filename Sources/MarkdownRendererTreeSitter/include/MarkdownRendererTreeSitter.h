@@ -1,6 +1,6 @@
 // Created by Scripts/update-parsers.py
-#ifndef MARKDOWN_TREE_SITTER_H
-#define MARKDOWN_TREE_SITTER_H
+#ifndef MARKDOWN_RENDERER_TREE_SITTER_H
+#define MARKDOWN_RENDERER_TREE_SITTER_H
 
 #include "tree_sitter/api.h"
 

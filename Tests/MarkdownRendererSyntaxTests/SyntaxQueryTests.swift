@@ -1,5 +1,5 @@
 import Testing
-@testable import MarkdownSyntax
+@testable import MarkdownRendererSyntax
 
 struct SyntaxQueryTests {
     @Test("The rules match the parser of every language", arguments: SyntaxLanguage.allCases)

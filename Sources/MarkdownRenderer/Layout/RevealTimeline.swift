@@ -1,7 +1,7 @@
 #if !os(watchOS)
 import CoreGraphics
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// A part of the text that does not have its final appearance yet.
 struct Reveal {

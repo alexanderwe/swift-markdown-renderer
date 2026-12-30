@@ -1,6 +1,6 @@
 #if !os(watchOS)
 import CoreGraphics
-import MarkdownCore
+import MarkdownRendererCore
 
 /// A code block, a table or a formula that is wider than the space for it and scrolls horizontally.
 struct WideContent: Identifiable, Equatable {

@@ -1,5 +1,5 @@
 import Testing
-@testable import MarkdownCore
+@testable import MarkdownRendererCore
 
 struct IncrementalParserTests {
     // MARK: - Private Properties

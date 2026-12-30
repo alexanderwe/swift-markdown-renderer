@@ -1,5 +1,5 @@
 public import CoreGraphics
-public import MarkdownCore
+public import MarkdownRendererCore
 public import SwiftUI
 
 @MainActor

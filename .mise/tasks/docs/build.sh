@@ -8,7 +8,7 @@ VERSION="${DOCS_VERSION:-latest}"
 
 # The scheme builds all targets of the package, but only the modules are documented. A module comes before those that export it.
 SCHEMES=("swift-markdown-renderer")
-MODULES=("MarkdownCore" "MarkdownRenderer")
+MODULES=("MarkdownRendererCore" "MarkdownRenderer")
 
 DOCC_BUNDLE_PATH="./Sources/Documentation.docc"
 ASSETS_DIR="${PWD}/.mise/tasks/docs/assets"

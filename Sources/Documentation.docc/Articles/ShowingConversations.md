@@ -8,7 +8,7 @@ The library lays out a message in small parts: one for each paragraph, list item
 
 ### Parse messages before you show them
 
-Parsing is fast, but a message shouldn't have to wait for it while it scrolls into view. Parse each message with ``/MarkdownCore/MarkdownDocument/parse(_:options:)`` and store the ``/MarkdownCore/MarkdownDocument`` instead of the source:
+Parsing is fast, but a message shouldn't have to wait for it while it scrolls into view. Parse each message with ``/MarkdownRendererCore/MarkdownDocument/parse(_:options:)`` and store the ``/MarkdownRendererCore/MarkdownDocument`` instead of the source:
 
 ```swift
 struct Message: Identifiable {
@@ -21,7 +21,7 @@ func message(from text: String) async -> Message {
 }
 ```
 
-If your messages are long, you can also create their layout in advance with ``/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)``. They then only have to be drawn when they appear.
+If your messages are long, you can also create their layout in advance with ``/MarkdownRendererCore/MarkdownDocument/prepareLayout(width:in:)``. They then only have to be drawn when they appear.
 
 ### Put messages into a lazy stack
 

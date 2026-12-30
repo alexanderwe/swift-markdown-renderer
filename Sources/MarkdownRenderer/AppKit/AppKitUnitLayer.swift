@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Everything apart from the content that influences the pixels of a layer.

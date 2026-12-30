@@ -59,7 +59,7 @@ Two features are off by default. Enable them with package traits:
 
 ### Targets
 
-The package consists of two targets. Import `MarkdownRenderer`, which also gives you everything from `MarkdownCore`.
+The package consists of two targets. Import `MarkdownRenderer`, which also gives you everything from `MarkdownRendererCore`.
 
 - ``/MarkdownRenderer``
-- ``/MarkdownCore``
+- ``/MarkdownRendererCore``

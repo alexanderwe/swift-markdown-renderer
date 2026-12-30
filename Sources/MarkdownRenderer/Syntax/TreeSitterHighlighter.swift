@@ -1,6 +1,6 @@
 #if SyntaxHighlighting
 import Foundation
-import MarkdownSyntax
+import MarkdownRendererSyntax
 
 /// Highlights code with [Tree-sitter](https://tree-sitter.github.io), which parses it instead of searching for words.
 ///

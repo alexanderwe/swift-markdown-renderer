@@ -115,7 +115,7 @@ The app contains the fonts in `mathFonts.bundle`, together with the texts of bot
 
 ## Tree-sitter
 
-The folder [`Sources/MarkdownTreeSitter`](Sources/MarkdownTreeSitter) contains [Tree-sitter](https://github.com/tree-sitter/tree-sitter) 0.27.3 and the parsers below. [`parsers.json`](Scripts/parsers.json) lists the exact versions, and the few places that differ from the original.
+The folder [`Sources/MarkdownRendererTreeSitter`](Sources/MarkdownRendererTreeSitter) contains [Tree-sitter](https://github.com/tree-sitter/tree-sitter) 0.27.3 and the parsers below. [`parsers.json`](Scripts/parsers.json) lists the exact versions, and the few places that differ from the original.
 
 | Language | Project | Version |
 |---|---|---|
@@ -174,7 +174,7 @@ SOFTWARE.
 
 ### ICU
 
-Tree-sitter contains a few headers of [ICU](https://icu.unicode.org). The [complete license](Sources/MarkdownTreeSitter/Licenses/ICU.txt) also covers dictionaries and other data that are not a part of them.
+Tree-sitter contains a few headers of [ICU](https://icu.unicode.org). The [complete license](Sources/MarkdownRendererTreeSitter/Licenses/ICU.txt) also covers dictionaries and other data that are not a part of them.
 
 ```text
 COPYRIGHT AND PERMISSION NOTICE (ICU 58 and later)
@@ -247,7 +247,7 @@ property of their respective owners.
 
 ## GitHub Flavored Markdown specification
 
-[`SpecificationExamples.swift`](Tests/MarkdownCoreTests/Documents/SpecificationExamples.swift) contains the examples of the specification, version 0.29. It is based on the CommonMark specification, Copyright (C) 2014-15 John MacFarlane, and has the license [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). The file only contains the Markdown sources, without the explanations and the HTML.
+[`SpecificationExamples.swift`](Tests/MarkdownRendererCoreTests/Documents/SpecificationExamples.swift) contains the examples of the specification, version 0.29. It is based on the CommonMark specification, Copyright (C) 2014-15 John MacFarlane, and has the license [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). The file only contains the Markdown sources, without the explanations and the HTML.
 
 Only the tests use it. It is not a part of the library.
 

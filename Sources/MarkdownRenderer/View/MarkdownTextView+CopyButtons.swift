@@ -1,6 +1,6 @@
 #if !os(watchOS) && !os(tvOS)
 import Accessibility
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import AppKit

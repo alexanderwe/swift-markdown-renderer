@@ -1,5 +1,5 @@
 #if os(watchOS) || DEBUG
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 
 /// Shows the content of a segment without its surroundings.

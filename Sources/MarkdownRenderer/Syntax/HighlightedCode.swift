@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The code of a whole block. The layout splits long ones, but a part alone could begin within a comment.
 struct BlockCode: Sendable, Hashable {

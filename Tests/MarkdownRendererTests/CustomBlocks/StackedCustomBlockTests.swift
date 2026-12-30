@@ -1,6 +1,6 @@
 // The views for watchOS are only part of other platforms in debug builds.
 #if os(watchOS) || DEBUG
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import Testing
 @testable import MarkdownRenderer

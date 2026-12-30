@@ -4,7 +4,7 @@ Show Markdown in your app, and customize its appearance and behavior.
 
 ## Overview
 
-Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit. Both show a ``/MarkdownCore/MarkdownDocument``, which you also get with `import MarkdownRenderer`.
+Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit. Both show a ``/MarkdownRendererCore/MarkdownDocument``, which you also get with `import MarkdownRenderer`.
 
 ## Topics
 

@@ -2,7 +2,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 import Synchronization
 
 /// The approximate space a cell needs for its text, found by adding up the widths of its characters.

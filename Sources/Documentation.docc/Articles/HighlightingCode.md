@@ -64,7 +64,7 @@ MarkdownView(document)
 
 ### What to expect
 
-- **Text appears immediately.** Code is parsed in the background, starting with the visible blocks. It gets its colors a moment later, without moving. If you want them to be there from the start, call ``/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)`` first.
+- **Text appears immediately.** Code is parsed in the background, starting with the visible blocks. It gets its colors a moment later, without moving. If you want them to be there from the start, call ``/MarkdownRendererCore/MarkdownDocument/prepareLayout(width:in:)`` first.
 - **Highlighting works while text is streaming.** Only the block that is growing is parsed again, and parsing continues from the previous result.
 - **Very large code stays in one color.** This applies to code with more than 200,000 characters, code that takes longer than half a second to parse, and single lines with more than 5,000 characters. Unusual input can't slow down your app this way.
 

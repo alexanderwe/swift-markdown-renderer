@@ -1,5 +1,5 @@
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// Facts about a text that can be found out without laying it out.
 struct TextStatistics {

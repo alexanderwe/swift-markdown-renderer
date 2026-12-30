@@ -1,5 +1,5 @@
 import Foundation
-@testable import MarkdownSyntax
+@testable import MarkdownRendererSyntax
 
 /// Returns the code with the kind of each part, for example `⟨let:keyword⟩ a = ⟨1:number⟩`.
 func marked(_ code: String, as language: SyntaxLanguage) throws -> String {

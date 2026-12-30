@@ -1,5 +1,5 @@
 #if !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import QuartzCore
 import SwiftUI
 

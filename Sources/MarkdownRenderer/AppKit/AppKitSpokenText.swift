@@ -1,6 +1,6 @@
 #if canImport(AppKit) && !targetEnvironment(macCatalyst)
 import Foundation
-import MarkdownCore
+import MarkdownRendererCore
 
 /// The text of a segment as assistive technologies read it.
 ///

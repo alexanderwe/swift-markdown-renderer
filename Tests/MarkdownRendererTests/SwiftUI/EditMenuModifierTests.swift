@@ -1,5 +1,5 @@
 #if !os(tvOS) && !os(watchOS)
-import MarkdownCore
+import MarkdownRendererCore
 import SwiftUI
 import Testing
 @testable import MarkdownRenderer

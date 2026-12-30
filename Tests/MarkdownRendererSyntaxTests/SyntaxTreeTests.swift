@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MarkdownSyntax
+@testable import MarkdownRendererSyntax
 
 struct SyntaxTreeTests {
     @Test(

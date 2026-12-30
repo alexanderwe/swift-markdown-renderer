@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MarkdownCore
+@testable import MarkdownRendererCore
 
 struct TableSegmentTests {
     private func source(rows: Int, columns: Int = 5) -> String {
