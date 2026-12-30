@@ -169,10 +169,10 @@ extension View {
         environment(\.markdownScrollTarget, range)
     }
 
-    /// Controls whether links to files are passed to the `openURL` action of the environment.
+    /// Controls whether links to files and file servers are passed to the `openURL` action of the environment.
     ///
-    /// By default they do nothing, because the standard action would start any app on a Mac that the text links to. Turn them on
-    /// if you trust the text or handle these links in the app:
+    /// By default they do nothing, because the standard action would start any app on a Mac that the text links to, or connect to
+    /// the server. Turn them on if you trust the text or handle these links in the app:
     ///
     /// ```swift
     /// MarkdownView(answer)

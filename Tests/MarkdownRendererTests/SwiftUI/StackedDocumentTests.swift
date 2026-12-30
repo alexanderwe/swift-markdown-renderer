@@ -110,6 +110,21 @@ struct StackedDocumentTests {
         #expect(try run("link", in: text("A [link](https://example.com)", theme: theme)).swiftUI.foregroundColor == .pink)
     }
 
+    @Test("Links to files do nothing unless the app wants them")
+    func linksToFilesDoNothingUnlessTheAppWantsThem() throws {
+        var opened: [URL] = []
+        let action = OpenURLAction { url in
+            opened.append(url)
+            return .handled
+        }
+        let (file, page) = try (#require(URL(string: "file:///a.txt")), #require(URL(string: "https://example.com")))
+        action.filteringFiles(true)(file)
+        #expect(opened.isEmpty)
+        action.filteringFiles(true)(page)
+        action.filteringFiles(false)(file)
+        #expect(opened == [page, file])
+    }
+
     @Test("Every part of a long code block knows the whole code")
     func partsKnowTheWholeCode() {
         let code = (0 ..< 100).map(String.init).joined(separator: "\n")

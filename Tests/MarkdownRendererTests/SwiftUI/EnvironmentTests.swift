@@ -208,10 +208,12 @@ struct EnvironmentTests {
         #expect(try #require(source.textView).mathRenderer == nil)
     }
 
-    @Test("Links to files only reach the action if the app wants them", arguments: [true, false])
-    func linksToFilesOnlyReachTheActionIfTheAppWantsThem(opensFileLinks: Bool) throws {
+    @Test("Links to files and file servers only reach the action if the app wants them", arguments: [
+        "FILE:///Applications/Calculator.app", "smb://example.com/share", "AFP://example.com/share",
+    ], [true, false])
+    func linksToFilesOnlyReachTheActionIfTheAppWantsThem(address: String, opensFileLinks: Bool) throws {
         var opened: [URL] = []
-        let url = try #require(URL(string: "FILE:///Applications/Calculator.app"))
+        let url = try #require(URL(string: address))
         let host = HostedView(
             MarkdownView("Text")
                 .markdownOpensFileLinks(opensFileLinks)

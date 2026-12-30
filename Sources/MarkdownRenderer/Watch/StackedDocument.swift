@@ -14,6 +14,8 @@ struct StackedDocument: View {
     @Environment(\.multilineTextAlignment) private var alignment
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityPreferences) private var accessibilityPreferences
+    @Environment(\.markdownOpensFileLinks) private var opensFileLinks
+    @Environment(\.openURL) private var openURL
 
     // MARK: - Public Properties
     /// Creating all rows at once takes too long from about this number on. A lazy stack only creates the visible ones, but it
@@ -49,6 +51,7 @@ struct StackedDocument: View {
         }
         .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
         .environment(\.markdownTheme, theme)
+        .environment(\.openURL, openURL.filteringFiles(!opensFileLinks))
         // A design that was set with `fontDesign(_:)` would also replace the one of code. The resolved font contains it.
         .font(Font(bodyFont.ctFont))
         .fontDesign(nil)
@@ -63,6 +66,17 @@ struct StackedDocument: View {
                     alignment: Alignment(horizontal: alignment.horizontal, vertical: .top),
                 )
                 .environment(\.layoutDirection, row.isRightToLeft ? .rightToLeft : .leftToRight)
+        }
+    }
+}
+
+extension OpenURLAction {
+    /// Returns an action that ignores links to files, like the views of the other platforms do.
+    func filteringFiles(_ isFiltering: Bool) -> OpenURLAction {
+        OpenURLAction { url in
+            guard url.isOpenedByDefault || !isFiltering else { return .discarded }
+            self(url)
+            return .handled
         }
     }
 }

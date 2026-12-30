@@ -103,13 +103,6 @@ extension MarkdownTextViewDelegate {
     #endif
 }
 
-extension URL {
-    /// Whether the system opens a link if the app does not decide about it.
-    ///
-    /// A click on a link to a file starts an app or connects to a file server, and its text can claim to be something else.
-    var isOpenedByDefault: Bool { !isFileURL }
-}
-
 /// The properties that are the same on all platforms.
 extension MarkdownTextView {
     // MARK: - Public Properties
