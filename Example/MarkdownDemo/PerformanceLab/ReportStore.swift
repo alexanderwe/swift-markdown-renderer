@@ -9,7 +9,7 @@ struct ReportStore {
     // MARK: - Methods
     func loadBaseline() -> PerformanceReport? {
         guard let data = UserDefaults.standard.data(forKey: Self.baselineKey) else { return nil }
-        // A baseline of an older version of the app may have another format. It is useless then.
+        // A baseline of an older version of the app may have a different format. It is useless then.
         return try? PerformanceReport.decoded(from: data)
     }
 

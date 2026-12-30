@@ -83,7 +83,7 @@ struct PerformanceLabScreen: View {
             }
             if PerformanceReport.Environment.current().isSimulator {
                 Label(
-                    "The simulator uses the processor of the Mac. Only a real device tells how fast it is.",
+                    "The simulator uses the processor of the Mac. For meaningful numbers, use a real device.",
                     systemImage: "macbook.and.iphone",
                 )
             }

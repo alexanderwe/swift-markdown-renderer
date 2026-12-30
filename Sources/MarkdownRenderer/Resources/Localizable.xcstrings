@@ -2132,7 +2132,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Animation abspielen"
+            "value" : "Animation wiedergeben"
           }
         },
         "el" : {
@@ -2516,7 +2516,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "引用"
+            "value" : "引言"
           }
         }
       }

@@ -109,7 +109,7 @@ final class PerformanceRunner {
     }
 }
 
-// MARK: - Measuring
+// MARK: Measuring
 extension PerformanceRunner {
     /// Records frames for a fixed time, so that a slow renderer cannot extend the run.
     ///

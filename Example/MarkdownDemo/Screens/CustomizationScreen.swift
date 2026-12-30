@@ -266,7 +266,7 @@ struct CustomizationScreen: View {
             } header: {
                 Text("Code Blocks")
             } footer: {
-                Text("The custom style has colors of its own, because those of the theme do not fit to its background.")
+                Text("The custom style brings its own colors, because the theme's would be hard to read on its background.")
             }
             Section {
                 Toggle("Charts", isOn: $showsCharts)
@@ -274,7 +274,7 @@ struct CustomizationScreen: View {
             } header: {
                 Text("Blocks")
             } footer: {
-                Text("Views of this app show code in the language “chart” and the HTML element “details”.")
+                Text("This app brings its own views for code in the language “chart” and for the HTML element “details”.")
             }
             Section {
                 OptionPicker(selection: $highlightStyle, title: "Highlighted words")
@@ -299,7 +299,7 @@ struct CustomizationScreen: View {
             } header: {
                 Text("Selection")
             } footer: {
-                Text("Select a part of the text to see the commands of this app next to those of the system.")
+                Text("Select some text to see this app's commands next to the system's.")
             }
             #endif
             Section("Links") {
@@ -363,7 +363,7 @@ extension View {
 /// Asks before it opens a link.
 private struct LinkDialog: ViewModifier {
     // MARK: - Environment Properties
-    /// The action from outside of the preview is the one of the system.
+    /// The system's action, because it comes from outside of the preview.
     @Environment(\.openURL) private var openURL
 
     // MARK: - State Properties
@@ -384,7 +384,7 @@ private struct LinkDialog: ViewModifier {
     }
 }
 
-/// Highlights some words, also while the text arrives. Only this view is updated when it grows.
+/// Highlights some words, even while the text arrives. Only this view is updated when it grows.
 private struct HighlightedText: View {
     // MARK: - Public Properties
     let document: MarkdownDocument

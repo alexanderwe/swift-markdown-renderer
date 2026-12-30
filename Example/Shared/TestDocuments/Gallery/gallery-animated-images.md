@@ -22,7 +22,7 @@ An image can also be a link. Anywhere outside the button, it takes you to the ar
 
 [![Newton's cradle](https://upload.wikimedia.org/wikipedia/commons/d/d3/Newtons_cradle_animation_book_2.gif)](https://en.wikipedia.org/wiki/Newton%27s_cradle)
 
-If you prefer less movement, turn on *Reduce Motion* or turn off *Auto-Play Animated Images* in the accessibility settings of your device, under *Motion*. All images then stand still, and you can play single ones with their button.
+If you prefer less movement, turn on *Reduce Motion* or turn off *Auto-Play Animated Images* in the accessibility settings of your device, under *Motion*. All images then stand still, and you can play individual ones with their button.
 
 The [globe](https://commons.wikimedia.org/wiki/File:Rotating_earth_(large).gif) is by Marvel and the [cradle](https://commons.wikimedia.org/wiki/File:Newtons_cradle_animation_book_2.gif) by DemonDeLuxe, both under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The [beach ball](https://commons.wikimedia.org/wiki/File:Animated_PNG_example_bouncing_beach_ball.png) by Holger Will is in the public domain.
 
