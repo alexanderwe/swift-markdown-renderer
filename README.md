@@ -1,9 +1,18 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/logo-dark.png">
+  <img src=".github/images/logo-light.png" width="128" height="128" alt="The logo, a number sign made of glass whose lower line is still being written.">
+</picture>
+
 # swift-markdown-renderer
 
 [![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white)](Package.swift)
 [![iOS, macOS, tvOS, watchOS and visionOS 26](https://img.shields.io/badge/iOS%20%7C%20macOS%20%7C%20tvOS%20%7C%20watchOS%20%7C%20visionOS-26%2B-0A84FF)](#platform-support)
 [![MIT License](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE.md)
 [![Documentation](https://img.shields.io/badge/Documentation-DocC-6E56CF)](https://alexanderwe.github.io/swift-markdown-renderer/)
+
+</div>
 
 A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every Apple platform and draws everything natively, without a web view.
 
@@ -134,6 +143,15 @@ MarkdownView(text)
 ### Streaming
 
 When text arrives in pieces, append them to a `MarkdownStream`. Unfinished markup such as `**bold` is already rendered as bold, so the text doesn't jump once the closing characters arrive.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/streaming-dark.gif">
+    <img src=".github/images/streaming-light.gif" width="402" height="480" alt="An answer about the color of the sky fades in word by word, with bold text, a formula, a table and a Swift code block.">
+  </picture>
+</p>
+
+The formula and the colors of the code in this answer need the [optional features](#optional-features).
 
 ```swift
 struct AnswerView: View {
