@@ -4,6 +4,10 @@ Only the graphs of the given modules stay. If a module exports another one, the 
 one into its graph. DocC then chooses the module of these symbols at random, so each symbol only stays in the first module that
 contains it. Put a module before those that export it.
 
+Every view inherits hundreds of modifiers from SwiftUI, and the compiler writes them into the graph as well. DocC lists them
+under the same name as the modifiers of this package, "View Implementations", and only keeps one of the two lists, which can be
+a different one in every build. The modifiers of SwiftUI are therefore removed.
+
 DocC reads the graphs in the order of their names. If a module extends a type of another one, DocC only adds the new members to
 this type if it already knows the graph of the other module. The names therefore get a number, such as
 0.MarkdownRendererCore.symbols.json.
@@ -45,8 +49,13 @@ def filter_graphs(directory: Path, modules: list[str]) -> None:
         module_relationships = set()
         for path in paths:
             graph = json.loads(path.read_text())
-            graph["symbols"] = [item for item in graph["symbols"] if symbol_id(item) not in symbols]
-            graph["relationships"] = [item for item in graph["relationships"] if relationship_id(item) not in relationships]
+            inherited = {symbol_id(item) for item in graph["symbols"] if is_inherited_from_swiftui(item)}
+            graph["symbols"] = [item for item in graph["symbols"] if symbol_id(item) not in symbols | inherited]
+            graph["relationships"] = [
+                item
+                for item in graph["relationships"]
+                if relationship_id(item) not in relationships and item["source"] not in inherited
+            ]
             module_symbols.update(map(symbol_id, graph["symbols"]))
             module_relationships.update(map(relationship_id, graph["relationships"]))
             path.write_text(json.dumps(graph))
@@ -56,6 +65,12 @@ def filter_graphs(directory: Path, modules: list[str]) -> None:
     for index, module in enumerate(modules):
         path = directory / f"{module}.symbols.json"
         path.rename(path.with_name(f"{index}.{path.name}"))
+
+
+def is_inherited_from_swiftui(symbol: dict) -> bool:
+    # The members that this package adds to the views of SwiftUI are inherited too, but only they have a location in its source.
+    extended_module = symbol.get("swiftExtension", {}).get("extendedModule")
+    return "::SYNTHESIZED::" in symbol_id(symbol) and extended_module in {"SwiftUI", "SwiftUICore"} and "location" not in symbol
 
 
 def symbol_id(symbol: dict) -> str:
