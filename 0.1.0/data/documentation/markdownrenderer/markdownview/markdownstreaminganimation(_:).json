@@ -1,0 +1,439 @@
+{
+  "abstract" : [
+    {
+      "text" : "Sets how text appears that is appended to a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " within this view.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownStreamingAnimation(_:)"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "extendedModule" : "SwiftUICore",
+    "externalID" : "s:7SwiftUI4ViewP16MarkdownRendererE26markdownStreamingAnimationyQrAD0dgH0_pF::SYNTHESIZED::s:16MarkdownRenderer0A4ViewV",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "func"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "markdownStreamingAnimation"
+      },
+      {
+        "kind" : "text",
+        "text" : "("
+      },
+      {
+        "kind" : "keyword",
+        "text" : "any"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:16MarkdownRenderer0A18StreamingAnimationP",
+        "text" : "MarkdownStreamingAnimation"
+      },
+      {
+        "kind" : "text",
+        "text" : ") -> "
+      },
+      {
+        "kind" : "keyword",
+        "text" : "some"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:7SwiftUI4ViewP",
+        "text" : "View"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "MarkdownRenderer",
+        "relatedModules" : [
+          "SwiftUICore"
+        ]
+      }
+    ],
+    "platforms" : [
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iPadOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "Mac Catalyst",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "macOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "tvOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "visionOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "watchOS",
+        "unavailable" : false
+      }
+    ],
+    "role" : "symbol",
+    "roleHeading" : "Instance Method",
+    "symbolKind" : "method",
+    "title" : "markdownStreamingAnimation(_:)"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "iOS",
+            "iPadOS",
+            "Mac Catalyst",
+            "macOS",
+            "tvOS",
+            "visionOS",
+            "watchOS"
+          ],
+          "tokens" : [
+            {
+              "kind" : "attribute",
+              "text" : "nonisolated"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "func"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "markdownStreamingAnimation"
+            },
+            {
+              "kind" : "text",
+              "text" : "("
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "_"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "internalParam",
+              "text" : "animation"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "any"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:16MarkdownRenderer0A18StreamingAnimationP",
+              "text" : "MarkdownStreamingAnimation"
+            },
+            {
+              "kind" : "text",
+              "text" : ") -> "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "some"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:7SwiftUI4ViewP",
+              "text" : "View"
+            },
+            {
+              "kind" : "text",
+              "text" : "\n"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Use this variant to choose between animations of different types, for example in the settings of an app.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/markdownrenderer\/markdownview\/markdownstreaminganimation(_:)"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
+  "abstract" : [
+    {
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRenderer",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation": {
+  "abstract" : [
+    {
+      "text" : "Defines how text appears that arrives while a message is streamed.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownStreamingAnimation"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownStreamingAnimation"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownStreamingAnimation",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstreaminganimation"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
+  "abstract" : [
+    {
+      "text" : "Shows Markdown with text that can be selected across all paragraphs, code blocks and tables.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownView",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownStreamingAnimation(_:)": {
+  "abstract" : [
+    {
+      "text" : "Sets how text appears that is appended to a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " within this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownStreamingAnimation"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A18StreamingAnimationP",
+      "text" : "MarkdownStreamingAnimation"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownStreamingAnimation(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownStreamingAnimation(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview\/markdownstreaminganimation(_:)"
+}
+}
+}

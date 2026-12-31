@@ -1,0 +1,246 @@
+{
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Headings-swift.struct"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Headings-swift.struct\/init()"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "externalID" : "s:16MarkdownRenderer0A5ThemeV8HeadingsVAEycfc",
+    "fragments" : [
+      {
+        "kind" : "identifier",
+        "text" : "init"
+      },
+      {
+        "kind" : "text",
+        "text" : "()"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "MarkdownRenderer"
+      }
+    ],
+    "platforms" : [
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iPadOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "Mac Catalyst",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "macOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "tvOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "visionOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "watchOS",
+        "unavailable" : false
+      }
+    ],
+    "role" : "symbol",
+    "roleHeading" : "Initializer",
+    "symbolKind" : "init",
+    "title" : "init()"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "iOS",
+            "iPadOS",
+            "Mac Catalyst",
+            "macOS",
+            "tvOS",
+            "visionOS",
+            "watchOS"
+          ],
+          "tokens" : [
+            {
+              "kind" : "keyword",
+              "text" : "init"
+            },
+            {
+              "kind" : "text",
+              "text" : "()"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/markdownrenderer\/markdowntheme\/headings-swift.struct\/init()"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
+  "abstract" : [
+    {
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRenderer",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme": {
+  "abstract" : [
+    {
+      "text" : "The colors, fonts and distances used to render a Markdown document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTheme"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTheme"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTheme",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntheme"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Headings-swift.struct": {
+  "abstract" : [
+    {
+      "text" : "The size, weight and color of headings.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Headings"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Headings-swift.struct",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Headings"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTheme.Headings",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntheme\/headings-swift.struct"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Headings-swift.struct/init()": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "identifier",
+      "text" : "init"
+    },
+    {
+      "kind" : "text",
+      "text" : "()"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Headings-swift.struct\/init()",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "init()",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntheme\/headings-swift.struct\/init()"
+}
+}
+}

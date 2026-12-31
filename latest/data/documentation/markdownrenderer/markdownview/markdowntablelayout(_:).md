@@ -28,7 +28,7 @@
 
 # markdownTableLayout(_:)
 
-Sets what happens if a table is wider than the `MarkdownView` it belongs to.
+Sets what happens if a table is wider than the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) it belongs to.
 
 ```
 nonisolated func markdownTableLayout(_ layout: MarkdownTableLayout) -> some View

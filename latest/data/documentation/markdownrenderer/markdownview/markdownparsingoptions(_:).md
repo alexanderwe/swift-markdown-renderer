@@ -28,7 +28,7 @@
 
 # markdownParsingOptions(_:)
 
-Sets the syntax extensions for `MarkdownView`s within this view that show a source.
+Sets the syntax extensions for [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view that show a source.
 
 ```
 nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> some View
@@ -36,4 +36,4 @@ nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> so
 
 ## Discussion
 
-A `MarkdownRendererCore/MarkdownDocument` is already parsed and keeps its options.
+A [`MarkdownDocument`](/documentation/MarkdownRendererCore/MarkdownDocument) is already parsed and keeps its options.

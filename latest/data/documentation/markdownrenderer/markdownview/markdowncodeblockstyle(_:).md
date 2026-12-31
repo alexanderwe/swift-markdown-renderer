@@ -28,7 +28,7 @@
 
 # markdownCodeBlockStyle(_:)
 
-Sets how the code blocks of `MarkdownView`s within this view look.
+Sets how the code blocks of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view look.
 
 ```
 nonisolated func markdownCodeBlockStyle(_ style: any MarkdownCodeBlockStyle) -> some View

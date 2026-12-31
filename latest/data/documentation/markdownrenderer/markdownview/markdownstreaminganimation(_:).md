@@ -28,7 +28,7 @@
 
 # markdownStreamingAnimation(_:)
 
-Sets how text appears that is appended to a `MarkdownView` within this view.
+Sets how text appears that is appended to a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) within this view.
 
 ```
 nonisolated func markdownStreamingAnimation(_ animation: any MarkdownStreamingAnimation) -> some View

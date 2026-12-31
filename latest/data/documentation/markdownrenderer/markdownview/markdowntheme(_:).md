@@ -28,7 +28,7 @@
 
 # markdownTheme(_:)
 
-Sets the colors, fonts and distances for `MarkdownView`s within this view.
+Sets the colors, fonts and distances for [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
 
 ```
 nonisolated func markdownTheme(_ theme: MarkdownTheme) -> some View
@@ -36,4 +36,4 @@ nonisolated func markdownTheme(_ theme: MarkdownTheme) -> some View
 
 ## Discussion
 
-Use `MarkdownTheme/text` instead of `foregroundStyle(_:)`, which has no effect on a `MarkdownView`.
+Use [`text`](/documentation/MarkdownRenderer/MarkdownTheme/text-swift.property) instead of `foregroundStyle(_:)`, which has no effect on a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView).

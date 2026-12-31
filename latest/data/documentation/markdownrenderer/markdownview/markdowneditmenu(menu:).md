@@ -28,7 +28,7 @@
 
 # markdownEditMenu(menu:)
 
-Adds your commands to the menu that appears when the user selects text in `MarkdownView`s within this view.
+Adds your commands to the menu that appears when the user selects text in [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
 
 ```
 nonisolated func markdownEditMenu(@MarkdownMenuBuilder menu: @escaping @MainActor (MarkdownTextSelection) -> MarkdownMenuContent) -> some View
@@ -43,7 +43,7 @@ offers the commands as actions of each paragraph, and calls the closure for the 
 
 ## Discussion
 
-Your commands appear next to those of the system, such as Copy. Use `markdownEditMenu(removing:)` to remove
+Your commands appear next to those of the system, such as Copy. Use [`markdownEditMenu(removing:)`](/documentation/MarkdownRenderer/MarkdownView/markdownEditMenu(removing:)) to remove
 system commands.
 
 ```swift

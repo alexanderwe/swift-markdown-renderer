@@ -28,7 +28,7 @@
 
 # markdownMathRenderer(_:)
 
-Sets the object that draws the formulas for `MarkdownView`s within this view.
+Sets the object that draws the formulas for [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
 
 ```
 nonisolated func markdownMathRenderer(_ renderer: (any MarkdownMathRenderer)?) -> some View

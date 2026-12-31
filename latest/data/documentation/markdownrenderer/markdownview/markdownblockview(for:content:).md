@@ -28,7 +28,7 @@
 
 # markdownBlockView(for:content:)
 
-Shows certain blocks of `MarkdownView`s within this view with a view of your own.
+Shows certain blocks of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view with a view of your own.
 
 ```
 nonisolated func markdownBlockView<Content>(for type: MarkdownBlockType<Content>, @ViewBuilder content: @escaping @MainActor (MarkdownCustomBlock<Content>) -> some View) -> some View where Content : Hashable, Content : Sendable
@@ -60,7 +60,7 @@ MarkdownView(message.text, isComplete: message.isComplete)
 ```
 
 Your view gets the available width and decides its own height. If it has no height of its own, like a chart, add a
-`frame(height:)`. It inherits the environment of the `MarkdownView`, except for your custom block views, and handles
+`frame(height:)`. It inherits the environment of the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView), except for your custom block views, and handles
 touches, keyboard focus and accessibility itself. Users can only select the block as a whole, and copying it gives them
 the original text.
 

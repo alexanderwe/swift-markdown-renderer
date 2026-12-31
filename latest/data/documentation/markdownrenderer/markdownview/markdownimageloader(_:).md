@@ -28,7 +28,7 @@
 
 # markdownImageLoader(_:)
 
-Sets the object that provides the images for `MarkdownView`s within this view.
+Sets the object that provides the images for [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
 
 ```
 nonisolated func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> some View
@@ -44,4 +44,4 @@ server as part of its URL.
 
 ## Discussion
 
-Without this modifier, a `MarkdownRemoteImageLoader` downloads images through secure connections.
+Without this modifier, a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) downloads images through secure connections.

@@ -28,7 +28,7 @@
 
 # markdownHighlights(_:)
 
-Shows parts of the text of the `MarkdownView` within this view with a background, such as the matches of a search.
+Shows parts of the text of the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) within this view with a background, such as the matches of a search.
 
 ```
 nonisolated func markdownHighlights(_ highlights: [MarkdownHighlight]) -> some View
@@ -38,7 +38,7 @@ nonisolated func markdownHighlights(_ highlights: [MarkdownHighlight]) -> some V
 
 If highlights overlap, the later ones are above the earlier ones. They have no effect on watchOS.
 
-Apply this modifier to a single `MarkdownView`, because a range means something different in every document.
+Apply this modifier to a single [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView), because a range means something different in every document.
 
 ```swift
 MarkdownView(document)

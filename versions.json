@@ -2,5 +2,9 @@
   {
     "version": "latest",
     "url": "/swift-markdown-renderer/latest/documentation/overview/"
+  },
+  {
+    "version": "0.1.0",
+    "url": "/swift-markdown-renderer/0.1.0/documentation/overview/"
   }
 ]

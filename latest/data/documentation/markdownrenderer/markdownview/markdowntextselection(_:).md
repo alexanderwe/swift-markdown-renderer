@@ -28,7 +28,7 @@
 
 # markdownTextSelection(_:)
 
-Controls whether the text of `MarkdownView`s within this view can be selected.
+Controls whether the text of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view can be selected.
 
 ```
 nonisolated func markdownTextSelection(_ selectability: MarkdownTextSelectability) -> some View
@@ -36,5 +36,5 @@ nonisolated func markdownTextSelection(_ selectability: MarkdownTextSelectabilit
 
 ## Discussion
 
-The text can be selected by default. `textSelection(_:)` has no effect on a `MarkdownView`. There is no text
+The text can be selected by default. `textSelection(_:)` has no effect on a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView). There is no text
 selection on tvOS and watchOS.

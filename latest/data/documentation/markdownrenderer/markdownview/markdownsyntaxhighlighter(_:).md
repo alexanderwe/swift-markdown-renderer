@@ -28,7 +28,7 @@
 
 # markdownSyntaxHighlighter(_:)
 
-Sets the object that finds the keywords, strings and so on in the code blocks of `MarkdownView`s within this view.
+Sets the object that finds the keywords, strings and so on in the code blocks of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
 
 ```
 nonisolated func markdownSyntaxHighlighter(_ highlighter: (any MarkdownSyntaxHighlighter)?) -> some View
@@ -43,4 +43,4 @@ The highlighter, or `nil` to show all code in one color.
 ## Discussion
 
 By default, `TreeSitterHighlighter` does this if the package trait `SyntaxHighlighting` is turned on. The colors are a
-part of the theme, see `MarkdownSyntaxColors`.
+part of the theme, see [`MarkdownSyntaxColors`](/documentation/MarkdownRenderer/MarkdownSyntaxColors).

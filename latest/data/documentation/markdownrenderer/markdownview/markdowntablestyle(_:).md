@@ -28,7 +28,7 @@
 
 # markdownTableStyle(_:)
 
-Sets how the tables of `MarkdownView`s within this view look.
+Sets how the tables of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view look.
 
 ```
 nonisolated func markdownTableStyle(_ style: any MarkdownTableStyle) -> some View

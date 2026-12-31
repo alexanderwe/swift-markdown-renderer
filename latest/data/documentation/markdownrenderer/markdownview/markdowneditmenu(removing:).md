@@ -28,7 +28,7 @@
 
 # markdownEditMenu(removing:)
 
-Removes system commands from the menu that appears when the user selects text in `MarkdownView`s within this view.
+Removes system commands from the menu that appears when the user selects text in [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
 
 ```
 nonisolated func markdownEditMenu(removing commands: MarkdownSystemCommands) -> some View
@@ -47,8 +47,8 @@ MarkdownView(message.text)
     .markdownEditMenu(removing: [.lookUp, .share])
 ```
 
-Several of these modifiers add up. The commands of `markdownEditMenu(menu:)` stay in any case. If there are no commands
+Several of these modifiers add up. The commands of [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/MarkdownView/markdownEditMenu(menu:)) stay in any case. If there are no commands
 at all, no menu appears.
 
 This only changes the menu. Users can still copy text with the keyboard or drag it to another app. To prevent that,
-disable the selection with `markdownTextSelection(_:)`.
+disable the selection with [`markdownTextSelection(_:)`](/documentation/MarkdownRenderer/MarkdownView/markdownTextSelection(_:)).
