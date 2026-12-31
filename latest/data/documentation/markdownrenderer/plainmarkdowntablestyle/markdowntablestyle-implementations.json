@@ -58,7 +58,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -105,7 +105,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/PlainMarkdownTableStyle/plain": {
   "abstract" : [
-
+    {
+      "text" : "No decoration at all. The text of the first column starts where the paragraphs around the table start.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -179,7 +182,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],

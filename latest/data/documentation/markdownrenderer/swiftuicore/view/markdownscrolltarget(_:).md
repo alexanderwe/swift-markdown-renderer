@@ -36,9 +36,9 @@ nonisolated func markdownScrollTarget(_ range: Binding<NSRange?>) -> some View
 
 ## Discussion
 
-Set the binding to a range of [`text`](/documentation/MarkdownCore/MarkdownDocument/text) to scroll. It becomes `nil` as soon as the range is
-visible, so the text does not jump back when somebody scrolls away and the view is created again. If the text does not
-exist yet, the view scrolls when it arrives.
+Set the binding to a range of [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text) to scroll. It becomes `nil` as soon as the
+range is visible, so the text does not jump back when the user scrolls away and the view is created again. If the text
+does not exist yet, the view scrolls when it arrives. The modifier has no effect on watchOS.
 
 A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a
 `ScrollViewReader` until it exists, and set the binding afterwards. <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText> shows how.

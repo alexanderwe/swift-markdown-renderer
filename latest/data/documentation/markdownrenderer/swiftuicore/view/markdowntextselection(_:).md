@@ -28,7 +28,7 @@
 
 # markdownTextSelection(_:)
 
-Controls whether people can select the text of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
+Controls whether the text of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view can be selected.
 
 ```
 nonisolated func markdownTextSelection(_ selectability: MarkdownTextSelectability) -> some View

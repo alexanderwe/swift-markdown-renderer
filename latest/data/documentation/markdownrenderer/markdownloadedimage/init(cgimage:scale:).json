@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "Creates an image without an animation.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -182,6 +188,41 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "kind" : "mentions",
+      "mentions" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages"
+      ]
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To show all frames of a GIF file, let a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " read it, and return its result unchanged.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
     }
   ],
   "schemaVersion" : {
@@ -209,7 +250,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -222,7 +263,19 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage": {
   "abstract" : [
-
+    {
+      "text" : "An image together with its scale. The images of a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " can also be animated.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -253,7 +306,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage/init(cgImage:scale:)": {
   "abstract" : [
-
+    {
+      "text" : "Creates an image without an animation.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -305,6 +361,54 @@
   "title" : "init(cgImage:scale:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownloadedimage\/init(cgimage:scale:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
+  "abstract" : [
+    {
+      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownRemoteImageLoader",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
 }
 }
 }

@@ -27,6 +27,8 @@
 
 # striped
 
+A tint on every other row, and a line below the header.
+
 ```
 static var striped: Self { get }
 ```

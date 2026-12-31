@@ -10,7 +10,7 @@
       "type" : "reference"
     },
     {
-      "text" : " when somebody opens the menu for it.",
+      "text" : " when the user opens the menu for it.",
       "type" : "text"
     }
   ],
@@ -194,8 +194,8 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/document",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/range",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/text"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/plainText",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/range"
       ],
       "title" : "Instance Properties"
     },
@@ -232,47 +232,10 @@
   "title" : "Swift.Equatable",
   "type" : "unresolvable"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/text": {
-  "abstract" : [
-    {
-      "text" : "The rendered text, without any Markdown syntax.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "let"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "text"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "text",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument\/text"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -483,7 +446,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelectability": {
   "abstract" : [
     {
-      "text" : "Whether people can select text.",
+      "text" : "Whether text can be selected.",
       "type" : "text"
     }
   ],
@@ -526,7 +489,7 @@
       "type" : "reference"
     },
     {
-      "text" : " when somebody opens the menu for it.",
+      "text" : " when the user opens the menu for it.",
       "type" : "text"
     }
   ],
@@ -594,7 +557,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
       "text" : "MarkdownDocument"
     }
   ],
@@ -628,7 +591,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
       "text" : "MarkdownDocument"
     },
     {
@@ -660,6 +623,43 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextselection\/init(document:range:)"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelection/plainText": {
+  "abstract" : [
+    {
+      "text" : "The selected text, in the same form in which it is copied.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "plainText"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/plainText",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "plainText",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextselection\/plaintext"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelection/range": {
   "abstract" : [
     {
@@ -667,7 +667,7 @@
       "type" : "text"
     },
     {
-      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
       "isActive" : true,
       "type" : "reference"
     },
@@ -706,43 +706,6 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextselection\/range"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelection/text": {
-  "abstract" : [
-    {
-      "text" : "The selected text, in the same form in which it is copied.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "var"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "text"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/text",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "text",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntextselection\/text"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
   "abstract" : [
     {
@@ -780,7 +743,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
   "abstract" : [
     {
-      "text" : "Adds commands to the menu that appears when people select text in ",
+      "text" : "Adds your commands to the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {
@@ -865,6 +828,43 @@
   "title" : "markdownEditMenu(menu:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(menu:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/text"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/s16SendableMetatypeP": {
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/s16SendableMetatypeP",

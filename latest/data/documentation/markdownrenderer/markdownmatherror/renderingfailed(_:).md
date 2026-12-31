@@ -27,7 +27,7 @@
 
 # MarkdownMathError.renderingFailed(_:)
 
-The formula is valid, but no image could be created.
+The formula is valid, but no image could be created. A view does not try it again, but the next one does.
 
 ```
 case renderingFailed(any Error)

@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "The place where a formula appears, and the size it needs there.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -213,7 +219,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -226,7 +232,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathConfiguration": {
   "abstract" : [
-
+    {
+      "text" : "The place where a formula appears, and the size it needs there.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -268,7 +277,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathConfiguration/Style-swift.enum": {
   "abstract" : [
-
+    {
+      "text" : "Whether a formula is part of a sentence or stands on its own.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {

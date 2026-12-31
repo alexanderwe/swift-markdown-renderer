@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Controls whether links to files are passed to the ",
+      "text" : "Controls whether links to files and file servers are passed to the ",
       "type" : "text"
     },
     {
@@ -232,7 +232,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "By default they do nothing, because the standard action would start any app on a Mac that the text links to. Turn them on",
+              "text" : "By default they do nothing, because the standard action would start any app on a Mac that the text links to, or connect to",
               "type" : "text"
             },
             {
@@ -240,7 +240,7 @@
               "type" : "text"
             },
             {
-              "text" : "if you trust the text or handle these links in the app:",
+              "text" : "the server. Turn them on if you trust the text or handle these links in the app:",
               "type" : "text"
             }
           ],
@@ -288,7 +288,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -336,7 +336,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownOpensFileLinks(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether links to files are passed to the ",
+      "text" : "Controls whether links to files and file servers are passed to the ",
       "type" : "text"
     },
     {

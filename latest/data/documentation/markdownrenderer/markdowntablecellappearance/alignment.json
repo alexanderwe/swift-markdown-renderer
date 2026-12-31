@@ -27,7 +27,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:16MarkdownRenderer0A19TableCellAppearanceV9alignment0A4Core0aC0V9AlignmentOSgvp",
+    "externalID" : "s:16MarkdownRenderer0A19TableCellAppearanceV9alignment0aB4Core0aC0V9AlignmentOSgvp",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -47,7 +47,7 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:12MarkdownCore0A5TableV",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV",
         "text" : "MarkdownTable"
       },
       {
@@ -56,7 +56,7 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:12MarkdownCore0A5TableV9AlignmentO",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV9AlignmentO",
         "text" : "Alignment"
       },
       {
@@ -159,9 +159,9 @@
               "text" : ": "
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownTable",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownTable",
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:12MarkdownCore0A5TableV",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV",
               "text" : "MarkdownTable"
             },
             {
@@ -169,9 +169,9 @@
               "text" : "."
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownTable\/Alignment",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownTable\/Alignment",
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:12MarkdownCore0A5TableV9AlignmentO",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV9AlignmentO",
               "text" : "Alignment"
             },
             {
@@ -206,75 +206,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownTable": {
-  "abstract" : [
-    {
-      "text" : "A table with one header row.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownTable"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownTable",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownTable"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownTable",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowntable"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownTable/Alignment": {
-  "abstract" : [
-
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "enum"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "Alignment"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownTable\/Alignment",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "Alignment"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownTable.Alignment",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowntable\/alignment"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -353,7 +288,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV",
       "text" : "MarkdownTable"
     },
     {
@@ -362,7 +297,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV9AlignmentO",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV9AlignmentO",
       "text" : "Alignment"
     },
     {
@@ -376,6 +311,74 @@
   "title" : "alignment",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/alignment"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownTable": {
+  "abstract" : [
+    {
+      "text" : "A table with one header row.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTable"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownTable",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTable"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTable",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowntable"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownTable/Alignment": {
+  "abstract" : [
+    {
+      "text" : "The side to which the text of a column is aligned.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Alignment"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownTable\/Alignment",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Alignment"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTable.Alignment",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment"
 }
 }
 }

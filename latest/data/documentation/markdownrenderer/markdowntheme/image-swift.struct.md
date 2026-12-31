@@ -27,6 +27,8 @@
 
 # MarkdownTheme.Image
 
+The size of images, and what surrounds them.
+
 ```
 struct Image
 ```

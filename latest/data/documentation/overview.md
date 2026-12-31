@@ -11,11 +11,11 @@
 
 # Swift Markdown Renderer Documentation
 
-Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.
+Render Markdown natively in SwiftUI, UIKit and AppKit.
 
 ## Overview
 
-[`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) shows a Markdown source like the text of the system: people can select it across paragraphs, tables and code blocks, VoiceOver knows its headings, links and tables, and it follows the text size, the writing direction and the appearance of the device.
+Pass your Markdown to a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) to render it like native text. People can select it across paragraphs, tables and code blocks, and navigate its headings, links and tables with VoiceOver. The text follows the text size, writing direction and appearance they have set on their device.
 
 ```swift
 import MarkdownRenderer
@@ -32,9 +32,14 @@ struct MessageView: View {
 }
 ```
 
-It supports CommonMark and the extensions of GitHub: tables, task lists, strikethrough, automatic links and footnotes. HTML is shown as text, or by a view of your own. Formulas between `$…$`, `$$…$$`, `\(…\)` and `\[…\]` are drawn if the package trait `Math` is turned on, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences>. With the trait `SyntaxHighlighting`, code blocks have colors, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode>.
-
 In UIKit and AppKit, use a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView).
+
+The library supports CommonMark and GitHub’s extensions: tables, task lists, strikethrough, automatic links and footnotes. HTML tags that format text, such as `<br>` and `<sub>`, work as well. All other HTML is shown as text unless you provide a view for it, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews>.
+
+Two features are off by default. Enable them with package traits:
+
+- `Math` renders LaTeX formulas between `$…$`, `$$…$$`, `\(…\)` and `\[…\]`, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences>.
+- `SyntaxHighlighting` adds colors to code blocks, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode>.
 
 ## Topics
 
@@ -58,21 +63,23 @@ In UIKit and AppKit, use a [`MarkdownTextView`](/documentation/MarkdownRenderer/
 
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews>
 
+  <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages>
+
 ### Selection and highlights
 
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText>
 
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu>
 
-### Targets
+### Modules
 
-The package consists of two targets. Apps import `MarkdownRenderer`, which also contains everything from `MarkdownCore`.
+The library has two public modules. Import `MarkdownRenderer`, which also gives you everything from `MarkdownRendererCore`.
 
 [`MarkdownRenderer`](/documentation/MarkdownRenderer)
 
-The views that show Markdown, and everything that changes their appearance and behavior.
+Show Markdown in your app, and customize its appearance and behavior.
 
-[`MarkdownCore`](/documentation/MarkdownCore)
+[`MarkdownRendererCore`](/documentation/MarkdownRendererCore)
 
-The parser and the document model, without any user interface.
+Parse Markdown and work with its structure, without any user interface.
 

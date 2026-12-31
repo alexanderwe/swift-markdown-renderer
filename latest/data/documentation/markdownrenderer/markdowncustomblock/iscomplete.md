@@ -37,4 +37,4 @@ let isComplete: Bool
 ## Discussion
 
 This is only known if the document comes from a source with `isComplete: false`, from a [`MarkdownStream`](/documentation/MarkdownRenderer/MarkdownStream), or from
-[`provisionalDocument`](/documentation/MarkdownCore/MarkdownIncrementalParser/provisionalDocument). All other documents are complete.
+[`provisionalDocument`](/documentation/MarkdownRendererCore/MarkdownIncrementalParser/provisionalDocument). All other documents are complete.

@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "The distance between the code and the edges.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -14,7 +20,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:16MarkdownRenderer0A5ThemeV9CodeBlockV7padding14CoreFoundation7CGFloatVvp",
+    "externalID" : "s:16MarkdownRenderer0A5ThemeV9CodeBlockV7padding7SwiftUI10EdgeInsetsVvp",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -34,8 +40,8 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
-        "text" : "CGFloat"
+        "preciseIdentifier" : "s:7SwiftUI10EdgeInsetsV",
+        "text" : "EdgeInsets"
       }
     ],
     "modules" : [
@@ -134,8 +140,8 @@
             },
             {
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
-              "text" : "CGFloat"
+              "preciseIdentifier" : "s:7SwiftUI10EdgeInsetsV",
+              "text" : "EdgeInsets"
             }
           ]
         }
@@ -168,7 +174,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -178,6 +184,40 @@
   "title" : "MarkdownRenderer",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle": {
+  "abstract" : [
+    {
+      "text" : "Defines how code blocks look.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlockStyle"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlockStyle"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownCodeBlockStyle",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowncodeblockstyle"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme": {
   "abstract" : [
@@ -215,7 +255,19 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/CodeBlock-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The look of code blocks. A ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " can replace all of it except the size of the font.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -246,7 +298,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/CodeBlock-swift.struct/padding": {
   "abstract" : [
-
+    {
+      "text" : "The distance between the code and the edges.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -267,8 +322,8 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
-      "text" : "CGFloat"
+      "preciseIdentifier" : "s:7SwiftUI10EdgeInsetsV",
+      "text" : "EdgeInsets"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/CodeBlock-swift.struct\/padding",

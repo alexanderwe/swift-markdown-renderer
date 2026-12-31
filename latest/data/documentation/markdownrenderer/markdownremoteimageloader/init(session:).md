@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A17RemoteImageLoaderV7sessionACSo12NSURLSessionC_tcfc"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A17RemoteImageLoaderV7sessionAcA0aD7Session_p_tcfc"
   },
   "title" : "init(session:)"
 }
@@ -27,13 +27,15 @@
 
 # init(session:)
 
-Creates a loader with your own session, for example to send a header with every request.
+Creates a loader with your own session, which can be a `URLSession` or a type of your app.
 
 ```
-init(session: URLSession)
+init(session: any MarkdownImageSession)
 ```
 
 ## Discussion
 
-The configuration of the session determines the timeouts and the cache. By default, a server that keeps sending data can
-take seven days, so set `timeoutIntervalForResource`.
+The session determines the timeouts and the cache. By default, a server that keeps sending data to a `URLSession` can take
+seven days, so set `timeoutIntervalForResource` in its configuration.
+
+Addresses with the schemes `data` and `file` need no server, so the session is not asked for them.

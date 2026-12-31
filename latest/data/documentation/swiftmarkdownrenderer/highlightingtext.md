@@ -11,13 +11,13 @@
 
 # Highlighting and finding text
 
-Mark parts of a text, and take people to them.
+Mark ranges of text and scroll to them, for example to build a search.
 
 ## Overview
 
-A [`MarkdownHighlight`](/documentation/MarkdownRenderer/MarkdownHighlight) gives a range of the text a background. Use it for the matches of a search, for quotes or for comments. The library does not search itself, so the app decides what to look for.
+A [`MarkdownHighlight`](/documentation/MarkdownRenderer/MarkdownHighlight) gives a range of text a background. Use it to mark search results, quotes or comments. The library doesn’t search the text itself, so you decide which ranges to highlight.
 
-Ranges count UTF-16 code units in [`text`](/documentation/MarkdownCore/MarkdownDocument/text). That is the text on screen and not the source, so a search for `bold` also finds `**bo**ld`.
+Ranges count UTF-16 code units in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text). This is the text on screen and not the Markdown source, so if you search it for `bold`, you also find `**bo**ld`.
 
 ```swift
 MarkdownView(document)
@@ -27,20 +27,20 @@ MarkdownView(document)
     .markdownScrollTarget($scrollTarget)
 ```
 
-In UIKit and AppKit, a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) has the same features:
+In UIKit and AppKit, use the same features of [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView):
 
 ```swift
 textView.highlights = matches.map { MarkdownHighlight($0) }
 textView.scrollRangeToVisible(matches[0])
 ```
 
-Highlights do not change the layout, and people can still select the text. They stay when more text arrives. Remove or replace them together with a different document.
+Highlights don’t change the layout, and the text stays selectable. They also stay in place when more text arrives. When you switch to a different document, remove or replace them.
 
 ### Choose a color and a shape
 
-[`automatic`](/documentation/MarkdownRenderer/MarkdownHighlightAppearance/automatic) is a yellow marker that adapts to light and dark mode. [`prominent`](/documentation/MarkdownRenderer/MarkdownHighlightAppearance/prominent) stands out between the others, for example as the current match.
+[`automatic`](/documentation/MarkdownRenderer/MarkdownHighlightAppearance/automatic) is a yellow marker that adapts to light and dark mode. Use [`prominent`](/documentation/MarkdownRenderer/MarkdownHighlightAppearance/prominent) for a highlight that should stand out from the others, such as the current match.
 
-For anything else, choose the colors and any `Shape` of SwiftUI, which also works in UIKit and AppKit. Every line of the text gets a shape of its own:
+For anything else, choose your own colors and any SwiftUI `Shape`, which also works in UIKit and AppKit. Each line of the text gets its own shape:
 
 ```swift
 let quote = MarkdownHighlightAppearance(background: .green.opacity(0.3), shape: .capsule)
@@ -53,11 +53,11 @@ struct Underline: Shape {
 }
 ```
 
-Without a text color, the text keeps its own colors, such as those of links and code. Set one if the background is so strong that they would be hard to read.
+If you don’t set a text color, the text keeps its own colors, such as those of links and code. Set one if they would be hard to read on your background.
 
 ### Find text in a conversation
 
-A row of a lazy stack or a list only exists near the visible area. Scroll to the row until it exists, and to the text in it afterwards:
+In a lazy stack or a list, a row only exists near the visible area. Scroll to the row until it exists, and then to the text inside it:
 
 ```swift
 struct Conversation: View {
@@ -110,13 +110,13 @@ struct Conversation: View {
 }
 ```
 
-> Important: Call `scrollTo(_:)` without an anchor, and do not use a `ScrollPosition` for this. On iOS, SwiftUI then keeps returning to the edge of the row instead of staying at the text.
+> Important: Call `scrollTo(_:)` without an anchor, and don’t use a `ScrollPosition`. Otherwise, SwiftUI keeps returning to the edge of the row on iOS instead of staying at the text.
 
-If a conversation contains messages that are many screens high next to very short ones, a `LazyVStack` can miss a row that is far away, whatever is in it. A `List` does not have this problem. On tvOS, the text can also move away again if a message is more than a hundred screens high.
+If your conversation mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
 
-### Use the find bar of the system
+### Use the system find bar
 
-On iOS, iPadOS and visionOS, a `UIFindInteraction` shows the find bar and asks a `UIFindSession` for the matches. The session highlights them:
+On iOS, iPadOS and visionOS, add a `UIFindInteraction` to show the find bar. It asks your `UIFindSession` for the matches, and the session highlights them:
 
 ```swift
 final class TextFindSession: UIFindSession {
@@ -173,6 +173,6 @@ final class TextFindSession: UIFindSession {
 }
 ```
 
-Return the session from `findInteraction(_:sessionFor:)`, and remove the highlights in `findInteraction(_:didEnd:)`. The sample app also supports the keyboard shortcuts.
+Return the session from `findInteraction(_:sessionFor:)`, and remove the highlights in `findInteraction(_:didEnd:)`. The sample app also shows how to support the keyboard shortcuts.
 
-On macOS, a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) that is the document view of an `NSScrollView` already has the find bar of the system, and AppKit draws the matches.
+On macOS, you don’t need any of this. If your [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) is the document view of an `NSScrollView`, it already has the find bar, and AppKit draws the matches.

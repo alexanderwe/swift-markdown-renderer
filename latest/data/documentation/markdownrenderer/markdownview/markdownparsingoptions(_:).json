@@ -29,7 +29,7 @@
   "kind" : "symbol",
   "metadata" : {
     "extendedModule" : "SwiftUICore",
-    "externalID" : "s:7SwiftUI4ViewP16MarkdownRendererE22markdownParsingOptionsyQr0D4Core0dgH0VF::SYNTHESIZED::s:16MarkdownRenderer0A4ViewV",
+    "externalID" : "s:7SwiftUI4ViewP16MarkdownRendererE22markdownParsingOptionsyQr0dE4Core0dgH0VF::SYNTHESIZED::s:16MarkdownRenderer0A4ViewV",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -49,7 +49,7 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
         "text" : "MarkdownParsingOptions"
       },
       {
@@ -192,9 +192,9 @@
               "text" : ": "
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownParsingOptions",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions",
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
               "text" : "MarkdownParsingOptions"
             },
             {
@@ -238,7 +238,7 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
               "isActive" : true,
               "type" : "reference"
             },
@@ -275,78 +275,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument": {
-  "abstract" : [
-    {
-      "text" : "A parsed Markdown document.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownDocument"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownDocument"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownDocument",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownParsingOptions": {
-  "abstract" : [
-    {
-      "text" : "The syntax extensions that are recognized while parsing.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownParsingOptions"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownParsingOptions",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownParsingOptions"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownParsingOptions",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdownparsingoptions"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -426,7 +358,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
       "text" : "MarkdownParsingOptions"
     },
     {
@@ -453,6 +385,74 @@
   "title" : "markdownParsingOptions(_:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview\/markdownparsingoptions(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument": {
+  "abstract" : [
+    {
+      "text" : "A parsed Markdown document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownDocument",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownParsingOptions": {
+  "abstract" : [
+    {
+      "text" : "The syntax extensions that are recognized while parsing.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownParsingOptions"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownParsingOptions"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownParsingOptions",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownparsingoptions"
 }
 }
 }

@@ -28,7 +28,7 @@
 
 # markdownBlockView(for:content:)
 
-Shows certain blocks of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view with a view of its own.
+Shows certain blocks of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view with a view of your own.
 
 ```
 nonisolated func markdownBlockView<Content>(for type: MarkdownBlockType<Content>, @ViewBuilder content: @escaping @MainActor (MarkdownCustomBlock<Content>) -> some View) -> some View where Content : Hashable, Content : Sendable
@@ -59,12 +59,12 @@ MarkdownView(message.text, isComplete: message.isComplete)
     }
 ```
 
-The available width is proposed to the view, and it decides about its height. A view without a height of its own, such
-as a chart, needs a `frame(height:)`. It inherits the environment of the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) and handles touches, the
-keyboard focus and accessibility itself. Another [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) inside of it shows all blocks as usual. When people
-select text, the block can only be selected as a whole, and copying it gives the original text.
+Your view gets the available width and decides its own height. If it has no height of its own, like a chart, add a
+`frame(height:)`. It inherits the environment of the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView), except for your custom block views, and handles
+touches, keyboard focus and accessibility itself. Users can only select the block as a whole, and copying it gives them
+the original text.
 
-Only the views near the visible area exist. A view keeps its state while the block is still being received, but loses it
-when it was far away for some time.
+Only views near the visible area exist. Your view keeps its state while its block is still streaming, but loses it after
+being far away for some time.
 
 Apply the modifier several times for different blocks. The innermost one wins if there are several for the same type.

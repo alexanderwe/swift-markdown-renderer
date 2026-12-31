@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A19CodeBlockAppearanceV7padding14CoreFoundation7CGFloatVvp"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A19CodeBlockAppearanceV7padding7SwiftUI10EdgeInsetsVvp"
   },
   "title" : "padding"
 }
@@ -30,5 +30,5 @@
 The distance between the code and the edges.
 
 ```
-var padding: CGFloat
+var padding: EdgeInsets
 ```

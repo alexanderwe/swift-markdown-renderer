@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Lays out another document in the background with the settings of this view, so that a view with the same settings can show",
+      "text" : "Lays out another document in the background with the settings of this view. A view with the same settings can then show",
       "type" : "text"
     },
     {
@@ -9,7 +9,7 @@
       "type" : "text"
     },
     {
-      "text" : "it without any work on the main thread for that.",
+      "text" : "it without doing that work on the main thread.",
       "type" : "text"
     }
   ],
@@ -28,7 +28,7 @@
   "kind" : "symbol",
   "metadata" : {
     "extendedModule" : "MarkdownRenderer",
-    "externalID" : "s:16MarkdownRenderer0A8TextViewC13prepareLayout3for5widthy0A4Core0A8DocumentV_0I10Foundation7CGFloatVtYaF",
+    "externalID" : "s:16MarkdownRenderer0A8TextViewC13prepareLayout3for5widthy0aB4Core0A8DocumentV_0I10Foundation7CGFloatVtYaF",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -56,7 +56,7 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
         "text" : "MarkdownDocument"
       },
       {
@@ -201,9 +201,9 @@
               "text" : ": "
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
               "text" : "MarkdownDocument"
             },
             {
@@ -352,44 +352,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument": {
-  "abstract" : [
-    {
-      "text" : "A parsed Markdown document.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownDocument"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownDocument"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownDocument",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -437,7 +403,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/prepareLayout(for:width:)": {
   "abstract" : [
     {
-      "text" : "Lays out another document in the background with the settings of this view, so that a view with the same settings can show",
+      "text" : "Lays out another document in the background with the settings of this view. A view with the same settings can then show",
       "type" : "text"
     },
     {
@@ -445,7 +411,7 @@
       "type" : "text"
     },
     {
-      "text" : "it without any work on the main thread for that.",
+      "text" : "it without doing that work on the main thread.",
       "type" : "text"
     }
   ],
@@ -476,7 +442,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
       "text" : "MarkdownDocument"
     },
     {
@@ -511,6 +477,40 @@
   "title" : "prepareLayout(for:width:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview\/preparelayout(for:width:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument": {
+  "abstract" : [
+    {
+      "text" : "A parsed Markdown document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownDocument",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument"
 }
 }
 }

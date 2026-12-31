@@ -344,7 +344,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -358,7 +358,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownSyntaxHighlighter": {
   "abstract" : [
     {
-      "text" : "Finds the keywords, strings, comments and so on in the code of code blocks.",
+      "text" : "Finds the keywords, strings, comments and other parts of a code block that get their own color.",
       "type" : "text"
     }
   ],

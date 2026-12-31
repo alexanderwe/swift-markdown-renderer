@@ -27,6 +27,8 @@
 
 # plain
 
+No decoration at all. The text of the first column starts where the paragraphs around the table start.
+
 ```
 static var plain: Self { get }
 ```

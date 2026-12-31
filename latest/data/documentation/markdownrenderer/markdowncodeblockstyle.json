@@ -191,7 +191,7 @@
             "    func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {",
             "        .init(",
             "            background: .black,",
-            "            color: .green,",
+            "            textColor: .green,",
             "            header: .init(color: .gray, showsLanguage: configuration.language != \"sh\"),",
             "        )",
             "    }",
@@ -342,7 +342,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -454,7 +454,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle/automatic": {
   "abstract" : [
-
+    {
+      "text" : "The colors and distances of the theme, with the language and a button for copying above the code. This is the default.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -527,7 +530,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle/codeBlockAppearance(configuration:)": {
   "abstract" : [
-
+    {
+      "text" : "Returns how a code block looks.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -579,7 +585,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle/plain": {
   "abstract" : [
-
+    {
+      "text" : "The colors and distances of the theme, and nothing but the code.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -823,7 +832,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode": {
   "abstract" : [
     {
-      "text" : "Give the keywords, strings and comments in code blocks their own colors.",
+      "text" : "Show the keywords, strings and comments of your code blocks in color.",
       "type" : "text"
     }
   ],
@@ -837,7 +846,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],
@@ -851,7 +860,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],

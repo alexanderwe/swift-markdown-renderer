@@ -27,7 +27,7 @@
 
 # MarkdownTextSelectability
 
-Whether people can select text.
+Whether text can be selected.
 
 ```
 enum MarkdownTextSelectability

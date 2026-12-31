@@ -59,7 +59,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -72,7 +72,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathConfiguration": {
   "abstract" : [
-
+    {
+      "text" : "The place where a formula appears, and the size it needs there.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -103,7 +106,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathConfiguration/Style-swift.enum": {
   "abstract" : [
-
+    {
+      "text" : "Whether a formula is part of a sentence or stands on its own.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -213,7 +219,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],

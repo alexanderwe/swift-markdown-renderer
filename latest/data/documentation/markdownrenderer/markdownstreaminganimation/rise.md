@@ -27,6 +27,8 @@
 
 # rise
 
+Fades new text in while it moves up to its position, which takes about a third of a second.
+
 ```
 static var rise: Self { get }
 ```

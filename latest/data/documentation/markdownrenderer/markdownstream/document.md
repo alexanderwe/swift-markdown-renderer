@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A6StreamC8document0A4Core0A8DocumentVvp"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A6StreamC8document0aB4Core0A8DocumentVvp"
   },
   "title" : "document"
 }

@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],
@@ -42,7 +42,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : ". The font, its design and weight, the line spacing, the alignment and the tint all have an effect on a ",
+              "text" : ". The font, its design and weight, the line spacing, the alignment and the tint all affect a ",
               "type" : "text"
             },
             {
@@ -71,50 +71,120 @@
         {
           "inlineContent" : [
             {
-              "text" : "SwiftUI does not tell other views about some modifiers. Instead of ",
+              "text" : "SwiftUI keeps the values of some modifiers to itself, so a ",
               "type" : "text"
             },
             {
-              "code" : "foregroundStyle(_:)",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : ", use the theme. Instead of ",
-              "type" : "text"
-            },
-            {
-              "code" : "textSelection(_:)",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : ", use ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownTextSelection(_:)",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : ". On macOS, the tint has no effect on links, so set ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Text-swift.struct\/linkColor",
-              "isActive" : true,
-              "type" : "reference"
-            },
-            {
-              "text" : ".",
+              "text" : " can’t read them. Use these instead:",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
         },
         {
-          "anchor" : "Change-colors-sizes-and-distances",
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Instead of ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "foregroundStyle(_:)",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", set ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Text-swift.struct\/color",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ".",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Instead of ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "textSelection(_:)",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", use ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownTextSelection(_:)",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ".",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Instead of ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "tint(_:)",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " on macOS, set ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Text-swift.struct\/linkColor",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ".",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        },
+        {
+          "anchor" : "Change-colors-sizes-and-spacing",
           "level" : 3,
-          "text" : "Change colors, sizes and distances",
+          "text" : "Change colors, sizes and spacing",
           "type" : "heading"
         },
         {
@@ -129,7 +199,7 @@
               "type" : "reference"
             },
             {
-              "text" : " contains everything that is not a matter of the font. Change a copy of the standard theme:",
+              "text" : " controls everything the standard modifiers don’t. Start with the default theme and change what you need:",
               "type" : "text"
             }
           ],
@@ -149,7 +219,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Apply it with ",
+              "text" : "Apply the theme with ",
               "type" : "text"
             },
             {
@@ -158,7 +228,7 @@
               "type" : "reference"
             },
             {
-              "text" : ", to a single view or to the whole screen. Use colors that adapt to the dark appearance and to increased contrast, as the standard theme does.",
+              "text" : ", either to a single view or to a whole screen. Choose colors that adapt to dark mode and increased contrast, like those in the default theme.",
               "type" : "text"
             }
           ],
@@ -173,7 +243,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "There are four styles: ",
+              "text" : "Choose one of the four built-in styles: ",
               "type" : "text"
             },
             {
@@ -200,7 +270,7 @@
               "type" : "reference"
             },
             {
-              "text" : " and ",
+              "text" : " or ",
               "type" : "text"
             },
             {
@@ -209,7 +279,7 @@
               "type" : "reference"
             },
             {
-              "text" : ". Create your own one by returning the appearance of the table and of its cells:",
+              "text" : ". To create your own, return the appearance of the table and of its cells:",
               "type" : "text"
             }
           ],
@@ -236,7 +306,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "A style describes a table with values and not with views. Its text therefore stays a part of the selection, VoiceOver still finds rows and columns, and long tables scroll as fast as text.",
+              "text" : "A style describes the table with values instead of views. The text therefore stays part of the selection, VoiceOver still finds rows and columns, and long tables scroll as fast as text.",
               "type" : "text"
             }
           ],
@@ -245,7 +315,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The ",
+              "text" : "To decide what happens to a table that is too wide, set a ",
               "type" : "text"
             },
             {
@@ -254,7 +324,7 @@
               "type" : "reference"
             },
             {
-              "text" : " decides what happens to a table that is too wide: it scrolls, extends beyond the view, or wraps its text.",
+              "text" : ". The table can scroll, extend beyond the view, or wrap its text.",
               "type" : "text"
             }
           ],
@@ -278,7 +348,7 @@
               "type" : "reference"
             },
             {
-              "text" : " works in the same way. It also decides whether there is a header with the language and a button that copies the code:",
+              "text" : " works the same way. You also use it to add a header with the language and a copy button:",
               "type" : "text"
             }
           ],
@@ -290,7 +360,7 @@
             "    func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {",
             "        MarkdownCodeBlockAppearance(",
             "            background: .black,",
-            "            color: .green,",
+            "            textColor: .green,",
             "            header: MarkdownCodeBlockAppearance.Header(color: .gray, separator: .separator)",
             "        )",
             "    }",
@@ -302,7 +372,26 @@
         {
           "inlineContent" : [
             {
-              "text" : "Keywords, strings and comments can have their own colors. See ",
+              "text" : "Apply your styles to a single view or to a whole screen:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(document)",
+            "    .markdownTableStyle(InvoiceTableStyle())",
+            "    .markdownTableLayout(.wraps)",
+            "    .markdownCodeBlockStyle(TerminalStyle())"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To change the colors of keywords, strings and comments, see ",
               "type" : "text"
             },
             {
@@ -335,7 +424,8 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingCode",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages"
       ],
       "title" : "Appearance"
     }
@@ -424,7 +514,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/automatic": {
   "abstract" : [
-
+    {
+      "text" : "A rounded border, lines between the rows and a tinted header. This is the default.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -497,7 +590,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/grid": {
   "abstract" : [
-
+    {
+      "text" : "Lines around every cell.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -570,7 +666,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/plain": {
   "abstract" : [
-
+    {
+      "text" : "No decoration at all. The text of the first column starts where the paragraphs around the table start.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -643,7 +742,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/striped": {
   "abstract" : [
-
+    {
+      "text" : "A tint on every other row, and a line below the header.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -748,6 +850,40 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntheme"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct/color": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "color"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI5ColorV",
+      "text" : "Color"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Text-swift.struct\/color",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "color",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntheme\/text-swift.struct\/color"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct/linkColor": {
   "abstract" : [
     {
@@ -759,7 +895,15 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to use the tint of the view.",
+      "text" : " to use the tint of the view. On macOS, ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " stands for the accent color.",
       "type" : "text"
     }
   ],
@@ -834,7 +978,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether people can select the text of ",
+      "text" : "Controls whether the text of ",
       "type" : "text"
     },
     {
@@ -843,7 +987,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view can be selected.",
       "type" : "text"
     }
   ],
@@ -960,7 +1104,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -974,7 +1118,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode": {
   "abstract" : [
     {
-      "text" : "Give the keywords, strings and comments in code blocks their own colors.",
+      "text" : "Show the keywords, strings and comments of your code blocks in color.",
       "type" : "text"
     }
   ],
@@ -985,10 +1129,24 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/highlightingcode"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],

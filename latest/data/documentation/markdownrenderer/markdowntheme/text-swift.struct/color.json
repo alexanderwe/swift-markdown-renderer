@@ -141,6 +141,12 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "kind" : "mentions",
+      "mentions" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments"
+      ]
     }
   ],
   "schemaVersion" : {
@@ -168,7 +174,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -215,7 +221,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The colors of the text, and how links look.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -277,6 +286,20 @@
   "title" : "color",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntheme\/text-swift.struct\/color"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
+  "abstract" : [
+    {
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Styling documents",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/stylingdocuments"
 }
 }
 }

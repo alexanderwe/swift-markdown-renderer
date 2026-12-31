@@ -293,7 +293,15 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " is turned on.",
+              "text" : " is turned on. On watchOS, formulas always appear",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "as their source, whatever the renderer is.",
               "type" : "text"
             }
           ],
@@ -328,7 +336,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],

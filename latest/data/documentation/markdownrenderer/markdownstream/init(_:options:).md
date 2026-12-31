@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A6StreamC_7optionsACSS_0A4Core0A14ParsingOptionsVtcfc"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A6StreamC_7optionsACSS_0aB4Core0A14ParsingOptionsVtcfc"
   },
   "title" : "init(_:options:)"
 }
@@ -41,4 +41,4 @@ The beginning of the text, if there is one already. It appears at once and witho
 
 `options`
 
-The syntax extensions. The stream does not use the ones of the environment.
+The syntax extensions. The stream does not use those from the environment.

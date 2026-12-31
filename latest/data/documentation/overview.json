@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -33,12 +33,16 @@
         {
           "inlineContent" : [
             {
+              "text" : "Pass your Markdown to a ",
+              "type" : "text"
+            },
+            {
               "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : " shows a Markdown source like the text of the system: people can select it across paragraphs, tables and code blocks, VoiceOver knows its headings, links and tables, and it follows the text size, the writing direction and the appearance of the device.",
+              "text" : " to render it like native text. People can select it across paragraphs, tables and code blocks, and navigate its headings, links and tables with VoiceOver. The text follows the text size, writing direction and appearance they have set on their device.",
               "type" : "text"
             }
           ],
@@ -65,81 +69,6 @@
         {
           "inlineContent" : [
             {
-              "text" : "It supports CommonMark and the extensions of GitHub: tables, task lists, strikethrough, automatic links and footnotes. HTML is shown as text, or by a view of your own. Formulas between ",
-              "type" : "text"
-            },
-            {
-              "code" : "$…$",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : ", ",
-              "type" : "text"
-            },
-            {
-              "code" : "$$…$$",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : ", ",
-              "type" : "text"
-            },
-            {
-              "code" : "\\(…\\)",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : " and ",
-              "type" : "text"
-            },
-            {
-              "code" : "\\[…\\]",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : " are drawn if the package trait ",
-              "type" : "text"
-            },
-            {
-              "code" : "Math",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : " is turned on, see ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences",
-              "isActive" : true,
-              "type" : "reference"
-            },
-            {
-              "text" : ". With the trait ",
-              "type" : "text"
-            },
-            {
-              "code" : "SyntaxHighlighting",
-              "type" : "codeVoice"
-            },
-            {
-              "text" : ", code blocks have colors, see ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingCode",
-              "isActive" : true,
-              "type" : "reference"
-            },
-            {
-              "text" : ".",
-              "type" : "text"
-            }
-          ],
-          "type" : "paragraph"
-        },
-        {
-          "inlineContent" : [
-            {
               "text" : "In UIKit and AppKit, use a ",
               "type" : "text"
             },
@@ -154,6 +83,138 @@
             }
           ],
           "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The library supports CommonMark and GitHub’s extensions: tables, task lists, strikethrough, automatic links and footnotes. HTML tags that format text, such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "<br>",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " and ",
+              "type" : "text"
+            },
+            {
+              "code" : "<sub>",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", work as well. All other HTML is shown as text unless you provide a view for it, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Two features are off by default. Enable them with package traits:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "Math",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " renders LaTeX formulas between ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "$…$",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "$$…$$",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "\\(…\\)",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " and ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "\\[…\\]",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", see ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ".",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "SyntaxHighlighting",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " adds colors to code blocks, see ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingCode",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ".",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
         }
       ],
       "kind" : "content"
@@ -189,7 +250,8 @@
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingCode",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages"
       ],
       "title" : "Appearance"
     },
@@ -204,7 +266,7 @@
     {
       "abstract" : [
         {
-          "text" : "The package consists of two targets. Apps import ",
+          "text" : "The library has two public modules. Import ",
           "type" : "text"
         },
         {
@@ -212,11 +274,11 @@
           "type" : "codeVoice"
         },
         {
-          "text" : ", which also contains everything from ",
+          "text" : ", which also gives you everything from ",
           "type" : "text"
         },
         {
-          "code" : "MarkdownCore",
+          "code" : "MarkdownRendererCore",
           "type" : "codeVoice"
         },
         {
@@ -224,12 +286,12 @@
           "type" : "text"
         }
       ],
-      "anchor" : "Targets",
+      "anchor" : "Modules",
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore"
       ],
-      "title" : "Targets"
+      "title" : "Modules"
     }
   ],
   "variants" : [
@@ -246,24 +308,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore": {
-  "abstract" : [
-    {
-      "text" : "The parser and the document model, without any user interface.",
-      "type" : "text"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore",
-  "kind" : "symbol",
-  "role" : "collection",
-  "title" : "MarkdownCore",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -342,10 +390,24 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore": {
+  "abstract" : [
+    {
+      "text" : "Parse Markdown and work with its structure, without any user interface.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRendererCore",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu": {
   "abstract" : [
     {
-      "text" : "Let people quote, mark or translate the text they have selected, and remove commands they do not need.",
+      "text" : "Add your own commands to the menu for selected text, and remove system commands you don’t need.",
       "type" : "text"
     }
   ],
@@ -359,7 +421,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode": {
   "abstract" : [
     {
-      "text" : "Give the keywords, strings and comments in code blocks their own colors.",
+      "text" : "Show the keywords, strings and comments of your code blocks in color.",
       "type" : "text"
     }
   ],
@@ -373,7 +435,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText": {
   "abstract" : [
     {
-      "text" : "Mark parts of a text, and take people to them.",
+      "text" : "Mark ranges of text and scroll to them, for example to build a search.",
       "type" : "text"
     }
   ],
@@ -384,10 +446,24 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/highlightingtext"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences": {
   "abstract" : [
     {
-      "text" : "Find out what works on which platform.",
+      "text" : "Check which features you can use on each platform.",
       "type" : "text"
     }
   ],
@@ -401,7 +477,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
   "abstract" : [
     {
-      "text" : "Keep a chat smooth, with thousands of messages and an answer that is still being written.",
+      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
       "type" : "text"
     }
   ],
@@ -415,21 +491,21 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
   "abstract" : [
     {
-      "text" : "Decide what images and links may do in text that comes from other people or from a language model.",
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
   "kind" : "article",
   "role" : "article",
-  "title" : "Showing text you do not trust",
+  "title" : "Rendering untrusted Markdown",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],
@@ -443,7 +519,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],
@@ -457,7 +533,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit": {
   "abstract" : [
     {
-      "text" : "Show Markdown in a view hierarchy without SwiftUI.",
+      "text" : "Add Markdown to your view hierarchy without SwiftUI.",
       "type" : "text"
     }
   ],

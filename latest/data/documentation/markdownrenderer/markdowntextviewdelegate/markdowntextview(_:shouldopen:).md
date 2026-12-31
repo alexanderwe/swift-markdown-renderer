@@ -35,5 +35,6 @@ Asks whether the system should open a link. Return `false` to handle or to ignor
 
 ## Discussion
 
-Without an implementation, all links are opened except those to files, which could start any app on a Mac. Documents
-from untrusted sources can still contain links to any app that has registered a URL scheme.
+Without an implementation, all links are opened except those to files and file servers, which could start any app on a
+Mac or connect it to a stranger’s server. Documents from untrusted sources can still contain links to any app that has
+registered a URL scheme.

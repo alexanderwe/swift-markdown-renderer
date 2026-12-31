@@ -27,6 +27,8 @@
 
 # plain
 
+The colors and distances of the theme, and nothing but the code.
+
 ```
 static var plain: Self { get }
 ```

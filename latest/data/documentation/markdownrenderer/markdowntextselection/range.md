@@ -27,7 +27,7 @@
 
 # range
 
-The position in [`text`](/documentation/MarkdownCore/MarkdownDocument/text), in UTF-16 code units.
+The position in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), in UTF-16 code units.
 
 ```
 let range: NSRange

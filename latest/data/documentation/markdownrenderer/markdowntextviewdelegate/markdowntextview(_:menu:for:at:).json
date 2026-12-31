@@ -354,7 +354,7 @@
                   "type" : "text"
                 },
                 {
-                  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+                  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
                   "isActive" : true,
                   "type" : "reference"
                 },
@@ -457,7 +457,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The word under the pointer is already selected at this point if nothing else was. The method is not called if the view",
+              "text" : "If the text can be selected and the click was not on the selection, the word under the pointer is selected at this",
               "type" : "text"
             },
             {
@@ -465,7 +465,7 @@
               "type" : "text"
             },
             {
-              "text" : "has a ",
+              "text" : "point. The method is not called if the view has a ",
               "type" : "text"
             },
             {
@@ -505,47 +505,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/text": {
-  "abstract" : [
-    {
-      "text" : "The rendered text, without any Markdown syntax.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "let"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "text"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "text",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument\/text"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -870,6 +833,43 @@
   "title" : "markdownTextView(_:menu:for:at:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:menu:for:at:)-54c8k"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/text"
 }
 }
 }

@@ -20,7 +20,7 @@
       "MarkdownRenderer",
       "SwiftUICore"
     ],
-    "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE22markdownParsingOptionsyQr0D4Core0dgH0VF::SYNTHESIZED::s:16MarkdownRenderer0A4ViewV"
+    "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE22markdownParsingOptionsyQr0dE4Core0dgH0VF::SYNTHESIZED::s:16MarkdownRenderer0A4ViewV"
   },
   "title" : "markdownParsingOptions(_:)"
 }
@@ -36,4 +36,4 @@ nonisolated func markdownParsingOptions(_ options: MarkdownParsingOptions) -> so
 
 ## Discussion
 
-A `MarkdownCore/MarkdownDocument` is already parsed and keeps its options.
+A `MarkdownRendererCore/MarkdownDocument` is already parsed and keeps its options.

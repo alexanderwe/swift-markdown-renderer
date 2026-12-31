@@ -27,6 +27,8 @@
 
 # MarkdownTheme.List
 
+The distances in lists, and the color of their markers.
+
 ```
 struct List
 ```

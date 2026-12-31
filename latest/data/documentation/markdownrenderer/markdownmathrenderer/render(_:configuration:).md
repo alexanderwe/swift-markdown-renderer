@@ -27,6 +27,8 @@
 
 # render(_:configuration:)
 
+Returns the image of a formula. Throwing an error shows the LaTeX source instead.
+
 ```
 func render(_ latex: String, configuration: MarkdownMathConfiguration) async throws(MarkdownMathError) -> MarkdownMathImage
 ```

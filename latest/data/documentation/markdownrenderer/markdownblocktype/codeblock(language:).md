@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A9BlockTypeVAA0A4Core0a4CodeC0VRszrlE04codeC08languageACyAFGSS_tFZ"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A9BlockTypeVAA0aB4Core0a4CodeC0VRszrlE04codeC08languageACyAFGSS_tFZ"
   },
   "title" : "codeBlock(language:)"
 }

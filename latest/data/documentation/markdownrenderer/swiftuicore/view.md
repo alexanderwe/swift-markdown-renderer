@@ -28,7 +28,7 @@
 
 # View
 
-All modifiers can be applied to a whole screen and change the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s in it without creating them again.
+Most modifiers can be applied to a whole screen. All of them change the [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s in it without creating them again.
 
 ```
 extension View

@@ -27,6 +27,8 @@
 
 # MarkdownTheme.Headings
 
+The size, weight and color of headings.
+
 ```
 struct Headings
 ```

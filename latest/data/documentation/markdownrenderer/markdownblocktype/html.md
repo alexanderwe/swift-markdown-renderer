@@ -35,10 +35,11 @@ static var html: `Self` { get }
 
 ## Discussion
 
-Without a view, HTML is shown as text. HTML next to text is not included, such as `<kbd>` in a sentence.
+Without a view, HTML is shown as text. HTML next to text is not included, such as `<kbd>` in a sentence. Neither are
+lines with nothing but `<br>`, which are empty lines.
 
 An empty line ends most blocks of HTML. An element with empty lines consists of several blocks, and the text between them
 is Markdown.
 
-> Important: HTML can contain scripts, and load something from any server. Do not simply show it in a web view if it comes
-> from other people or from a language model.
+> Important: HTML can contain scripts and load content from any server. Do not pass it to a web view unchecked if it
+> comes from other people or from a language model.

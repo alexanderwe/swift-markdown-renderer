@@ -174,7 +174,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -184,6 +184,40 @@
   "title" : "MarkdownRenderer",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle": {
+  "abstract" : [
+    {
+      "text" : "Defines how code blocks look.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlockStyle"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlockStyle"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownCodeBlockStyle",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowncodeblockstyle"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme": {
   "abstract" : [
@@ -221,7 +255,19 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/CodeBlock-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The look of code blocks. A ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " can replace all of it except the size of the font.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {

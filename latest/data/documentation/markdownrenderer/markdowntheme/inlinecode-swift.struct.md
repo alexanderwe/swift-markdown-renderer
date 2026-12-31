@@ -27,6 +27,8 @@
 
 # MarkdownTheme.InlineCode
 
+The look of code within a line of text.
+
 ```
 struct InlineCode
 ```

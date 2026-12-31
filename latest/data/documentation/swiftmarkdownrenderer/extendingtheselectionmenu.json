@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Let people quote, mark or translate the text they have selected, and remove commands they do not need.",
+      "text" : "Add your own commands to the menu for selected text, and remove system commands you don’t need.",
       "type" : "text"
     }
   ],
@@ -34,7 +34,16 @@
         {
           "inlineContent" : [
             {
-              "text" : "When people select text, a menu with commands of the system appears, such as Copy and Look Up. Add your own next to them:",
+              "text" : "When someone selects text, the system shows a menu with commands such as Copy and Look Up. Add your own commands to it with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(menu:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
               "type" : "text"
             }
           ],
@@ -45,7 +54,7 @@
             "MarkdownView(message.text)",
             "    .markdownEditMenu { selection in",
             "        MarkdownMenuButton(\"Quote\", systemImage: \"text.quote\") {",
-            "            draft.quote(selection.text)",
+            "            draft.quote(selection.plainText)",
             "        }",
             "    }"
           ],
@@ -55,7 +64,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "A ",
+              "text" : "You create a ",
               "type" : "text"
             },
             {
@@ -64,7 +73,7 @@
               "type" : "reference"
             },
             {
-              "text" : " is created like a ",
+              "text" : " like a ",
               "type" : "text"
             },
             {
@@ -72,7 +81,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : ", and a ",
+              "text" : ", and group commands in a submenu with a ",
               "type" : "text"
             },
             {
@@ -81,7 +90,7 @@
               "type" : "reference"
             },
             {
-              "text" : " is a submenu. They are not views, because iOS cannot show SwiftUI views in this menu.",
+              "text" : ". These types aren’t views, because iOS can’t show SwiftUI views in this menu.",
               "type" : "text"
             }
           ],
@@ -90,7 +99,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The closure is called whenever the menu opens. The commands can therefore depend on the selection and on the state of the app:",
+              "text" : "The closure runs every time the menu opens, so your commands can depend on the selection and on the state of your app:",
               "type" : "text"
             }
           ],
@@ -110,7 +119,7 @@
             "    }",
             "    MarkdownMenu(\"Rewrite\", systemImage: \"wand.and.sparkles\") {",
             "        for tone in Tone.allCases {",
-            "            MarkdownMenuButton(tone.name) { rewrite(selection.text, tone) }",
+            "            MarkdownMenuButton(tone.name) { rewrite(selection.plainText, tone) }",
             "                .disabled(!assistant.isAvailable)",
             "        }",
             "    }",
@@ -122,22 +131,31 @@
         {
           "inlineContent" : [
             {
-              "text" : "On an iPhone, there is only room for one or two of your commands before people have to open the rest of the menu. Put the most important one first and choose short titles. The images only appear when the whole menu is open, and macOS 27 usually hides them.",
+              "text" : "An iPhone only has room for one or two of your commands before people have to expand the menu. Put the most important one first and keep the titles short. Images only appear in the expanded menu, and macOS 27 usually hides them.",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
         },
         {
-          "anchor" : "Remove-commands-of-the-system",
+          "anchor" : "Remove-system-commands",
           "level" : 3,
-          "text" : "Remove commands of the system",
+          "text" : "Remove system commands",
           "type" : "heading"
         },
         {
           "inlineContent" : [
             {
-              "text" : "If a command does not fit your app, or if you have a better one, remove it:",
+              "text" : "If a system command doesn’t fit your app, or if you replace it with your own, remove it with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(removing:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
               "type" : "text"
             }
           ],
@@ -147,9 +165,9 @@
           "code" : [
             "MarkdownView(message.text)",
             "    .markdownEditMenu { selection in",
-            "        MarkdownMenuButton(\"Translate\", systemImage: \"translate\") { translate(selection.text) }",
+            "        MarkdownMenuButton(\"Translate\", systemImage: \"translate\") { translate(selection.plainText) }",
             "    }",
-            "    .markdownEditMenuRemoveCommands(.lookUp)"
+            "    .markdownEditMenu(removing: .lookUp)"
           ],
           "syntax" : "swift",
           "type" : "codeListing"
@@ -166,7 +184,7 @@
               "type" : "reference"
             },
             {
-              "text" : " instead. These commands exist:",
+              "text" : " instead. You can remove these commands:",
               "type" : "text"
             }
           ],
@@ -393,7 +411,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Look Up, Translate and Search Web can only be removed together, because the system does not offer a way to tell them apart. The commands for a link stay, and so do those that people have turned on in the accessibility settings, such as Speak.",
+              "text" : "You can only remove Look Up, Translate and Search Web together, because the system doesn’t offer a way to tell them apart. The commands for links always stay, and so do those someone has turned on in the accessibility settings, such as Speak.",
               "type" : "text"
             }
           ],
@@ -402,7 +420,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "This only changes the menu. People can still copy the text with the keyboard or drag it to another app. If they should not be able to do that, turn off the selection with ",
+              "text" : "Removing a command only changes the menu. Without Copy, people can still copy text with the keyboard, and on a Mac they can also drag it to another app. To prevent that, disable the selection with ",
               "type" : "text"
             },
             {
@@ -418,20 +436,20 @@
           "type" : "paragraph"
         },
         {
-          "anchor" : "Use-the-Markdown-of-the-selection",
+          "anchor" : "Get-the-Markdown-of-the-selection",
           "level" : 3,
-          "text" : "Use the Markdown of the selection",
+          "text" : "Get the Markdown of the selection",
           "type" : "heading"
         },
         {
           "inlineContent" : [
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/text",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/plainText",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : " is what people get when they copy the text. To keep the formatting, find the part of the source:",
+              "text" : " contains the text as it would be copied, without its formatting. If you need the Markdown, use the range of the selection to find the matching part of the source:",
               "type" : "text"
             }
           ],
@@ -449,24 +467,125 @@
           "type" : "codeListing"
         },
         {
-          "anchor" : "Change-the-whole-menu-in-UIKit-and-AppKit",
+          "anchor" : "Read-and-change-the-selection-yourself",
           "level" : 3,
-          "text" : "Change the whole menu in UIKit and AppKit",
+          "text" : "Read and change the selection yourself",
           "type" : "heading"
         },
         {
           "inlineContent" : [
             {
-              "text" : "The delegate of a ",
+              "text" : "Your commands don’t have to be in the menu. With ",
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownSelection(_:)",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : " gets the menu without the ",
+              "text" : ", your app always knows what is selected, for example to offer a button in the toolbar:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct NoteView: View {",
+            "    let document: MarkdownDocument",
+            "    let quote: (String) -> Void",
+            "    @State private var selection: NSRange?",
+            "",
+            "    var body: some View {",
+            "        ScrollView {",
+            "            MarkdownView(document)",
+            "                .markdownSelection($selection)",
+            "        }",
+            "        .toolbar {",
+            "            Button(\"Quote\", systemImage: \"text.quote\") {",
+            "                if let selection { quote(document.plainText(in: selection)) }",
+            "            }",
+            "            .disabled(selection == nil)",
+            "        }",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "It also works the other way around: set a range to select text, or ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to remove the selection. Ranges count UTF-16 code units in ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", which is the text on screen and not the source. They mean something different in every document, so apply the modifier to a single ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "In UIKit and AppKit, use ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/selectedRange",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Customize-the-whole-menu-in-UIKit-and-AppKit",
+          "level" : 3,
+          "text" : "Customize the whole menu in UIKit and AppKit",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "For full control over the menu, implement the menu method of ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextViewDelegate",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". You receive the menu without the ",
               "type" : "text"
             },
             {
@@ -475,7 +594,7 @@
               "type" : "reference"
             },
             {
-              "text" : ". It can add and reorder commands, and remove more of them for a certain selection. In UIKit, the method works like the one of a ",
+              "text" : ", and can add, reorder or remove commands depending on the selection. In UIKit, the method works like the one in ",
               "type" : "text"
             },
             {
@@ -496,7 +615,7 @@
             "    editMenuForTextIn range: NSRange,",
             "    suggestedActions: [UIMenuElement],",
             ") -> UIMenu? {",
-            "    let text = textView.document.copyText(in: range)",
+            "    let text = textView.document.plainText(in: range)",
             "    let quote = UIAction(title: \"Quote\", image: UIImage(systemName: \"text.quote\")) { [weak self] _ in",
             "        self?.quote(text)",
             "    }",
@@ -509,7 +628,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "In AppKit, it works like the one of an ",
+              "text" : "In AppKit, it works like the one in ",
               "type" : "text"
             },
             {
@@ -542,15 +661,15 @@
           "type" : "codeListing"
         },
         {
-          "anchor" : "Consider-people-who-use-VoiceOver",
+          "anchor" : "Support-VoiceOver",
           "level" : 3,
-          "text" : "Consider people who use VoiceOver",
+          "text" : "Support VoiceOver",
           "type" : "heading"
         },
         {
           "inlineContent" : [
             {
-              "text" : "On iOS, VoiceOver moves from paragraph to paragraph instead of selecting text. It offers your commands as actions of each paragraph and table cell, and calls your code with the whole text of it. Therefore use the text and the range you get, and not the current selection of the view. On macOS, VoiceOver opens the same menu as a click.",
+              "text" : "On iOS, VoiceOver moves from paragraph to paragraph and doesn’t select text. Instead, it offers your commands as actions of each paragraph and table cell, and passes the whole text of that paragraph or cell to your code. The view’s current selection can be empty or a different text in this case, so always use the text and the range your code receives. On macOS, VoiceOver opens the same menu as a click.",
               "type" : "text"
             }
           ],
@@ -591,11 +710,11 @@
       "title" : "Creating a menu"
     },
     {
-      "anchor" : "Removing-commands-of-the-system",
+      "anchor" : "Removing-system-commands",
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownSystemCommands"
       ],
-      "title" : "Removing commands of the system"
+      "title" : "Removing system commands"
     }
   ],
   "variants" : [
@@ -1046,7 +1165,7 @@
       "type" : "reference"
     },
     {
-      "text" : " when somebody opens the menu for it.",
+      "text" : " when the user opens the menu for it.",
       "type" : "text"
     }
   ],
@@ -1077,7 +1196,7 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextselection"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelection/text": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelection/plainText": {
   "abstract" : [
     {
       "text" : "The selected text, in the same form in which it is copied.",
@@ -1095,7 +1214,7 @@
     },
     {
       "kind" : "identifier",
-      "text" : "text"
+      "text" : "plainText"
     },
     {
       "kind" : "text",
@@ -1107,12 +1226,12 @@
       "text" : "String"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/text",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextSelection\/plainText",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text",
+  "title" : "plainText",
   "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntextselection\/text"
+  "url" : "\/documentation\/markdownrenderer\/markdowntextselection\/plaintext"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView": {
   "abstract" : [
@@ -1185,6 +1304,107 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview\/removedmenucommands"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/selectedRange": {
+  "abstract" : [
+    {
+      "text" : "The selected part of ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ", or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " if nothing is selected.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "selectedRange"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "c:@T@NSRange",
+      "text" : "NSRange"
+    },
+    {
+      "kind" : "text",
+      "text" : "?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/selectedRange",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "selectedRange",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/selectedrange"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextViewDelegate": {
+  "abstract" : [
+    {
+      "text" : "Receives events of a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextViewDelegate"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextViewDelegate",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextViewDelegate"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextViewDelegate",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
   "abstract" : [
     {
@@ -1222,7 +1442,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
   "abstract" : [
     {
-      "text" : "Adds commands to the menu that appears when people select text in ",
+      "text" : "Adds your commands to the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {
@@ -1308,10 +1528,10 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(menu:)"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(removing:)": {
   "abstract" : [
     {
-      "text" : "Controls whether people can select the text of ",
+      "text" : "Removes system commands from the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {
@@ -1321,6 +1541,149 @@
     },
     {
       "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownEditMenu"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "removing"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A14SystemCommandsV",
+      "text" : "MarkdownSystemCommands"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(removing:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownEditMenu(removing:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(removing:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownSelection(_:)": {
+  "abstract" : [
+    {
+      "text" : "Reads and changes the selection of the ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " within this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownSelection"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI7BindingV",
+      "text" : "Binding"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "c:@T@NSRange",
+      "text" : "NSRange"
+    },
+    {
+      "kind" : "text",
+      "text" : "?>) -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownSelection(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownSelection(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownselection(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)": {
+  "abstract" : [
+    {
+      "text" : "Controls whether the text of ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view can be selected.",
       "type" : "text"
     }
   ],
@@ -1371,10 +1734,47 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowntextselection(_:)"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/text"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -1388,7 +1788,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText": {
   "abstract" : [
     {
-      "text" : "Mark parts of a text, and take people to them.",
+      "text" : "Mark ranges of text and scroll to them, for example to build a search.",
       "type" : "text"
     }
   ],

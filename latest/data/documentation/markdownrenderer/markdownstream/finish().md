@@ -35,4 +35,4 @@ Marks the end of the text, so that markup without an end is shown as normal text
 
 ## Discussion
 
-Call this also if the text breaks off, for example after an error.
+Call it even if the text breaks off early, for example after an error.

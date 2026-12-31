@@ -149,7 +149,7 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenuRemoveCommands(_:)",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(removing:)",
               "isActive" : true,
               "type" : "reference"
             },
@@ -297,7 +297,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -849,7 +849,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelectability": {
   "abstract" : [
     {
-      "text" : "Whether people can select text.",
+      "text" : "Whether text can be selected.",
       "type" : "text"
     }
   ],
@@ -892,7 +892,7 @@
       "type" : "reference"
     },
     {
-      "text" : " when somebody opens the menu for it.",
+      "text" : " when the user opens the menu for it.",
       "type" : "text"
     }
   ],
@@ -960,7 +960,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
   "abstract" : [
     {
-      "text" : "Adds commands to the menu that appears when people select text in ",
+      "text" : "Adds your commands to the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {
@@ -1046,10 +1046,10 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(menu:)"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenuRemoveCommands(_:)": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(removing:)": {
   "abstract" : [
     {
-      "text" : "Removes commands of the system from the menu that appears when people select text in ",
+      "text" : "Removes system commands from the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {
@@ -1073,11 +1073,19 @@
     },
     {
       "kind" : "identifier",
-      "text" : "markdownEditMenuRemoveCommands"
+      "text" : "markdownEditMenu"
     },
     {
       "kind" : "text",
       "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "removing"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
     },
     {
       "kind" : "typeIdentifier",
@@ -1102,12 +1110,12 @@
       "text" : "View"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenuRemoveCommands(_:)",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(removing:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "markdownEditMenuRemoveCommands(_:)",
+  "title" : "markdownEditMenu(removing:)",
   "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenuremovecommands(_:)"
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(removing:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/s10SetAlgebraP": {
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/s10SetAlgebraP",

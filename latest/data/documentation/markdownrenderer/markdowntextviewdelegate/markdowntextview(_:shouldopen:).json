@@ -258,7 +258,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Without an implementation, all links are opened except those to files, which could start any app on a Mac. Documents",
+              "text" : "Without an implementation, all links are opened except those to files and file servers, which could start any app on a",
               "type" : "text"
             },
             {
@@ -266,7 +266,15 @@
               "type" : "text"
             },
             {
-              "text" : "from untrusted sources can still contain links to any app that has registered a URL scheme.",
+              "text" : "Mac or connect it to a stranger’s server. Documents from untrusted sources can still contain links to any app that has",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "registered a URL scheme.",
               "type" : "text"
             }
           ],
@@ -301,7 +309,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],

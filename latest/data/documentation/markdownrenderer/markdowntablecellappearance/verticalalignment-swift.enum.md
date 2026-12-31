@@ -27,6 +27,8 @@
 
 # MarkdownTableCellAppearance.VerticalAlignment
 
+The position of the text in a cell that is higher than its text.
+
 ```
 enum VerticalAlignment
 ```

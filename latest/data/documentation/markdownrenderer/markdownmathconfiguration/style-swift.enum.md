@@ -27,6 +27,8 @@
 
 # MarkdownMathConfiguration.Style
 
+Whether a formula is part of a sentence or stands on its own.
+
 ```
 enum Style
 ```

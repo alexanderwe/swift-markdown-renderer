@@ -35,4 +35,4 @@ struct MarkdownMenuButton
 
 ## Overview
 
-It is created in the same way as a `Button`.
+It is created in the same way as a `Button`. The role has no effect on macOS.

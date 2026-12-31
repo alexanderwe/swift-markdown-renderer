@@ -27,7 +27,7 @@
 
 # linkColor
 
-The color of links, or `nil` to use the tint of the view.
+The color of links, or `nil` to use the tint of the view. On macOS, `nil` stands for the accent color.
 
 ```
 var linkColor: Color?

@@ -35,7 +35,7 @@ struct MarkdownBlockType<Content> where Content : Hashable, Content : Sendable
 
 ## Overview
 
-`Content` is what the view gets, for example a [`MarkdownTable`](/documentation/MarkdownCore/MarkdownTable) for [`table`](/documentation/MarkdownRenderer/MarkdownBlockType/table):
+`Content` is what the view gets, for example a [`MarkdownTable`](/documentation/MarkdownRendererCore/MarkdownTable) for [`table`](/documentation/MarkdownRenderer/MarkdownBlockType/table):
 
 ```swift
 MarkdownView(text)

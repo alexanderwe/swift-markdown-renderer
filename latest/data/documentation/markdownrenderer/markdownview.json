@@ -150,10 +150,11 @@
     {
       "kind" : "mentions",
       "mentions" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit"
       ]
     },
@@ -416,7 +417,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Links are opened with the ",
+              "text" : "Links open with the ",
               "type" : "text"
             },
             {
@@ -424,7 +425,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " action of the environment. Replace it to ask people first or to handle links in the",
+              "text" : " action of the environment. Replace it to ask for confirmation first or to handle links in your",
               "type" : "text"
             },
             {
@@ -432,7 +433,7 @@
               "type" : "text"
             },
             {
-              "text" : "app, which is recommended for text from sources you do not trust. Links to files do nothing by default, see",
+              "text" : "app, which is recommended for text you do not trust. Links to files and file servers do nothing by default, see",
               "type" : "text"
             },
             {
@@ -479,7 +480,8 @@
       "anchor" : "Essentials",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextViewDelegate"
       ],
       "title" : "Essentials"
     }
@@ -490,7 +492,7 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:)-192cs",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:)-6ns9h",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:)-75r9g",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:isComplete:)"
       ],
       "title" : "Initializers"
@@ -535,7 +537,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -614,6 +616,49 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextViewDelegate": {
+  "abstract" : [
+    {
+      "text" : "Receives events of a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextViewDelegate"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextViewDelegate",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextViewDelegate"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextViewDelegate",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme": {
   "abstract" : [
     {
@@ -659,7 +704,15 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to use the tint of the view.",
+      "text" : " to use the tint of the view. On macOS, ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " stands for the accent color.",
       "type" : "text"
     }
   ],
@@ -817,7 +870,7 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview\/init(_:)-192cs"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/init(_:)-6ns9h": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/init(_:)-75r9g": {
   "abstract" : [
     {
       "text" : "Creates a view for a document that is already parsed.",
@@ -835,7 +888,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
       "text" : "MarkdownDocument"
     },
     {
@@ -843,12 +896,12 @@
       "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:)-6ns9h",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:)-75r9g",
   "kind" : "symbol",
   "role" : "symbol",
   "title" : "init(_:)",
   "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdownview\/init(_:)-6ns9h"
+  "url" : "\/documentation\/markdownrenderer\/markdownview\/init(_:)-75r9g"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/init(_:isComplete:)": {
   "abstract" : [
@@ -903,7 +956,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether links to files are passed to the ",
+      "text" : "Controls whether links to files and file servers are passed to the ",
       "type" : "text"
     },
     {
@@ -965,7 +1018,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether people can select the text of ",
+      "text" : "Controls whether the text of ",
       "type" : "text"
     },
     {
@@ -974,7 +1027,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view can be selected.",
       "type" : "text"
     }
   ],
@@ -1088,10 +1141,24 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowntheme(_:)"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences": {
   "abstract" : [
     {
-      "text" : "Find out what works on which platform.",
+      "text" : "Check which features you can use on each platform.",
       "type" : "text"
     }
   ],
@@ -1105,7 +1172,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
   "abstract" : [
     {
-      "text" : "Keep a chat smooth, with thousands of messages and an answer that is still being written.",
+      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
       "type" : "text"
     }
   ],
@@ -1119,7 +1186,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],
@@ -1133,7 +1200,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],
@@ -1147,7 +1214,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit": {
   "abstract" : [
     {
-      "text" : "Show Markdown in a view hierarchy without SwiftUI.",
+      "text" : "Add Markdown to your view hierarchy without SwiftUI.",
       "type" : "text"
     }
   ],

@@ -161,7 +161,7 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/init(background:foreground:font:fontWeight:padding:alignment:verticalAlignment:)"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/init(background:textColor:font:fontWeight:padding:alignment:verticalAlignment:)"
       ],
       "title" : "Initializers"
     },
@@ -173,8 +173,8 @@
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/background",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/font",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/fontWeight",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/foreground",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/padding",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/textColor",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/verticalAlignment-swift.property"
       ],
       "title" : "Instance Properties"
@@ -239,7 +239,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -297,7 +297,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/VerticalAlignment-swift.enum": {
   "abstract" : [
-
+    {
+      "text" : "The position of the text in a cell that is higher than its text.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -360,7 +363,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV",
       "text" : "MarkdownTable"
     },
     {
@@ -369,7 +372,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV9AlignmentO",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV9AlignmentO",
       "text" : "Alignment"
     },
     {
@@ -560,55 +563,6 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/fontweight"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/foreground": {
-  "abstract" : [
-    {
-      "text" : "The text color, or ",
-      "type" : "text"
-    },
-    {
-      "code" : "nil",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : " to use the color of the theme.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "var"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "foreground"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:7SwiftUI5ColorV",
-      "text" : "Color"
-    },
-    {
-      "kind" : "text",
-      "text" : "?"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/foreground",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "foreground",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/foreground"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/hash(into:)": {
   "abstract" : [
 
@@ -663,7 +617,7 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/hash(into:)"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/init(background:foreground:font:fontWeight:padding:alignment:verticalAlignment:)": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/init(background:textColor:font:fontWeight:padding:alignment:verticalAlignment:)": {
   "abstract" : [
 
   ],
@@ -695,7 +649,7 @@
     },
     {
       "kind" : "externalParam",
-      "text" : "foreground"
+      "text" : "textColor"
     },
     {
       "kind" : "text",
@@ -780,7 +734,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV",
       "text" : "MarkdownTable"
     },
     {
@@ -789,7 +743,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV9AlignmentO",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV9AlignmentO",
       "text" : "Alignment"
     },
     {
@@ -814,12 +768,12 @@
       "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/init(background:foreground:font:fontWeight:padding:alignment:verticalAlignment:)",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/init(background:textColor:font:fontWeight:padding:alignment:verticalAlignment:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(background:foreground:font:fontWeight:padding:alignment:verticalAlignment:)",
+  "title" : "init(background:textColor:font:fontWeight:padding:alignment:verticalAlignment:)",
   "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/init(background:foreground:font:fontweight:padding:alignment:verticalalignment:)"
+  "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/init(background:textcolor:font:fontweight:padding:alignment:verticalalignment:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/padding": {
   "abstract" : [
@@ -854,6 +808,55 @@
   "title" : "padding",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/padding"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/textColor": {
+  "abstract" : [
+    {
+      "text" : "The text color, or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " to use the color of the theme.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "textColor"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI5ColorV",
+      "text" : "Color"
+    },
+    {
+      "kind" : "text",
+      "text" : "?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTableCellAppearance\/textColor",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "textColor",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/textcolor"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableCellAppearance/verticalAlignment-swift.property": {
   "abstract" : [

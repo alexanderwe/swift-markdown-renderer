@@ -1,15 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Inherited from ",
-      "type" : "text"
-    },
-    {
-      "code" : "MarkdownStreamingAnimation.rise(duration:)",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : ".",
+      "text" : "Fades new text in while it moves up to its position.",
       "type" : "text"
     }
   ],
@@ -235,6 +227,25 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "kind" : "parameters",
+      "parameters" : [
+        {
+          "content" : [
+            {
+              "inlineContent" : [
+                {
+                  "text" : "The seconds until the text has its final appearance.",
+                  "type" : "text"
+                }
+              ],
+              "type" : "paragraph"
+            }
+          ],
+          "name" : "duration"
+        }
+      ]
     }
   ],
   "schemaVersion" : {
@@ -262,7 +273,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -309,7 +320,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/RiseMarkdownStreamingAnimation/rise(duration:)": {
   "abstract" : [
-
+    {
+      "text" : "Fades new text in while it moves up to its position.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [

@@ -27,6 +27,8 @@
 
 # fade
 
+Fades new text in, which takes about a third of a second.
+
 ```
 static var fade: Self { get }
 ```

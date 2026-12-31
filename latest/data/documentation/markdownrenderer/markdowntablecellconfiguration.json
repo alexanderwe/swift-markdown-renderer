@@ -205,7 +205,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -287,7 +287,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV",
       "text" : "MarkdownTable"
     },
     {
@@ -296,7 +296,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A5TableV9AlignmentO",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A5TableV9AlignmentO",
       "text" : "Alignment"
     },
     {

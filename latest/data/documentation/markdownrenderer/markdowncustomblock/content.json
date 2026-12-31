@@ -5,7 +5,7 @@
       "type" : "text"
     },
     {
-      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownCodeBlock",
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownCodeBlock",
       "isActive" : true,
       "type" : "reference"
     },
@@ -179,44 +179,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownCodeBlock": {
-  "abstract" : [
-    {
-      "text" : "A fenced or indented block of code.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownCodeBlock"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownCodeBlock",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownCodeBlock"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownCodeBlock",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowncodeblock"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -268,7 +234,7 @@
       "type" : "text"
     },
     {
-      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownCodeBlock",
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownCodeBlock",
       "isActive" : true,
       "type" : "reference"
     },
@@ -306,6 +272,40 @@
   "title" : "content",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowncustomblock\/content"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownCodeBlock": {
+  "abstract" : [
+    {
+      "text" : "A fenced or indented block of code.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlock"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownCodeBlock",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlock"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownCodeBlock",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowncodeblock"
 }
 }
 }

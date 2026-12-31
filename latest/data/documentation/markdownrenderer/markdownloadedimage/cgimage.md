@@ -27,6 +27,8 @@
 
 # cgImage
 
+The pixels. For an animated image, this is the first frame.
+
 ```
 let cgImage: CGImage
 ```

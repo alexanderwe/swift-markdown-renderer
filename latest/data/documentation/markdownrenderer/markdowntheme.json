@@ -237,8 +237,8 @@
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/image-swift.property",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/inlineCode-swift.property",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/list-swift.property",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/separator",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/text-swift.property"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/text-swift.property",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/thematicBreak"
       ],
       "title" : "Instance Properties"
     },
@@ -294,7 +294,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -477,7 +477,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/BlockQuote-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The look of quotes and of the bar next to them.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -508,7 +511,19 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/CodeBlock-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The look of code blocks. A ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " can replace all of it except the size of the font.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -550,7 +565,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Headings-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The size, weight and color of headings.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -581,7 +599,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Image-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The size of images, and what surrounds them.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -612,7 +633,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/InlineCode-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The look of code within a line of text.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -677,7 +701,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/List-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The distances in lists, and the color of their markers.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -708,7 +735,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The colors of the text, and how links look.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -1095,43 +1125,6 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntheme\/list-swift.property"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/separator": {
-  "abstract" : [
-    {
-      "text" : "The color of thematic breaks.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "var"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "separator"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:7SwiftUI5ColorV",
-      "text" : "Color"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/separator",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "separator",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntheme\/separator"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/text-swift.property": {
   "abstract" : [
 
@@ -1175,10 +1168,55 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntheme\/text-swift.property"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/thematicBreak": {
+  "abstract" : [
+    {
+      "text" : "The line of a thematic break, which is written as ",
+      "type" : "text"
+    },
+    {
+      "code" : "---",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "thematicBreak"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A6StrokeV",
+      "text" : "MarkdownStroke"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/thematicBreak",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "thematicBreak",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntheme\/thematicbreak"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],

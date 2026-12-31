@@ -27,7 +27,7 @@
 
 # insertText(_:)
 
-Text that is typed is not interesting.
+Ignores typed text, because the document cannot be edited.
 
 ```
 @MainActor override func insertText(_: Any)

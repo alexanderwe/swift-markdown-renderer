@@ -254,6 +254,12 @@
       ]
     },
     {
+      "kind" : "mentions",
+      "mentions" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences"
+      ]
+    },
+    {
       "content" : [
         {
           "anchor" : "discussion",
@@ -280,7 +286,15 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " is turned on.",
+              "text" : " is turned on. On watchOS, formulas always appear",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "as their source, whatever the renderer is.",
               "type" : "text"
             }
           ],
@@ -315,7 +329,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -408,7 +422,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View": {
   "abstract" : [
     {
-      "text" : "All modifiers can be applied to a whole screen and change the ",
+      "text" : "Most modifiers can be applied to a whole screen. All of them change the ",
       "type" : "text"
     },
     {
@@ -519,6 +533,20 @@
   "title" : "markdownMathRenderer(_:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownmathrenderer(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences": {
+  "abstract" : [
+    {
+      "text" : "Check which features you can use on each platform.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Platform differences",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/platformdifferences"
 }
 }
 }

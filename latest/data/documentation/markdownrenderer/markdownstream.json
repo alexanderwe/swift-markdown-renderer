@@ -342,7 +342,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -463,7 +463,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
       "text" : "MarkdownDocument"
     }
   ],
@@ -541,7 +541,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
       "text" : "MarkdownParsingOptions"
     },
     {
@@ -682,7 +682,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
   "abstract" : [
     {
-      "text" : "Keep a chat smooth, with thousands of messages and an answer that is still being written.",
+      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
       "type" : "text"
     }
   ],
@@ -696,7 +696,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit": {
   "abstract" : [
     {
-      "text" : "Show Markdown in a view hierarchy without SwiftUI.",
+      "text" : "Add Markdown to your view hierarchy without SwiftUI.",
       "type" : "text"
     }
   ],

@@ -28,5 +28,5 @@
 # init(frame:)
 
 ```
-@MainActor override init(frame: CGRect)
+@MainActor override convenience init(frame: CGRect)
 ```

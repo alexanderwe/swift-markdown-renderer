@@ -67,6 +67,6 @@ Some modifiers have no effect, because only the views of SwiftUI itself can read
 
 ### Opening links
 
-Links are opened with the `openURL` action of the environment. Replace it to ask people first or to handle links in the
-app, which is recommended for text from sources you do not trust. Links to files do nothing by default, see
+Links open with the `openURL` action of the environment. Replace it to ask for confirmation first or to handle links in your
+app, which is recommended for text you do not trust. Links to files and file servers do nothing by default, see
 [`markdownOpensFileLinks(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)).

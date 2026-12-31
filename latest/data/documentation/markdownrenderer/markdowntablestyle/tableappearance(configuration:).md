@@ -27,6 +27,8 @@
 
 # tableAppearance(configuration:)
 
+Returns the background, the border and the lines of a table.
+
 ```
 func tableAppearance(configuration: TableConfiguration) -> MarkdownTableAppearance
 ```

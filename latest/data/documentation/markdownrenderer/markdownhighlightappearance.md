@@ -35,7 +35,7 @@ struct MarkdownHighlightAppearance
 
 ## Overview
 
-Every line of the text gets a shape of its own. The shape can be any `Shape` of SwiftUI, also in UIKit and AppKit:
+Every line of the text gets its own shape. You can use any SwiftUI `Shape`, even in UIKit and AppKit:
 
 ```swift
 MarkdownHighlightAppearance(background: .green.opacity(0.3), shape: .capsule)

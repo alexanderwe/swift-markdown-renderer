@@ -27,7 +27,7 @@
 
 # MarkdownTextSelection
 
-The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) when somebody opens the menu for it.
+The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) when the user opens the menu for it.
 
 ```
 struct MarkdownTextSelection

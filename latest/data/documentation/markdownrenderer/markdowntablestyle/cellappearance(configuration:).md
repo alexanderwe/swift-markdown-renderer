@@ -27,6 +27,8 @@
 
 # cellAppearance(configuration:)
 
+Returns how a single cell looks.
+
 ```
 func cellAppearance(configuration: CellConfiguration) -> MarkdownTableCellAppearance
 ```

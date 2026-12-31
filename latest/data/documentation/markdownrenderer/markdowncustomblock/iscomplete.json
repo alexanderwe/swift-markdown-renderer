@@ -199,7 +199,7 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownIncrementalParser\/provisionalDocument",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownIncrementalParser\/provisionalDocument",
               "isActive" : true,
               "type" : "reference"
             },
@@ -236,47 +236,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownIncrementalParser/provisionalDocument": {
-  "abstract" : [
-    {
-      "text" : "The document to show while text is still being received.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "var"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "provisionalDocument"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A8DocumentV",
-      "text" : "MarkdownDocument"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownIncrementalParser\/provisionalDocument",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "provisionalDocument",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdownincrementalparser\/provisionaldocument"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -407,6 +370,43 @@
   "title" : "MarkdownStream",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownstream"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownIncrementalParser/provisionalDocument": {
+  "abstract" : [
+    {
+      "text" : "The document to show while text is still being received.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "provisionalDocument"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownIncrementalParser\/provisionalDocument",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "provisionalDocument",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/provisionaldocument"
 }
 }
 }

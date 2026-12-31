@@ -36,8 +36,9 @@ nonisolated func markdownSelection(_ range: Binding<NSRange?>) -> some View
 
 ## Discussion
 
-The range counts UTF-16 code units in `MarkdownCore/MarkdownDocument/text`, which is the text on screen and not its
-source. It is `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
+The range counts UTF-16 code units in `MarkdownRendererCore/MarkdownDocument/text`, which is the text on screen and
+not its source. It is `nil` if nothing is selected. A range that ends behind the text only selects the part that exists.
+On tvOS, only the app can select text. The modifier has no effect on watchOS.
 
 Apply this modifier to a single `MarkdownView`, because a range means something different in every document.
 

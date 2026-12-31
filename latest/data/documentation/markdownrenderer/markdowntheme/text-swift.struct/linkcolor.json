@@ -9,7 +9,15 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to use the tint of the view.",
+      "text" : " to use the tint of the view. On macOS, ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " stands for the accent color.",
       "type" : "text"
     }
   ],
@@ -196,7 +204,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -243,7 +251,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The colors of the text, and how links look.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -283,7 +294,15 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to use the tint of the view.",
+      "text" : " to use the tint of the view. On macOS, ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " stands for the accent color.",
       "type" : "text"
     }
   ],
@@ -324,7 +343,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],

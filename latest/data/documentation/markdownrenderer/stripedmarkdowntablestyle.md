@@ -27,7 +27,7 @@
 
 # StripedMarkdownTableStyle
 
-Tints every other row instead of drawing lines.
+Tints every other row, and only draws a line below the header.
 
 ```
 struct StripedMarkdownTableStyle

@@ -159,6 +159,12 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "kind" : "mentions",
+      "mentions" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations"
+      ]
     }
   ],
   "schemaVersion" : {
@@ -186,7 +192,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -268,6 +274,20 @@
   "title" : "duration",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownstreaminganimation\/duration"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
+  "abstract" : [
+    {
+      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Showing conversations",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showingconversations"
 }
 }
 }

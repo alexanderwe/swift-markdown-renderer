@@ -255,7 +255,7 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
               "isActive" : true,
               "type" : "reference"
             },
@@ -268,7 +268,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " as soon as the range is",
+              "text" : " as soon as the",
               "type" : "text"
             },
             {
@@ -276,7 +276,7 @@
               "type" : "text"
             },
             {
-              "text" : "visible, so the text does not jump back when somebody scrolls away and the view is created again. If the text does not",
+              "text" : "range is visible, so the text does not jump back when the user scrolls away and the view is created again. If the text",
               "type" : "text"
             },
             {
@@ -284,7 +284,7 @@
               "type" : "text"
             },
             {
-              "text" : "exist yet, the view scrolls when it arrives.",
+              "text" : "does not exist yet, the view scrolls when it arrives. The modifier has no effect on watchOS.",
               "type" : "text"
             }
           ],
@@ -396,47 +396,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/text": {
-  "abstract" : [
-    {
-      "text" : "The rendered text, without any Markdown syntax.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "let"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "text"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "text",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument\/text"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -553,10 +516,47 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview\/markdownscrolltarget(_:)"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/text"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText": {
   "abstract" : [
     {
-      "text" : "Mark parts of a text, and take people to them.",
+      "text" : "Mark ranges of text and scroll to them, for example to build a search.",
       "type" : "text"
     }
   ],

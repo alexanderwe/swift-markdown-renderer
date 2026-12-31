@@ -27,8 +27,8 @@
 
 # MarkdownTheme.LinkUnderline.automatic
 
-Only if the user has turned on Button Shapes or Differentiate Without Color in the accessibility settings, and always
-on tvOS.
+Only if the user has turned on Show Borders (Button Shapes in older versions) or Differentiate Without Color in the
+accessibility settings, and always on tvOS.
 
 ```
 case automatic

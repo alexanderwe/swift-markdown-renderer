@@ -27,7 +27,7 @@
 
 # disabled(_:)
 
-Controls whether people can choose the command. It stays visible if they cannot.
+Controls whether the command is disabled. A disabled command stays visible, but the user cannot choose it.
 
 ```
 func disabled(_ isDisabled: Bool = true) -> MarkdownMenuButton

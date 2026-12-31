@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "Shows new text at once. This is the default.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -226,7 +232,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -273,7 +279,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation/identity": {
   "abstract" : [
-
+    {
+      "text" : "Shows new text at once. This is the default.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [

@@ -10,7 +10,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view with a view of its own.",
+      "text" : "s within this view with a view of your own.",
       "type" : "text"
     }
   ],
@@ -493,15 +493,11 @@
         {
           "inlineContent" : [
             {
-              "text" : "The available width is proposed to the view, and it decides about its height. A view without a height of its own, such",
+              "text" : "Your view gets the available width and decides its own height. If it has no height of its own, like a chart, add a",
               "type" : "text"
             },
             {
               "text" : " ",
-              "type" : "text"
-            },
-            {
-              "text" : "as a chart, needs a ",
               "type" : "text"
             },
             {
@@ -518,7 +514,7 @@
               "type" : "reference"
             },
             {
-              "text" : " and handles touches, the",
+              "text" : ", except for your custom block views, and handles",
               "type" : "text"
             },
             {
@@ -526,16 +522,7 @@
               "type" : "text"
             },
             {
-              "text" : "keyboard focus and accessibility itself. Another ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
-              "isActive" : true,
-              "type" : "reference"
-            },
-            {
-              "text" : " inside of it shows all blocks as usual. When people",
+              "text" : "touches, keyboard focus and accessibility itself. Users can only select the block as a whole, and copying it gives them",
               "type" : "text"
             },
             {
@@ -543,7 +530,7 @@
               "type" : "text"
             },
             {
-              "text" : "select text, the block can only be selected as a whole, and copying it gives the original text.",
+              "text" : "the original text.",
               "type" : "text"
             }
           ],
@@ -552,7 +539,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Only the views near the visible area exist. A view keeps its state while the block is still being received, but loses it",
+              "text" : "Only views near the visible area exist. Your view keeps its state while its block is still streaming, but loses it after",
               "type" : "text"
             },
             {
@@ -560,7 +547,7 @@
               "type" : "text"
             },
             {
-              "text" : "when it was far away for some time.",
+              "text" : "being far away for some time.",
               "type" : "text"
             }
           ],
@@ -604,7 +591,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -731,7 +718,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View": {
   "abstract" : [
     {
-      "text" : "All modifiers can be applied to a whole screen and change the ",
+      "text" : "Most modifiers can be applied to a whole screen. All of them change the ",
       "type" : "text"
     },
     {
@@ -784,7 +771,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view with a view of its own.",
+      "text" : "s within this view with a view of your own.",
       "type" : "text"
     }
   ],
@@ -915,7 +902,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],

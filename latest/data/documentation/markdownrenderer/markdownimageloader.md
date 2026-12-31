@@ -35,8 +35,30 @@ protocol MarkdownImageLoader : Hashable, Sendable
 
 ## Overview
 
-[`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) is the standard loader. Create your own one for images that are part of the app or come from a
+[`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) is the standard loader. Create your own for images that are part of the app or come from a
 service that needs more than a URL.
 
+Only a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) can create animated images. If your loader finds GIF files somewhere else, let it pass
+them on to that one, and return the result unchanged:
+
+```swift
+struct AppImageLoader: MarkdownImageLoader {
+    private let loader = {
+        var loader = MarkdownRemoteImageLoader()
+        loader.allowedSchemes = ["file"]
+        return loader
+    }()
+
+    func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
+        guard url.scheme == "app",
+              let file = Bundle.main.url(forResource: url.lastPathComponent, withExtension: nil)
+        else { throw .unsupportedURL }
+        return try await loader.image(for: file)
+    }
+}
+```
+
+If you only have the data of a file, pass it on as a `data` URL.
+
 Images are kept and shared by all views whose loaders are equal. Structures get the `Hashable` conformance for free if all
-their properties are hashable, classes and actors are compared by their identity.
+their properties are hashable. Classes and actors are compared by their identity.

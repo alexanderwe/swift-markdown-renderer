@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "Fades new text in.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -221,6 +227,25 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "kind" : "parameters",
+      "parameters" : [
+        {
+          "content" : [
+            {
+              "inlineContent" : [
+                {
+                  "text" : "The seconds until the text has its final appearance.",
+                  "type" : "text"
+                }
+              ],
+              "type" : "paragraph"
+            }
+          ],
+          "name" : "duration"
+        }
+      ]
     }
   ],
   "schemaVersion" : {
@@ -248,7 +273,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -295,7 +320,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation/fade(duration:)": {
   "abstract" : [
-
+    {
+      "text" : "Fades new text in.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [

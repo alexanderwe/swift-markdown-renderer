@@ -11,22 +11,23 @@
 
 # Using UIKit and AppKit
 
-Show Markdown in a view hierarchy without SwiftUI.
+Add Markdown to your view hierarchy without SwiftUI.
 
 ## Overview
 
-[`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) is a `UIView` or an `NSView` with the same features as [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView). It has an intrinsic height for the width it gets, so constraints for its position and width are enough. It does not scroll, so put long documents into a scroll view.
+[`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) is a `UIView` or an `NSView` with the same features as [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView). It has an intrinsic height for its width, so you only need constraints for its position and width. It doesn’t scroll, so put long documents into a scroll view.
 
 ```swift
 let textView = MarkdownTextView(frame: .zero)
 textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
 textView.tableStyle = .grid
+// Shows the alternative text instead of images.
 textView.imageLoader = nil
 ```
 
-### Follow the selection and links
+### Respond to links and selection changes
 
-[`selectedRange`](/documentation/MarkdownRenderer/MarkdownTextView/selectedRange) counts UTF-16 code units in the text on screen, which is `document.text` and not the source.
+Implement a [`MarkdownTextViewDelegate`](/documentation/MarkdownRenderer/MarkdownTextViewDelegate) to decide which links to open, and to find out when the selection changes. [`selectedRange`](/documentation/MarkdownRenderer/MarkdownTextView/selectedRange) counts UTF-16 code units in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), which is the text on screen and not the source.
 
 ```swift
 final class NoteController: MarkdownTextViewDelegate {
@@ -36,24 +37,24 @@ final class NoteController: MarkdownTextViewDelegate {
 
     func markdownTextViewDidChangeSelection(_ textView: MarkdownTextView) {
         guard let range = textView.selectedRange else { return }
-        show(quote: textView.document.copyText(in: range))
+        show(quote: textView.document.plainText(in: range))
     }
 
     private func show(quote: String) {}
 }
 ```
 
-### Change the menu for selected text
+### Change the selection menu
 
-Set [`removedMenuCommands`](/documentation/MarkdownRenderer/MarkdownTextView/removedMenuCommands) to remove commands of the system, such as Share. The delegate can add commands, with a method like the one of a `UITextViewDelegate` or an `NSTextViewDelegate`. <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu> shows both.
+To remove system commands such as Share, set [`removedMenuCommands`](/documentation/MarkdownRenderer/MarkdownTextView/removedMenuCommands). To add your own commands, implement the menu method of your delegate, which works like the one in `UITextViewDelegate` or `NSTextViewDelegate`. <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu> shows both.
 
 ### Highlight text
 
-Set [`highlights`](/documentation/MarkdownRenderer/MarkdownTextView/highlights) to mark ranges of the same text, and call [`scrollRangeToVisible(_:)`](/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)) to show one of them. <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText> explains how to use them for a search.
+Set [`highlights`](/documentation/MarkdownRenderer/MarkdownTextView/highlights) to mark ranges of the text, and call [`scrollRangeToVisible(_:)`](/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)) to scroll to one of them. To build a search with them, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText>.
 
 ### Show text while it arrives
 
-Set each document of a [`MarkdownStream`](/documentation/MarkdownRenderer/MarkdownStream) with an animation:
+Observe a [`MarkdownStream`](/documentation/MarkdownRenderer/MarkdownStream) and pass each new document to [`setDocument(_:animated:)`](/documentation/MarkdownRenderer/MarkdownTextView/setDocument(_:animated:)):
 
 ```swift
 for await document in Observations({ stream.document }) {

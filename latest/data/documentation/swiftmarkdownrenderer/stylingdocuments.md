@@ -11,11 +11,11 @@
 
 # Styling documents
 
-Match your app with standard modifiers, a theme, and styles for tables and code blocks.
+Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.
 
 ## Overview
 
-Start with the modifiers you know from `Text`. The font, its design and weight, the line spacing, the alignment and the tint all have an effect on a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView), and Dynamic Type keeps working:
+Start with the modifiers you know from `Text`. The font, its design and weight, the line spacing, the alignment and the tint all affect a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView), and Dynamic Type keeps working:
 
 ```swift
 MarkdownView(document)
@@ -25,11 +25,15 @@ MarkdownView(document)
     .tint(.purple)
 ```
 
-SwiftUI does not tell other views about some modifiers. Instead of `foregroundStyle(_:)`, use the theme. Instead of `textSelection(_:)`, use [`markdownTextSelection(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)). On macOS, the tint has no effect on links, so set [`linkColor`](/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct/linkColor).
+SwiftUI keeps the values of some modifiers to itself, so a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) can’t read them. Use these instead:
 
-### Change colors, sizes and distances
+- Instead of `foregroundStyle(_:)`, set ``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct/color``.
+- Instead of `textSelection(_:)`, use ``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)``.
+- Instead of `tint(_:)` on macOS, set ``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct/linkColor``.
 
-A [`MarkdownTheme`](/documentation/MarkdownRenderer/MarkdownTheme) contains everything that is not a matter of the font. Change a copy of the standard theme:
+### Change colors, sizes and spacing
+
+A [`MarkdownTheme`](/documentation/MarkdownRenderer/MarkdownTheme) controls everything the standard modifiers don’t. Start with the default theme and change what you need:
 
 ```swift
 var theme = MarkdownTheme.default
@@ -39,11 +43,11 @@ theme.blockQuote.barColor = .indigo
 theme.blockSpacing = 16
 ```
 
-Apply it with [`markdownTheme(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownTheme(_:)), to a single view or to the whole screen. Use colors that adapt to the dark appearance and to increased contrast, as the standard theme does.
+Apply the theme with [`markdownTheme(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownTheme(_:)), either to a single view or to a whole screen. Choose colors that adapt to dark mode and increased contrast, like those in the default theme.
 
 ### Style tables
 
-There are four styles: [`automatic`](/documentation/MarkdownRenderer/MarkdownTableStyle/automatic), [`grid`](/documentation/MarkdownRenderer/MarkdownTableStyle/grid), [`striped`](/documentation/MarkdownRenderer/MarkdownTableStyle/striped) and [`plain`](/documentation/MarkdownRenderer/MarkdownTableStyle/plain). Create your own one by returning the appearance of the table and of its cells:
+Choose one of the four built-in styles: [`automatic`](/documentation/MarkdownRenderer/MarkdownTableStyle/automatic), [`grid`](/documentation/MarkdownRenderer/MarkdownTableStyle/grid), [`striped`](/documentation/MarkdownRenderer/MarkdownTableStyle/striped) or [`plain`](/documentation/MarkdownRenderer/MarkdownTableStyle/plain). To create your own, return the appearance of the table and of its cells:
 
 ```swift
 struct InvoiceTableStyle: MarkdownTableStyle {
@@ -60,24 +64,33 @@ struct InvoiceTableStyle: MarkdownTableStyle {
 }
 ```
 
-A style describes a table with values and not with views. Its text therefore stays a part of the selection, VoiceOver still finds rows and columns, and long tables scroll as fast as text.
+A style describes the table with values instead of views. The text therefore stays part of the selection, VoiceOver still finds rows and columns, and long tables scroll as fast as text.
 
-The [`MarkdownTableLayout`](/documentation/MarkdownRenderer/MarkdownTableLayout) decides what happens to a table that is too wide: it scrolls, extends beyond the view, or wraps its text.
+To decide what happens to a table that is too wide, set a [`MarkdownTableLayout`](/documentation/MarkdownRenderer/MarkdownTableLayout). The table can scroll, extend beyond the view, or wrap its text.
 
 ### Style code blocks
 
-A [`MarkdownCodeBlockStyle`](/documentation/MarkdownRenderer/MarkdownCodeBlockStyle) works in the same way. It also decides whether there is a header with the language and a button that copies the code:
+A [`MarkdownCodeBlockStyle`](/documentation/MarkdownRenderer/MarkdownCodeBlockStyle) works the same way. You also use it to add a header with the language and a copy button:
 
 ```swift
 struct TerminalStyle: MarkdownCodeBlockStyle {
     func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
         MarkdownCodeBlockAppearance(
             background: .black,
-            color: .green,
+            textColor: .green,
             header: MarkdownCodeBlockAppearance.Header(color: .gray, separator: .separator)
         )
     }
 }
 ```
 
-Keywords, strings and comments can have their own colors. See <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode>.
+Apply your styles to a single view or to a whole screen:
+
+```swift
+MarkdownView(document)
+    .markdownTableStyle(InvoiceTableStyle())
+    .markdownTableLayout(.wraps)
+    .markdownCodeBlockStyle(TerminalStyle())
+```
+
+To change the colors of keywords, strings and comments, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode>.

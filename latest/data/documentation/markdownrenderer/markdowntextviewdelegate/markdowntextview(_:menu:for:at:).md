@@ -50,7 +50,7 @@ The click.
 
 `characterIndex`
 
-The position of the character under the pointer in [`text`](/documentation/MarkdownCore/MarkdownDocument/text), in
+The position of the character under the pointer in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), in
 UTF-16 code units.
 
 ## Return Value
@@ -73,5 +73,5 @@ func markdownTextView(
 }
 ```
 
-The word under the pointer is already selected at this point if nothing else was. The method is not called if the view
-has a `menu` of its own.
+If the text can be selected and the click was not on the selection, the word under the pointer is selected at this
+point. The method is not called if the view has a `menu` of its own.

@@ -27,6 +27,8 @@
 
 # MarkdownTheme.BlockQuote
 
+The look of quotes and of the bar next to them.
+
 ```
 struct BlockQuote
 ```

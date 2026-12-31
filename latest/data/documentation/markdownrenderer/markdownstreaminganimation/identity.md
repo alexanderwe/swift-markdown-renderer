@@ -27,6 +27,8 @@
 
 # identity
 
+Shows new text at once. This is the default.
+
 ```
 static var identity: Self { get }
 ```

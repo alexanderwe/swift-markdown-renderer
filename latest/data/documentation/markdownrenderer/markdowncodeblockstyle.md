@@ -43,7 +43,7 @@ struct TerminalCodeBlockStyle: MarkdownCodeBlockStyle {
     func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance {
         .init(
             background: .black,
-            color: .green,
+            textColor: .green,
             header: .init(color: .gray, showsLanguage: configuration.language != "sh"),
         )
     }

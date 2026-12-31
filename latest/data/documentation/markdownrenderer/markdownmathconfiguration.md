@@ -27,6 +27,8 @@
 
 # MarkdownMathConfiguration
 
+The place where a formula appears, and the size it needs there.
+
 ```
 struct MarkdownMathConfiguration
 ```

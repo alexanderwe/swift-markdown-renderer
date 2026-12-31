@@ -37,9 +37,9 @@ Scrolls the views around this one until a range is visible, and code or a table 
 
 `range`
 
-A part of [`text`](/documentation/MarkdownCore/MarkdownDocument/text).
+A part of [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text).
 
 ## Discussion
 
-Nothing moves if the range is visible already or does not exist. If the view was not laid out yet, for example because
-it was only just added to a list, it scrolls as soon as it has a layout.
+Nothing moves if the range is already visible with a little space around it, or if it does not exist. If the view was
+not laid out yet, for example because it was only just added to a list, it scrolls as soon as it has a layout.

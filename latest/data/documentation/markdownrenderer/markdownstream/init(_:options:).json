@@ -19,7 +19,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:16MarkdownRenderer0A6StreamC_7optionsACSS_0A4Core0A14ParsingOptionsVtcfc",
+    "externalID" : "s:16MarkdownRenderer0A6StreamC_7optionsACSS_0aB4Core0A14ParsingOptionsVtcfc",
     "fragments" : [
       {
         "kind" : "identifier",
@@ -48,7 +48,7 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
         "text" : "MarkdownParsingOptions"
       },
       {
@@ -189,9 +189,9 @@
               "text" : ": "
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownParsingOptions",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions",
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
               "text" : "MarkdownParsingOptions"
             },
             {
@@ -225,7 +225,7 @@
             {
               "inlineContent" : [
                 {
-                  "text" : "The syntax extensions. The stream does not use the ones of the environment.",
+                  "text" : "The syntax extensions. The stream does not use those from the environment.",
                   "type" : "text"
                 }
               ],
@@ -259,44 +259,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownParsingOptions": {
-  "abstract" : [
-    {
-      "text" : "The syntax extensions that are recognized while parsing.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownParsingOptions"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownParsingOptions",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownParsingOptions"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownParsingOptions",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdownparsingoptions"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -376,7 +342,7 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:12MarkdownCore0A14ParsingOptionsV",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
       "text" : "MarkdownParsingOptions"
     },
     {
@@ -390,6 +356,40 @@
   "title" : "init(_:options:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownstream\/init(_:options:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownParsingOptions": {
+  "abstract" : [
+    {
+      "text" : "The syntax extensions that are recognized while parsing.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownParsingOptions"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownParsingOptions"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownParsingOptions",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownparsingoptions"
 }
 }
 }

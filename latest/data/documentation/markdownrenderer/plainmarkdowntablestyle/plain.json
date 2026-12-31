@@ -1,15 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Inherited from ",
-      "type" : "text"
-    },
-    {
-      "code" : "MarkdownTableStyle.plain",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : ".",
+      "text" : "No decoration at all. The text of the first column starts where the paragraphs around the table start.",
       "type" : "text"
     }
   ],
@@ -240,7 +232,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -287,7 +279,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/PlainMarkdownTableStyle/plain": {
   "abstract" : [
-
+    {
+      "text" : "No decoration at all. The text of the first column starts where the paragraphs around the table start.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [

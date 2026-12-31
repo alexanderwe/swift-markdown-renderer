@@ -176,7 +176,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -223,7 +223,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/List-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The distances in lists, and the color of their markers.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {

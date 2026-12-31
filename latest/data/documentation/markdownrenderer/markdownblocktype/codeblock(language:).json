@@ -52,7 +52,7 @@
       ]
     },
     "extendedModule" : "MarkdownRenderer",
-    "externalID" : "s:16MarkdownRenderer0A9BlockTypeVAA0A4Core0a4CodeC0VRszrlE04codeC08languageACyAFGSS_tFZ",
+    "externalID" : "s:16MarkdownRenderer0A9BlockTypeVAA0aB4Core0a4CodeC0VRszrlE04codeC08languageACyAFGSS_tFZ",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -281,7 +281,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],

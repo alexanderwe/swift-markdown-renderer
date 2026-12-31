@@ -27,11 +27,11 @@
 
 # MarkdownRenderer
 
-The views that show Markdown, and everything that changes their appearance and behavior.
+Show Markdown in your app, and customize its appearance and behavior.
 
 ## Overview
 
-Use a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) in SwiftUI and a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) in UIKit and AppKit. The document they show is a [`MarkdownDocument`](/documentation/MarkdownCore/MarkdownDocument), which comes with `import MarkdownRenderer`.
+Use a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) in SwiftUI and a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) in UIKit and AppKit. Both show a [`MarkdownDocument`](/documentation/MarkdownRendererCore/MarkdownDocument), which you also get with `import MarkdownRenderer`.
 
 ## Topics
 
@@ -44,6 +44,10 @@ Shows Markdown with text that can be selected across all paragraphs, code blocks
 [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView)
 
 Shows a Markdown document. Its text can be selected across all paragraphs, code blocks and tables.
+
+[`MarkdownTextViewDelegate`](/documentation/MarkdownRenderer/MarkdownTextViewDelegate)
+
+Receives events of a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView).
 
 ### Conversations
 
@@ -85,7 +89,7 @@ The colors for the parts of the code in a code block.
 
 [`MarkdownSyntaxHighlighter`](/documentation/MarkdownRenderer/MarkdownSyntaxHighlighter)
 
-Finds the keywords, strings, comments and so on in the code of code blocks.
+Finds the keywords, strings, comments and other parts of a code block that get their own color.
 
 [`MarkdownSyntaxToken`](/documentation/MarkdownRenderer/MarkdownSyntaxToken)
 
@@ -111,6 +115,22 @@ Provides the images of a document.
 
 Downloads images and prepares them for the screen. Views use it if no other loader is set.
 
+[`MarkdownImageSession`](/documentation/MarkdownRenderer/MarkdownImageSession)
+
+Downloads the files for a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader).
+
+[`MarkdownImageRequest`](/documentation/MarkdownRenderer/MarkdownImageRequest)
+
+A file that a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) needs.
+
+[`MarkdownLoadedImage`](/documentation/MarkdownRenderer/MarkdownLoadedImage)
+
+An image together with its scale. The images of a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) can also be animated.
+
+[`MarkdownImageError`](/documentation/MarkdownRenderer/MarkdownImageError)
+
+The reasons why an image cannot be shown.
+
 [`MarkdownMathRenderer`](/documentation/MarkdownRenderer/MarkdownMathRenderer)
 
 Turns LaTeX formulas into images.
@@ -119,11 +139,11 @@ Turns LaTeX formulas into images.
 
 [`MarkdownTextSelectability`](/documentation/MarkdownRenderer/MarkdownTextSelectability)
 
-Whether people can select text.
+Whether text can be selected.
 
 [`MarkdownTextSelection`](/documentation/MarkdownRenderer/MarkdownTextSelection)
 
-The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) when somebody opens the menu for it.
+The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) when the user opens the menu for it.
 
 [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton)
 

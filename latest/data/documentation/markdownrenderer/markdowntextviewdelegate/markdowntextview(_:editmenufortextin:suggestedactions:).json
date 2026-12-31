@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Asks for the menu that appears when people select text.",
+      "text" : "Asks for the menu that appears when the user selects text.",
       "type" : "text"
     }
   ],
@@ -291,7 +291,7 @@
                   "type" : "text"
                 },
                 {
-                  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+                  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
                   "isActive" : true,
                   "type" : "reference"
                 },
@@ -401,7 +401,7 @@
             "    _ textView: MarkdownTextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement],",
             ") -> UIMenu? {",
             "    let quote = UIAction(title: \"Quote\", image: UIImage(systemName: \"text.quote\")) { [weak self] _ in",
-            "        self?.quote(textView.document.copyText(in: range))",
+            "        self?.quote(textView.document.plainText(in: range))",
             "    }",
             "    return UIMenu(children: suggestedActions + [quote])",
             "}"
@@ -412,7 +412,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "People who use VoiceOver do not select text. VoiceOver offers the actions of the menu for each paragraph instead, and",
+              "text" : "VoiceOver does not select text. It offers the actions of your menu for each paragraph instead, and asks for them with",
               "type" : "text"
             },
             {
@@ -420,7 +420,7 @@
               "type" : "text"
             },
             {
-              "text" : "asks for them with the range of the whole paragraph and without suggested actions. Therefore use the range, and not",
+              "text" : "the range of the whole paragraph and without suggested actions. Always use the range you receive, and not",
               "type" : "text"
             },
             {
@@ -465,47 +465,10 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/text": {
-  "abstract" : [
-    {
-      "text" : "The rendered text, without any Markdown syntax.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "let"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "text"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "text",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument\/text"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -594,7 +557,7 @@
       "type" : "text"
     },
     {
-      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
       "isActive" : true,
       "type" : "reference"
     },
@@ -691,7 +654,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextViewDelegate/markdownTextView(_:editMenuForTextIn:suggestedActions:)": {
   "abstract" : [
     {
-      "text" : "Asks for the menu that appears when people select text.",
+      "text" : "Asks for the menu that appears when the user selects text.",
       "type" : "text"
     }
   ],
@@ -854,6 +817,43 @@
   "title" : "markdownTextView(_:editMenuForTextIn:suggestedActions:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:editmenufortextin:suggestedactions:)-8vl2v"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/text"
 }
 }
 }

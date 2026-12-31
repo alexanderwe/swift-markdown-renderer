@@ -27,7 +27,7 @@
 
 # markdownTextView(_:editMenuForTextIn:suggestedActions:)
 
-Asks for the menu that appears when people select text.
+Asks for the menu that appears when the user selects text.
 
 ```
 @MainActor func markdownTextView(_ textView: MarkdownTextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?
@@ -41,7 +41,7 @@ The view that shows the menu.
 
 `range`
 
-The position of the text in [`text`](/documentation/MarkdownCore/MarkdownDocument/text), in UTF-16 code units.
+The position of the text in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), in UTF-16 code units.
 
 `suggestedActions`
 
@@ -61,12 +61,12 @@ func markdownTextView(
     _ textView: MarkdownTextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement],
 ) -> UIMenu? {
     let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
-        self?.quote(textView.document.copyText(in: range))
+        self?.quote(textView.document.plainText(in: range))
     }
     return UIMenu(children: suggestedActions + [quote])
 }
 ```
 
-People who use VoiceOver do not select text. VoiceOver offers the actions of the menu for each paragraph instead, and
-asks for them with the range of the whole paragraph and without suggested actions. Therefore use the range, and not
+VoiceOver does not select text. It offers the actions of your menu for each paragraph instead, and asks for them with
+the range of the whole paragraph and without suggested actions. Always use the range you receive, and not
 [`selectedRange`](/documentation/MarkdownRenderer/MarkdownTextView/selectedRange).

@@ -27,7 +27,7 @@
 
 # range
 
-The highlighted part of [`text`](/documentation/MarkdownCore/MarkdownDocument/text), in UTF-16 code units.
+The highlighted part of [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), in UTF-16 code units.
 
 ```
 var range: NSRange

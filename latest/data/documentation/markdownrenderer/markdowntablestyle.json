@@ -346,7 +346,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -625,7 +625,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/automatic": {
   "abstract" : [
-
+    {
+      "text" : "A rounded border, lines between the rows and a tinted header. This is the default.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -698,7 +701,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/cellAppearance(configuration:)": {
   "abstract" : [
-
+    {
+      "text" : "Returns how a single cell looks.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -750,7 +756,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/grid": {
   "abstract" : [
-
+    {
+      "text" : "Lines around every cell.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -823,7 +832,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/plain": {
   "abstract" : [
-
+    {
+      "text" : "No decoration at all. The text of the first column starts where the paragraphs around the table start.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -896,7 +908,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/striped": {
   "abstract" : [
-
+    {
+      "text" : "A tint on every other row, and a line below the header.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [
@@ -969,7 +984,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTableStyle/tableAppearance(configuration:)": {
   "abstract" : [
-
+    {
+      "text" : "Returns the background, the border and the lines of a table.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -1090,7 +1108,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/StripedMarkdownTableStyle": {
   "abstract" : [
     {
-      "text" : "Tints every other row instead of drawing lines.",
+      "text" : "Tints every other row, and only draws a line below the header.",
       "type" : "text"
     }
   ],
@@ -1124,7 +1142,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],

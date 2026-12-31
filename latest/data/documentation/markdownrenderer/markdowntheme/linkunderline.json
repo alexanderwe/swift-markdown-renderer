@@ -205,7 +205,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -323,7 +323,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/LinkUnderline/automatic": {
   "abstract" : [
     {
-      "text" : "Only if the user has turned on Button Shapes or Differentiate Without Color in the accessibility settings, and always",
+      "text" : "Only if the user has turned on Show Borders (Button Shapes in older versions) or Differentiate Without Color in the",
       "type" : "text"
     },
     {
@@ -331,7 +331,7 @@
       "type" : "text"
     },
     {
-      "text" : "on tvOS.",
+      "text" : "accessibility settings, and always on tvOS.",
       "type" : "text"
     }
   ],

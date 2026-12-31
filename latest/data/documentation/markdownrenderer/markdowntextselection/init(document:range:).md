@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A13TextSelectionV8document5rangeAC0A4Core0A8DocumentV_So8_NSRangeVtcfc"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A13TextSelectionV8document5rangeAC0aB4Core0A8DocumentV_So8_NSRangeVtcfc"
   },
   "title" : "init(document:range:)"
 }

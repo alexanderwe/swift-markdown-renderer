@@ -35,8 +35,8 @@ struct MarkdownHighlight
 
 ## Overview
 
-Highlights do not change the layout, and people can still select the text. Without an appearance, they look like the matches
-of a search:
+Highlights do not change the layout, and the text stays selectable. If you do not choose an appearance, they look like the
+matches of a search:
 
 ```swift
 MarkdownView(document)
@@ -45,3 +45,5 @@ MarkdownView(document)
 
 Assistive technologies do not announce highlights. Offer another way to get to them, for example a button for the next match
 that uses [`markdownScrollTarget(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownScrollTarget(_:)).
+
+Blocks that are replaced by a view of your app do not show highlights.

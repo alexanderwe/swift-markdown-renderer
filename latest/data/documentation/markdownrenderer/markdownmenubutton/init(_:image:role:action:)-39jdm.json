@@ -309,7 +309,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -459,7 +459,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
   "abstract" : [
     {
-      "text" : "Adds commands to the menu that appears when people select text in ",
+      "text" : "Adds your commands to the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {

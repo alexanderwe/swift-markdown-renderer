@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "The colors and distances of the theme, and nothing but the code.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -226,7 +232,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -273,7 +279,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle/plain": {
   "abstract" : [
-
+    {
+      "text" : "The colors and distances of the theme, and nothing but the code.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [

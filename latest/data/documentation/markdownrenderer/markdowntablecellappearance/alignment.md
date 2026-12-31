@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A19TableCellAppearanceV9alignment0A4Core0aC0V9AlignmentOSgvp"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A19TableCellAppearanceV9alignment0aB4Core0aC0V9AlignmentOSgvp"
   },
   "title" : "alignment"
 }

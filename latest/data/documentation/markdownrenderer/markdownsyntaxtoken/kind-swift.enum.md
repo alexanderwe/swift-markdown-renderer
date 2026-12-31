@@ -30,5 +30,9 @@
 What a part of the code is. [`MarkdownSyntaxColors`](/documentation/MarkdownRenderer/MarkdownSyntaxColors) has a color for each of them.
 
 ```
-enum Kind
+@nonexhaustive enum Kind
 ```
+
+## Overview
+
+Later versions can add other kinds, so a `switch` over them needs an `@unknown default`.

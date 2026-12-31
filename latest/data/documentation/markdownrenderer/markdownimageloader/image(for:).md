@@ -32,3 +32,8 @@ Returns the image for a URL. Throwing an error shows the alternative text instea
 ```
 func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage
 ```
+
+## Discussion
+
+The function can only throw a [`MarkdownImageError`](/documentation/MarkdownRenderer/MarkdownImageError). Wrap the errors of other functions in
+[`MarkdownImageError.loadingFailed(_:)`](/documentation/MarkdownRenderer/MarkdownImageError/loadingFailed(_:)).

@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Give the keywords, strings and comments in code blocks their own colors.",
+      "text" : "Show the keywords, strings and comments of your code blocks in color.",
       "type" : "text"
     }
   ],
@@ -34,7 +34,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The library contains the parsers of 17 languages. They take up about 14 MB in an app, or 1.5 MB compressed, so they are not part of the package by default. Turn on the trait ",
+              "text" : "The library can highlight code in 17 languages. The parsers add about 14 MB to your app, or 1.5 MB compressed, so they aren’t included by default. To include them, enable the trait ",
               "type" : "text"
             },
             {
@@ -50,7 +50,7 @@
         },
         {
           "code" : [
-            ".package(url: \"…\", from: \"…\", traits: [\"SyntaxHighlighting\"])"
+            ".package(url: \"…\", .upToNextMinor(from: \"…\"), traits: [\"SyntaxHighlighting\"])"
           ],
           "syntax" : null,
           "type" : "codeListing"
@@ -58,7 +58,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "In Xcode, select the project, then the tab ",
+              "text" : "In Xcode, select your project, open the ",
               "type" : "text"
             },
             {
@@ -71,7 +71,7 @@
               "type" : "emphasis"
             },
             {
-              "text" : ", and turn on the trait in the column ",
+              "text" : " tab and enable the trait in the ",
               "type" : "text"
             },
             {
@@ -84,7 +84,7 @@
               "type" : "emphasis"
             },
             {
-              "text" : ". Nothing else is necessary. Every view then highlights the code in these languages:",
+              "text" : " column. All views then highlight code in these languages:",
               "type" : "text"
             }
           ],
@@ -102,7 +102,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The language is the first word after the opening fence, also in a short form such as ",
+              "text" : "The first word after the opening fence determines the language. Short forms such as ",
               "type" : "text"
             },
             {
@@ -118,7 +118,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " or ",
+              "text" : " and ",
               "type" : "text"
             },
             {
@@ -126,7 +126,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : ". JSX is a part of JavaScript, and XML uses the rules of HTML. Code in other languages, or without a language, stays as it is.",
+              "text" : " work as well. JSX is part of JavaScript, and XML uses the rules of HTML. Code in other languages, or without a language, keeps a single color.",
               "type" : "text"
             }
           ],
@@ -141,7 +141,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The colors are a part of the theme. They adapt to the dark appearance and to increased contrast. Change some of them, or start without any:",
+              "text" : "The colors are part of the theme and adapt to dark mode and increased contrast. Change individual colors, or start without any:",
               "type" : "text"
             }
           ],
@@ -163,7 +163,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "A ",
+              "text" : "Your own ",
               "type" : "text"
             },
             {
@@ -172,17 +172,26 @@
               "type" : "reference"
             },
             {
-              "text" : " can have colors of its own. If it only sets the color of the text, such as green on black, all of the code gets this color, because those of the theme could be unreadable on its background.",
+              "text" : " can bring its own colors. If it only sets the text color, such as green on black, all code uses that color, because the colors of the theme might be unreadable on your background.",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
         },
         {
-          "anchor" : "Turn-it-off-for-a-view",
+          "anchor" : "Turn-off-highlighting-for-a-view",
           "level" : 3,
-          "text" : "Turn it off for a view",
+          "text" : "Turn off highlighting for a view",
           "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To keep the code of a single view in one color, remove its highlighter:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
         },
         {
           "code" : [
@@ -195,24 +204,24 @@
         {
           "inlineContent" : [
             {
-              "text" : "A ",
+              "text" : "In UIKit and AppKit, set ",
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/syntaxHighlighter",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : " has the property ",
+              "text" : " to ",
               "type" : "text"
             },
             {
-              "code" : "syntaxHighlighter",
+              "code" : "nil",
               "type" : "codeVoice"
             },
             {
-              "text" : " for this.",
+              "text" : ".",
               "type" : "text"
             }
           ],
@@ -227,7 +236,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Implement a ",
+              "text" : "To support another language, implement a ",
               "type" : "text"
             },
             {
@@ -236,7 +245,7 @@
               "type" : "reference"
             },
             {
-              "text" : ", which also works without the trait. It returns the ranges of the parts that have a meaning, and the theme decides about their colors:",
+              "text" : ". This also works without the trait. Return the ranges of the tokens and what they mean, and the theme provides their colors:",
               "type" : "text"
             }
           ],
@@ -277,23 +286,23 @@
                     {
                       "inlineContent" : [
                         {
-                          "text" : "The text comes first.",
+                          "text" : "Text appears immediately.",
                           "type" : "text"
                         }
                       ],
                       "type" : "strong"
                     },
                     {
-                      "text" : " Code is parsed in the background, starting with the visible blocks. It appears at once and gets its colors a moment later, without moving. After ",
+                      "text" : " Code is parsed in the background, starting with the visible blocks. It gets its colors a moment later, without moving. If you want them to be there from the start, call ",
                       "type" : "text"
                     },
                     {
-                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/prepareLayout(width:in:)",
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/prepareLayout(width:in:)",
                       "isActive" : true,
                       "type" : "reference"
                     },
                     {
-                      "text" : ", it has them from the beginning.",
+                      "text" : " first.",
                       "type" : "text"
                     }
                   ],
@@ -308,14 +317,14 @@
                     {
                       "inlineContent" : [
                         {
-                          "text" : "Text that is still being written",
+                          "text" : "Highlighting works while text is streaming.",
                           "type" : "text"
                         }
                       ],
                       "type" : "strong"
                     },
                     {
-                      "text" : " has colors, too. Only the block that grows is parsed again, and it continues from the previous result.",
+                      "text" : " Only the block that is growing is parsed again, and parsing continues from the previous result.",
                       "type" : "text"
                     }
                   ],
@@ -330,14 +339,14 @@
                     {
                       "inlineContent" : [
                         {
-                          "text" : "There are limits.",
+                          "text" : "Very large code stays in one color.",
                           "type" : "text"
                         }
                       ],
                       "type" : "strong"
                     },
                     {
-                      "text" : " Code with more than 200,000 characters, and code that takes longer than half a second, stays as it is. A single line with more than 5,000 characters has one color. A model or another person can therefore not slow down the app with unusual code.",
+                      "text" : " This applies to code with more than 200,000 characters, code that takes longer than half a second to parse, and single lines with more than 5,000 characters. Unusual input can’t slow down your app this way.",
                       "type" : "text"
                     }
                   ],
@@ -347,6 +356,65 @@
             }
           ],
           "type" : "unorderedList"
+        },
+        {
+          "anchor" : "How-it-works",
+          "level" : 3,
+          "text" : "How it works",
+          "type" : "heading"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "TextKit 2 lays out the code and draws it in a single color, like any other text.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Tree-sitter parses the code in the background and finds keywords, strings, comments and so on.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Core Text redraws the lines in color at their existing positions. The layout doesn’t change, and TextKit still handles the selection.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "orderedList"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Core Text takes over the drawing because TextKit needs two to four times as long for colored code. On watchOS, where TextKit isn’t available, SwiftUI draws the colors.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
         }
       ],
       "kind" : "content"
@@ -366,7 +434,8 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages"
       ],
       "title" : "Appearance"
     }
@@ -385,10 +454,135 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/prepareLayout(width:in:)": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle": {
   "abstract" : [
     {
-      "text" : "Lays out the document in the background, so that a view can show it without any work on the main thread for that.",
+      "text" : "Defines how code blocks look.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlockStyle"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownCodeBlockStyle"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownCodeBlockStyle",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowncodeblockstyle"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownSyntaxHighlighter": {
+  "abstract" : [
+    {
+      "text" : "Finds the keywords, strings, comments and other parts of a code block that get their own color.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownSyntaxHighlighter"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownSyntaxHighlighter",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownSyntaxHighlighter"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownSyntaxHighlighter",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownsyntaxhighlighter"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/syntaxHighlighter": {
+  "abstract" : [
+    {
+      "text" : "Finds the keywords, strings and so on in code blocks, or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " to show all code in one color.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "syntaxHighlighter"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A17SyntaxHighlighterP",
+      "text" : "MarkdownSyntaxHighlighter"
+    },
+    {
+      "kind" : "text",
+      "text" : ")?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/syntaxHighlighter",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "syntaxHighlighter",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/syntaxhighlighter"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/prepareLayout(width:in:)": {
+  "abstract" : [
+    {
+      "text" : "Lays out the document in the background, so that the main thread has nothing left to do when a view shows it.",
       "type" : "text"
     }
   ],
@@ -448,119 +642,17 @@
       "text" : "async"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/prepareLayout(width:in:)",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/prepareLayout(width:in:)",
   "kind" : "symbol",
   "role" : "symbol",
   "title" : "prepareLayout(width:in:)",
   "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument\/preparelayout(width:in:)"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownCodeBlockStyle": {
-  "abstract" : [
-    {
-      "text" : "Defines how code blocks look.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "protocol"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownCodeBlockStyle"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockStyle",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownCodeBlockStyle"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownCodeBlockStyle",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowncodeblockstyle"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownSyntaxHighlighter": {
-  "abstract" : [
-    {
-      "text" : "Finds the keywords, strings, comments and so on in the code of code blocks.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "protocol"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownSyntaxHighlighter"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownSyntaxHighlighter",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownSyntaxHighlighter"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownSyntaxHighlighter",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdownsyntaxhighlighter"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView": {
-  "abstract" : [
-    {
-      "text" : "Shows a Markdown document. Its text can be selected across all paragraphs, code blocks and tables.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "class"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownTextView"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownTextView"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownTextView",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntextview"
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/preparelayout(width:in:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -571,10 +663,24 @@
   "type" : "topic",
   "url" : "\/documentation\/overview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],
@@ -588,7 +694,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],

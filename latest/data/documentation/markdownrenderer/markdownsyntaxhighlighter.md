@@ -27,7 +27,7 @@
 
 # MarkdownSyntaxHighlighter
 
-Finds the keywords, strings, comments and so on in the code of code blocks.
+Finds the keywords, strings, comments and other parts of a code block that get their own color.
 
 ```
 protocol MarkdownSyntaxHighlighter : Hashable, Sendable
@@ -54,4 +54,4 @@ struct AppHighlighter: MarkdownSyntaxHighlighter {
 ```
 
 Results are kept and shared by all views whose highlighters are equal. Structures get the `Hashable` conformance for free if
-all their properties are hashable, classes and actors are compared by their identity.
+all their properties are hashable. Classes and actors are compared by their identity.

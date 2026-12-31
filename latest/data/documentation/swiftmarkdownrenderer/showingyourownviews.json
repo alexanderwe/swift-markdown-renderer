@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],
@@ -34,7 +34,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Some blocks are more than text. A code block in the language ",
+              "text" : "Some blocks work better as a view than as text. For example, you can turn a code block in the language ",
               "type" : "text"
             },
             {
@@ -42,7 +42,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " could be a chart, and a table could be sortable. Use ",
+              "text" : " into a chart, or make a table sortable. Provide your view with ",
               "type" : "text"
             },
             {
@@ -51,7 +51,7 @@
               "type" : "reference"
             },
             {
-              "text" : " to show such blocks with a view of your own:",
+              "text" : ":",
               "type" : "text"
             }
           ],
@@ -89,7 +89,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "A ",
+              "text" : "Use a ",
               "type" : "text"
             },
             {
@@ -98,7 +98,7 @@
               "type" : "reference"
             },
             {
-              "text" : " stands for all code blocks, those in one language, tables, images on a line of their own, formulas, or HTML. The ",
+              "text" : " to choose which blocks to replace: all code blocks or only those in one language, tables, images on a line of their own, formulas, or HTML. Your closure receives a ",
               "type" : "text"
             },
             {
@@ -107,7 +107,7 @@
               "type" : "reference"
             },
             {
-              "text" : " contains the parsed block and its source.",
+              "text" : " with the parsed block and its source.",
               "type" : "text"
             }
           ],
@@ -140,7 +140,306 @@
         {
           "inlineContent" : [
             {
-              "text" : "HTML is shown as text. Choose the elements your app knows, and all others stay as they are:",
+              "text" : "Tags that format text work without a view of your own:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "header" : "row",
+          "rows" : [
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Tags",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Effect",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<br>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Starts a new line, also in a table cell",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<sub>",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "<sup>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Subscript and superscript",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<kbd>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Shows a key or a shortcut in the style of inline code",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<u>",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "<ins>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Underlined text",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<b>",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "<strong>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Bold text",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<i>",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "<em>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Italic text",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "<s>",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "<strike>",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "<del>",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Strikethrough",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ]
+          ],
+          "type" : "table"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Attributes are ignored, and a tag that is never closed stays text. If you want to show these tags as text, set ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions\/parsesInlineHTML",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " to ",
+              "type" : "text"
+            },
+            {
+              "code" : "false",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ". Pass the options to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownParsingOptions(_:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", or to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/parse(_:options:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " if you parse the text yourself.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "All other HTML is shown as text. Provide a view for each element you want to support, and the rest stays as it is:",
               "type" : "text"
             }
           ],
@@ -159,7 +458,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "With ",
+              "text" : "To handle all HTML yourself, including comments and closing tags, use ",
               "type" : "text"
             },
             {
@@ -168,78 +467,51 @@
               "type" : "reference"
             },
             {
-              "text" : ", your view gets everything, also comments and closing tags.",
+              "text" : ".",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
         },
         {
-          "items" : [
+          "inlineContent" : [
             {
-              "content" : [
-                {
-                  "inlineContent" : [
-                    {
-                      "text" : "The library does not interpret HTML. The view gets the source and has to read the attributes itself.",
-                      "type" : "text"
-                    }
-                  ],
-                  "type" : "paragraph"
-                }
-              ]
+              "text" : "Your view receives the source of the element, so you read its attributes yourself. Only HTML on lines of its own becomes a block. HTML within a sentence, such as ",
+              "type" : "text"
             },
             {
-              "content" : [
-                {
-                  "inlineContent" : [
-                    {
-                      "text" : "Only HTML on lines of its own is a block, but not ",
-                      "type" : "text"
-                    },
-                    {
-                      "code" : "<kbd>",
-                      "type" : "codeVoice"
-                    },
-                    {
-                      "text" : " in a sentence.",
-                      "type" : "text"
-                    }
-                  ],
-                  "type" : "paragraph"
-                }
-              ]
+              "code" : "<span>",
+              "type" : "codeVoice"
             },
             {
-              "content" : [
-                {
-                  "inlineContent" : [
-                    {
-                      "text" : "An empty line ends most blocks of HTML. If there are some within ",
-                      "type" : "text"
-                    },
-                    {
-                      "code" : "<details>",
-                      "type" : "codeVoice"
-                    },
-                    {
-                      "text" : ", the element consists of several blocks, with Markdown between them.",
-                      "type" : "text"
-                    }
-                  ],
-                  "type" : "paragraph"
-                }
-              ]
+              "text" : ", stays text, and lines with nothing but ",
+              "type" : "text"
+            },
+            {
+              "code" : "<br>",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " become empty lines. An empty line also ends most HTML blocks, so a ",
+              "type" : "text"
+            },
+            {
+              "code" : "<details>",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " element with empty lines arrives as several blocks, with Markdown between them.",
+              "type" : "text"
             }
           ],
-          "type" : "unorderedList"
+          "type" : "paragraph"
         },
         {
           "content" : [
             {
               "inlineContent" : [
                 {
-                  "text" : "HTML can contain scripts, and load something from any server. Do not simply show it in a web view if it comes from other people or from a language model.",
+                  "text" : "HTML can contain scripts and load content from any server. Don’t pass it to a web view unchecked if it comes from other people or from a language model.",
                   "type" : "text"
                 }
               ],
@@ -251,15 +523,15 @@
           "type" : "aside"
         },
         {
-          "anchor" : "Choose-the-right-tool",
+          "anchor" : "Choose-between-a-view-and-a-style",
           "level" : 3,
-          "text" : "Choose the right tool",
+          "text" : "Choose between a view and a style",
           "type" : "heading"
         },
         {
           "inlineContent" : [
             {
-              "text" : "A view of your own costs more than a block the library draws, and its text cannot be selected. If only the look should be different, create a ",
+              "text" : "A custom view costs more than a block the library draws, and people can’t select the text in it. If you only want to change the appearance, create a ",
               "type" : "text"
             },
             {
@@ -305,7 +577,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "The view gets the available width and decides about its height. A view without a height of its own, such as a chart, needs a ",
+                      "text" : "Your view gets the available width and decides its own height. If it has no height of its own, like a chart, add a ",
                       "type" : "text"
                     },
                     {
@@ -326,7 +598,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Only views near the visible area exist. A view keeps its state while its block is still being received, but loses it after it was far away for some time.",
+                      "text" : "Only views near the visible area exist. Your view keeps its state while its block is still streaming, but loses it after being far away for some time.",
                       "type" : "text"
                     }
                   ],
@@ -339,7 +611,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "People can only select the block as a whole. Copying it gives the original text.",
+                      "text" : "People can only select the block as a whole. Copying it gives them the original text.",
                       "type" : "text"
                     }
                   ],
@@ -352,7 +624,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "The view handles touches, the keyboard focus and accessibility itself. Give it a label if it does not consist of text.",
+                      "text" : "Your view handles touches, keyboard focus and accessibility itself. If it doesn’t consist of text, give it an accessibility label.",
                       "type" : "text"
                     }
                   ],
@@ -365,7 +637,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Another ",
+                      "text" : "If you use another ",
                       "type" : "text"
                     },
                     {
@@ -374,7 +646,7 @@
                       "type" : "reference"
                     },
                     {
-                      "text" : " in the view shows all blocks as usual.",
+                      "text" : " inside your view, it doesn’t inherit your custom block views.",
                       "type" : "text"
                     }
                   ],
@@ -403,7 +675,8 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/StylingDocuments",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingCode"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/HighlightingCode",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages"
       ],
       "title" : "Appearance"
     }
@@ -633,7 +906,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/setBlockView(for:content:)": {
   "abstract" : [
     {
-      "text" : "Shows certain blocks with a view of its own.",
+      "text" : "Shows certain blocks with a view of your own.",
       "type" : "text"
     }
   ],
@@ -794,7 +1067,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view with a view of its own.",
+      "text" : "s within this view with a view of your own.",
       "type" : "text"
     }
   ],
@@ -922,10 +1195,189 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownblockview(for:content:)"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownParsingOptions(_:)": {
+  "abstract" : [
+    {
+      "text" : "Sets the syntax extensions for ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view that show a source.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownParsingOptions"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
+      "text" : "MarkdownParsingOptions"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownParsingOptions(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownParsingOptions(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownparsingoptions(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/parse(_:options:)": {
+  "abstract" : [
+    {
+      "text" : "Parses a Markdown source without blocking the calling actor.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "parse"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "options"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
+      "text" : "MarkdownParsingOptions"
+    },
+    {
+      "kind" : "text",
+      "text" : ") "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "async"
+    },
+    {
+      "kind" : "text",
+      "text" : " -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/parse(_:options:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "parse(_:options:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/parse(_:options:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownParsingOptions/parsesInlineHTML": {
+  "abstract" : [
+    {
+      "text" : "Recognizes the HTML tags within text that only format it.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "parsesInlineHTML"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions\/parsesInlineHTML",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "parsesInlineHTML",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/parsesinlinehtml"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -939,7 +1391,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode": {
   "abstract" : [
     {
-      "text" : "Give the keywords, strings and comments in code blocks their own colors.",
+      "text" : "Show the keywords, strings and comments of your code blocks in color.",
       "type" : "text"
     }
   ],
@@ -950,10 +1402,24 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/highlightingcode"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],

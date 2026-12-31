@@ -27,6 +27,8 @@
 
 # automatic
 
+A rounded border, lines between the rows and a tinted header. This is the default.
+
 ```
 static var automatic: Self { get }
 ```

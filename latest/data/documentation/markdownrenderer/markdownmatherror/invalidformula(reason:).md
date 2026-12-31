@@ -27,7 +27,7 @@
 
 # MarkdownMathError.invalidFormula(reason:)
 
-The LaTeX source is malformed or uses commands the renderer does not know.
+The LaTeX source is malformed or uses commands the renderer does not know. The renderer is not asked again.
 
 ```
 case invalidFormula(reason: String)

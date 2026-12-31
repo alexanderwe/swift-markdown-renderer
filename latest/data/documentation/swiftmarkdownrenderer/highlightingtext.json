@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Mark parts of a text, and take people to them.",
+      "text" : "Mark ranges of text and scroll to them, for example to build a search.",
       "type" : "text"
     }
   ],
@@ -43,7 +43,7 @@
               "type" : "reference"
             },
             {
-              "text" : " gives a range of the text a background. Use it for the matches of a search, for quotes or for comments. The library does not search itself, so the app decides what to look for.",
+              "text" : " gives a range of text a background. Use it to mark search results, quotes or comments. The library doesn’t search the text itself, so you decide which ranges to highlight.",
               "type" : "text"
             }
           ],
@@ -56,12 +56,12 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : ". That is the text on screen and not the source, so a search for ",
+              "text" : ". This is the text on screen and not the Markdown source, so if you search it for ",
               "type" : "text"
             },
             {
@@ -69,7 +69,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " also finds ",
+              "text" : ", you also find ",
               "type" : "text"
             },
             {
@@ -97,7 +97,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "In UIKit and AppKit, a ",
+              "text" : "In UIKit and AppKit, use the same features of ",
               "type" : "text"
             },
             {
@@ -106,7 +106,7 @@
               "type" : "reference"
             },
             {
-              "text" : " has the same features:",
+              "text" : ":",
               "type" : "text"
             }
           ],
@@ -123,7 +123,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Highlights do not change the layout, and people can still select the text. They stay when more text arrives. Remove or replace them together with a different document.",
+              "text" : "Highlights don’t change the layout, and the text stays selectable. They also stay in place when more text arrives. When you switch to a different document, remove or replace them.",
               "type" : "text"
             }
           ],
@@ -143,7 +143,7 @@
               "type" : "reference"
             },
             {
-              "text" : " is a yellow marker that adapts to light and dark mode. ",
+              "text" : " is a yellow marker that adapts to light and dark mode. Use ",
               "type" : "text"
             },
             {
@@ -152,7 +152,7 @@
               "type" : "reference"
             },
             {
-              "text" : " stands out between the others, for example as the current match.",
+              "text" : " for a highlight that should stand out from the others, such as the current match.",
               "type" : "text"
             }
           ],
@@ -161,7 +161,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "For anything else, choose the colors and any ",
+              "text" : "For anything else, choose your own colors and any SwiftUI ",
               "type" : "text"
             },
             {
@@ -169,7 +169,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " of SwiftUI, which also works in UIKit and AppKit. Every line of the text gets a shape of its own:",
+              "text" : ", which also works in UIKit and AppKit. Each line of the text gets its own shape:",
               "type" : "text"
             }
           ],
@@ -192,7 +192,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Without a text color, the text keeps its own colors, such as those of links and code. Set one if the background is so strong that they would be hard to read.",
+              "text" : "If you don’t set a text color, the text keeps its own colors, such as those of links and code. Set one if they would be hard to read on your background.",
               "type" : "text"
             }
           ],
@@ -207,7 +207,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "A row of a lazy stack or a list only exists near the visible area. Scroll to the row until it exists, and to the text in it afterwards:",
+              "text" : "In a lazy stack or a list, a row only exists near the visible area. Scroll to the row until it exists, and then to the text inside it:",
               "type" : "text"
             }
           ],
@@ -280,7 +280,7 @@
                   "type" : "codeVoice"
                 },
                 {
-                  "text" : " without an anchor, and do not use a ",
+                  "text" : " without an anchor, and don’t use a ",
                   "type" : "text"
                 },
                 {
@@ -288,7 +288,7 @@
                   "type" : "codeVoice"
                 },
                 {
-                  "text" : " for this. On iOS, SwiftUI then keeps returning to the edge of the row instead of staying at the text.",
+                  "text" : ". Otherwise, SwiftUI keeps returning to the edge of the row on iOS instead of staying at the text.",
                   "type" : "text"
                 }
               ],
@@ -302,7 +302,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "If a conversation contains messages that are many screens high next to very short ones, a ",
+              "text" : "If your conversation mixes very short messages with messages that are many screens high, a ",
               "type" : "text"
             },
             {
@@ -310,7 +310,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " can miss a row that is far away, whatever is in it. A ",
+              "text" : " can fail to reach a row that is far away. Use a ",
               "type" : "text"
             },
             {
@@ -318,22 +318,22 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " does not have this problem. On tvOS, the text can also move away again if a message is more than a hundred screens high.",
+              "text" : " to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
         },
         {
-          "anchor" : "Use-the-find-bar-of-the-system",
+          "anchor" : "Use-the-system-find-bar",
           "level" : 3,
-          "text" : "Use the find bar of the system",
+          "text" : "Use the system find bar",
           "type" : "heading"
         },
         {
           "inlineContent" : [
             {
-              "text" : "On iOS, iPadOS and visionOS, a ",
+              "text" : "On iOS, iPadOS and visionOS, add a ",
               "type" : "text"
             },
             {
@@ -341,7 +341,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " shows the find bar and asks a ",
+              "text" : " to show the find bar. It asks your ",
               "type" : "text"
             },
             {
@@ -349,7 +349,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " for the matches. The session highlights them:",
+              "text" : " for the matches, and the session highlights them:",
               "type" : "text"
             }
           ],
@@ -432,7 +432,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : ". The sample app also supports the keyboard shortcuts.",
+              "text" : ". The sample app also shows how to support the keyboard shortcuts.",
               "type" : "text"
             }
           ],
@@ -441,7 +441,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "On macOS, a ",
+              "text" : "On macOS, you don’t need any of this. If your ",
               "type" : "text"
             },
             {
@@ -450,7 +450,7 @@
               "type" : "reference"
             },
             {
-              "text" : " that is the document view of an ",
+              "text" : " is the document view of an ",
               "type" : "text"
             },
             {
@@ -458,7 +458,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " already has the find bar of the system, and AppKit draws the matches.",
+              "text" : ", it already has the find bar, and AppKit draws the matches.",
               "type" : "text"
             }
           ],
@@ -500,43 +500,6 @@
   ]
 , 
 "references": {
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownCore/MarkdownDocument/text": {
-  "abstract" : [
-    {
-      "text" : "The rendered text, without any Markdown syntax.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "let"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "text"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownCore\/MarkdownDocument\/text",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "text",
-  "type" : "topic",
-  "url" : "\/documentation\/markdowncore\/markdowndocument\/text"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownHighlight": {
   "abstract" : [
     {
@@ -703,10 +666,47 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/text": {
+  "abstract" : [
+    {
+      "text" : "The rendered text, without any Markdown syntax.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/text",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "text",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/text"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -720,7 +720,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu": {
   "abstract" : [
     {
-      "text" : "Let people quote, mark or translate the text they have selected, and remove commands they do not need.",
+      "text" : "Add your own commands to the menu for selected text, and remove system commands you don’t need.",
       "type" : "text"
     }
   ],

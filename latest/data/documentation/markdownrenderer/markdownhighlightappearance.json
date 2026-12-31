@@ -154,7 +154,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Every line of the text gets a shape of its own. The shape can be any ",
+              "text" : "Every line of the text gets its own shape. You can use any SwiftUI ",
               "type" : "text"
             },
             {
@@ -162,7 +162,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " of SwiftUI, also in UIKit and AppKit:",
+              "text" : ", even in UIKit and AppKit:",
               "type" : "text"
             }
           ],
@@ -259,7 +259,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -771,7 +771,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelectability": {
   "abstract" : [
     {
-      "text" : "Whether people can select text.",
+      "text" : "Whether text can be selected.",
       "type" : "text"
     }
   ],
@@ -814,7 +814,7 @@
       "type" : "reference"
     },
     {
-      "text" : " when somebody opens the menu for it.",
+      "text" : " when the user opens the menu for it.",
       "type" : "text"
     }
   ],
@@ -882,7 +882,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
   "abstract" : [
     {
-      "text" : "Adds commands to the menu that appears when people select text in ",
+      "text" : "Adds your commands to the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {

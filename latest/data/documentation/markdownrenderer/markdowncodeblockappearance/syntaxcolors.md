@@ -35,5 +35,5 @@ var syntaxColors: MarkdownSyntaxColors?
 
 ## Discussion
 
-`nil` stands for those of the theme. If the style has a [`color`](/documentation/MarkdownRenderer/MarkdownCodeBlockAppearance/color) of its own, the whole code has this one, because the
+`nil` stands for those of the theme. If the style has a [`textColor`](/documentation/MarkdownRenderer/MarkdownCodeBlockAppearance/textColor) of its own, the whole code has this one, because the
 theme does not know the background.

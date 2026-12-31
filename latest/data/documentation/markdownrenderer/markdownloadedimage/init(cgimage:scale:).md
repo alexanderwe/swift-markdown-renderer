@@ -27,6 +27,12 @@
 
 # init(cgImage:scale:)
 
+Creates an image without an animation.
+
 ```
 init(cgImage: CGImage, scale: CGFloat = 1)
 ```
+
+## Discussion
+
+To show all frames of a GIF file, let a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) read it, and return its result unchanged.

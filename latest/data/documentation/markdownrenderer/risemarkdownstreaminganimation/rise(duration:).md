@@ -27,6 +27,14 @@
 
 # rise(duration:)
 
+Fades new text in while it moves up to its position.
+
 ```
 static func rise(duration: TimeInterval) -> Self
 ```
+
+## Parameters
+
+`duration`
+
+The seconds until the text has its final appearance.

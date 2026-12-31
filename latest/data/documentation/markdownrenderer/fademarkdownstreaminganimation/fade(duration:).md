@@ -27,6 +27,14 @@
 
 # fade(duration:)
 
+Fades new text in.
+
 ```
 static func fade(duration: TimeInterval) -> Self
 ```
+
+## Parameters
+
+`duration`
+
+The seconds until the text has its final appearance.

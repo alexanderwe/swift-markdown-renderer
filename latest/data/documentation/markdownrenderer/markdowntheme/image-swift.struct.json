@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "The size of images, and what surrounds them.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -168,7 +174,8 @@
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/cornerRadius",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/inlineScale",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/maximumHeight",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/placeholderSize"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/placeholderSize",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/showsPlaybackButton"
       ],
       "title" : "Instance Properties"
     },
@@ -208,7 +215,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -255,7 +262,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Image-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The size of images, and what surrounds them.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -463,6 +473,43 @@
   "title" : "placeholderSize",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntheme\/image-swift.struct\/placeholdersize"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Image-swift.struct/showsPlaybackButton": {
+  "abstract" : [
+    {
+      "text" : "Whether people can pause and play an animated image with a button in its corner.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "showsPlaybackButton"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTheme\/Image-swift.struct\/showsPlaybackButton",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "showsPlaybackButton",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntheme\/image-swift.struct\/showsplaybackbutton"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/s16SendableMetatypeP": {
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/s16SendableMetatypeP",

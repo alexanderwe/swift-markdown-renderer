@@ -162,7 +162,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : ".",
+              "text" : ". The role has no effect on macOS.",
               "type" : "text"
             }
           ],
@@ -244,7 +244,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -421,7 +421,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuButton/disabled(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether people can choose the command. It stays visible if they cannot.",
+      "text" : "Controls whether the command is disabled. A disabled command stays visible, but the user cannot choose it.",
       "type" : "text"
     }
   ],
@@ -889,7 +889,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelectability": {
   "abstract" : [
     {
-      "text" : "Whether people can select text.",
+      "text" : "Whether text can be selected.",
       "type" : "text"
     }
   ],
@@ -932,7 +932,7 @@
       "type" : "reference"
     },
     {
-      "text" : " when somebody opens the menu for it.",
+      "text" : " when the user opens the menu for it.",
       "type" : "text"
     }
   ],
@@ -1000,7 +1000,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
   "abstract" : [
     {
-      "text" : "Adds commands to the menu that appears when people select text in ",
+      "text" : "Adds your commands to the menu that appears when the user selects text in ",
       "type" : "text"
     },
     {

@@ -27,7 +27,7 @@
 
 # setBlockView(for:content:)
 
-Shows certain blocks with a view of its own.
+Shows certain blocks with a view of your own.
 
 ```
 @MainActor func setBlockView<Content>(for type: MarkdownBlockType<Content>, @ViewBuilder content: @escaping @MainActor (MarkdownCustomBlock<Content>) -> some View) where Content : Hashable, Content : Sendable
@@ -53,11 +53,10 @@ textView.setBlockView(for: .codeBlock(language: "mermaid")) { block in
 }
 ```
 
-The available width is proposed to the view, and it decides about its height. A view without a height of its own, such
-as a chart, needs a `frame(height:)`. Wrap views of UIKit or AppKit in a `UIViewRepresentable` or
-`NSViewRepresentable`.
+Your view gets the available width and decides its own height. If it has no height of its own, like a chart, add a
+`frame(height:)`. To use a view of UIKit or AppKit, wrap it in a `UIViewRepresentable` or `NSViewRepresentable`.
 
-When people select text, the block can only be selected as a whole, and copying it gives the original text.
+Users can only select the block as a whole, and copying it gives them the original text.
 
-Only the views near the visible area exist. A view keeps its state while the block is still being received, but loses it
-when it was far away for some time.
+Only views near the visible area exist. Your view keeps its state while its block is still streaming, but loses it after
+being far away for some time.

@@ -43,5 +43,4 @@ The highlighter, or `nil` to show all code in one color.
 ## Discussion
 
 By default, `TreeSitterHighlighter` does this if the package trait `SyntaxHighlighting` is turned on. The colors are a
-part
-of the theme, see [`MarkdownSyntaxColors`](/documentation/MarkdownRenderer/MarkdownSyntaxColors).
+part of the theme, see [`MarkdownSyntaxColors`](/documentation/MarkdownRenderer/MarkdownSyntaxColors).

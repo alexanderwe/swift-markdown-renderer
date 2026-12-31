@@ -42,4 +42,5 @@ The renderer, or `nil` to show the LaTeX source instead.
 
 ## Discussion
 
-By default, `SwiftMathRenderer` draws them if the package trait `Math` is turned on.
+By default, `SwiftMathRenderer` draws them if the package trait `Math` is turned on. On watchOS, formulas always appear
+as their source, whatever the renderer is.

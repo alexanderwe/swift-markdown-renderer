@@ -1,15 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Inherited from ",
-      "type" : "text"
-    },
-    {
-      "code" : "MarkdownCodeBlockStyle.automatic",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : ".",
+      "text" : "The colors and distances of the theme, with the language and a button for copying above the code. This is the default.",
       "type" : "text"
     }
   ],
@@ -240,7 +232,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -287,7 +279,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/AutomaticMarkdownCodeBlockStyle/automatic": {
   "abstract" : [
-
+    {
+      "text" : "The colors and distances of the theme, with the language and a button for copying above the code. This is the default.",
+      "type" : "text"
+    }
   ],
   "conformance" : {
     "availabilityPrefix" : [

@@ -36,5 +36,5 @@ var allowedSchemes: Set
 ## Discussion
 
 By default, these are `https` and `data`. A `data` URL contains the image itself, so loading it reveals nothing. Add
-`http` only for servers you know, because everybody in the same network can see and replace such images. Add `file` only
-if you know the text.
+`http` only for servers you know, because anyone in the same network can see and replace such images. Add `file` only if
+you trust the text.

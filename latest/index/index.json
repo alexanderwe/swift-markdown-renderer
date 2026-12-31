@@ -31,7 +31,7 @@
           },
           {
             "path" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext",
-            "title" : "Showing text you do not trust",
+            "title" : "Rendering untrusted Markdown",
             "type" : "article"
           },
           {
@@ -51,6 +51,11 @@
           {
             "path" : "\/documentation\/swiftmarkdownrenderer\/showingyourownviews",
             "title" : "Showing your own views",
+            "type" : "article"
+          },
+          {
+            "path" : "\/documentation\/swiftmarkdownrenderer\/loadingimages",
+            "title" : "Loading images from your own sources",
             "type" : "article"
           },
           {
@@ -160,13 +165,13 @@
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/range",
-                    "title" : "let range: NSRange",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/plaintext",
+                    "title" : "var plainText: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/text",
-                    "title" : "var text: String",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/range",
+                    "title" : "let range: NSRange",
                     "type" : "property"
                   },
                   {
@@ -256,7 +261,7 @@
                 "type" : "struct"
               },
               {
-                "title" : "Removing commands of the system",
+                "title" : "Removing system commands",
                 "type" : "groupMarker"
               },
               {
@@ -522,7 +527,7 @@
             "type" : "collection"
           },
           {
-            "title" : "Targets",
+            "title" : "Modules",
             "type" : "groupMarker"
           },
           {
@@ -543,7 +548,7 @@
                     "type" : "init"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdownview\/init(_:)-6ns9h",
+                    "path" : "\/documentation\/markdownrenderer\/markdownview\/init(_:)-75r9g",
                     "title" : "init(MarkdownDocument)",
                     "type" : "init"
                   },
@@ -10868,6 +10873,16 @@
                     "type" : "method"
                   },
                   {
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextview\/mouseentered(with:)",
+                    "title" : "func mouseEntered(with: NSEvent)",
+                    "type" : "method"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextview\/mouseexited(with:)",
+                    "title" : "func mouseExited(with: NSEvent)",
+                    "type" : "method"
+                  },
+                  {
                     "path" : "\/documentation\/markdownrenderer\/markdowntextview\/mousemoved(with:)",
                     "title" : "func mouseMoved(with: NSEvent)",
                     "type" : "method"
@@ -11076,6 +11091,81 @@
                 "path" : "\/documentation\/markdownrenderer\/markdowntextview",
                 "title" : "MarkdownTextView",
                 "type" : "class"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Instance Methods",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "MarkdownTextViewDelegate Implementations",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:editmenufortextin:suggestedactions:)-8vl2v",
+                        "title" : "func markdownTextView(MarkdownTextView, editMenuForTextIn: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:editmenufortextin:suggestedactions:)",
+                    "title" : "func markdownTextView(MarkdownTextView, editMenuForTextIn: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?",
+                    "type" : "method"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "MarkdownTextViewDelegate Implementations",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:menu:for:at:)-54c8k",
+                        "title" : "func markdownTextView(MarkdownTextView, menu: NSMenu, for: NSEvent, at: Int) -> NSMenu?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:menu:for:at:)",
+                    "title" : "func markdownTextView(MarkdownTextView, menu: NSMenu, for: NSEvent, at: Int) -> NSMenu?",
+                    "type" : "method"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "MarkdownTextViewDelegate Implementations",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:shouldopen:)-7oeec",
+                        "title" : "func markdownTextView(MarkdownTextView, shouldOpen: URL) -> Bool",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:shouldopen:)",
+                    "title" : "func markdownTextView(MarkdownTextView, shouldOpen: URL) -> Bool",
+                    "type" : "method"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "MarkdownTextViewDelegate Implementations",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextviewdidchangeselection(_:)-9ub6x",
+                        "title" : "func markdownTextViewDidChangeSelection(MarkdownTextView)",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextviewdidchangeselection(_:)",
+                    "title" : "func markdownTextViewDidChangeSelection(MarkdownTextView)",
+                    "type" : "method"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate",
+                "title" : "MarkdownTextViewDelegate",
+                "type" : "protocol"
               },
               {
                 "title" : "Conversations",
@@ -11294,7 +11384,7 @@
                       },
                       {
                         "path" : "\/documentation\/markdownrenderer\/markdowntheme\/codeblock-swift.struct\/padding",
-                        "title" : "var padding: CGFloat",
+                        "title" : "var padding: EdgeInsets",
                         "type" : "property"
                       },
                       {
@@ -11306,6 +11396,15 @@
                         "path" : "\/documentation\/markdownrenderer\/markdowntheme\/codeblock-swift.struct\/syntaxcolors",
                         "title" : "var syntaxColors: MarkdownSyntaxColors",
                         "type" : "property"
+                      },
+                      {
+                        "title" : "Instance Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdowntheme\/codeblock-swift.struct\/hash(into:)",
+                        "title" : "func hash(into: inout Hasher)",
+                        "type" : "method"
                       },
                       {
                         "title" : "Default Implementations",
@@ -11430,6 +11529,11 @@
                       {
                         "path" : "\/documentation\/markdownrenderer\/markdowntheme\/image-swift.struct\/placeholdersize",
                         "title" : "var placeholderSize: CGSize",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdowntheme\/image-swift.struct\/showsplaybackbutton",
+                        "title" : "var showsPlaybackButton: Bool",
                         "type" : "property"
                       },
                       {
@@ -11676,13 +11780,13 @@
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntheme\/separator",
-                    "title" : "var separator: Color",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntheme\/text-swift.property",
+                    "title" : "var text: MarkdownTheme.Text",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntheme\/text-swift.property",
-                    "title" : "var text: MarkdownTheme.Text",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntheme\/thematicbreak",
+                    "title" : "var thematicBreak: MarkdownStroke",
                     "type" : "property"
                   },
                   {
@@ -12403,7 +12507,7 @@
                   },
                   {
                     "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/init(session:)",
-                    "title" : "init(session: URLSession)",
+                    "title" : "init(session: any MarkdownImageSession)",
                     "type" : "init"
                   },
                   {
@@ -12413,6 +12517,11 @@
                   {
                     "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/allowedschemes",
                     "title" : "var allowedSchemes: Set",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/loadsanimations",
+                    "title" : "var loadsAnimations: Bool",
                     "type" : "property"
                   },
                   {
@@ -12468,6 +12577,158 @@
                 "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader",
                 "title" : "MarkdownRemoteImageLoader",
                 "type" : "struct"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Instance Methods",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimagesession\/data(for:)",
+                    "title" : "func data(for: MarkdownImageRequest) async throws(MarkdownImageError) -> Data",
+                    "type" : "method"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderer\/markdownimagesession",
+                "title" : "MarkdownImageSession",
+                "type" : "protocol"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Instance Properties",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimagerequest\/maximumbytecount",
+                    "title" : "let maximumByteCount: Int",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimagerequest\/url",
+                    "title" : "let url: URL",
+                    "type" : "property"
+                  },
+                  {
+                    "title" : "Instance Methods",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimagerequest\/allowsredirect(to:)",
+                    "title" : "func allowsRedirect(to: URL) -> Bool",
+                    "type" : "method"
+                  },
+                  {
+                    "title" : "Default Implementations",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Operators",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdownimagerequest\/!=(_:_:)",
+                        "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
+                        "type" : "op"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdownimagerequest\/equatable-implementations",
+                    "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderer\/markdownimagerequest",
+                "title" : "MarkdownImageRequest",
+                "type" : "struct"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Initializers",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/init(cgimage:scale:)",
+                    "title" : "init(cgImage: CGImage, scale: CGFloat)",
+                    "type" : "init"
+                  },
+                  {
+                    "title" : "Instance Properties",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/cgimage",
+                    "title" : "let cgImage: CGImage",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/scale",
+                    "title" : "let scale: CGFloat",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/size",
+                    "title" : "var size: CGSize",
+                    "type" : "property"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderer\/markdownloadedimage",
+                "title" : "MarkdownLoadedImage",
+                "type" : "struct"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Enumeration Cases",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/cancelled",
+                    "title" : "case cancelled",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/invaliddata",
+                    "title" : "case invalidData",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/loadingfailed(_:)",
+                    "title" : "case loadingFailed(any Error)",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/unsupportedurl",
+                    "title" : "case unsupportedURL",
+                    "type" : "case"
+                  },
+                  {
+                    "title" : "Default Implementations",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Instance Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/localizeddescription",
+                        "title" : "var localizedDescription: String",
+                        "type" : "property"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/error-implementations",
+                    "title" : "Error Implementations",
+                    "type" : "collection"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderer\/markdownimageerror",
+                "title" : "MarkdownImageError",
+                "type" : "enum"
               },
               {
                 "children" : [
@@ -12551,13 +12812,13 @@
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/range",
-                    "title" : "let range: NSRange",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/plaintext",
+                    "title" : "var plainText: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/text",
-                    "title" : "var text: String",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextselection\/range",
+                    "title" : "let range: NSRange",
                     "type" : "property"
                   },
                   {
@@ -12993,85 +13254,6 @@
                 "type" : "struct"
               },
               {
-                "title" : "Protocols",
-                "type" : "groupMarker"
-              },
-              {
-                "children" : [
-                  {
-                    "title" : "Instance Methods",
-                    "type" : "groupMarker"
-                  },
-                  {
-                    "children" : [
-                      {
-                        "title" : "MarkdownTextViewDelegate Implementations",
-                        "type" : "groupMarker"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:editmenufortextin:suggestedactions:)-8vl2v",
-                        "title" : "func markdownTextView(MarkdownTextView, editMenuForTextIn: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?",
-                        "type" : "method"
-                      }
-                    ],
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:editmenufortextin:suggestedactions:)",
-                    "title" : "func markdownTextView(MarkdownTextView, editMenuForTextIn: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu?",
-                    "type" : "method"
-                  },
-                  {
-                    "children" : [
-                      {
-                        "title" : "MarkdownTextViewDelegate Implementations",
-                        "type" : "groupMarker"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:menu:for:at:)-54c8k",
-                        "title" : "func markdownTextView(MarkdownTextView, menu: NSMenu, for: NSEvent, at: Int) -> NSMenu?",
-                        "type" : "method"
-                      }
-                    ],
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:menu:for:at:)",
-                    "title" : "func markdownTextView(MarkdownTextView, menu: NSMenu, for: NSEvent, at: Int) -> NSMenu?",
-                    "type" : "method"
-                  },
-                  {
-                    "children" : [
-                      {
-                        "title" : "MarkdownTextViewDelegate Implementations",
-                        "type" : "groupMarker"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:shouldopen:)-7oeec",
-                        "title" : "func markdownTextView(MarkdownTextView, shouldOpen: URL) -> Bool",
-                        "type" : "method"
-                      }
-                    ],
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextview(_:shouldopen:)",
-                    "title" : "func markdownTextView(MarkdownTextView, shouldOpen: URL) -> Bool",
-                    "type" : "method"
-                  },
-                  {
-                    "children" : [
-                      {
-                        "title" : "MarkdownTextViewDelegate Implementations",
-                        "type" : "groupMarker"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextviewdidchangeselection(_:)-9ub6x",
-                        "title" : "func markdownTextViewDidChangeSelection(MarkdownTextView)",
-                        "type" : "method"
-                      }
-                    ],
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate\/markdowntextviewdidchangeselection(_:)",
-                    "title" : "func markdownTextViewDidChangeSelection(MarkdownTextView)",
-                    "type" : "method"
-                  }
-                ],
-                "path" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate",
-                "title" : "MarkdownTextViewDelegate",
-                "type" : "protocol"
-              },
-              {
                 "title" : "Structures",
                 "type" : "groupMarker"
               },
@@ -13493,8 +13675,8 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/init(background:border:cornerradius:padding:color:syntaxcolors:header:)",
-                    "title" : "init(background: Color?, border: MarkdownStroke?, cornerRadius: CGFloat, padding: CGFloat, color: Color?, syntaxColors: MarkdownSyntaxColors?, header: Header?)",
+                    "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/init(background:border:cornerradius:padding:textcolor:syntaxcolors:header:)",
+                    "title" : "init(background: Color?, border: MarkdownStroke?, cornerRadius: CGFloat, padding: EdgeInsets, textColor: Color?, syntaxColors: MarkdownSyntaxColors?, header: Header?)",
                     "type" : "init"
                   },
                   {
@@ -13512,11 +13694,6 @@
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/color",
-                    "title" : "var color: Color?",
-                    "type" : "property"
-                  },
-                  {
                     "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/cornerradius",
                     "title" : "var cornerRadius: CGFloat",
                     "type" : "property"
@@ -13528,12 +13705,35 @@
                   },
                   {
                     "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/padding",
-                    "title" : "var padding: CGFloat",
+                    "title" : "var padding: EdgeInsets",
                     "type" : "property"
                   },
                   {
                     "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/syntaxcolors",
                     "title" : "var syntaxColors: MarkdownSyntaxColors?",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/textcolor",
+                    "title" : "var textColor: Color?",
+                    "type" : "property"
+                  },
+                  {
+                    "title" : "Instance Methods",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/hash(into:)",
+                    "title" : "func hash(into: inout Hasher)",
+                    "type" : "method"
+                  },
+                  {
+                    "title" : "Type Properties",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdowncodeblockappearance\/defaultpadding",
+                    "title" : "static let defaultPadding: EdgeInsets",
                     "type" : "property"
                   },
                   {
@@ -13600,41 +13800,6 @@
                 ],
                 "path" : "\/documentation\/markdownrenderer\/markdowncodeblockconfiguration",
                 "title" : "MarkdownCodeBlockConfiguration",
-                "type" : "struct"
-              },
-              {
-                "children" : [
-                  {
-                    "title" : "Initializers",
-                    "type" : "groupMarker"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/init(cgimage:scale:)",
-                    "title" : "init(cgImage: CGImage, scale: CGFloat)",
-                    "type" : "init"
-                  },
-                  {
-                    "title" : "Instance Properties",
-                    "type" : "groupMarker"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/cgimage",
-                    "title" : "let cgImage: CGImage",
-                    "type" : "property"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/scale",
-                    "title" : "let scale: CGFloat",
-                    "type" : "property"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownloadedimage\/size",
-                    "title" : "var size: CGSize",
-                    "type" : "property"
-                  }
-                ],
-                "path" : "\/documentation\/markdownrenderer\/markdownloadedimage",
-                "title" : "MarkdownLoadedImage",
                 "type" : "struct"
               },
               {
@@ -13959,8 +14124,8 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/init(background:foreground:font:fontweight:padding:alignment:verticalalignment:)",
-                    "title" : "init(background: Color?, foreground: Color?, font: Font?, fontWeight: Font.Weight?, padding: EdgeInsets, alignment: MarkdownTable.Alignment?, verticalAlignment: VerticalAlignment)",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/init(background:textcolor:font:fontweight:padding:alignment:verticalalignment:)",
+                    "title" : "init(background: Color?, textColor: Color?, font: Font?, fontWeight: Font.Weight?, padding: EdgeInsets, alignment: MarkdownTable.Alignment?, verticalAlignment: VerticalAlignment)",
                     "type" : "init"
                   },
                   {
@@ -13988,13 +14153,13 @@
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/foreground",
-                    "title" : "var foreground: Color?",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/padding",
+                    "title" : "var padding: EdgeInsets",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/padding",
-                    "title" : "var padding: EdgeInsets",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntablecellappearance\/textcolor",
+                    "title" : "var textColor: Color?",
                     "type" : "property"
                   },
                   {
@@ -14475,57 +14640,6 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/cancelled",
-                    "title" : "case cancelled",
-                    "type" : "case"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/invaliddata",
-                    "title" : "case invalidData",
-                    "type" : "case"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/loadingfailed(_:)",
-                    "title" : "case loadingFailed(any Error)",
-                    "type" : "case"
-                  },
-                  {
-                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/unsupportedurl",
-                    "title" : "case unsupportedURL",
-                    "type" : "case"
-                  },
-                  {
-                    "title" : "Default Implementations",
-                    "type" : "groupMarker"
-                  },
-                  {
-                    "children" : [
-                      {
-                        "title" : "Instance Properties",
-                        "type" : "groupMarker"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/localizeddescription",
-                        "title" : "var localizedDescription: String",
-                        "type" : "property"
-                      }
-                    ],
-                    "path" : "\/documentation\/markdownrenderer\/markdownimageerror\/error-implementations",
-                    "title" : "Error Implementations",
-                    "type" : "collection"
-                  }
-                ],
-                "path" : "\/documentation\/markdownrenderer\/markdownimageerror",
-                "title" : "MarkdownImageError",
-                "type" : "enum"
-              },
-              {
-                "children" : [
-                  {
-                    "title" : "Enumeration Cases",
-                    "type" : "groupMarker"
-                  },
-                  {
                     "path" : "\/documentation\/markdownrenderer\/markdownmatherror\/invalidformula(reason:)",
                     "title" : "case invalidFormula(reason: String)",
                     "type" : "case"
@@ -14623,6 +14737,53 @@
               {
                 "children" : [
                   {
+                    "title" : "Extended Classes",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Default Implementations",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "title" : "Operators",
+                            "type" : "groupMarker"
+                          },
+                          {
+                            "path" : "\/documentation\/markdownrenderer\/foundation\/urlsession\/==(_:_:)",
+                            "title" : "static func == (Self, Self) -> Bool",
+                            "type" : "op"
+                          },
+                          {
+                            "title" : "Instance Methods",
+                            "type" : "groupMarker"
+                          },
+                          {
+                            "path" : "\/documentation\/markdownrenderer\/foundation\/urlsession\/data(for:)",
+                            "title" : "func data(for: MarkdownImageRequest) async throws(MarkdownImageError) -> Data",
+                            "type" : "method"
+                          }
+                        ],
+                        "path" : "\/documentation\/markdownrenderer\/foundation\/urlsession\/markdownimagesession-implementations",
+                        "title" : "MarkdownImageSession Implementations",
+                        "type" : "collection"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/foundation\/urlsession",
+                    "title" : "URLSession",
+                    "type" : "extension"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderer\/foundation",
+                "title" : "Foundation",
+                "type" : "extension"
+              },
+              {
+                "children" : [
+                  {
                     "title" : "Extended Protocols",
                     "type" : "groupMarker"
                   },
@@ -14653,8 +14814,8 @@
                         "type" : "method"
                       },
                       {
-                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenuremovecommands(_:)",
-                        "title" : "func markdownEditMenuRemoveCommands(MarkdownSystemCommands) -> some View",
+                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(removing:)",
+                        "title" : "func markdownEditMenu(removing: MarkdownSystemCommands) -> some View",
                         "type" : "method"
                       },
                       {
@@ -14760,7 +14921,7 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/==(_:_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/==(_:_:)",
                     "title" : "static func == (`Self`, `Self`) -> Bool",
                     "type" : "op"
                   },
@@ -14769,7 +14930,7 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/init(parsing:options:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/init(parsing:options:)",
                     "title" : "init(parsing: String, options: MarkdownParsingOptions)",
                     "type" : "init"
                   },
@@ -14778,17 +14939,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/blocks",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/blocks",
                     "title" : "let blocks: [MarkdownBlock]",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/source",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/source",
                     "title" : "let source: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/text",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/text",
                     "title" : "let text: String",
                     "type" : "property"
                   },
@@ -14797,32 +14958,32 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/copyhtml(in:)",
-                    "title" : "func copyHTML(in: NSRange) -> String",
-                    "type" : "method"
-                  },
-                  {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/copytext(in:)",
-                    "title" : "func copyText(in: NSRange) -> String",
-                    "type" : "method"
-                  },
-                  {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/hash(into:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/hash(into:)",
                     "title" : "func hash(into: inout Hasher)",
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/preparelayout(width:in:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/html(in:)",
+                    "title" : "func html(in: NSRange) -> String",
+                    "type" : "method"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/plaintext(in:)",
+                    "title" : "func plainText(in: NSRange) -> String",
+                    "type" : "method"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/preparelayout(width:in:)",
                     "title" : "func prepareLayout(width: CGFloat, in: EnvironmentValues) async",
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/sourcerange(fortextrange:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/sourcerange(fortextrange:)",
                     "title" : "func sourceRange(forTextRange: NSRange) -> Range<Int>",
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/textrange(forsourcerange:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/textrange(forsourcerange:)",
                     "title" : "func textRange(forSourceRange: Range<Int>) -> NSRange",
                     "type" : "method"
                   },
@@ -14831,7 +14992,7 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/parse(_:options:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/parse(_:options:)",
                     "title" : "static func parse(String, options: MarkdownParsingOptions) async -> MarkdownDocument",
                     "type" : "method"
                   },
@@ -14846,17 +15007,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowndocument\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdowndocument\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowndocument\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdowndocument",
+                "path" : "\/documentation\/markdownrenderercore\/markdowndocument",
                 "title" : "MarkdownDocument",
                 "type" : "struct"
               },
@@ -14867,8 +15028,8 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownparsingoptions\/init(parsesmath:parsesfootnotes:)",
-                    "title" : "init(parsesMath: Bool, parsesFootnotes: Bool)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/init(parsesmath:parsesfootnotes:parsesinlinehtml:)",
+                    "title" : "init(parsesMath: Bool, parsesFootnotes: Bool, parsesInlineHTML: Bool)",
                     "type" : "init"
                   },
                   {
@@ -14876,12 +15037,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownparsingoptions\/parsesfootnotes",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/parsesfootnotes",
                     "title" : "var parsesFootnotes: Bool",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownparsingoptions\/parsesmath",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/parsesinlinehtml",
+                    "title" : "var parsesInlineHTML: Bool",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/parsesmath",
                     "title" : "var parsesMath: Bool",
                     "type" : "property"
                   },
@@ -14896,17 +15062,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownparsingoptions\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownparsingoptions\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownparsingoptions",
+                "path" : "\/documentation\/markdownrenderercore\/markdownparsingoptions",
                 "title" : "MarkdownParsingOptions",
                 "type" : "struct"
               },
@@ -14917,7 +15083,7 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/init(options:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/init(options:)",
                     "title" : "init(options: MarkdownParsingOptions)",
                     "type" : "init"
                   },
@@ -14926,27 +15092,27 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/document",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/document",
                     "title" : "var document: MarkdownDocument",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/isfinished",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/isfinished",
                     "title" : "var isFinished: Bool",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/options",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/options",
                     "title" : "let options: MarkdownParsingOptions",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/provisionaldocument",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/provisionaldocument",
                     "title" : "var provisionalDocument: MarkdownDocument",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/source",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/source",
                     "title" : "var source: String",
                     "type" : "property"
                   },
@@ -14955,17 +15121,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/append(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/append(_:)",
                     "title" : "func append(String)",
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownincrementalparser\/finish()",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser\/finish()",
                     "title" : "func finish()",
                     "type" : "method"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownincrementalparser",
+                "path" : "\/documentation\/markdownrenderercore\/markdownincrementalparser",
                 "title" : "MarkdownIncrementalParser",
                 "type" : "struct"
               },
@@ -14992,17 +15158,17 @@
                             "type" : "groupMarker"
                           },
                           {
-                            "path" : "\/documentation\/markdowncore\/markdownblock\/id-swift.struct\/!=(_:_:)",
+                            "path" : "\/documentation\/markdownrenderercore\/markdownblock\/id-swift.struct\/!=(_:_:)",
                             "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                             "type" : "op"
                           }
                         ],
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/id-swift.struct\/equatable-implementations",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/id-swift.struct\/equatable-implementations",
                         "title" : "Equatable Implementations",
                         "type" : "collection"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownblock\/id-swift.struct",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownblock\/id-swift.struct",
                     "title" : "MarkdownBlock.ID",
                     "type" : "struct"
                   },
@@ -15011,17 +15177,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownblock\/id-swift.property",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownblock\/id-swift.property",
                     "title" : "let id: ID",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.property",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.property",
                     "title" : "let kind: Kind",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownblock\/sourcerange",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownblock\/sourcerange",
                     "title" : "let sourceRange: Range<Int>",
                     "type" : "property"
                   },
@@ -15036,52 +15202,52 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/blockquote(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/blockquote(_:)",
                         "title" : "case blockQuote([MarkdownBlock])",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/codeblock(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/codeblock(_:)",
                         "title" : "case codeBlock(MarkdownCodeBlock)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/footnote(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/footnote(_:)",
                         "title" : "case footnote(MarkdownFootnote)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/heading(level:_:)",
-                        "title" : "case heading(level: Int, [MarkdownInline])",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/heading(_:)",
+                        "title" : "case heading(MarkdownHeading)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/html(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/html(_:)",
                         "title" : "case html(String)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/list(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/list(_:)",
                         "title" : "case list(MarkdownList)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/math(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/math(_:)",
                         "title" : "case math(String)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/paragraph(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/paragraph(_:)",
                         "title" : "case paragraph([MarkdownInline])",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/table(_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/table(_:)",
                         "title" : "case table(MarkdownTable)",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/thematicbreak",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/thematicbreak",
                         "title" : "case thematicBreak",
                         "type" : "case"
                       },
@@ -15096,17 +15262,17 @@
                             "type" : "groupMarker"
                           },
                           {
-                            "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/!=(_:_:)",
+                            "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/!=(_:_:)",
                             "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                             "type" : "op"
                           }
                         ],
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum\/equatable-implementations",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum\/equatable-implementations",
                         "title" : "Equatable Implementations",
                         "type" : "collection"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownblock\/kind-swift.enum",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownblock\/kind-swift.enum",
                     "title" : "MarkdownBlock.Kind",
                     "type" : "enum"
                   },
@@ -15121,17 +15287,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownblock\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownblock\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownblock\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownblock\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownblock",
+                "path" : "\/documentation\/markdownrenderercore\/markdownblock",
                 "title" : "MarkdownBlock",
                 "type" : "struct"
               },
@@ -15142,68 +15308,88 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/code(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/code(_:)",
                     "title" : "case code(String)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/displaymath(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/displaymath(_:)",
                     "title" : "case displayMath(String)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/emphasis(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/emphasis(_:)",
                     "title" : "case emphasis([MarkdownInline])",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/footnotereference(number:label:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/footnotereference(number:label:)",
                     "title" : "case footnoteReference(number: Int, label: String)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/html(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/html(_:)",
                     "title" : "case html(String)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/image(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/image(_:)",
                     "title" : "case image(MarkdownImage)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/linebreak",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/keyboardinput(_:)",
+                    "title" : "case keyboardInput(String)",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/linebreak",
                     "title" : "case lineBreak",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/link(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/link(_:)",
                     "title" : "case link(MarkdownLink)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/math(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/math(_:)",
                     "title" : "case math(String)",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/softbreak",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/softbreak",
                     "title" : "case softBreak",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/strikethrough(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/strikethrough(_:)",
                     "title" : "case strikethrough([MarkdownInline])",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/strong(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/strong(_:)",
                     "title" : "case strong([MarkdownInline])",
                     "type" : "case"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/text(_:)",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/subscript(_:)",
+                    "title" : "case `subscript`([MarkdownInline])",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/superscript(_:)",
+                    "title" : "case superscript([MarkdownInline])",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/text(_:)",
                     "title" : "case text(String)",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/underline(_:)",
+                    "title" : "case underline([MarkdownInline])",
                     "type" : "case"
                   },
                   {
@@ -15217,17 +15403,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowninline\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowninline\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdowninline\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowninline\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdowninline",
+                "path" : "\/documentation\/markdownrenderercore\/markdowninline",
                 "title" : "MarkdownInline",
                 "type" : "enum"
               },
@@ -15242,12 +15428,53 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowncodeblock\/code",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownheading\/content",
+                    "title" : "let content: [MarkdownInline]",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdownheading\/level",
+                    "title" : "let level: Int",
+                    "type" : "property"
+                  },
+                  {
+                    "title" : "Default Implementations",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Operators",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderercore\/markdownheading\/!=(_:_:)",
+                        "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
+                        "type" : "op"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderercore\/markdownheading\/equatable-implementations",
+                    "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  }
+                ],
+                "path" : "\/documentation\/markdownrenderercore\/markdownheading",
+                "title" : "MarkdownHeading",
+                "type" : "struct"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Instance Properties",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderercore\/markdowncodeblock\/code",
                     "title" : "let code: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowncodeblock\/language",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowncodeblock\/language",
                     "title" : "let language: String?",
                     "type" : "property"
                   },
@@ -15262,17 +15489,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowncodeblock\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowncodeblock\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdowncodeblock\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowncodeblock\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdowncodeblock",
+                "path" : "\/documentation\/markdownrenderercore\/markdowncodeblock",
                 "title" : "MarkdownCodeBlock",
                 "type" : "struct"
               },
@@ -15289,12 +15516,12 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/item\/blocks",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/item\/blocks",
                         "title" : "let blocks: [MarkdownBlock]",
                         "type" : "property"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/item\/checkbox",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/item\/checkbox",
                         "title" : "let checkbox: Checkbox?",
                         "type" : "property"
                       },
@@ -15309,17 +15536,17 @@
                             "type" : "groupMarker"
                           },
                           {
-                            "path" : "\/documentation\/markdowncore\/markdownlist\/item\/!=(_:_:)",
+                            "path" : "\/documentation\/markdownrenderercore\/markdownlist\/item\/!=(_:_:)",
                             "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                             "type" : "op"
                           }
                         ],
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/item\/equatable-implementations",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/item\/equatable-implementations",
                         "title" : "Equatable Implementations",
                         "type" : "collection"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownlist\/item",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlist\/item",
                     "title" : "MarkdownList.Item",
                     "type" : "struct"
                   },
@@ -15328,17 +15555,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownlist\/isloose",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlist\/isloose",
                     "title" : "let isLoose: Bool",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownlist\/items",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlist\/items",
                     "title" : "let items: [Item]",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownlist\/start",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlist\/start",
                     "title" : "let start: Int?",
                     "type" : "property"
                   },
@@ -15353,12 +15580,12 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/checkbox\/checked",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/checkbox\/checked",
                         "title" : "case checked",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/checkbox\/unchecked",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/checkbox\/unchecked",
                         "title" : "case unchecked",
                         "type" : "case"
                       },
@@ -15373,17 +15600,17 @@
                             "type" : "groupMarker"
                           },
                           {
-                            "path" : "\/documentation\/markdowncore\/markdownlist\/checkbox\/!=(_:_:)",
+                            "path" : "\/documentation\/markdownrenderercore\/markdownlist\/checkbox\/!=(_:_:)",
                             "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                             "type" : "op"
                           }
                         ],
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/checkbox\/equatable-implementations",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/checkbox\/equatable-implementations",
                         "title" : "Equatable Implementations",
                         "type" : "collection"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownlist\/checkbox",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlist\/checkbox",
                     "title" : "MarkdownList.Checkbox",
                     "type" : "enum"
                   },
@@ -15398,17 +15625,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownlist\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlist\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownlist\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlist\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownlist",
+                "path" : "\/documentation\/markdownrenderercore\/markdownlist",
                 "title" : "MarkdownList",
                 "type" : "struct"
               },
@@ -15419,17 +15646,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowntable\/alignments",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignments",
                     "title" : "let alignments: [Alignment?]",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowntable\/header",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowntable\/header",
                     "title" : "let header: [[MarkdownInline]]",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdowntable\/rows",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowntable\/rows",
                     "title" : "let rows: [[[MarkdownInline]]]",
                     "type" : "property"
                   },
@@ -15444,17 +15671,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowntable\/alignment\/center",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment\/center",
                         "title" : "case center",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowntable\/alignment\/leading",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment\/leading",
                         "title" : "case leading",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowntable\/alignment\/trailing",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment\/trailing",
                         "title" : "case trailing",
                         "type" : "case"
                       },
@@ -15469,17 +15696,17 @@
                             "type" : "groupMarker"
                           },
                           {
-                            "path" : "\/documentation\/markdowncore\/markdowntable\/alignment\/!=(_:_:)",
+                            "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment\/!=(_:_:)",
                             "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                             "type" : "op"
                           }
                         ],
-                        "path" : "\/documentation\/markdowncore\/markdowntable\/alignment\/equatable-implementations",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment\/equatable-implementations",
                         "title" : "Equatable Implementations",
                         "type" : "collection"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdowntable\/alignment",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowntable\/alignment",
                     "title" : "MarkdownTable.Alignment",
                     "type" : "enum"
                   },
@@ -15494,17 +15721,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdowntable\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdowntable\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdowntable\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdowntable\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdowntable",
+                "path" : "\/documentation\/markdownrenderercore\/markdowntable",
                 "title" : "MarkdownTable",
                 "type" : "struct"
               },
@@ -15515,17 +15742,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownfootnote\/blocks",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownfootnote\/blocks",
                     "title" : "let blocks: [MarkdownBlock]",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownfootnote\/label",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownfootnote\/label",
                     "title" : "let label: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownfootnote\/number",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownfootnote\/number",
                     "title" : "let number: Int",
                     "type" : "property"
                   },
@@ -15540,17 +15767,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownfootnote\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownfootnote\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownfootnote\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownfootnote\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownfootnote",
+                "path" : "\/documentation\/markdownrenderercore\/markdownfootnote",
                 "title" : "MarkdownFootnote",
                 "type" : "struct"
               },
@@ -15565,17 +15792,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownlink\/content",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlink\/content",
                     "title" : "let content: [MarkdownInline]",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownlink\/destination",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlink\/destination",
                     "title" : "let destination: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownlink\/title",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlink\/title",
                     "title" : "let title: String?",
                     "type" : "property"
                   },
@@ -15590,17 +15817,17 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownlink\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownlink\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownlink\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownlink\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownlink",
+                "path" : "\/documentation\/markdownrenderercore\/markdownlink",
                 "title" : "MarkdownLink",
                 "type" : "struct"
               },
@@ -15611,17 +15838,17 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownimage\/alternativetext",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownimage\/alternativetext",
                     "title" : "let alternativeText: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownimage\/source",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownimage\/source",
                     "title" : "let source: String",
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/markdowncore\/markdownimage\/title",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownimage\/title",
                     "title" : "let title: String?",
                     "type" : "property"
                   },
@@ -15636,23 +15863,23 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/markdowncore\/markdownimage\/!=(_:_:)",
+                        "path" : "\/documentation\/markdownrenderercore\/markdownimage\/!=(_:_:)",
                         "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
                         "type" : "op"
                       }
                     ],
-                    "path" : "\/documentation\/markdowncore\/markdownimage\/equatable-implementations",
+                    "path" : "\/documentation\/markdownrenderercore\/markdownimage\/equatable-implementations",
                     "title" : "Equatable Implementations",
                     "type" : "collection"
                   }
                 ],
-                "path" : "\/documentation\/markdowncore\/markdownimage",
+                "path" : "\/documentation\/markdownrenderercore\/markdownimage",
                 "title" : "MarkdownImage",
                 "type" : "struct"
               }
             ],
-            "path" : "\/documentation\/markdowncore",
-            "title" : "MarkdownCore",
+            "path" : "\/documentation\/markdownrenderercore",
+            "title" : "MarkdownRendererCore",
             "type" : "module"
           }
         ],

@@ -27,6 +27,8 @@
 
 # MarkdownTheme.CodeBlock
 
+The look of code blocks. A [`MarkdownCodeBlockStyle`](/documentation/MarkdownRenderer/MarkdownCodeBlockStyle) can replace all of it except the size of the font.
+
 ```
 struct CodeBlock
 ```

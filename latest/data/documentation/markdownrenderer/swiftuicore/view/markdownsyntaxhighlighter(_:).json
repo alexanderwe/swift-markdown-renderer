@@ -288,15 +288,7 @@
               "type" : "text"
             },
             {
-              "text" : "part",
-              "type" : "text"
-            },
-            {
-              "text" : " ",
-              "type" : "text"
-            },
-            {
-              "text" : "of the theme, see ",
+              "text" : "part of the theme, see ",
               "type" : "text"
             },
             {
@@ -340,7 +332,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -388,7 +380,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownSyntaxHighlighter": {
   "abstract" : [
     {
-      "text" : "Finds the keywords, strings, comments and so on in the code of code blocks.",
+      "text" : "Finds the keywords, strings, comments and other parts of a code block that get their own color.",
       "type" : "text"
     }
   ],
@@ -467,7 +459,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View": {
   "abstract" : [
     {
-      "text" : "All modifiers can be applied to a whole screen and change the ",
+      "text" : "Most modifiers can be applied to a whole screen. All of them change the ",
       "type" : "text"
     },
     {

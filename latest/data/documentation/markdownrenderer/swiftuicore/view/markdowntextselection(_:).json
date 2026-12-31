@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Controls whether people can select the text of ",
+      "text" : "Controls whether the text of ",
       "type" : "text"
     },
     {
@@ -10,7 +10,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view can be selected.",
       "type" : "text"
     }
   ],
@@ -287,7 +287,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -301,7 +301,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextSelectability": {
   "abstract" : [
     {
-      "text" : "Whether people can select text.",
+      "text" : "Whether text can be selected.",
       "type" : "text"
     }
   ],
@@ -380,7 +380,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View": {
   "abstract" : [
     {
-      "text" : "All modifiers can be applied to a whole screen and change the ",
+      "text" : "Most modifiers can be applied to a whole screen. All of them change the ",
       "type" : "text"
     },
     {
@@ -424,7 +424,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether people can select the text of ",
+      "text" : "Controls whether the text of ",
       "type" : "text"
     },
     {
@@ -433,7 +433,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view can be selected.",
       "type" : "text"
     }
   ],
@@ -487,7 +487,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/StylingDocuments": {
   "abstract" : [
     {
-      "text" : "Match your app with standard modifiers, a theme, and styles for tables and code blocks.",
+      "text" : "Match the look of your app with standard modifiers, a theme, and styles for tables and code blocks.",
       "type" : "text"
     }
   ],

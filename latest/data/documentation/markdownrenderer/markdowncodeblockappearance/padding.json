@@ -19,7 +19,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:16MarkdownRenderer0A19CodeBlockAppearanceV7padding14CoreFoundation7CGFloatVvp",
+    "externalID" : "s:16MarkdownRenderer0A19CodeBlockAppearanceV7padding7SwiftUI10EdgeInsetsVvp",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -39,8 +39,8 @@
       },
       {
         "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
-        "text" : "CGFloat"
+        "preciseIdentifier" : "s:7SwiftUI10EdgeInsetsV",
+        "text" : "EdgeInsets"
       }
     ],
     "modules" : [
@@ -139,8 +139,8 @@
             },
             {
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
-              "text" : "CGFloat"
+              "preciseIdentifier" : "s:7SwiftUI10EdgeInsetsV",
+              "text" : "EdgeInsets"
             }
           ]
         }
@@ -173,7 +173,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -244,8 +244,8 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
-      "text" : "CGFloat"
+      "preciseIdentifier" : "s:7SwiftUI10EdgeInsetsV",
+      "text" : "EdgeInsets"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownCodeBlockAppearance\/padding",

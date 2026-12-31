@@ -37,5 +37,5 @@ protocol MarkdownMathRenderer : Hashable, Sendable
 
 The renderer is called on a background thread. If it throws, the LaTeX source is shown instead.
 
-Images are kept and shared by all views whose renderers are equal. Structures get the `Hashable` conformance for free if
-all their properties are hashable, classes and actors are compared by their identity.
+Images are kept and shared by all views whose renderers are equal. Structures get the `Hashable` conformance for free if all
+their properties are hashable. Classes and actors are compared by their identity.

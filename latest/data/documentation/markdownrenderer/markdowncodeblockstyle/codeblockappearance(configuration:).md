@@ -27,6 +27,8 @@
 
 # codeBlockAppearance(configuration:)
 
+Returns how a code block looks.
+
 ```
 func codeBlockAppearance(configuration: CodeBlockConfiguration) -> MarkdownCodeBlockAppearance
 ```

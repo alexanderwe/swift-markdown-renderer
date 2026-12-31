@@ -27,6 +27,8 @@
 
 # MarkdownTheme.Text
 
+The colors of the text, and how links look.
+
 ```
 struct Text
 ```

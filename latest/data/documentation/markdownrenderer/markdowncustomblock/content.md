@@ -27,7 +27,7 @@
 
 # content
 
-The parsed block, for example a [`MarkdownCodeBlock`](/documentation/MarkdownCore/MarkdownCodeBlock).
+The parsed block, for example a [`MarkdownCodeBlock`](/documentation/MarkdownRendererCore/MarkdownCodeBlock).
 
 ```
 let content: Content

@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Controls whether links to files are passed to the ",
+      "text" : "Controls whether links to files and file servers are passed to the ",
       "type" : "text"
     },
     {
@@ -225,7 +225,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "By default they do nothing, because the standard action would start any app on a Mac that the text links to. Turn them on",
+              "text" : "By default they do nothing, because the standard action would start any app on a Mac that the text links to, or connect to",
               "type" : "text"
             },
             {
@@ -233,7 +233,7 @@
               "type" : "text"
             },
             {
-              "text" : "if you trust the text or handle these links in the app:",
+              "text" : "the server. Turn them on if you trust the text or handle these links in the app:",
               "type" : "text"
             }
           ],
@@ -281,7 +281,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -340,7 +340,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View": {
   "abstract" : [
     {
-      "text" : "All modifiers can be applied to a whole screen and change the ",
+      "text" : "Most modifiers can be applied to a whole screen. All of them change the ",
       "type" : "text"
     },
     {
@@ -384,7 +384,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether links to files are passed to the ",
+      "text" : "Controls whether links to files and file servers are passed to the ",
       "type" : "text"
     },
     {
@@ -446,14 +446,14 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
   "abstract" : [
     {
-      "text" : "Decide what images and links may do in text that comes from other people or from a language model.",
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
   "kind" : "article",
   "role" : "article",
-  "title" : "Showing text you do not trust",
+  "title" : "Rendering untrusted Markdown",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
 }

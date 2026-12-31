@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A8TextViewC11setDocument_8animatedy0A4Core0aF0V_SbtF"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A8TextViewC11setDocument_8animatedy0aB4Core0aF0V_SbtF"
   },
   "title" : "setDocument(_:animated:)"
 }

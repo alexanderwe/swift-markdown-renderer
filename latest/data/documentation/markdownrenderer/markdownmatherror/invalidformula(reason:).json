@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "The LaTeX source is malformed or uses commands the renderer does not know.",
+      "text" : "The LaTeX source is malformed or uses commands the renderer does not know. The renderer is not asked again.",
       "type" : "text"
     }
   ],
@@ -197,7 +197,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -245,7 +245,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathError/invalidFormula(reason:)": {
   "abstract" : [
     {
-      "text" : "The LaTeX source is malformed or uses commands the renderer does not know.",
+      "text" : "The LaTeX source is malformed or uses commands the renderer does not know. The renderer is not asked again.",
       "type" : "text"
     }
   ],

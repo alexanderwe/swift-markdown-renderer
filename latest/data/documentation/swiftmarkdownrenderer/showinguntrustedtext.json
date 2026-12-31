@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Decide what images and links may do in text that comes from other people or from a language model.",
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
       "type" : "text"
     }
   ],
@@ -20,7 +20,7 @@
   "metadata" : {
     "role" : "article",
     "roleHeading" : "Article",
-    "title" : "Showing text you do not trust"
+    "title" : "Rendering untrusted Markdown"
   },
   "primaryContentSections" : [
     {
@@ -34,7 +34,15 @@
         {
           "inlineContent" : [
             {
-              "text" : "Markdown cannot run code, and HTML is only shown as text, unless your app has a view for it, see ",
+              "text" : "Markdown can’t run code. Tags that format text, such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "<sub>",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see ",
               "type" : "text"
             },
             {
@@ -43,7 +51,25 @@
               "type" : "reference"
             },
             {
-              "text" : ". Images and links still deserve attention, because a document decides where they lead.",
+              "text" : ". Images and links need your attention, because the document decides where they lead.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A few kilobytes of Markdown can also contain thousands of images and formulas. Limits that are always on keep such a text from using up your app’s memory, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "#Built-in-limits",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
               "type" : "text"
             }
           ],
@@ -58,7 +84,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Loading an image tells its server that the text was read. The URL can contain more than that: a language model can be tricked into writing parts of a conversation into it. The standard ",
+              "text" : "Loading an image tells its server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it. By default, a ",
               "type" : "text"
             },
             {
@@ -67,7 +93,7 @@
               "type" : "reference"
             },
             {
-              "text" : " only uses secure connections, but it loads images from everywhere. Turn images off to show their alternative text instead:",
+              "text" : " loads images from any server, as long as the connection is secure. Turn images off to show their alternative text instead:",
               "type" : "text"
             }
           ],
@@ -84,7 +110,36 @@
         {
           "inlineContent" : [
             {
-              "text" : "You can also restrict them to servers you know:",
+              "text" : "Animated images play automatically. To only show their first frame, turn off ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/loadsAnimations",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "var loader = MarkdownRemoteImageLoader()",
+            "loader.loadsAnimations = false",
+            "",
+            "MarkdownView(text)",
+            "    .markdownImageLoader(loader)"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "You can also restrict images to servers you trust:",
               "type" : "text"
             }
           ],
@@ -107,7 +162,42 @@
         {
           "inlineContent" : [
             {
-              "text" : "This only checks the address in the document. The standard loader also follows a redirect from a server you trust to another one, as long as the connection is secure. If that matters to you, download the data in your own loader.",
+              "text" : "This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Downloaded images stay in a cache of up to 200 MB on the device. To use another cache or none at all, give the loader your own ",
+              "type" : "text"
+            },
+            {
+              "code" : "URLSession",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
               "type" : "text"
             }
           ],
@@ -122,7 +212,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Links are opened with the ",
+              "text" : "Links open with the ",
               "type" : "text"
             },
             {
@@ -130,7 +220,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask first:",
+              "text" : " action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask for confirmation first:",
               "type" : "text"
             }
           ],
@@ -165,7 +255,15 @@
         {
           "inlineContent" : [
             {
-              "text" : "Links to files do nothing, because they could start any app on a Mac. Turn them on with ",
+              "text" : "Links to files and to file servers, such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "smb",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " addresses, do nothing by default, because they could start any app on a Mac or connect it to a stranger’s server. If you trust the text, enable them with ",
               "type" : "text"
             },
             {
@@ -179,6 +277,439 @@
             }
           ],
           "type" : "paragraph"
+        },
+        {
+          "anchor" : "Built-in-limits",
+          "level" : 3,
+          "text" : "Built-in limits",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Whatever a text contains, the library stops before it gets too expensive and shows something simpler instead. You don’t have to set anything up:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "header" : "row",
+          "rows" : [
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Content",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Limit",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "What appears instead",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Images and formulas in a paragraph or table cell",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "1,000",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The alternative text or the LaTeX source",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Quotes, lists and formatting inside each other",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "48 levels",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Plain text",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Image files",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "20 MB, 50 megapixels, and 50 passes for a progressive JPEG",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The alternative text",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Animated images",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "10,000 frames, and 2,048 pixels on the longest side or 1,024 on watchOS",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The first frame",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Formulas with the trait ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "Math",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "4,000 bytes, 100 rows, 20 nested levels and 16 megapixels",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The LaTeX source",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Lengths in a formula, such as in ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "\\hspace",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "50 times the font size in total",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The LaTeX source",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Highlighted code with the trait ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "SyntaxHighlighting",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "200,000 characters and half a second of work",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Code in a single color",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A single line of highlighted code, except on watchOS",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "5,000 characters",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A line in a single color",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ]
+          ],
+          "type" : "table"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The library also loads at most eight images from the internet at the same time, or three on watchOS. The others wait, and the ones that were requested last go first, because they’re most likely still on screen.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "You can change the limits for image files with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/maximumByteCount",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " and ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/maximumPixelCount",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". All limits for images belong to the ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", except for the number in a paragraph. If you write your own loader, pass the files on to that one, as shown in ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", or check them yourself.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Limit-the-length-of-a-text",
+          "level" : 3,
+          "text" : "Limit the length of a text",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "There is no limit for the length of a text. Long documents are no problem as long as they consist of many paragraphs, because the library only lays out the visible ones right away. A single paragraph or HTML block, however, is always laid out as a whole. From about 50 KB, this can block the main thread for a tenth of a second or more.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If somebody else decides how long a text is, shorten it before you parse it:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "let document = await MarkdownDocument.parse(String(answer.prefix(100_000)))"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
         }
       ],
       "kind" : "content"
@@ -216,6 +747,18 @@
   ]
 , 
 "references": {
+"#Built-in-limits": {
+  "identifier" : "#Built-in-limits",
+  "title" : "Built-in limits",
+  "titleInlineContent" : [
+    {
+      "text" : "Built-in limits",
+      "type" : "text"
+    }
+  ],
+  "type" : "link",
+  "url" : "#Built-in-limits"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
   "abstract" : [
     {
@@ -250,10 +793,121 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations": {
+  "abstract" : [
+    {
+      "text" : "Whether animated images play. GIF, PNG, WebP, HEIC and AVIF files can contain several frames.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "loadsAnimations"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/loadsAnimations",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "loadsAnimations",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/loadsanimations"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/maximumByteCount": {
+  "abstract" : [
+    {
+      "text" : "The size of the largest file to download.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "maximumByteCount"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Si",
+      "text" : "Int"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/maximumByteCount",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "maximumByteCount",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/maximumbytecount"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/maximumPixelCount": {
+  "abstract" : [
+    {
+      "text" : "The number of pixels of the largest image to decode.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "maximumPixelCount"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Si",
+      "text" : "Int"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/maximumPixelCount",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "maximumPixelCount",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/maximumpixelcount"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)": {
   "abstract" : [
     {
-      "text" : "Controls whether links to files are passed to the ",
+      "text" : "Controls whether links to files and file servers are passed to the ",
       "type" : "text"
     },
     {
@@ -315,7 +969,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -326,10 +980,24 @@
   "type" : "topic",
   "url" : "\/documentation\/overview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
+  "abstract" : [
+    {
+      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Loading images from your own sources",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
   "abstract" : [
     {
-      "text" : "Keep a chat smooth, with thousands of messages and an answer that is still being written.",
+      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
       "type" : "text"
     }
   ],
@@ -343,7 +1011,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],

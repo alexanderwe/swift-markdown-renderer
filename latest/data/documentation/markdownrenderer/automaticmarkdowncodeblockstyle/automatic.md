@@ -27,6 +27,8 @@
 
 # automatic
 
+The colors and distances of the theme, with the language and a button for copying above the code. This is the default.
+
 ```
 static var automatic: Self { get }
 ```

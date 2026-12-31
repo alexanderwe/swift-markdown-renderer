@@ -35,6 +35,6 @@ struct MarkdownSystemCommands
 
 ## Overview
 
-Remove them with [`markdownEditMenuRemoveCommands(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenuRemoveCommands(_:)) or with
+Remove them with [`markdownEditMenu(removing:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(removing:)) or with
 `MarkdownTextView.removedMenuCommands`. Not all of them exist on every platform. Removing one that does not exist has no
 effect.

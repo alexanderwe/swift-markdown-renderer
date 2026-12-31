@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Find out what works on which platform.",
+      "text" : "Check which features you can use on each platform.",
       "type" : "text"
     }
   ],
@@ -34,7 +34,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "All platforms need version 26 or later.",
+              "text" : "You need version 26 or later of each platform.",
               "type" : "text"
             }
           ],
@@ -275,7 +275,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Your own commands in the menu for selected text",
+                      "text" : "Custom commands in the selection menu",
                       "type" : "text"
                     }
                   ],
@@ -332,7 +332,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Removing commands of the system from this menu",
+                      "text" : "Removing system commands from the selection menu",
                       "type" : "text"
                     }
                   ],
@@ -446,7 +446,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Find bar of the system",
+                      "text" : "System find bar",
                       "type" : "text"
                     }
                   ],
@@ -457,16 +457,12 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "With a ",
+                      "text" : "With your own ",
                       "type" : "text"
                     },
                     {
                       "code" : "UIFindInteraction",
                       "type" : "codeVoice"
-                    },
-                    {
-                      "text" : " of the app",
-                      "type" : "text"
                     }
                   ],
                   "type" : "paragraph"
@@ -682,7 +678,7 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Your own views for blocks",
+                      "text" : "Custom views for blocks",
                       "type" : "text"
                     }
                   ],
@@ -739,7 +735,121 @@
                 {
                   "inlineContent" : [
                     {
-                      "text" : "Code colors with the trait ",
+                      "text" : "Animated images",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Yes",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Yes",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Yes",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Not within a line of text, and no WebP files",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Button to pause animated images",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Yes",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Yes",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "No",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "No",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Syntax highlighting with the trait ",
                       "type" : "text"
                     },
                     {
@@ -862,7 +972,24 @@
         {
           "inlineContent" : [
             {
-              "text" : "tvOS and watchOS have no pasteboard, so there is no text selection and no button that copies code. watchOS has no text system for custom layouts. The view consists of SwiftUI texts there. The library cannot highlight text inside of your own views for blocks, because it does not know where that text is.",
+              "text" : "tvOS and watchOS have no pasteboard, so there is no text selection, and code blocks have no copy button. watchOS also has no text system for custom layouts, so the view is made of SwiftUI ",
+              "type" : "text"
+            },
+            {
+              "code" : "Text",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " views there.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "On all platforms, you can’t highlight text inside your custom block views, because the library doesn’t know where that text is.",
               "type" : "text"
             }
           ],
@@ -877,7 +1004,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "SwiftMath draws the formulas. It is not part of the package by default, because it contains several megabytes of fonts. Turn on the trait ",
+              "text" : "SwiftMath draws the formulas. It contains several megabytes of fonts, so it isn’t included by default. To include it, enable the trait ",
               "type" : "text"
             },
             {
@@ -893,7 +1020,7 @@
         },
         {
           "code" : [
-            ".package(url: \"…\", from: \"…\", traits: [\"Math\"])"
+            ".package(url: \"…\", .upToNextMinor(from: \"…\"), traits: [\"Math\"])"
           ],
           "syntax" : null,
           "type" : "codeListing"
@@ -901,7 +1028,363 @@
         {
           "inlineContent" : [
             {
-              "text" : "SwiftMath does not support tvOS and watchOS. You can show formulas there, or draw them differently on all platforms, with your own ",
+              "text" : "To use another font for your formulas, pass a renderer to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownMathRenderer(_:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", for example ",
+              "type" : "text"
+            },
+            {
+              "code" : "SwiftMathRenderer(font: .euler)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ". In UIKit and AppKit, set ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/mathRenderer",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". You can choose from these fonts:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "header" : "row",
+          "rows" : [
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Font",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Look",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "latinModern",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The font of LaTeX documents, and the default",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "xits",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "termes",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Similar to Times. ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "xits",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " has more symbols",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "asana",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Similar to Palatino",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "garamond",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Similar to Garamond",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "libertinus",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "kpLight",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Other fonts with serifs. ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "kpLight",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " has thin lines",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "euler",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Upright letters that look like handwriting",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "code" : "kpSans",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "firaSans",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "leteSans",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "notoSans",
+                      "type" : "codeVoice"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Without serifs, so they match the system font",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ]
+          ],
+          "type" : "table"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A formula always has the color of the text around it, so commands such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "\\color",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " have no effect. If your app also uses SwiftMath itself, keep in mind that the renderer sets ",
+              "type" : "text"
+            },
+            {
+              "code" : "MTLayoutConventions.current",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to ",
+              "type" : "text"
+            },
+            {
+              "code" : ".tex",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", which changes the layout of your own formulas as well.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If you don’t want formulas at all, set ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions\/parsesMath",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " to ",
+              "type" : "text"
+            },
+            {
+              "code" : "false",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ". Dollar signs then always stay text:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(text)",
+            "    .markdownParsingOptions(MarkdownParsingOptions(parsesMath: false))"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "SwiftMath doesn’t support tvOS and watchOS. To show formulas on tvOS, or to draw them differently on another platform, implement your own ",
               "type" : "text"
             },
             {
@@ -910,7 +1393,7 @@
               "type" : "reference"
             },
             {
-              "text" : ".",
+              "text" : " and set it with the same modifier. On watchOS, formulas always appear as LaTeX source.",
               "type" : "text"
             }
           ],
@@ -1020,6 +1503,63 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/mathRenderer": {
+  "abstract" : [
+    {
+      "text" : "Draws the formulas, or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " to show the LaTeX source instead.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "mathRenderer"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0a4MathB0P",
+      "text" : "MarkdownMathRenderer"
+    },
+    {
+      "kind" : "text",
+      "text" : ")?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/mathRenderer",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "mathRenderer",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/mathrenderer"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
   "abstract" : [
     {
@@ -1054,10 +1594,150 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownMathRenderer(_:)": {
+  "abstract" : [
+    {
+      "text" : "Sets the object that draws the formulas for ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownMathRenderer"
+    },
+    {
+      "kind" : "text",
+      "text" : "(("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0a4MathB0P",
+      "text" : "MarkdownMathRenderer"
+    },
+    {
+      "kind" : "text",
+      "text" : ")?) -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownMathRenderer(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownMathRenderer(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownmathrenderer(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownParsingOptions/parsesMath": {
+  "abstract" : [
+    {
+      "text" : "Recognizes ",
+      "type" : "text"
+    },
+    {
+      "code" : "$…$",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : ", ",
+      "type" : "text"
+    },
+    {
+      "code" : "$$…$$",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : ", ",
+      "type" : "text"
+    },
+    {
+      "code" : "\\(…\\)",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " and ",
+      "type" : "text"
+    },
+    {
+      "code" : "\\[…\\]",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " as formulas.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "parsesMath"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions\/parsesMath",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "parsesMath",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownparsingoptions\/parsesmath"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
-      "text" : "Native Markdown for SwiftUI, UIKit and AppKit, made for long conversations and text that is still being written.",
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
       "type" : "text"
     }
   ],
@@ -1071,7 +1751,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit": {
   "abstract" : [
     {
-      "text" : "Show Markdown in a view hierarchy without SwiftUI.",
+      "text" : "Add Markdown to your view hierarchy without SwiftUI.",
       "type" : "text"
     }
   ],

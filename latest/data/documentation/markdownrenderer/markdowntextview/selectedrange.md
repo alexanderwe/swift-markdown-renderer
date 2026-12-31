@@ -27,7 +27,7 @@
 
 # selectedRange
 
-The selected part of [`text`](/documentation/MarkdownCore/MarkdownDocument/text), or `nil` if nothing is selected.
+The selected part of [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), or `nil` if nothing is selected.
 
 ```
 @MainActor var selectedRange: NSRange? { get set }

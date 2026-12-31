@@ -30,5 +30,9 @@
 The reasons why a formula cannot be rendered.
 
 ```
-enum MarkdownMathError
+@nonexhaustive enum MarkdownMathError
 ```
+
+## Overview
+
+Later versions can add other reasons, so a `switch` over them needs an `@unknown default`.

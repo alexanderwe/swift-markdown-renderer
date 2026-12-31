@@ -27,6 +27,8 @@
 
 # MarkdownLoadedImage
 
+An image together with its scale. The images of a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) can also be animated.
+
 ```
 struct MarkdownLoadedImage
 ```

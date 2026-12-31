@@ -30,5 +30,9 @@
 The reasons why an image cannot be shown.
 
 ```
-enum MarkdownImageError
+@nonexhaustive enum MarkdownImageError
 ```
+
+## Overview
+
+Later versions can add other reasons, so a `switch` over them needs an `@unknown default`.

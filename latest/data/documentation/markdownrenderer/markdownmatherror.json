@@ -118,6 +118,10 @@
           ],
           "tokens" : [
             {
+              "kind" : "text",
+              "text" : "@nonexhaustive "
+            },
+            {
               "kind" : "keyword",
               "text" : "enum"
             },
@@ -133,6 +137,42 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "overview",
+          "level" : 2,
+          "text" : "Overview",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Later versions can add other reasons, so a ",
+              "type" : "text"
+            },
+            {
+              "code" : "switch",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " over them needs an ",
+              "type" : "text"
+            },
+            {
+              "code" : "@unknown default",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
     }
   ],
   "relationshipsSections" : [
@@ -191,7 +231,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -250,7 +290,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathError/invalidFormula(reason:)": {
   "abstract" : [
     {
-      "text" : "The LaTeX source is malformed or uses commands the renderer does not know.",
+      "text" : "The LaTeX source is malformed or uses commands the renderer does not know. The renderer is not asked again.",
       "type" : "text"
     }
   ],
@@ -299,7 +339,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMathError/renderingFailed(_:)": {
   "abstract" : [
     {
-      "text" : "The formula is valid, but no image could be created.",
+      "text" : "The formula is valid, but no image could be created. A view does not try it again, but the next one does.",
       "type" : "text"
     }
   ],

@@ -11,24 +11,24 @@
 
 # Changing the selection menu
 
-Let people quote, mark or translate the text they have selected, and remove commands they do not need.
+Add your own commands to the menu for selected text, and remove system commands you don’t need.
 
 ## Overview
 
-When people select text, a menu with commands of the system appears, such as Copy and Look Up. Add your own next to them:
+When someone selects text, the system shows a menu with commands such as Copy and Look Up. Add your own commands to it with [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)):
 
 ```swift
 MarkdownView(message.text)
     .markdownEditMenu { selection in
         MarkdownMenuButton("Quote", systemImage: "text.quote") {
-            draft.quote(selection.text)
+            draft.quote(selection.plainText)
         }
     }
 ```
 
-A [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton) is created like a `Button`, and a [`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu) is a submenu. They are not views, because iOS cannot show SwiftUI views in this menu.
+You create a [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton) like a `Button`, and group commands in a submenu with a [`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu). These types aren’t views, because iOS can’t show SwiftUI views in this menu.
 
-The closure is called whenever the menu opens. The commands can therefore depend on the selection and on the state of the app:
+The closure runs every time the menu opens, so your commands can depend on the selection and on the state of your app:
 
 ```swift
 .markdownEditMenu { selection in
@@ -43,28 +43,28 @@ The closure is called whenever the menu opens. The commands can therefore depend
     }
     MarkdownMenu("Rewrite", systemImage: "wand.and.sparkles") {
         for tone in Tone.allCases {
-            MarkdownMenuButton(tone.name) { rewrite(selection.text, tone) }
+            MarkdownMenuButton(tone.name) { rewrite(selection.plainText, tone) }
                 .disabled(!assistant.isAvailable)
         }
     }
 }
 ```
 
-On an iPhone, there is only room for one or two of your commands before people have to open the rest of the menu. Put the most important one first and choose short titles. The images only appear when the whole menu is open, and macOS 27 usually hides them.
+An iPhone only has room for one or two of your commands before people have to expand the menu. Put the most important one first and keep the titles short. Images only appear in the expanded menu, and macOS 27 usually hides them.
 
-### Remove commands of the system
+### Remove system commands
 
-If a command does not fit your app, or if you have a better one, remove it:
+If a system command doesn’t fit your app, or if you replace it with your own, remove it with [`markdownEditMenu(removing:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(removing:)):
 
 ```swift
 MarkdownView(message.text)
     .markdownEditMenu { selection in
-        MarkdownMenuButton("Translate", systemImage: "translate") { translate(selection.text) }
+        MarkdownMenuButton("Translate", systemImage: "translate") { translate(selection.plainText) }
     }
-    .markdownEditMenuRemoveCommands(.lookUp)
+    .markdownEditMenu(removing: .lookUp)
 ```
 
-In UIKit and AppKit, set [`removedMenuCommands`](/documentation/MarkdownRenderer/MarkdownTextView/removedMenuCommands) instead. These commands exist:
+In UIKit and AppKit, set [`removedMenuCommands`](/documentation/MarkdownRenderer/MarkdownTextView/removedMenuCommands) instead. You can remove these commands:
 
 |                                                                                                                       |iOS, iPadOS, visionOS                            |macOS                                         |
 |-----------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|----------------------------------------------|
@@ -74,13 +74,13 @@ In UIKit and AppKit, set [`removedMenuCommands`](/documentation/MarkdownRenderer
 |``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownSystemCommands/share``       |Share                                            |Share                                         |
 |``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownSystemCommands/writingTools``|Writing Tools, on devices with Apple Intelligence|Writing Tools, on Macs with Apple Intelligence|
 
-Look Up, Translate and Search Web can only be removed together, because the system does not offer a way to tell them apart. The commands for a link stay, and so do those that people have turned on in the accessibility settings, such as Speak.
+You can only remove Look Up, Translate and Search Web together, because the system doesn’t offer a way to tell them apart. The commands for links always stay, and so do those someone has turned on in the accessibility settings, such as Speak.
 
-This only changes the menu. People can still copy the text with the keyboard or drag it to another app. If they should not be able to do that, turn off the selection with [`markdownTextSelection(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)).
+Removing a command only changes the menu. Without Copy, people can still copy text with the keyboard, and on a Mac they can also drag it to another app. To prevent that, disable the selection with [`markdownTextSelection(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)).
 
-### Use the Markdown of the selection
+### Get the Markdown of the selection
 
-[`text`](/documentation/MarkdownRenderer/MarkdownTextSelection/text) is what people get when they copy the text. To keep the formatting, find the part of the source:
+[`plainText`](/documentation/MarkdownRenderer/MarkdownTextSelection/plainText) contains the text as it would be copied, without its formatting. If you need the Markdown, use the range of the selection to find the matching part of the source:
 
 ```swift
 let source = selection.document.source.utf8
@@ -90,9 +90,38 @@ let end = source.index(source.startIndex, offsetBy: range.upperBound)
 let markdown = String(selection.document.source[start ..< end])
 ```
 
-### Change the whole menu in UIKit and AppKit
+### Read and change the selection yourself
 
-The delegate of a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView) gets the menu without the [`removedMenuCommands`](/documentation/MarkdownRenderer/MarkdownTextView/removedMenuCommands). It can add and reorder commands, and remove more of them for a certain selection. In UIKit, the method works like the one of a `UITextViewDelegate`:
+Your commands don’t have to be in the menu. With [`markdownSelection(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownSelection(_:)), your app always knows what is selected, for example to offer a button in the toolbar:
+
+```swift
+struct NoteView: View {
+    let document: MarkdownDocument
+    let quote: (String) -> Void
+    @State private var selection: NSRange?
+
+    var body: some View {
+        ScrollView {
+            MarkdownView(document)
+                .markdownSelection($selection)
+        }
+        .toolbar {
+            Button("Quote", systemImage: "text.quote") {
+                if let selection { quote(document.plainText(in: selection)) }
+            }
+            .disabled(selection == nil)
+        }
+    }
+}
+```
+
+It also works the other way around: set a range to select text, or `nil` to remove the selection. Ranges count UTF-16 code units in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), which is the text on screen and not the source. They mean something different in every document, so apply the modifier to a single [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView).
+
+In UIKit and AppKit, use [`selectedRange`](/documentation/MarkdownRenderer/MarkdownTextView/selectedRange).
+
+### Customize the whole menu in UIKit and AppKit
+
+For full control over the menu, implement the menu method of [`MarkdownTextViewDelegate`](/documentation/MarkdownRenderer/MarkdownTextViewDelegate). You receive the menu without the [`removedMenuCommands`](/documentation/MarkdownRenderer/MarkdownTextView/removedMenuCommands), and can add, reorder or remove commands depending on the selection. In UIKit, the method works like the one in `UITextViewDelegate`:
 
 ```swift
 func markdownTextView(
@@ -100,7 +129,7 @@ func markdownTextView(
     editMenuForTextIn range: NSRange,
     suggestedActions: [UIMenuElement],
 ) -> UIMenu? {
-    let text = textView.document.copyText(in: range)
+    let text = textView.document.plainText(in: range)
     let quote = UIAction(title: "Quote", image: UIImage(systemName: "text.quote")) { [weak self] _ in
         self?.quote(text)
     }
@@ -108,7 +137,7 @@ func markdownTextView(
 }
 ```
 
-In AppKit, it works like the one of an `NSTextViewDelegate`:
+In AppKit, it works like the one in `NSTextViewDelegate`:
 
 ```swift
 func markdownTextView(
@@ -125,9 +154,9 @@ func markdownTextView(
 }
 ```
 
-### Consider people who use VoiceOver
+### Support VoiceOver
 
-On iOS, VoiceOver moves from paragraph to paragraph instead of selecting text. It offers your commands as actions of each paragraph and table cell, and calls your code with the whole text of it. Therefore use the text and the range you get, and not the current selection of the view. On macOS, VoiceOver opens the same menu as a click.
+On iOS, VoiceOver moves from paragraph to paragraph and doesn’t select text. Instead, it offers your commands as actions of each paragraph and table cell, and passes the whole text of that paragraph or cell to your code. The view’s current selection can be empty or a different text in this case, so always use the text and the range your code receives. On macOS, VoiceOver opens the same menu as a click.
 
 ## Topics
 
@@ -143,7 +172,7 @@ A submenu in the menu for selected text, see [`markdownEditMenu(menu:)`](/docume
 
 [`MarkdownTextSelection`](/documentation/MarkdownRenderer/MarkdownTextSelection)
 
-The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) when somebody opens the menu for it.
+The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) when the user opens the menu for it.
 
 [`MarkdownMenuBuilder`](/documentation/MarkdownRenderer/MarkdownMenuBuilder)
 
@@ -153,7 +182,7 @@ Collects the items of a menu for selected text. It supports conditions, loops an
 
 The items that a [`MarkdownMenuBuilder`](/documentation/MarkdownRenderer/MarkdownMenuBuilder) has collected.
 
-### Removing commands of the system
+### Removing system commands
 
 [`MarkdownSystemCommands`](/documentation/MarkdownRenderer/MarkdownSystemCommands)
 

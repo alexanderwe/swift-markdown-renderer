@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A9BlockTypeVAA0A4Core0A5ImageVRszrlE5imageACyAFGvpZ"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A9BlockTypeVAA0aB4Core0A5ImageVRszrlE5imageACyAFGvpZ"
   },
   "title" : "image"
 }

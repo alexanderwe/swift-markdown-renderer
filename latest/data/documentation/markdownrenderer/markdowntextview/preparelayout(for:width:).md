@@ -19,7 +19,7 @@
     "modules" : [
       "MarkdownRenderer"
     ],
-    "preciseIdentifier" : "s:16MarkdownRenderer0A8TextViewC13prepareLayout3for5widthy0A4Core0A8DocumentV_0I10Foundation7CGFloatVtYaF"
+    "preciseIdentifier" : "s:16MarkdownRenderer0A8TextViewC13prepareLayout3for5widthy0aB4Core0A8DocumentV_0I10Foundation7CGFloatVtYaF"
   },
   "title" : "prepareLayout(for:width:)"
 }
@@ -27,8 +27,8 @@
 
 # prepareLayout(for:width:)
 
-Lays out another document in the background with the settings of this view, so that a view with the same settings can show
-it without any work on the main thread for that.
+Lays out another document in the background with the settings of this view. A view with the same settings can then show
+it without doing that work on the main thread.
 
 ```
 @MainActor func prepareLayout(for document: MarkdownDocument, width: CGFloat) async

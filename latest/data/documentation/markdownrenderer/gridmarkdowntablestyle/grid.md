@@ -27,6 +27,8 @@
 
 # grid
 
+Lines around every cell.
+
 ```
 static var grid: Self { get }
 ```

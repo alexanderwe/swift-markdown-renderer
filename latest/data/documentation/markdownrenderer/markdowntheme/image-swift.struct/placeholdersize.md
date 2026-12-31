@@ -35,4 +35,4 @@ var placeholderSize: CGSize
 
 ## Discussion
 
-The text moves when the image arrives and has another size, so choose the usual one if you know it.
+The text moves if the image turns out to have a different size, so choose the usual one if you know it.

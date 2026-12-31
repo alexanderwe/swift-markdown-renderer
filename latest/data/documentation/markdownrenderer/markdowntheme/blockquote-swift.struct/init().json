@@ -142,7 +142,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -189,7 +189,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/BlockQuote-swift.struct": {
   "abstract" : [
-
+    {
+      "text" : "The look of quotes and of the bar next to them.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {

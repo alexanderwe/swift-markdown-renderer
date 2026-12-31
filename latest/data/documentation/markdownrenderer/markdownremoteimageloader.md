@@ -35,9 +35,12 @@ struct MarkdownRemoteImageLoader
 
 ## Overview
 
-Images can come from a text nobody has checked, so the loader is careful: it only follows secure connections, also after a
-redirect, sends no cookies, stops at a certain number of bytes and refuses images that would need too much memory. Large
-images are scaled down while they are decoded, and animated ones show their first frame.
+The loader is careful, because you may not have checked where the text comes from: it only uses secure connections, even
+after a redirect, sends no cookies, stops at a certain number of bytes and refuses images that would need too much memory.
+Large images are scaled down while they are decoded.
+
+Animated images such as GIF files play while they are visible, unless the user has turned that off in the accessibility
+settings of the system. Set [`loadsAnimations`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations) to `false` to only show their first frame.
 
 ```swift
 var loader = MarkdownRemoteImageLoader()
@@ -47,8 +50,8 @@ MarkdownView(text)
     .markdownImageLoader(loader)
 ```
 
-The address of an image can contain information, for example if somebody tricks a language model into writing a part of the
-conversation into it. Wrap the loader to accept known servers only:
+The URL of an image can still leak data, for example if a language model is tricked into writing a part of the conversation
+into it. Wrap the loader to only accept servers you trust:
 
 ```swift
 struct TrustedImageLoader: MarkdownImageLoader {

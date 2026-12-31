@@ -223,7 +223,23 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " in a sentence.",
+              "text" : " in a sentence. Neither are",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "lines with nothing but ",
+              "type" : "text"
+            },
+            {
+              "code" : "<br>",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", which are empty lines.",
               "type" : "text"
             }
           ],
@@ -251,7 +267,7 @@
             {
               "inlineContent" : [
                 {
-                  "text" : "HTML can contain scripts, and load something from any server. Do not simply show it in a web view if it comes",
+                  "text" : "HTML can contain scripts and load content from any server. Do not pass it to a web view unchecked if it",
                   "type" : "text"
                 },
                 {
@@ -259,7 +275,7 @@
                   "type" : "text"
                 },
                 {
-                  "text" : "from other people or from a language model.",
+                  "text" : "comes from other people or from a language model.",
                   "type" : "text"
                 }
               ],
@@ -299,7 +315,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
   "abstract" : [
     {
-      "text" : "The views that show Markdown, and everything that changes their appearance and behavior.",
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
       "type" : "text"
     }
   ],
@@ -419,7 +435,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
     {
-      "text" : "Replace certain blocks, such as diagrams or charts, with a SwiftUI view.",
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
       "type" : "text"
     }
   ],
