@@ -1,7 +1,7 @@
 # @format
 name: Bug report
 description: Something looks wrong, behaves unexpectedly or crashes
-labels: [bug]
+type: Bug
 body:
   - type: textarea
     id: description
