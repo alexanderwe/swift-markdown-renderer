@@ -70,17 +70,21 @@ public struct PlainMarkdownTableStyle: MarkdownTableStyle {
 }
 
 extension MarkdownTableStyle where Self == AutomaticMarkdownTableStyle {
+    /// A rounded border, lines between the rows and a tinted header. This is the default.
     public static var automatic: Self { Self() }
 }
 
 extension MarkdownTableStyle where Self == GridMarkdownTableStyle {
+    /// Lines around every cell.
     public static var grid: Self { Self() }
 }
 
 extension MarkdownTableStyle where Self == StripedMarkdownTableStyle {
+    /// A tint on every other row, and a line below the header.
     public static var striped: Self { Self() }
 }
 
 extension MarkdownTableStyle where Self == PlainMarkdownTableStyle {
+    /// No decoration at all. The text of the first column starts where the paragraphs around the table start.
     public static var plain: Self { Self() }
 }

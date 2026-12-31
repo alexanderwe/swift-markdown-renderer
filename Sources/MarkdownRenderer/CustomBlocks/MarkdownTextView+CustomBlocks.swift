@@ -3,7 +3,7 @@ import MarkdownRendererCore
 public import SwiftUI
 
 extension MarkdownTextView {
-    /// Shows certain blocks with a view of its own.
+    /// Shows certain blocks with a view of your own.
     ///
     /// Use it for blocks that are more than text, such as diagrams:
     ///

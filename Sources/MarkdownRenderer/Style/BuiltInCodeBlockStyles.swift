@@ -25,10 +25,12 @@ public struct PlainMarkdownCodeBlockStyle: MarkdownCodeBlockStyle {
 }
 
 extension MarkdownCodeBlockStyle where Self == AutomaticMarkdownCodeBlockStyle {
+    /// The colors and distances of the theme, with the language and a button for copying above the code. This is the default.
     public static var automatic: Self { Self() }
 }
 
 extension MarkdownCodeBlockStyle where Self == PlainMarkdownCodeBlockStyle {
+    /// The colors and distances of the theme, and nothing but the code.
     public static var plain: Self { Self() }
 }
 

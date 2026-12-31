@@ -36,7 +36,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Shows certain blocks of ``MarkdownView``s within this view with a view of its own.
+    /// Shows certain blocks of ``MarkdownView``s within this view with a view of your own.
     ///
     /// Use it for blocks that are more than text, such as diagrams:
     ///

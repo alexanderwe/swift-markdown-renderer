@@ -113,14 +113,19 @@ public struct RiseMarkdownStreamingAnimation: MarkdownStreamingAnimation {
 }
 
 extension MarkdownStreamingAnimation where Self == IdentityMarkdownStreamingAnimation {
+    /// Shows new text at once. This is the default.
     public static var identity: Self { Self() }
 }
 
 extension MarkdownStreamingAnimation where Self == FadeMarkdownStreamingAnimation {
     // MARK: - Public Properties
+    /// Fades new text in, which takes about a third of a second.
     public static var fade: Self { Self() }
 
     // MARK: - Methods
+    /// Fades new text in.
+    ///
+    /// - Parameter duration: The seconds until the text has its final appearance.
     public static func fade(duration: TimeInterval) -> Self {
         Self(duration: duration)
     }
@@ -128,9 +133,13 @@ extension MarkdownStreamingAnimation where Self == FadeMarkdownStreamingAnimatio
 
 extension MarkdownStreamingAnimation where Self == RiseMarkdownStreamingAnimation {
     // MARK: - Public Properties
+    /// Fades new text in while it moves up to its position, which takes about a third of a second.
     public static var rise: Self { Self() }
 
     // MARK: - Methods
+    /// Fades new text in while it moves up to its position.
+    ///
+    /// - Parameter duration: The seconds until the text has its final appearance.
     public static func rise(duration: TimeInterval) -> Self {
         Self(duration: duration)
     }
