@@ -244,13 +244,17 @@ final class DocumentController {
     /// Returns `true` only once per layout size. The container can decide for another size, and asking again would not change
     /// its mind.
     func needsNewSize(insteadOf size: CGSize) -> Bool {
-        // Containers round sizes to whole pixels.
-        let isWrongHeight = abs(layout.size.height - size.height) >= 1
         // Many containers make the view wider than its text, which is only a reason to ask if they did not know better.
         let isTooWide = hasEstimatedSize && layout.isComplete && abs(layout.size.width - size.width) >= 1
-        guard size.width > 0, isWrongHeight || isTooWide, layout.size != requestedSize else { return false }
+        guard size.width > 0, !isSameHeight(size.height) || isTooWide, layout.size != requestedSize else { return false }
         requestedSize = layout.size
         return true
+    }
+
+    /// Whether a view of the given height has exactly the space for the layout.
+    func isSameHeight(_ height: CGFloat) -> Bool {
+        // Containers round sizes to whole pixels.
+        abs(layout.size.height - height) < 1
     }
 
     /// The distance from the top to the first line of text, or `nil` without text.

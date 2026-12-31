@@ -275,6 +275,7 @@ public final class MarkdownTextView: UIView {
     ///
     /// - Returns: The unit that has to stay in place, or `nil` if the container decides what to show.
     private func keepVisibleTextInPlace(since previous: DocumentLayout, in scrollView: UIScrollView) -> ScrollAnchor? {
+        guard !isKeptAtEnd(of: scrollView) else { return nil }
         let top = scrollObserver.visibleArea(of: self).minY
         guard previous.width == controller.layout.width, top > 0, top < previous.size.height,
               let index = previous.unitIndex(closestTo: top)
@@ -290,6 +291,15 @@ public final class MarkdownTextView: UIView {
             if movement != 0 { scrollView.contentOffset.y += movement }
         }
         return isSameText ? anchor : nil
+    }
+
+    /// Whether the scroll view knows the new height already and shows the end of its content.
+    ///
+    /// The end has just moved, so somebody has followed it, such as `defaultScrollAnchor(_:)` in SwiftUI. Moving the text as
+    /// well would leave empty space below it.
+    private func isKeptAtEnd(of scrollView: UIScrollView) -> Bool {
+        guard controller.isSameHeight(bounds.height) else { return false }
+        return scrollView.bounds.maxY > scrollView.contentSize.height + scrollView.adjustedContentInset.bottom - 1
     }
 
     /// How far a unit is away from where it has to stay.

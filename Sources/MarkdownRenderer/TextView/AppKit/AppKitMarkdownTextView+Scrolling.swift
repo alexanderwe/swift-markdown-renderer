@@ -223,15 +223,25 @@ extension MarkdownTextView {
 
     /// Scrolls so that the text on screen stays where it is when the height of something above it changes.
     func keepTextInPlace(since previous: DocumentLayout) {
-        guard shownArea.minY > 0, let clipView = enclosingScrollView?.contentView else { return }
+        guard shownArea.minY > 0, let scrollView = enclosingScrollView, !isKeptAtEnd(of: scrollView) else { return }
+        let clipView = scrollView.contentView
         let distance = controller.displacement(of: shownArea.minY, since: previous)
         // Otherwise the positions count from the bottom, and nothing moves as soon as the document is higher.
         guard distance != 0, clipView.isFlipped else { return }
         isAdjustingScrollPosition = true
         clipView.scroll(to: CGPoint(x: clipView.bounds.minX, y: clipView.bounds.minY + distance))
-        enclosingScrollView?.reflectScrolledClipView(clipView)
+        scrollView.reflectScrolledClipView(clipView)
         isAdjustingScrollPosition = false
         shownArea = visibleArea
+    }
+
+    /// Whether the scroll view knows the new height already and shows the end of its content.
+    ///
+    /// The end has just moved, so somebody has followed it, such as `defaultScrollAnchor(_:)` in SwiftUI. Moving the text as
+    /// well would leave empty space below it.
+    private func isKeptAtEnd(of scrollView: NSScrollView) -> Bool {
+        guard let content = scrollView.documentView, controller.isSameHeight(bounds.height) else { return false }
+        return scrollView.contentView.bounds.maxY > content.frame.maxY + scrollView.contentInsets.bottom - 1
     }
 
     // MARK: Streaming animation
