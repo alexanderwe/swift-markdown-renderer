@@ -36,6 +36,25 @@ SwiftMath draws the formulas. It contains several megabytes of fonts, so it isn'
 .package(url: "…", .upToNextMinor(from: "…"), traits: ["Math"])
 ```
 
-To use another font for your formulas, pass a renderer to ``/MarkdownRenderer/SwiftUICore/View/markdownMathRenderer(_:)``, for example `SwiftMathRenderer(font: .euler)`.
+To use another font for your formulas, pass a renderer to ``/MarkdownRenderer/SwiftUICore/View/markdownMathRenderer(_:)``, for example `SwiftMathRenderer(font: .euler)`. In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/mathRenderer``. You can choose from these fonts:
+
+| Font | Look |
+|---|---|
+| `latinModern` | The font of LaTeX documents, and the default |
+| `xits`, `termes` | Similar to Times. `xits` has more symbols |
+| `asana` | Similar to Palatino |
+| `garamond` | Similar to Garamond |
+| `libertinus`, `kpLight` | Other fonts with serifs. `kpLight` has thin lines |
+| `euler` | Upright letters that look like handwriting |
+| `kpSans`, `firaSans`, `leteSans`, `notoSans` | Without serifs, so they match the system font |
+
+A formula always has the color of the text around it, so commands such as `\color` have no effect. If your app also uses SwiftMath itself, keep in mind that the renderer sets `MTLayoutConventions.current` to `.tex`, which changes the layout of your own formulas as well.
+
+If you don't want formulas at all, set ``/MarkdownRendererCore/MarkdownParsingOptions/parsesMath`` to `false`. Dollar signs then always stay text:
+
+```swift
+MarkdownView(text)
+    .markdownParsingOptions(MarkdownParsingOptions(parsesMath: false))
+```
 
 SwiftMath doesn't support tvOS and watchOS. To show formulas on tvOS, or to draw them differently on another platform, implement your own ``/MarkdownRenderer/MarkdownMathRenderer`` and set it with the same modifier. On watchOS, formulas always appear as LaTeX source.

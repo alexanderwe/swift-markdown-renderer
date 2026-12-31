@@ -82,8 +82,11 @@ Whatever a text contains, the library stops before it gets too expensive and sho
 | Images and formulas in a paragraph or table cell | 1,000 | The alternative text or the LaTeX source |
 | Quotes, lists and formatting inside each other | 48 levels | Plain text |
 | Image files | 20 MB, 50 megapixels, and 50 passes for a progressive JPEG | The alternative text |
-| Formulas with the trait `Math` | 4,000 bytes, 100 rows and 20 nested levels | The LaTeX source |
+| Animated images | 10,000 frames, and 2,048 pixels on the longest side or 1,024 on watchOS | The first frame |
+| Formulas with the trait `Math` | 4,000 bytes, 100 rows, 20 nested levels and 16 megapixels | The LaTeX source |
+| Lengths in a formula, such as in `\hspace` | 50 times the font size in total | The LaTeX source |
 | Highlighted code with the trait `SyntaxHighlighting` | 200,000 characters and half a second of work | Code in a single color |
+| A single line of highlighted code, except on watchOS | 5,000 characters | A line in a single color |
 
 The library also loads at most eight images from the internet at the same time, or three on watchOS. The others wait, and the ones that were requested last go first, because they're most likely still on screen.
 

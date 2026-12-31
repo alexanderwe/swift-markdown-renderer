@@ -75,6 +75,6 @@ A custom view costs more than a block the library draws, and people can't select
 
 - Your view gets the available width and decides its own height. If it has no height of its own, like a chart, add a `frame(height:)`.
 - Only views near the visible area exist. Your view keeps its state while its block is still streaming, but loses it after being far away for some time.
-- Users can only select the block as a whole. Copying it gives them the original text.
+- People can only select the block as a whole. Copying it gives them the original text.
 - Your view handles touches, keyboard focus and accessibility itself. If it doesn't consist of text, give it an accessibility label.
 - If you use another ``/MarkdownRenderer/MarkdownView`` inside your view, it doesn't inherit your custom block views.

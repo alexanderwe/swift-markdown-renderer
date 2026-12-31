@@ -192,7 +192,7 @@ MarkdownView(text)
     .markdownImageLoader(nil)
 ```
 
-The guide [Rendering untrusted Markdown](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) has examples for restricting images and confirming links, and lists all built-in limits.
+The guide [Rendering untrusted Markdown](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) has examples for restricting images and confirming links, and lists the built-in limits.
 
 ## Contributing
 

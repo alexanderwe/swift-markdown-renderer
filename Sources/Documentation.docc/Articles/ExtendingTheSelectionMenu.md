@@ -79,6 +79,35 @@ let end = source.index(source.startIndex, offsetBy: range.upperBound)
 let markdown = String(selection.document.source[start ..< end])
 ```
 
+### Read and change the selection yourself
+
+Your commands don't have to be in the menu. With ``/MarkdownRenderer/SwiftUICore/View/markdownSelection(_:)``, your app always knows what is selected, for example to offer a button in the toolbar:
+
+```swift
+struct NoteView: View {
+    let document: MarkdownDocument
+    let quote: (String) -> Void
+    @State private var selection: NSRange?
+
+    var body: some View {
+        ScrollView {
+            MarkdownView(document)
+                .markdownSelection($selection)
+        }
+        .toolbar {
+            Button("Quote", systemImage: "text.quote") {
+                if let selection { quote(document.plainText(in: selection)) }
+            }
+            .disabled(selection == nil)
+        }
+    }
+}
+```
+
+It also works the other way around: set a range to select text, or `nil` to remove the selection. Ranges count UTF-16 code units in ``/MarkdownRendererCore/MarkdownDocument/text``, which is the text on screen and not the source. They mean something different in every document, so apply the modifier to a single ``/MarkdownRenderer/MarkdownView``.
+
+In UIKit and AppKit, use ``/MarkdownRenderer/MarkdownTextView/selectedRange``.
+
 ### Customize the whole menu in UIKit and AppKit
 
 For full control over the menu, implement the menu method of ``/MarkdownRenderer/MarkdownTextViewDelegate``. You receive the menu without the ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands``, and can add, reorder or remove commands depending on the selection. In UIKit, the method works like the one in `UITextViewDelegate`:
@@ -116,7 +145,7 @@ func markdownTextView(
 
 ### Support VoiceOver
 
-On iOS, VoiceOver moves from paragraph to paragraph and doesn't select text. Instead, it offers your commands as actions of each paragraph and table cell, and passes the whole text of that paragraph or cell to your code. That's why your code should use the text and the range it receives instead of the view's current selection. On macOS, VoiceOver opens the same menu as a click.
+On iOS, VoiceOver moves from paragraph to paragraph and doesn't select text. Instead, it offers your commands as actions of each paragraph and table cell, and passes the whole text of that paragraph or cell to your code. The view's current selection can be empty or a different text in this case, so always use the text and the range your code receives. On macOS, VoiceOver opens the same menu as a click.
 
 ## Topics
 
