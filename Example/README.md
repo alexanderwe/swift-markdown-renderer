@@ -75,7 +75,7 @@ The exit code is 0 for a complete report, 1 if it couldn't be written and 2 if a
 | Scrolling a Long List | The same in one document with 5,000 list items |
 | Scrolling Code | The same in one document with 1,500 different code blocks |
 
-Every document has a different text, so a layout cache cannot make the first display look faster than it is.
+Every document has a different text, so a layout cache can't make the first display look faster than it is.
 
 ### What the numbers mean
 

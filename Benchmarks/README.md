@@ -6,7 +6,7 @@ How fast the library parses, shows and scrolls Markdown, and how you can measure
 
 | Task | Result |
 |---|---|
-| Parse a 20 KB document | 0.35 ms |
+| Parse a 20 KB document | 0.33 ms |
 | Parse a 1 MB document | 17 ms |
 | Parse and show a 1 MB document | 67 ms |
 | Show a 20 KB message that is already parsed | 25 ms |
