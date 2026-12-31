@@ -1,6 +1,8 @@
 # exclusion
 --exclude Sources/Documentation.docc/, \
 .swiftpm, \
+Benchmarks/.build, \
+.claude/worktrees, \
 .deriveddata
 
 # format options

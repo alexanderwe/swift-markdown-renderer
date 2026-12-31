@@ -1,6 +1,8 @@
 excluded:
   - ".swiftpm/"
   - ".build/"
+  - "Benchmarks/.build/"
+  - ".claude/worktrees/"
   - "Sources/Documentation.docc"
   - ".deriveddata/"
 
