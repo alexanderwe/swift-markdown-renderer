@@ -6,7 +6,7 @@
 - load an image from an address that the app doesn't allow
 - open a link that nobody has chosen, or hide where it leads
 
-## Report a problem
+## Report a vulnerability
 
 Please don't open a public issue. Use [Report a vulnerability](https://github.com/alexanderwe/swift-markdown-renderer/security/advisories/new) instead, and add the Markdown source that causes the problem.
 
