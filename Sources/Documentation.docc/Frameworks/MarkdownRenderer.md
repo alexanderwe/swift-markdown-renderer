@@ -14,7 +14,7 @@ Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit
 - ``MarkdownTextView``
 - ``MarkdownTextViewDelegate``
 
-### Conversations
+### Streaming
 
 - ``MarkdownStream``
 - ``MarkdownStreamingAnimation``

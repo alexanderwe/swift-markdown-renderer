@@ -10,7 +10,7 @@ extension MarkdownDocument {
     /// messages are long or a lot of them appear at once, prepare them before you add them to your model:
     ///
     /// ```swift
-    /// struct ConversationView: View {
+    /// struct ChatView: View {
     ///     @Environment(\.self) private var environment
     ///     @State private var messages: [MarkdownDocument] = []
     ///

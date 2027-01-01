@@ -1,8 +1,10 @@
-# Showing conversations
+# Showing chats and streaming answers
 
-Keep your chat smooth, even with thousands of messages and an answer that is still streaming.
+Build a chat that scrolls smoothly through thousands of messages, and show an answer from a language model while it's still arriving.
 
 ## Overview
+
+A chat is demanding in two ways: it contains many messages, and the newest one can grow with every word. This guide covers both. If your app only shows a single text that arrives in pieces, such as a generated summary, go straight to [Append text while it arrives](#Append-text-while-it-arrives).
 
 The library lays out a message in small parts: one for each paragraph and list item, and for every few table rows or lines of code. It creates these layouts off the main thread, shares them between all views, and only draws what is near the visible area. To get the best performance, parse your messages before you show them and put them into a lazy stack.
 
@@ -28,7 +30,7 @@ If your messages are long, you can also create their layout in advance with ``/M
 A `LazyVStack` only creates the messages near the visible area:
 
 ```swift
-struct ConversationView: View {
+struct ChatView: View {
     let messages: [Message]
 
     var body: some View {

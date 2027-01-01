@@ -27,6 +27,8 @@ struct MessageView: View {
 
 In UIKit and AppKit, use a ``/MarkdownRenderer/MarkdownTextView``.
 
+The library is also made for chat apps. Chats with thousands of messages scroll smoothly, and an answer from a language model is rendered while it's still arriving, see <doc:ShowingConversations>.
+
 The library supports CommonMark and GitHub's extensions: tables, task lists, strikethrough, automatic links and footnotes. HTML tags that format text, such as `<br>` and `<sub>`, work as well. All other HTML is shown as text unless you provide a view for it, see <doc:ShowingYourOwnViews>.
 
 Two features are off by default. Enable them with package traits:
@@ -39,12 +41,12 @@ Two features are off by default. Enable them with package traits:
 ### Essentials
 
 - <doc:UsingUIKitAndAppKit>
+- <doc:ShowingUntrustedText>
 - <doc:PlatformDifferences>
 
-### Conversations
+### Chat and streaming
 
 - <doc:ShowingConversations>
-- <doc:ShowingUntrustedText>
 
 ### Appearance
 

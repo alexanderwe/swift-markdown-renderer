@@ -62,12 +62,12 @@ struct Underline: Shape {
 
 If you don't set a text color, the text keeps its own colors, such as those of links and code. Set one if they would be hard to read on your background.
 
-### Find text in a conversation
+### Find text in a chat
 
-In a lazy stack or a list, a row only exists near the visible area. Scroll to the row until it exists, and then to the text inside it:
+A chat shows its messages in a lazy stack or a list, where a row only exists near the visible area. Scroll to the row until it exists, and then to the text inside it:
 
 ```swift
-struct Conversation: View {
+struct ChatView: View {
     struct Match: Equatable {
         let messageID: Message.ID
         let range: NSRange
@@ -121,7 +121,7 @@ To animate this as well, call `scrollTo(_:)` and set `scrollTarget` within `with
 
 > Important: Call `scrollTo(_:)` without an anchor, and don't use a `ScrollPosition`. Otherwise, SwiftUI keeps returning to the edge of the row on iOS instead of staying at the text.
 
-If your conversation mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
+If your chat mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
 
 ### Use the system find bar
 
