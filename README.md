@@ -31,7 +31,7 @@ A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every App
 - **Streaming:** render Markdown while it is still arriving, for example from a language model. Only the new text is parsed and laid out, and it can fade in or use an animation of your own.
 - **Performance:** text is laid out off the main thread, and only the visible part of a document is drawn.
 - **Customization:** adjust fonts, colors and spacing, restyle tables and code blocks, or replace them with your own SwiftUI views.
-- **Highlights:** mark any range of text and scroll to it, for example to show search results.
+- **Highlights:** mark any range of text and scroll to it, with an animation if you like, for example to show search results.
 - **Accessibility:** VoiceOver navigation for headings, links and tables, Dynamic Type, increased contrast, reduced motion and right-to-left text.
 - **Localization:** buttons, menu commands and VoiceOver texts are translated into 33 languages. They appear in the languages your app supports.
 

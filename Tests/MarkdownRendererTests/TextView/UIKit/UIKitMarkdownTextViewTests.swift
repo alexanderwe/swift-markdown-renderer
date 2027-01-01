@@ -232,6 +232,28 @@ struct UIKitMarkdownTextViewTests {
         #expect(!displayLink.isRunning)
     }
 
+    // MARK: Scrolling
+    @Test("An animation to a range stops as soon as somebody touches the scroll view")
+    func aTouchStopsTheAnimation() throws {
+        final class TouchableScrollView: UIScrollView {
+            var isTouched = false
+            override var isTracking: Bool { isTouched }
+        }
+        let scrollView = TouchableScrollView()
+        let host = HostedTextView(TestDocuments.long(paragraphs: 200) + "\n\nThe needle.", in: scrollView)
+        let range = (host.textView.document.text as NSString).range(of: "needle")
+        var calls = 0
+        host.textView.scrollToRange(range, animated: true) { calls += 1 }
+        let animation = try #require(host.textView.scrollRequest?.animation)
+        let start = CACurrentMediaTime()
+        animation.update(at: start)
+        animation.update(at: start + 0.1)
+        scrollView.isTouched = true
+        let position = scrollView.contentOffset.y
+        animation.update(at: start + 0.2)
+        #expect(calls == 1 && host.textView.scrollRequest == nil && scrollView.contentOffset.y == position)
+    }
+
     // MARK: Links
     @Test("The delegate decides about links, and unusual ones do not crash")
     func theDelegateDecidesAboutLinks() {

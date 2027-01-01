@@ -25,6 +25,24 @@ textView.scrollRangeToVisible(matches[0])
 
 Highlights don't change the layout, and the text stays selectable. They also stay in place when more text arrives. When you switch to a different document, remove or replace them.
 
+### Move smoothly to a match
+
+By default, the text jumps to the range. That's right while someone is still typing, but when they go from one match to the next, a movement is easier to follow. Set the scroll target within `withAnimation(_:_:)`:
+
+```swift
+Button("Next Match") {
+    withAnimation { scrollTarget = nextMatch }
+}
+```
+
+In UIKit and AppKit, pass `true` for `animated`:
+
+```swift
+textView.scrollRangeToVisible(nextMatch, animated: true)
+```
+
+The animation always takes the same short time, even to a match at the other end of a long document, and whichever animation you pass to `withAnimation(_:_:)`. It stops when someone scrolls. If they've turned on *Reduce Motion*, the text still jumps.
+
 ### Choose a color and a shape
 
 ``/MarkdownRenderer/MarkdownHighlightAppearance/automatic`` is a yellow marker that adapts to light and dark mode. Use ``/MarkdownRenderer/MarkdownHighlightAppearance/prominent`` for a highlight that should stand out from the others, such as the current match.
@@ -99,6 +117,8 @@ struct Conversation: View {
 }
 ```
 
+To animate this as well, call `scrollTo(_:)` and set `scrollTarget` within `withAnimation(_:_:)`.
+
 > Important: Call `scrollTo(_:)` without an anchor, and don't use a `ScrollPosition`. Otherwise, SwiftUI keeps returning to the edge of the row on iOS instead of staying at the text.
 
 If your conversation mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
@@ -141,8 +161,11 @@ final class TextFindSession: UIFindSession {
     override func highlightNextResult(in direction: UITextStorageDirection) {
         guard !matches.isEmpty else { return }
         let index = direction == .forward ? (currentIndex ?? -1) + 1 : (currentIndex ?? 0) - 1
+        // The first match should be there at once, while someone is still typing.
+        let isFirst = currentIndex == nil
         currentIndex = (index + matches.count) % matches.count
         showMatches()
+        if let currentIndex { textView?.scrollRangeToVisible(matches[currentIndex], animated: !isFirst) }
     }
 
     override func invalidateFoundResults() {
@@ -155,7 +178,6 @@ final class TextFindSession: UIFindSession {
         textView?.highlights = matches.enumerated().map { index, match in
             MarkdownHighlight(match, appearance: index == currentIndex ? .prominent : .automatic)
         }
-        if let currentIndex { textView?.scrollRangeToVisible(matches[currentIndex]) }
         // Without this, the find bar does not show how many matches there are.
         interaction?.updateResultCount()
     }

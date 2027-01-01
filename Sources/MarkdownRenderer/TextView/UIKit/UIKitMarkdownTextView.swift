@@ -326,6 +326,7 @@ public final class MarkdownTextView: UIView {
         super.didMoveToWindow()
         if window == nil {
             displayLink.stop()
+            cancelScrollAnimation()
             controller.attachments.keepChoices(for: document)
         } else {
             setNeedsLayout()

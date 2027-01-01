@@ -21,10 +21,15 @@ struct ScrollRequest {
     }
 
     let range: NSRange
+    var isAnimated = false
     /// Called once, as soon as the range is visible or cannot become visible.
     var completion: (() -> Void)?
     /// How many layouts the views around the text get to adopt its real height, without which they cannot scroll far enough.
     var remainingAttempts = 5
+    /// Where the scroll view was before the first attempt. Only known if the request is animated.
+    var origin: CGFloat?
+    /// Moves the text at the moment. The range was visible before, so there is nothing else to do until the end.
+    var animation: ScrollAnimation?
 }
 
 extension MarkdownTextView {
@@ -33,16 +38,22 @@ extension MarkdownTextView {
     /// Nothing moves if the range is already visible with a little space around it, or if it does not exist. If the view was
     /// not laid out yet, for example because it was only just added to a list, it scrolls as soon as it has a layout.
     ///
-    /// - Parameter range: A part of ``MarkdownRendererCore/MarkdownDocument/text``.
-    public func scrollRangeToVisible(_ range: NSRange) {
-        scrollToRange(range)
+    /// An animation always takes the same short time, however far away the range is. It stops when the user scrolls, and there
+    /// is none with the accessibility setting *Reduce Motion*. Code and tables that are too wide always scroll at once.
+    ///
+    /// - Parameters:
+    ///   - range: A part of ``MarkdownRendererCore/MarkdownDocument/text``.
+    ///   - animated: Whether the text moves smoothly. This is easier to follow if the range is close, for example from one
+    ///     search result to the next.
+    public func scrollRangeToVisible(_ range: NSRange, animated: Bool = false) {
+        scrollToRange(range, animated: animated)
     }
 
     /// - Parameter completion: Called when the text is visible. A later request replaces an earlier one, which then never
     ///   calls it.
-    func scrollToRange(_ range: NSRange, completion: (() -> Void)? = nil) {
+    func scrollToRange(_ range: NSRange, animated: Bool = false, completion: (() -> Void)? = nil) {
         guard document.contains(range) else { return }
-        scrollRequest = ScrollRequest(range: range, completion: completion)
+        scrollRequest = ScrollRequest(range: range, isAnimated: animated, completion: completion)
         // Also remembers the range as long as there is no layout.
         controller.scrollContent(toShow: range)
         fulfillScrollRequest()
@@ -60,19 +71,69 @@ extension MarkdownTextView {
 
     /// Call this after every layout.
     func fulfillScrollRequest() {
-        guard var request = scrollRequest, window != nil, bounds.width > 0, !controller.needsLayout else { return }
+        guard var request = scrollRequest, request.animation == nil, window != nil, bounds.width > 0, !controller.needsLayout
+        else { return }
         // Scrolling leads to another layout, which must not start again.
         scrollRequest = nil
-        switch scrollToLaidOutRange(request.range) {
-        case .provisional:
-            // The next layout gets here again.
-            scrollRequest = request
-        case .hidden where request.remainingAttempts > 1:
+        if request.isAnimated, request.origin == nil { request.origin = scrollPosition }
+        let result = scrollToLaidOutRange(request.range)
+        if case .hidden = result, request.remainingAttempts > 1 {
             request.remainingAttempts -= 1
             scrollRequest = request
             setNeedsScrolling()
-        case .finished, .hidden:
+        } else if let animation = animation(for: request) {
+            request.animation = animation
+            scrollRequest = request
+            animation.start()
+        } else if case .provisional = result {
+            // The next layout gets here again.
+            scrollRequest = request
+        } else {
             request.completion?()
+        }
+    }
+
+    /// Returns an animation to the current position if the request asks for one and somebody can see it.
+    private func animation(for request: ScrollRequest) -> ScrollAnimation? {
+        guard request.isAnimated, let origin = request.origin, !accessibilityPreferences.reducesMotion,
+              controller.attachments.isWindowVisible()
+        else { return nil }
+        return ScrollAnimation(of: self, to: request.range, from: origin)
+    }
+
+    /// - Parameter isInterrupted: Whether the user scrolls, and does not want to get to the range anymore.
+    func scrollAnimationDidEnd(isInterrupted: Bool) {
+        guard var request = scrollRequest else { return }
+        request.animation = nil
+        request.isAnimated = false
+        if isInterrupted {
+            scrollRequest = nil
+            request.completion?()
+        } else {
+            scrollRequest = request
+            // The text can still be a bit away, for example if the scroll view got another size in the meantime.
+            fulfillScrollRequest()
+        }
+    }
+
+    /// Call this when the view leaves its window. If it comes back, the range is visible at once.
+    func cancelScrollAnimation() {
+        scrollRequest?.animation?.stop()
+        scrollRequest?.animation = nil
+        scrollRequest?.isAnimated = false
+    }
+
+    // MARK: Animation
+    /// The distance from the edge of the visible area to the text, in the coordinate system of the scroll view.
+    func distanceToVisibleEdge(ofTextAt offset: Int) -> CGFloat? {
+        guard !controller.needsLayout, let index = controller.layout.unitIndex(forTextOffset: offset) else { return nil }
+        return distanceToVisibleEdge(ofTop: controller.layout.units[index].frame.minY)
+    }
+
+    /// Lays out the text that is on screen while the scroll view moves by a distance. Otherwise its height could change.
+    func prepareToScroll(by distance: CGFloat) {
+        controller.layOutEverything { [weak self] _ in
+            self.map { $0.visibleArea(afterScrollingBy: 0).union($0.visibleArea(afterScrollingBy: distance)) } ?? .null
         }
     }
 }
@@ -94,12 +155,7 @@ extension DocumentController {
     /// is visible.
     func area(of range: NSRange, visibleHeight: CGFloat) -> CGRect? {
         guard !needsLayout, let index = layout.unitIndex(forTextOffset: range.location) else { return nil }
-        var isReady = false
-        while !isReady {
-            let surroundings = layout.units[index].frame.insetBy(dx: 0, dy: -visibleHeight)
-            isReady = layout.units[layout.unitIndices(in: surroundings)].allSatisfy { $0.content != nil }
-            if !isReady { showArea(surroundings) }
-        }
+        layOutEverything { $0.units[index].frame.insetBy(dx: 0, dy: -visibleHeight) }
         scrollContent(toShow: range)
         let end = min(NSMaxRange(range), NSMaxRange(layout.units[index].segment.textRange))
         let rects = layout.textRects(for: NSRange(location: range.location, length: max(0, end - range.location)))
@@ -107,6 +163,17 @@ extension DocumentController {
         return rects.dropFirst().reduce(first) { area, rect in
             let union = area.union(rect)
             return union.height <= visibleHeight / 2 ? union : area
+        }
+    }
+
+    /// Lays out an area, however long that takes. It can move when heights above it become known.
+    fileprivate func layOutEverything(in area: (DocumentLayout) -> CGRect) {
+        var isReady = false
+        // Without a layout, nothing would happen, and this would never end.
+        while !isReady, !needsLayout {
+            let area = area(layout)
+            isReady = layout.units[layout.unitIndices(in: area)].allSatisfy { $0.content != nil }
+            if !isReady { showArea(area) }
         }
     }
 }

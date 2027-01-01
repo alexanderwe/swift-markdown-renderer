@@ -11,6 +11,13 @@ struct FindScreen: View {
         let range: NSRange
     }
 
+    private struct Request: Equatable {
+        /// Somebody can ask for the same match again.
+        var count = 0
+        /// While somebody types, the text should be there at once. From one match to the next, a movement is easier to follow.
+        var isAnimated = false
+    }
+
     /// The rows of the lazy stack that exist. They change while scrolling, which must not update the screen.
     private final class ExistingRows {
         var ids: Set<ChatMessage.ID> = []
@@ -21,8 +28,8 @@ struct FindScreen: View {
     @State private var query = LaunchArguments.value(of: "-query") ?? ""
     @State private var matches: [Match] = []
     @State private var currentIndex = 0
-    /// Counts the requests to show the current match, because somebody can ask for the same one again.
-    @State private var requestCount = 0
+    /// The last request to show the current match.
+    @State private var request = Request()
     /// The match to scroll to, as soon as its message exists.
     @State private var scrollTarget: Match?
     @State private var existingRows = ExistingRows()
@@ -51,7 +58,7 @@ struct FindScreen: View {
                 .padding()
                 .readableWidth()
             }
-            .task(id: requestCount) { await showCurrentMatch(with: proxy) }
+            .task(id: request) { await showCurrentMatch(with: proxy) }
         }
         .safeAreaBar(edge: .bottom) { findBar }
         .navigationTitle("Find")
@@ -134,14 +141,14 @@ struct FindScreen: View {
             message.document.text.ranges(of: query).map { Match(messageID: message.id, range: $0) }
         }
         currentIndex = 0
-        requestCount += 1
+        request = Request(count: request.count + 1)
     }
 
     /// Shows the next or the previous match, and starts again after the last one.
     private func move(by offset: Int) {
         guard !matches.isEmpty else { return }
         currentIndex = (currentIndex + offset + matches.count) % matches.count
-        requestCount += 1
+        request = Request(count: request.count + 1, isAnimated: true)
     }
 
     private func highlights(in message: ChatMessage) -> [MarkdownHighlight] {
@@ -156,12 +163,13 @@ struct FindScreen: View {
     private func showCurrentMatch(with proxy: ScrollViewProxy) async {
         scrollTarget = nil
         guard let match = currentMatch else { return }
+        let animation: Animation? = request.isAnimated ? .easeInOut(duration: 0.3) : nil
         while !existingRows.ids.contains(match.messageID), !Task.isCancelled {
             // With an anchor, SwiftUI would keep returning to the edge of the message.
-            proxy.scrollTo(match.messageID)
+            withAnimation(animation) { proxy.scrollTo(match.messageID) }
             try? await Task.sleep(for: .milliseconds(50))
         }
-        if !Task.isCancelled { scrollTarget = match }
+        if !Task.isCancelled { withAnimation(animation) { scrollTarget = match } }
     }
 
     private func scrollTarget(in message: ChatMessage) -> Binding<NSRange?> {

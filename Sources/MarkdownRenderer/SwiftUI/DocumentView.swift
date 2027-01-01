@@ -80,12 +80,18 @@ private struct HostedTextView {
         let view = MarkdownTextView()
         context.coordinator.connect(to: view)
         // Text that is there from the beginning is not new.
-        context.coordinator.update(view, document: document, isAnimated: false, environment: context.environment)
+        update(view, context: context, isAnimated: false)
         return view
     }
 
-    private func update(_ view: MarkdownTextView, context: Context) {
-        context.coordinator.update(view, document: document, isAnimated: animatesChanges, environment: context.environment)
+    private func update(_ view: MarkdownTextView, context: Context, isAnimated: Bool) {
+        context.coordinator.update(
+            view,
+            document: document,
+            isAnimated: isAnimated,
+            environment: context.environment,
+            transaction: context.transaction,
+        )
     }
 }
 
@@ -96,7 +102,7 @@ extension HostedTextView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: MarkdownTextView, context: Context) {
-        update(view, context: context)
+        update(view, context: context, isAnimated: animatesChanges)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView view: MarkdownTextView, context _: Context) -> CGSize? {
@@ -114,7 +120,7 @@ extension HostedTextView: NSViewRepresentable {
     }
 
     func updateNSView(_ view: MarkdownTextView, context: Context) {
-        update(view, context: context)
+        update(view, context: context, isAnimated: animatesChanges)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView view: MarkdownTextView, context _: Context) -> CGSize? {

@@ -45,14 +45,16 @@ final class TextFindSession: UIFindSession {
             } else {
                 direction == .forward ? 0 : matches.count - 1
             }
+        // While somebody types, the text should be there at once. From one match to the next, a movement is easier to follow.
+        let isFirst = currentIndex == nil
         currentIndex = index
         showMatches()
-        scrollToCurrentMatch()
+        scrollToCurrentMatch(animated: !isFirst)
     }
 
-    func scrollToCurrentMatch() {
+    func scrollToCurrentMatch(animated: Bool = false) {
         guard let currentIndex else { return }
-        textView?.scrollRangeToVisible(matches[currentIndex])
+        textView?.scrollRangeToVisible(matches[currentIndex], animated: animated)
     }
 
     override func invalidateFoundResults() {

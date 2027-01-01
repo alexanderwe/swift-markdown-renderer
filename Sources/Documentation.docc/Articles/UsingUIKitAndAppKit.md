@@ -41,7 +41,7 @@ To remove system commands such as Share, set ``/MarkdownRenderer/MarkdownTextVie
 
 ### Highlight text
 
-Set ``/MarkdownRenderer/MarkdownTextView/highlights`` to mark ranges of the text, and call ``/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)`` to scroll to one of them. To build a search with them, see <doc:HighlightingText>.
+Set ``/MarkdownRenderer/MarkdownTextView/highlights`` to mark ranges of the text, and call ``/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:animated:)`` to scroll to one of them. To build a search with them, see <doc:HighlightingText>.
 
 ### Show text while it arrives
 

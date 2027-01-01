@@ -36,7 +36,7 @@ public import SwiftUI
 /// ### Showing images
 ///
 /// You see the alternative text of an image until you choose where images may come from, see
-/// ``SwiftUICore/View/markdownImageLoader(_:)``.
+/// ``SwiftUICore/View/markdownImageLoader(_:)-(MarkdownImageLoader)``.
 ///
 /// ### Opening links
 ///

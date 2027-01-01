@@ -22,6 +22,10 @@ final class TextViewCoordinator {
     private var scrollTarget: Binding<NSRange?>?
     /// The value of the binding that the view was asked to show, but does not yet.
     private var requestedRange: NSRange?
+    /// The last value of the binding. The view can get to it later, for example when its text has arrived.
+    private var targetRange: NSRange?
+    /// Whether the app has set it within `withAnimation(_:_:)`.
+    private var isTargetAnimated = false
     /// Bindings must not be changed while SwiftUI updates its views.
     private var isUpdating = false
 
@@ -48,7 +52,16 @@ final class TextViewCoordinator {
         view.controller.didFinishLayoutChange = nil
     }
 
-    func update(_ view: MarkdownTextView, document: MarkdownDocument, isAnimated: Bool, environment: EnvironmentValues) {
+    /// - Parameters:
+    ///   - isAnimated: Whether new text appears with the animation of the view.
+    ///   - transaction: Contains the animation of SwiftUI with which the app has changed something.
+    func update(
+        _ view: MarkdownTextView,
+        document: MarkdownDocument,
+        isAnimated: Bool,
+        environment: EnvironmentValues,
+        transaction: Transaction,
+    ) {
         isUpdating = true
         defer { isUpdating = false }
 
@@ -85,13 +98,21 @@ final class TextViewCoordinator {
         view.highlights = environment.markdownHighlights
         updateCustomBlocks(of: view, environment: environment)
         updateSelection(of: view, from: previousSelection, binding: environment.markdownSelection, isNewDocument: isNewDocument)
-        updateScrollTarget(of: view, binding: environment.markdownScrollTarget)
+        updateScrollTarget(
+            of: view,
+            binding: environment.markdownScrollTarget,
+            isAnimated: transaction.animation != nil && !transaction.disablesAnimations,
+        )
     }
 
     // MARK: Scrolling
-    private func updateScrollTarget(of view: MarkdownTextView, binding: Binding<NSRange?>?) {
+    private func updateScrollTarget(of view: MarkdownTextView, binding: Binding<NSRange?>?, isAnimated: Bool) {
         scrollTarget = binding
         let range = binding?.wrappedValue
+        if range != targetRange {
+            targetRange = range
+            isTargetAnimated = isAnimated
+        }
         if let requestedRange, requestedRange != range {
             self.requestedRange = nil
             view.scrollRequest = nil
@@ -99,9 +120,10 @@ final class TextViewCoordinator {
         // The text can still be parsed in the background or arrive later. Then there is another update.
         guard let range, requestedRange == nil, view.document.contains(range) else { return }
         requestedRange = range
-        view.scrollRequest = ScrollRequest(range: range) { [weak self] in
+        view.scrollRequest = ScrollRequest(range: range, isAnimated: isTargetAnimated) { [weak self] in
             guard let self else { return }
             requestedRange = nil
+            targetRange = nil
             if scrollTarget?.wrappedValue == range { scrollTarget?.wrappedValue = nil }
         }
         view.setNeedsScrolling()

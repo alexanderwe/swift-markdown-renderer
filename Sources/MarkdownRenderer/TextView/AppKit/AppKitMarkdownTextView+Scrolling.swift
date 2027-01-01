@@ -7,6 +7,12 @@ extension MarkdownTextView {
     // MARK: - Public Properties
     override public class var isCompatibleWithResponsiveScrolling: Bool { true }
 
+    /// The position of the scroll view that moves the text up and down, or `nil` if there is none.
+    var scrollPosition: CGFloat? { enclosingScrollView?.contentView.bounds.minY }
+
+    /// The height of the scroll view without what is behind bars at its edges.
+    var visibleScrollHeight: CGFloat { uncoveredArea.height }
+
     // MARK: - Private Properties
     /// The clip views around the view, from the inside to the outside.
     private var clipViews: [NSClipView] {
@@ -45,6 +51,7 @@ extension MarkdownTextView {
         observeWindow()
         if window == nil {
             stopAnimation()
+            cancelScrollAnimation()
             stopAutoscroll()
             pointerLocation = nil
             controller.attachments.keepChoices(for: document)
@@ -219,6 +226,24 @@ extension MarkdownTextView {
         guard let area = controller.area(of: range, visibleHeight: height) else { return .finished }
         let visible = uncoveredArea
         return area.minY >= visible.minY - 1 && area.maxY <= visible.maxY + 1 ? .finished : .hidden
+    }
+
+    /// The distance from the edge of the visible area to a position in this view, in the coordinate system of the scroll view.
+    func distanceToVisibleEdge(ofTop y: CGFloat) -> CGFloat? {
+        guard let clipView = enclosingScrollView?.contentView else { return nil }
+        return convert(CGPoint(x: 0, y: y), to: clipView).y - clipView.bounds.minY
+    }
+
+    func visibleArea(afterScrollingBy distance: CGFloat) -> CGRect {
+        guard let clipView = enclosingScrollView?.contentView else { return .null }
+        return convert(clipView.bounds.offsetBy(dx: 0, dy: distance), from: clipView)
+    }
+
+    func scroll(by distance: CGFloat) {
+        guard let scrollView = enclosingScrollView else { return }
+        let clipView = scrollView.contentView
+        clipView.scroll(to: CGPoint(x: clipView.bounds.minX, y: clipView.bounds.minY + distance))
+        scrollView.reflectScrolledClipView(clipView)
     }
 
     /// Scrolls so that the text on screen stays where it is when the height of something above it changes.
