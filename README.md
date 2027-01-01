@@ -64,7 +64,7 @@ Add the package to your `Package.swift`. It requires Xcode 26.1 or later.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/alexanderwe/swift-markdown-renderer", .upToNextMinor(from: "0.1.0")),
+    .package(url: "https://github.com/alexanderwe/swift-markdown-renderer", .upToNextMinor(from: "0.2.0")),
 ],
 targets: [
     .target(
@@ -92,7 +92,7 @@ Additional features that pull in more dependencies or increase the binary size a
 ```swift
 .package(
     url: "https://github.com/alexanderwe/swift-markdown-renderer",
-    .upToNextMinor(from: "0.1.0"),
+    .upToNextMinor(from: "0.2.0"),
     traits: ["Math", "SyntaxHighlighting"]
 ),
 ```
