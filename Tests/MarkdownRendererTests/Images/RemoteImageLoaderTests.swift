@@ -132,6 +132,18 @@ struct RemoteImageLoaderTests {
         await #expect(throws: MarkdownImageError.self) { try await MarkdownRemoteImageLoader().image(for: text) }
     }
 
+    @Test("The shorthand for embedded images shows them, and never asks a server")
+    func theShorthandForEmbeddedImagesNeverAsksAServer() async throws {
+        var tests = self
+        tests.loader = .embedded
+        let image = try #require(URL(string: "data:image/png;base64,\(Self.file.base64EncodedString())"))
+        #expect(try await tests.loader.image(for: image).size == CGSize(width: 40, height: 20))
+        for address in ["https://example.com/a.png", "http://example.com/a.png", "file:///a.png"] {
+            #expect(try await tests.failure(#require(URL(string: address))) == "unsupportedURL")
+        }
+        #expect(MarkdownRemoteImageLoader.remote == MarkdownRemoteImageLoader())
+    }
+
     @Test("Redirects are followed, but not to other kinds of addresses")
     func redirectsKeepTheirScheme() async {
         let target = StubServer.url(StubAnswer(data: Self.file))

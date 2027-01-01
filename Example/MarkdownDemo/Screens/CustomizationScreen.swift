@@ -212,23 +212,15 @@ struct CustomizationScreen: View {
 
     @ViewBuilder private var previewWithCharts: some View {
         if showsCharts {
-            previewWithImages.markdownBlockView(for: .codeBlock(language: "chart")) { ChartBlock($0) }
+            text.markdownBlockView(for: .codeBlock(language: "chart")) { ChartBlock($0) }
         } else {
-            previewWithImages
-        }
-    }
-
-    @ViewBuilder private var previewWithImages: some View {
-        if imageSource == .standard {
             text
-        } else {
-            // Without a loader, images are not loaded at all.
-            text.markdownImageLoader(imageSource.loader)
         }
     }
 
     private var text: some View {
         HighlightedText(document: Self.document, stream: reply?.text, appearance: highlightAppearance)
+            .markdownImageLoader(imageSource.loader)
     }
 
     private var options: some View {
@@ -308,14 +300,14 @@ struct CustomizationScreen: View {
             }
             Section {
                 OptionPicker(selection: $imageSource, title: "Loader")
-                if let loader = imageSource.loader {
+                if let loader = imageSource.customLoader {
                     LoadedImageRow(loader: loader)
                         .id(imageSource)
                 }
             } header: {
                 Text("Images")
             } footer: {
-                Text("The standard loader finds no picture at the address in the text, so it shows the description.")
+                Text("There is no picture at the address in the text, so you see its description until a loader provides one.")
             }
         }
         #if os(macOS)

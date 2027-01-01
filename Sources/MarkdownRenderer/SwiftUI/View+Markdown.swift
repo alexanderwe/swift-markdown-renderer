@@ -13,12 +13,12 @@ extension EnvironmentValues {
     @Entry var markdownHighlights: [MarkdownHighlight] = []
     @Entry var markdownOpensFileLinks = false
     @Entry var markdownParsingOptions = MarkdownParsingOptions()
-    @Entry var markdownImageLoader = MarkdownExtension<any MarkdownImageLoader>.standard
+    @Entry var markdownImageLoader: (any MarkdownImageLoader)?
     @Entry var markdownMathRenderer = MarkdownExtension<any MarkdownMathRenderer>.standard
     @Entry var markdownSyntaxHighlighter = MarkdownExtension<any MarkdownSyntaxHighlighter>.standard
 }
 
-/// Something the library provides, such as the image loader, and that an app can replace or turn off.
+/// Something the library provides, such as the renderer for formulas, and that an app can replace or turn off.
 enum MarkdownExtension<Value: Sendable>: Sendable {
     /// Uses what comes with the library.
     case standard
@@ -193,15 +193,30 @@ extension View {
         environment(\.markdownParsingOptions, options)
     }
 
-    /// Sets the object that provides the images for ``MarkdownView``s within this view.
+    /// Turns on the images of ``MarkdownView``s within this view, and sets where they come from.
     ///
-    /// Without this modifier, a ``MarkdownRemoteImageLoader`` downloads images through secure connections.
+    /// Without this modifier, you see the alternative text of an image instead. Choose ``MarkdownImageLoader/remote`` to
+    /// load images from the internet too, or ``MarkdownImageLoader/embedded`` to only show those that are a part of the text:
     ///
-    /// - Parameter loader: The loader, or `nil` to show the alternative text instead of images. Turn images off for text you
-    ///   do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a
-    ///   server as part of its URL.
+    /// ```swift
+    /// MarkdownView(article)
+    ///     .markdownImageLoader(.remote)
+    /// ```
+    ///
+    /// - Important: An image from the internet is loaded as soon as it is visible, and nobody has to click on anything. Its URL
+    ///   can contain data, such as a part of a conversation that a language model was tricked into writing there. Prefer
+    ///   ``MarkdownImageLoader/embedded`` for text you do not trust, or a loader of your own that only accepts certain servers.
+    public nonisolated func markdownImageLoader(_ loader: some MarkdownImageLoader) -> some View {
+        environment(\.markdownImageLoader, loader)
+    }
+
+    /// Turns the images of ``MarkdownView``s within this view on or off, and sets where they come from.
+    ///
+    /// Use this variant to choose between loaders of different types, or to turn images off for a part of your app.
+    ///
+    /// - Parameter loader: The loader, or `nil` to show the alternative text instead of images.
     public nonisolated func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> some View {
-        environment(\.markdownImageLoader, MarkdownExtension(loader))
+        environment(\.markdownImageLoader, loader)
     }
 
     /// Sets the object that draws the formulas for ``MarkdownView``s within this view.

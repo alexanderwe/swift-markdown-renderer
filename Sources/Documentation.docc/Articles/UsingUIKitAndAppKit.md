@@ -10,9 +10,11 @@ Add Markdown to your view hierarchy without SwiftUI.
 let textView = MarkdownTextView(frame: .zero)
 textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
 textView.tableStyle = .grid
-// Shows the alternative text instead of images.
-textView.imageLoader = nil
+// Without a loader, you see the alternative text of an image.
+textView.imageLoader = MarkdownRemoteImageLoader()
 ```
+
+Before you load images in a text from other people or from a language model, read <doc:ShowingUntrustedText>.
 
 ### Respond to links and selection changes
 

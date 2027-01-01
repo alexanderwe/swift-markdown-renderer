@@ -32,7 +32,7 @@ final class AttachmentController {
     }
 
     // MARK: - Public Properties
-    var imageLoader: (any MarkdownImageLoader)? = MarkdownRemoteImageLoader()
+    var imageLoader: (any MarkdownImageLoader)?
     var mathRenderer: (any MarkdownMathRenderer)?
     var displayScale: CGFloat = 2
     /// Whether the main thread can wait for some formulas, because they will be visible at once.
@@ -146,6 +146,9 @@ final class AttachmentController {
         substitutes = [:]
         missing = []
         missingFormulas = []
+        if imageLoader == nil, !Hint.images.isShown, document.probablyContainsImages(style: style) {
+            Hint.images.show()
+        }
         if imageLoader != nil || mathRenderer != nil {
             let clock = ContinuousClock()
             let deadline = clock.now + (rendersImmediately ? Self.immediateBudget : .zero)
@@ -472,6 +475,16 @@ extension AttachmentDrawing {
 extension CGSize {
     fileprivate func scaled(by scale: CGFloat) -> CGSize {
         CGSize(width: (width * scale).rounded(), height: (height * scale).rounded())
+    }
+}
+
+extension MarkdownDocument {
+    /// Whether one of the first formulas and images is an image. A document can have thousands of them, and each new piece of an
+    /// answer leads to another look.
+    fileprivate func probablyContainsImages(style: ResolvedStyle) -> Bool {
+        segments.lazy.filter(\.mayContainAttachments).prefix(20).contains { segment in
+            segment.content.attachmentSources(style: style).contains { if case .image = $0 { true } else { false } }
+        }
     }
 }
 #endif

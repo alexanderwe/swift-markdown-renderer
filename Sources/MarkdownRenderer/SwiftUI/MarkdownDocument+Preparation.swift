@@ -46,7 +46,7 @@ extension MarkdownDocument {
             mathRenderer: environment.markdownMathRenderer.value(standard: StandardMathRenderer.shared),
             syntaxHighlighter: environment.markdownSyntaxHighlighter.value(standard: StandardSyntaxHighlighter.shared),
         )
-        controller.imageLoader = environment.markdownImageLoader.value(standard: MarkdownRemoteImageLoader())
+        controller.imageLoader = environment.markdownImageLoader
         controller.displayScale = environment.displayScale
         controller.use(environment.markdownBlockViews, environment: environment)
         await controller.prepareLayout(width: width)

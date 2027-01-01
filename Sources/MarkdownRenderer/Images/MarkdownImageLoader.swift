@@ -3,8 +3,9 @@ public import Foundation
 
 /// Provides the images of a document.
 ///
-/// ``MarkdownRemoteImageLoader`` is the standard loader. Create your own for images that are part of the app or come from a
-/// service that needs more than a URL.
+/// Without a loader, views show the alternative text of an image. ``MarkdownRemoteImageLoader`` loads images from the internet
+/// and from the text itself. Create your own loader for images that are part of the app or come from a service that needs more
+/// than a URL.
 ///
 /// Only a ``MarkdownRemoteImageLoader`` can create animated images. If your loader finds GIF files somewhere else, let it pass
 /// them on to that one, and return the result unchanged:

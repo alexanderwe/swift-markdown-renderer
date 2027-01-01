@@ -143,7 +143,11 @@ struct ImageLayoutTests {
     }
 
     // MARK: Loading
-    private func controller(_ source: String, store: AttachmentStore, loader: any MarkdownImageLoader) -> DocumentController {
+    private func controller(
+        _ source: String,
+        store: AttachmentStore,
+        loader: (any MarkdownImageLoader)?,
+    ) -> DocumentController {
         let controller = DocumentController(
             document: MarkdownDocument(parsing: source),
             engine: .isolated(),
@@ -192,6 +196,19 @@ struct ImageLayoutTests {
         let loader = MarkdownRemoteImageLoader(session: StubServer.session)
         #expect(height(of: controller("![A cat](\(address))", store: AttachmentStore(), loader: loader)) < 40)
         #expect(height(of: controller("![A cat](https://unknown.test/a)", store: AttachmentStore(), loader: loader)) == 160)
+    }
+
+    @Test("Without a loader, the description is there at once. Embedded images need no server")
+    func withoutALoaderTheDescriptionIsThereAtOnce() async throws {
+        let file = TestFile.image(width: 40, height: 50).base64EncodedString()
+        let (embedded, remote) = ("![A cat](data:image/png;base64,\(file))", "![A cat](https://unknown.test/a)")
+        for source in [embedded, remote] {
+            #expect(height(of: controller(source, store: AttachmentStore(), loader: nil)) < 40)
+        }
+        let loader = MarkdownRemoteImageLoader.embedded
+        #expect(height(of: controller(remote, store: AttachmentStore(), loader: loader)) < 40)
+        let controller = controller(embedded, store: AttachmentStore(), loader: loader)
+        while height(of: controller) != 50 { try await Task.sleep(for: .milliseconds(1)) }
     }
 
     // MARK: Drawing

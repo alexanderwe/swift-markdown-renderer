@@ -37,7 +37,7 @@ With launch arguments, you can jump straight to a screen, for example to take sc
 - `-screen customization -highlights <name>` highlights some words: `Automatic`, `Prominent` or `Custom`.
 - `-screen customization -syntaxColors <name>` chooses the colors of code: `Standard`, `Custom` or `Off`.
 - `-screen customization -codeBlockStyle <name>` chooses the style of code blocks: `Automatic`, `Plain` or `"Terminal (Custom)"`.
-- `-screen customization -images <name>` chooses an image loader: `Standard`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
+- `-screen customization -images <name>` chooses an image loader: `Remote`, `Slow`, `"Always fails"` or another raw value of `DemoImageSource`.
 
 ## Performance Lab
 

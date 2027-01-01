@@ -10,24 +10,19 @@ A few kilobytes of Markdown can also contain thousands of images and formulas. L
 
 ### Images
 
-Loading an image tells its server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it. By default, a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` loads images from any server, as long as the connection is secure. Turn images off to show their alternative text instead:
+By default, people see the alternative text of an image and not the image itself. To show images, choose where they may come from:
+
+- **Only from the text:** ``/MarkdownRenderer/MarkdownImageLoader/embedded`` shows images that are part of the text, as a `data` URL. It never contacts a server, so it's a good choice for text you don't trust.
+- **From the internet as well:** ``/MarkdownRenderer/MarkdownImageLoader/remote`` also downloads images from any server, as long as the connection is secure.
 
 ```swift
 MarkdownView(document)
-    .markdownImageLoader(nil)
+    .markdownImageLoader(.embedded)
 ```
 
-Animated images play automatically. To only show their first frame, turn off ``/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations``:
+Be careful with images from the internet, because they're loaded without a click. This tells their server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it.
 
-```swift
-var loader = MarkdownRemoteImageLoader()
-loader.loadsAnimations = false
-
-MarkdownView(text)
-    .markdownImageLoader(loader)
-```
-
-You can also restrict images to servers you trust:
+If you need images from the internet in such a text, restrict them to servers you trust:
 
 ```swift
 struct TrustedImageLoader: MarkdownImageLoader {
@@ -40,7 +35,17 @@ struct TrustedImageLoader: MarkdownImageLoader {
 }
 ```
 
-This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see <doc:LoadingImages>.
+This loader only checks the address in the document. The ``/MarkdownRenderer/MarkdownRemoteImageLoader`` behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see <doc:LoadingImages>.
+
+Animated images play automatically. To only show their first frame, turn off ``/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations``:
+
+```swift
+var loader = MarkdownRemoteImageLoader()
+loader.loadsAnimations = false
+
+MarkdownView(text)
+    .markdownImageLoader(loader)
+```
 
 Downloaded images stay in a cache of up to 200 MB on the device. To use another cache or none at all, give the loader your own `URLSession`, see <doc:LoadingImages>.
 

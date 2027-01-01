@@ -33,6 +33,11 @@ public import SwiftUI
 /// - Instead of `tint(_:)` on macOS, use ``MarkdownTheme/Text/linkColor``.
 /// - `lineLimit(_:)` and `truncationMode(_:)` have no counterpart.
 ///
+/// ### Showing images
+///
+/// You see the alternative text of an image until you choose where images may come from, see
+/// ``SwiftUICore/View/markdownImageLoader(_:)``.
+///
 /// ### Opening links
 ///
 /// Links open with the `openURL` action of the environment. Replace it to ask for confirmation first or to handle links in your

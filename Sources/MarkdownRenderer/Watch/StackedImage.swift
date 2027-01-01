@@ -66,7 +66,7 @@ struct StackedImage: View {
 
     // MARK: - Private Properties
     private var key: StackedImageCache.Key? {
-        loader.value(standard: MarkdownRemoteImageLoader()).map { StackedImageCache.Key(loader: $0, source: image.source) }
+        loader.map { StackedImageCache.Key(loader: $0, source: image.source) }
     }
 
     // MARK: - Subviews
@@ -101,6 +101,7 @@ struct StackedImage: View {
 
     // MARK: - Methods
     private func load() async {
+        if loader == nil { Hint.images.show() }
         guard let key, StackedImageCache.shared.image(for: key) == nil else { return }
         phase = .loading
         let result = await key.load()

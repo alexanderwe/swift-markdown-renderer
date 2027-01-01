@@ -36,6 +36,9 @@ struct StackedImageTests {
         await host.wait { height(host) < 40 }
         #expect(height(host) < 40)
         #expect(height(self.host("![A cat](cat.png)", loader: nil)) == height(host))
+        // An app that has not chosen a loader sees the same.
+        let untouched = HostedView(StackedDocument(document: MarkdownDocument(parsing: "![A cat](cat.png)")))
+        #expect(height(untouched) == height(host))
         // Only images that stand alone are loaded.
         let loader = StubImageLoader()
         let text = self.host("Look ![A cat](cat.png)", loader: loader)

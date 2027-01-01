@@ -7,9 +7,12 @@ import Testing
 
 @MainActor
 struct EnvironmentTests {
-    private struct CountingLoader: MarkdownImageLoader {
-        func image(for _: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
-            throw .unsupportedURL
+    private struct SilentRenderer: MarkdownMathRenderer {
+        func render(
+            _: String,
+            configuration _: MarkdownMathConfiguration,
+        ) async throws(MarkdownMathError) -> MarkdownMathImage {
+            throw .invalidFormula(reason: "This renderer knows no formulas.")
         }
     }
 
@@ -170,14 +173,29 @@ struct EnvironmentTests {
         #expect(try #require(host.textView).document.text == "Costs $1 or $2")
     }
 
-    @Test("Loaders and renderers can be replaced and turned off")
-    func loadersAndRenderersCanBeReplacedAndTurnedOff() {
+    @Test("Renderers can be replaced and turned off")
+    func renderersCanBeReplacedAndTurnedOff() {
         var environment = EnvironmentValues()
-        guard case .standard = environment.markdownImageLoader else { return #expect(Bool(false), "Not the standard loader") }
-        environment.markdownImageLoader = MarkdownExtension(CountingLoader())
-        guard case .custom = environment.markdownImageLoader else { return #expect(Bool(false), "Not the custom loader") }
-        environment.markdownImageLoader = MarkdownExtension(nil)
-        guard case .none = environment.markdownImageLoader else { return #expect(Bool(false), "Not turned off") }
+        guard case .standard = environment.markdownMathRenderer else { return #expect(Bool(false), "Not the standard one") }
+        environment.markdownMathRenderer = MarkdownExtension(SilentRenderer())
+        guard case .custom = environment.markdownMathRenderer else { return #expect(Bool(false), "Not the custom one") }
+        environment.markdownMathRenderer = MarkdownExtension(nil)
+        guard case .none = environment.markdownMathRenderer else { return #expect(Bool(false), "Not turned off") }
+    }
+
+    @Test("There are no images until the app chooses a loader, which can be replaced further inside")
+    func thereAreNoImagesUntilTheAppChoosesALoader() throws {
+        func loader(of view: some View) throws -> (any MarkdownImageLoader)? {
+            try #require(HostedView(view).textView).imageLoader
+        }
+        let view = MarkdownView("![A cat](https://example.com/cat.png)")
+        #expect(try loader(of: view) == nil)
+        #expect(MarkdownTextView().imageLoader == nil)
+        let remote = try loader(of: view.markdownImageLoader(.remote)) as? MarkdownRemoteImageLoader
+        #expect(remote?.allowedSchemes == ["https", "data"])
+        let embedded = try loader(of: view.markdownImageLoader(.embedded)) as? MarkdownRemoteImageLoader
+        #expect(embedded?.allowedSchemes == ["data"])
+        #expect(try loader(of: view.markdownImageLoader(nil).markdownImageLoader(.remote)) == nil)
     }
 
     @Test("Links are opened with the action of the environment", arguments: [true, false])

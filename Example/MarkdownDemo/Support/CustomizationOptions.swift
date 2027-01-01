@@ -205,16 +205,27 @@ extension MarkdownTextSelection {
 }
 
 enum DemoImageSource: String, CaseIterable {
-    case standard = "Standard"
     case off = "Never load"
+    case embedded = "Embedded only"
+    case remote = "Remote"
     case generated = "Generated pictures"
     case slow = "Slow"
     case failing = "Always fails"
 
-    /// The custom loader, if there is one.
-    var loader: DemoImageLoader? {
+    /// The loader for the renderer, which shows no images without one.
+    var loader: (any MarkdownImageLoader)? {
         switch self {
-        case .standard, .off: nil
+        case .off: nil
+        case .embedded: MarkdownRemoteImageLoader.embedded
+        case .remote: MarkdownRemoteImageLoader.remote
+        default: customLoader
+        }
+    }
+
+    /// The loader of this app, if it is used.
+    var customLoader: DemoImageLoader? {
+        switch self {
+        case .off, .embedded, .remote: nil
         case .generated: DemoImageLoader()
         case .slow: DemoImageLoader(delay: .seconds(3))
         case .failing: DemoImageLoader(fails: true)

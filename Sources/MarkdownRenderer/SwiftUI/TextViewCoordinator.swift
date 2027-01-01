@@ -69,7 +69,7 @@ final class TextViewCoordinator {
             view.updateStyle { $0 = style }
         }
 
-        view.imageLoader = environment.markdownImageLoader.value(standard: MarkdownRemoteImageLoader())
+        view.imageLoader = environment.markdownImageLoader
         view.mathRenderer = environment.markdownMathRenderer.value(standard: StandardMathRenderer.shared)
         view.syntaxHighlighter = environment.markdownSyntaxHighlighter.value(standard: StandardSyntaxHighlighter.shared)
 

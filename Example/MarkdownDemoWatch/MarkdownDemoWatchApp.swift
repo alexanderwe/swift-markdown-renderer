@@ -57,6 +57,8 @@ private struct WatchPage: View {
     var body: some View {
         ScrollView {
             MarkdownView(source)
+                // These texts belong to the app, so their images can come from any server.
+                .markdownImageLoader(.remote)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .scenePadding(.horizontal)
         }

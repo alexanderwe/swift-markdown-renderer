@@ -1,10 +1,21 @@
-# Loading images from your own sources
+# Loading images
 
-Show images that are part of your app or come from a place the default loader can't reach, and keep animated ones moving.
+Show images from the internet, from the text itself or from your app, and keep animated ones moving.
 
 ## Overview
 
-By default, a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` downloads images through secure connections. To download them with your app's networking code, give that loader your own session. To get them from somewhere else, implement a ``/MarkdownRenderer/MarkdownImageLoader``.
+A text doesn't load any images until you allow it. People see the alternative text instead. To turn images on, choose a loader:
+
+```swift
+MarkdownView(text)
+    .markdownImageLoader(.remote)
+```
+
+``/MarkdownRenderer/MarkdownImageLoader/remote`` downloads images through secure connections, and also shows images that are embedded in the text as a `data` URL. If you only want the embedded ones, use ``/MarkdownRenderer/MarkdownImageLoader/embedded``. Before you load images in a text from other people or from a language model, read <doc:ShowingUntrustedText>.
+
+The modifier applies to every ``/MarkdownRenderer/MarkdownView`` inside a view, so you can set it once for your whole app. Pass `nil` to turn images off again for a part of it.
+
+Both are a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` with different settings. To download images with your app's networking code, create one with your own session. To get images from somewhere else, implement a ``/MarkdownRenderer/MarkdownImageLoader``.
 
 ### Use your app's networking code
 
@@ -69,7 +80,7 @@ MarkdownView("![A ball](app:ball.gif)")
     .markdownImageLoader(AppImageLoader())
 ```
 
-In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/imageLoader``.
+In UIKit and AppKit, set ``/MarkdownRenderer/MarkdownTextView/imageLoader``, which also starts without a loader.
 
 If an image from a ``/MarkdownRenderer/MarkdownRemoteImageLoader`` doesn't show up, the log tells you why. In Xcode or the Console app, search for the subsystem `MarkdownRenderer`.
 

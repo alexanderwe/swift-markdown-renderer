@@ -55,7 +55,9 @@ struct DocumentPage: View {
             Group {
                 switch mode {
                 case .rendered:
+                    // These texts belong to the app, so their images can come from any server.
                     MarkdownView(source)
+                        .markdownImageLoader(.remote)
                 case .source:
                     Text(source)
                         .font(.callout.monospaced())
