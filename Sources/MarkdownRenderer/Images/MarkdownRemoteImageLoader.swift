@@ -114,10 +114,7 @@ public struct MarkdownRemoteImageLoader: MarkdownImageLoader {
     // MARK: - Methods
     public func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {
         guard let scheme = url.scheme?.lowercased(), allowedSchemes.contains(scheme) else {
-            Logger.images.error("""
-            Addresses with the scheme "\(url.scheme ?? "", privacy: .public)" are not allowed. \
-            \(url.logDescription, privacy: .private)
-            """)
+            Logger.images.error("The loader does not allow addresses with this scheme. \(url, privacy: .private)")
             throw .unsupportedURL
         }
         let isLocal = Self.localSchemes.contains(scheme)

@@ -73,7 +73,7 @@ actor ImageDecoder {
     }
 
     private func refusal(of url: URL, because reason: String) -> MarkdownImageError {
-        Logger.images.error("\(reason, privacy: .public) \(url.logDescription, privacy: .private)")
+        Logger.images.error("\(reason, privacy: .public) \(url, privacy: .private)")
         return .invalidData
     }
 

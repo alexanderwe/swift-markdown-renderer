@@ -4,7 +4,8 @@ import os
 /// Tells developers why something is missing on screen. In the Console app, search for the subsystem `MarkdownRenderer`.
 ///
 /// Addresses and formulas are a part of the text, which can be a private conversation. They have to be marked as `.private`, so
-/// that they are only readable while a debugger is attached.
+/// that they are only readable while a debugger is attached. That also applies to parts of an address, such as its scheme. Log
+/// a `URL` itself and not its `absoluteString`, because its description shortens an address that contains a whole image.
 extension Logger {
     static let images = Logger(subsystem: "MarkdownRenderer", category: "images")
     static let links = Logger(subsystem: "MarkdownRenderer", category: "links")
@@ -42,9 +43,4 @@ enum Hint: Hashable {
             """)
         }
     }
-}
-
-extension URL {
-    /// The beginning of the address, because it can contain a whole image.
-    var logDescription: String { String(absoluteString.prefix(200)) }
 }
