@@ -33,6 +33,9 @@ jobs:
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: true
+          # This job can write to the repository, so it does not run tools from
+          # a cache that other jobs can fill.
+          cache: false
         env:
           MISE_HTTP_TIMEOUT: 300
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
