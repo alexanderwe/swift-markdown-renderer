@@ -69,10 +69,12 @@ Allowed links open with the `openURL` action of the environment. Replace the act
 
 ```swift
 struct CarefulView: View {
-    let document: MarkdownDocument
+    @Environment(\.openURL) private var openURL
+
     @State private var link: URL?
     @State private var asksToOpen = false
-    @Environment(\.openURL) private var openURL
+
+    let document: MarkdownDocument
 
     var body: some View {
         MarkdownView(document)

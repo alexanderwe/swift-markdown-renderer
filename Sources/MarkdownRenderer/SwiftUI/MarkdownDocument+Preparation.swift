@@ -12,6 +12,7 @@ extension MarkdownDocument {
     /// ```swift
     /// struct ChatView: View {
     ///     @Environment(\.self) private var environment
+    ///
     ///     @State private var messages: [MarkdownDocument] = []
     ///
     ///     private func receive(_ text: String, width: CGFloat) async {

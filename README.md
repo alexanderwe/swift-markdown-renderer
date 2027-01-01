@@ -159,8 +159,9 @@ The formula and the colors of the code in this answer need the [optional feature
 
 ```swift
 struct AnswerView: View {
-    let tokens: AsyncStream<String>
     @State private var stream = MarkdownStream()
+
+    let tokens: AsyncStream<String>
 
     var body: some View {
         MarkdownView(stream)

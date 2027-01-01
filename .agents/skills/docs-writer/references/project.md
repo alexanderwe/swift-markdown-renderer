@@ -51,6 +51,10 @@ of the tone.
   trait whenever a feature needs one.
 - **Platforms:** If something isn't available everywhere, say where. The library
   runs on iOS, iPadOS, macOS, tvOS, visionOS, and watchOS.
+- **Order of members in samples:** Use the order from `AGENTS.md` in code samples
+  too, so `@Environment` comes first, then `@State`, and then the other
+  properties. Separate the groups with a blank line, and leave out the `// MARK:`
+  headings to keep samples short.
 
 ## DocC
 

@@ -54,8 +54,9 @@ If you receive text in pieces, add them to a ``/MarkdownRenderer/MarkdownStream`
 
 ```swift
 struct AnswerView: View {
-    let tokens: AsyncStream<String>
     @State private var stream = MarkdownStream()
+
+    let tokens: AsyncStream<String>
 
     var body: some View {
         MarkdownView(stream)
@@ -104,11 +105,11 @@ The progress is linear. Use `UnitCurve` for a different timing, or `Spring` to l
 
 ```swift
 struct BounceAnimation: MarkdownStreamingAnimation {
-    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)
-
     var duration: TimeInterval {
         spring.settlingDuration(target: 1.0, epsilon: 0.01)
     }
+
+    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)
 
     func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
         let value = spring.value(target: 1.0, time: configuration.progress * duration)

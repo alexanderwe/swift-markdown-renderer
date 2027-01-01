@@ -78,10 +78,11 @@ struct ChatView: View {
         var ids: Set<Message.ID> = []
     }
 
-    let messages: [Message]
-    let currentMatch: Match?
     @State private var scrollTarget: Match?
     @State private var existingRows = ExistingRows()
+
+    let messages: [Message]
+    let currentMatch: Match?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -129,6 +130,9 @@ On iOS, iPadOS and visionOS, add a `UIFindInteraction` to show the find bar. It 
 
 ```swift
 final class TextFindSession: UIFindSession {
+    override var resultCount: Int { matches.count }
+    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }
+
     private weak var interaction: UIFindInteraction?
     private weak var textView: MarkdownTextView?
     private var matches: [NSRange] = []
@@ -140,9 +144,6 @@ final class TextFindSession: UIFindSession {
         self.interaction = interaction
         super.init()
     }
-
-    override var resultCount: Int { matches.count }
-    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }
 
     override func performSearch(query: String, options: UITextSearchOptions?) {
         matches = []
