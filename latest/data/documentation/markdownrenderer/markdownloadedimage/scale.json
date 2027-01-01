@@ -267,7 +267,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
   "abstract" : [
     {
-      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "text" : "Downloads images and prepares them for the screen.",
       "type" : "text"
     }
   ],

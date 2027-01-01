@@ -388,7 +388,7 @@
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/removeBlockView(for:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/resignFirstResponder()",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/responds(to:)",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:)",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:animated:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollWheel(with:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/selectAll(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/setAccessibilitySelectedTextRange(_:)",
@@ -2011,7 +2011,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/imageLoader": {
   "abstract" : [
     {
-      "text" : "Provides the images, or ",
+      "text" : "Provides the images. By default, this is ",
       "type" : "text"
     },
     {
@@ -2019,7 +2019,7 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to show the alternative text instead.",
+      "text" : ", and you see the alternative text of an image instead.",
       "type" : "text"
     }
   ],
@@ -3613,7 +3613,7 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview\/responds(to:)"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:animated:)": {
   "abstract" : [
     {
       "text" : "Scrolls the views around this one until a range is visible, and code or a table that is too wide as well.",
@@ -3644,15 +3644,32 @@
     },
     {
       "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "animated"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
       "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:)",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:animated:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "scrollRangeToVisible(_:)",
+  "title" : "scrollRangeToVisible(_:animated:)",
   "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/scrollrangetovisible(_:)"
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/scrollrangetovisible(_:animated:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/scrollWheel(with:)": {
   "abstract" : [

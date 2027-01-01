@@ -34,6 +34,8 @@ struct MessageView: View {
 
 In UIKit and AppKit, use a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView).
 
+The library is also made for chat apps. Chats with thousands of messages scroll smoothly, and an answer from a language model is rendered while it’s still arriving, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations>.
+
 The library supports CommonMark and GitHub’s extensions: tables, task lists, strikethrough, automatic links and footnotes. HTML tags that format text, such as `<br>` and `<sub>`, work as well. All other HTML is shown as text unless you provide a view for it, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews>.
 
 Two features are off by default. Enable them with package traits:
@@ -47,13 +49,13 @@ Two features are off by default. Enable them with package traits:
 
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit>
 
+  <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText>
+
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences>
 
-### Conversations
+### Chat and streaming
 
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations>
-
-  <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText>
 
 ### Appearance
 

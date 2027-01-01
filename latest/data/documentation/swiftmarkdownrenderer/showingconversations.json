@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
+      "text" : "Build a chat that scrolls smoothly through thousands of messages, and show an answer from a language model while it’s still arriving.",
       "type" : "text"
     }
   ],
@@ -20,7 +20,7 @@
   "metadata" : {
     "role" : "article",
     "roleHeading" : "Article",
-    "title" : "Showing conversations"
+    "title" : "Showing chats and streaming answers"
   },
   "primaryContentSections" : [
     {
@@ -30,6 +30,24 @@
           "level" : 2,
           "text" : "Overview",
           "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A chat is demanding in two ways: it contains many messages, and the newest one can grow with every word. This guide covers both. If your app only shows a single text that arrives in pieces, such as a generated summary, go straight to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "#Append-text-while-it-arrives",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
         },
         {
           "inlineContent" : [
@@ -130,7 +148,7 @@
         },
         {
           "code" : [
-            "struct ConversationView: View {",
+            "struct ChatView: View {",
             "    let messages: [Message]",
             "",
             "    var body: some View {",
@@ -235,8 +253,9 @@
         {
           "code" : [
             "struct AnswerView: View {",
-            "    let tokens: AsyncStream<String>",
             "    @State private var stream = MarkdownStream()",
+            "",
+            "    let tokens: AsyncStream<String>",
             "",
             "    var body: some View {",
             "        MarkdownView(stream)",
@@ -387,11 +406,11 @@
         {
           "code" : [
             "struct BounceAnimation: MarkdownStreamingAnimation {",
-            "    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)",
-            "",
             "    var duration: TimeInterval {",
             "        spring.settlingDuration(target: 1.0, epsilon: 0.01)",
             "    }",
+            "",
+            "    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)",
             "",
             "    func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {",
             "        let value = spring.value(target: 1.0, time: configuration.progress * duration)",
@@ -440,16 +459,6 @@
   "sections" : [
 
   ],
-  "seeAlsoSections" : [
-    {
-      "anchor" : "Conversations",
-      "generated" : true,
-      "identifiers" : [
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText"
-      ],
-      "title" : "Conversations"
-    }
-  ],
   "variants" : [
     {
       "paths" : [
@@ -464,6 +473,18 @@
   ]
 , 
 "references": {
+"#Append-text-while-it-arrives": {
+  "identifier" : "#Append-text-while-it-arrives",
+  "title" : "Append text while it arrives",
+  "titleInlineContent" : [
+    {
+      "text" : "Append text while it arrives",
+      "type" : "text"
+    }
+  ],
+  "type" : "link",
+  "url" : "#Append-text-while-it-arrives"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream": {
   "abstract" : [
     {
@@ -1155,20 +1176,6 @@
   "title" : "Swift Markdown Renderer Documentation",
   "type" : "topic",
   "url" : "\/documentation\/overview"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
-  "abstract" : [
-    {
-      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
-      "type" : "text"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
-  "kind" : "article",
-  "role" : "article",
-  "title" : "Rendering untrusted Markdown",
-  "type" : "topic",
-  "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
 }
 }
 }

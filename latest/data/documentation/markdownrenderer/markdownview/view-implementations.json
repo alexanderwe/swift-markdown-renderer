@@ -36,6 +36,7 @@
       "anchor" : "Instance-Methods",
       "generated" : true,
       "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownAllowsOpeningLinks(where:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownBlockView(for:content:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownCodeBlockStyle(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownEditMenu(menu:)",
@@ -43,7 +44,6 @@
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownHighlights(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownImageLoader(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownMathRenderer(_:)",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownOpensFileLinks(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownParsingOptions(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownScrollTarget(_:)",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownSelection(_:)",
@@ -118,6 +118,95 @@
   "title" : "MarkdownView",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownAllowsOpeningLinks(where:)": {
+  "abstract" : [
+    {
+      "text" : "Allows links in ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view to open.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownAllowsOpeningLinks"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "where"
+    },
+    {
+      "kind" : "text",
+      "text" : ": @"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10Foundation3URLV",
+      "text" : "URL"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownAllowsOpeningLinks(where:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownAllowsOpeningLinks(where:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview\/markdownallowsopeninglinks(where:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownBlockView(for:content:)": {
   "abstract" : [
@@ -556,7 +645,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownImageLoader(_:)": {
   "abstract" : [
     {
-      "text" : "Sets the object that provides the images for ",
+      "text" : "Turns the images of ",
       "type" : "text"
     },
     {
@@ -565,7 +654,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view on or off, and sets where they come from.",
       "type" : "text"
     }
   ],
@@ -694,68 +783,6 @@
   "title" : "markdownMathRenderer(_:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownview\/markdownmathrenderer(_:)"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownOpensFileLinks(_:)": {
-  "abstract" : [
-    {
-      "text" : "Controls whether links to files and file servers are passed to the ",
-      "type" : "text"
-    },
-    {
-      "code" : "openURL",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : " action of the environment.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "func"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "markdownOpensFileLinks"
-    },
-    {
-      "kind" : "text",
-      "text" : "("
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:Sb",
-      "text" : "Bool"
-    },
-    {
-      "kind" : "text",
-      "text" : ") -> "
-    },
-    {
-      "kind" : "keyword",
-      "text" : "some"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:7SwiftUI4ViewP",
-      "text" : "View"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/markdownOpensFileLinks(_:)",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "markdownOpensFileLinks(_:)",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdownview\/markdownopensfilelinks(_:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownParsingOptions(_:)": {
   "abstract" : [

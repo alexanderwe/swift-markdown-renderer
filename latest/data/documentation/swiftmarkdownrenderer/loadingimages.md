@@ -5,17 +5,28 @@
   "identifier" : "/documentation/SwiftMarkdownRenderer/LoadingImages",
   "metadataVersion" : "0.1.0",
   "role" : "article",
-  "title" : "Loading images from your own sources"
+  "title" : "Loading images"
 }
 -->
 
-# Loading images from your own sources
+# Loading images
 
-Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.
+Show images from the internet, from the text itself or from your app, and keep animated ones moving.
 
 ## Overview
 
-By default, a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) downloads images through secure connections. To download them with your app’s networking code, give that loader your own session. To get them from somewhere else, implement a [`MarkdownImageLoader`](/documentation/MarkdownRenderer/MarkdownImageLoader).
+A text doesn’t load any images until you allow it. People see the alternative text instead. To turn images on, choose a loader:
+
+```swift
+MarkdownView(text)
+    .markdownImageLoader(.remote)
+```
+
+[`remote`](/documentation/MarkdownRenderer/MarkdownImageLoader/remote) downloads images through secure connections, and also shows images that are embedded in the text as a `data` URL. If you only want the embedded ones, use [`embedded`](/documentation/MarkdownRenderer/MarkdownImageLoader/embedded). Before you load images in a text from other people or from a language model, read <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText>.
+
+The modifier applies to every [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) inside a view, so you can set it once for your whole app. Pass `nil` to turn images off again for a part of it.
+
+Both are a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) with different settings. To download images with your app’s networking code, create one with your own session. To get images from somewhere else, implement a [`MarkdownImageLoader`](/documentation/MarkdownRenderer/MarkdownImageLoader).
 
 ### Use your app’s networking code
 
@@ -80,7 +91,7 @@ MarkdownView("![A ball](app:ball.gif)")
     .markdownImageLoader(AppImageLoader())
 ```
 
-In UIKit and AppKit, set [`imageLoader`](/documentation/MarkdownRenderer/MarkdownTextView/imageLoader).
+In UIKit and AppKit, set [`imageLoader`](/documentation/MarkdownRenderer/MarkdownTextView/imageLoader), which also starts without a loader.
 
 If an image from a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) doesn’t show up, the log tells you why. In Xcode or the Console app, search for the subsystem `MarkdownRenderer`.
 

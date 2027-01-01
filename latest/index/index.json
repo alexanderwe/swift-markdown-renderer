@@ -16,22 +16,22 @@
             "type" : "article"
           },
           {
+            "path" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext",
+            "title" : "Rendering untrusted Markdown",
+            "type" : "article"
+          },
+          {
             "path" : "\/documentation\/swiftmarkdownrenderer\/platformdifferences",
             "title" : "Platform differences",
             "type" : "article"
           },
           {
-            "title" : "Conversations",
+            "title" : "Chat and streaming",
             "type" : "groupMarker"
           },
           {
             "path" : "\/documentation\/swiftmarkdownrenderer\/showingconversations",
-            "title" : "Showing conversations",
-            "type" : "article"
-          },
-          {
-            "path" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext",
-            "title" : "Rendering untrusted Markdown",
+            "title" : "Showing chats and streaming answers",
             "type" : "article"
           },
           {
@@ -55,7 +55,7 @@
           },
           {
             "path" : "\/documentation\/swiftmarkdownrenderer\/loadingimages",
-            "title" : "Loading images from your own sources",
+            "title" : "Loading images",
             "type" : "article"
           },
           {
@@ -577,6 +577,11 @@
                         "type" : "groupMarker"
                       },
                       {
+                        "path" : "\/documentation\/markdownrenderer\/markdownview\/markdownallowsopeninglinks(where:)",
+                        "title" : "func markdownAllowsOpeningLinks(where: @MainActor (URL) -> Bool) -> some View",
+                        "type" : "method"
+                      },
+                      {
                         "path" : "\/documentation\/markdownrenderer\/markdownview\/markdownblockview(for:content:)",
                         "title" : "func markdownBlockView<Content>(for: MarkdownBlockType<Content>, content: @MainActor (MarkdownCustomBlock<Content>) -> some View) -> some View",
                         "type" : "method"
@@ -609,11 +614,6 @@
                       {
                         "path" : "\/documentation\/markdownrenderer\/markdownview\/markdownmathrenderer(_:)",
                         "title" : "func markdownMathRenderer((any MarkdownMathRenderer)?) -> some View",
-                        "type" : "method"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/markdownview\/markdownopensfilelinks(_:)",
-                        "title" : "func markdownOpensFileLinks(Bool) -> some View",
                         "type" : "method"
                       },
                       {
@@ -1066,8 +1066,8 @@
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/markdownrenderer\/markdowntextview\/scrollrangetovisible(_:)",
-                    "title" : "func scrollRangeToVisible(NSRange)",
+                    "path" : "\/documentation\/markdownrenderer\/markdowntextview\/scrollrangetovisible(_:animated:)",
+                    "title" : "func scrollRangeToVisible(NSRange, animated: Bool)",
                     "type" : "method"
                   },
                   {
@@ -1296,7 +1296,7 @@
                 "type" : "protocol"
               },
               {
-                "title" : "Conversations",
+                "title" : "Streaming",
                 "type" : "groupMarker"
               },
               {
@@ -2616,6 +2616,20 @@
                     "path" : "\/documentation\/markdownrenderer\/markdownimageloader\/image(for:)",
                     "title" : "func image(for: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage",
                     "type" : "method"
+                  },
+                  {
+                    "title" : "Type Properties",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageloader\/embedded",
+                    "title" : "static var embedded: Self",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/markdownrenderer\/markdownimageloader\/remote",
+                    "title" : "static var remote: Self",
+                    "type" : "property"
                   }
                 ],
                 "path" : "\/documentation\/markdownrenderer\/markdownimageloader",
@@ -2699,6 +2713,27 @@
                     ],
                     "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/equatable-implementations",
                     "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Type Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/embedded",
+                        "title" : "static var embedded: Self",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/remote",
+                        "title" : "static var remote: Self",
+                        "type" : "property"
+                      }
+                    ],
+                    "path" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/markdownimageloader-implementations",
+                    "title" : "MarkdownImageLoader Implementations",
                     "type" : "collection"
                   }
                 ],
@@ -4922,6 +4957,11 @@
                         "type" : "groupMarker"
                       },
                       {
+                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownallowsopeninglinks(where:)",
+                        "title" : "func markdownAllowsOpeningLinks(where: @MainActor (URL) -> Bool) -> some View",
+                        "type" : "method"
+                      },
+                      {
                         "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownblockview(for:content:)",
                         "title" : "func markdownBlockView<Content>(for: MarkdownBlockType<Content>, content: @MainActor (MarkdownCustomBlock<Content>) -> some View) -> some View",
                         "type" : "method"
@@ -4952,18 +4992,18 @@
                         "type" : "method"
                       },
                       {
-                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownimageloader(_:)",
+                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownimageloader(_:)-6h83g",
+                        "title" : "func markdownImageLoader(some MarkdownImageLoader) -> some View",
+                        "type" : "method"
+                      },
+                      {
+                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownimageloader(_:)-8d0t7",
                         "title" : "func markdownImageLoader((any MarkdownImageLoader)?) -> some View",
                         "type" : "method"
                       },
                       {
                         "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownmathrenderer(_:)",
                         "title" : "func markdownMathRenderer((any MarkdownMathRenderer)?) -> some View",
-                        "type" : "method"
-                      },
-                      {
-                        "path" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownopensfilelinks(_:)",
-                        "title" : "func markdownOpensFileLinks(Bool) -> some View",
                         "type" : "method"
                       },
                       {

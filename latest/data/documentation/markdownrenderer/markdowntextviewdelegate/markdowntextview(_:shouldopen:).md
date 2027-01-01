@@ -27,7 +27,7 @@
 
 # markdownTextView(_:shouldOpen:)
 
-Asks whether the system should open a link. Return `false` to handle or to ignore the link.
+Asks whether the system should open a link that the user has clicked. Return `false` to handle or to ignore the link.
 
 ```
 @MainActor func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool
@@ -35,6 +35,11 @@ Asks whether the system should open a link. Return `false` to handle or to ignor
 
 ## Discussion
 
-Without an implementation, all links are opened except those to files and file servers, which could start any app on a
-Mac or connect it to a stranger’s server. Documents from untrusted sources can still contain links to any app that has
-registered a URL scheme.
+Without an implementation, no link opens, because a text can contain links to anything: to a website, to another app or
+to a file. Return `true` if you trust the text, or check the URL first:
+
+```swift
+func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool {
+    url.scheme == "https"
+}
+```

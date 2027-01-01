@@ -51,7 +51,7 @@
               "type" : "reference"
             },
             {
-              "text" : ". Images and links need your attention, because the document decides where they lead.",
+              "text" : ". Images and links need your attention, because the document decides where they lead. That’s why both are off until you allow them.",
               "type" : "text"
             }
           ],
@@ -84,7 +84,131 @@
         {
           "inlineContent" : [
             {
-              "text" : "Loading an image tells its server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it. By default, a ",
+              "text" : "By default, people see the alternative text of an image and not the image itself. To show images, choose where they may come from:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Only from the text:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/embedded",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : " shows images that are part of the text, as a ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "data",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " URL. It never contacts a server, so it’s a good choice for text you don’t trust.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "From the internet as well:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/remote",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : " also downloads images from any server, as long as the connection is secure.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        },
+        {
+          "code" : [
+            "MarkdownView(document)",
+            "    .markdownImageLoader(.embedded)"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Be careful with images from the internet, because they’re loaded without a click. This tells their server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If you need images from the internet in such a text, restrict them to servers you trust:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct TrustedImageLoader: MarkdownImageLoader {",
+            "    let hosts: Set<String>",
+            "",
+            "    func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {",
+            "        guard let host = url.host(), hosts.contains(host) else { throw .unsupportedURL }",
+            "        return try await MarkdownRemoteImageLoader().image(for: url)",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "This loader only checks the address in the document. The ",
               "type" : "text"
             },
             {
@@ -93,19 +217,20 @@
               "type" : "reference"
             },
             {
-              "text" : " loads images from any server, as long as the connection is secure. Turn images off to show their alternative text instead:",
+              "text" : " behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
-        },
-        {
-          "code" : [
-            "MarkdownView(document)",
-            "    .markdownImageLoader(nil)"
-          ],
-          "syntax" : "swift",
-          "type" : "codeListing"
         },
         {
           "inlineContent" : [
@@ -135,47 +260,6 @@
           ],
           "syntax" : "swift",
           "type" : "codeListing"
-        },
-        {
-          "inlineContent" : [
-            {
-              "text" : "You can also restrict images to servers you trust:",
-              "type" : "text"
-            }
-          ],
-          "type" : "paragraph"
-        },
-        {
-          "code" : [
-            "struct TrustedImageLoader: MarkdownImageLoader {",
-            "    let hosts: Set<String>",
-            "",
-            "    func image(for url: URL) async throws(MarkdownImageError) -> MarkdownLoadedImage {",
-            "        guard let host = url.host(), hosts.contains(host) else { throw .unsupportedURL }",
-            "        return try await MarkdownRemoteImageLoader().image(for: url)",
-            "    }",
-            "}"
-          ],
-          "syntax" : "swift",
-          "type" : "codeListing"
-        },
-        {
-          "inlineContent" : [
-            {
-              "text" : "This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
-              "isActive" : true,
-              "type" : "reference"
-            },
-            {
-              "text" : ".",
-              "type" : "text"
-            }
-          ],
-          "type" : "paragraph"
         },
         {
           "inlineContent" : [
@@ -212,7 +296,41 @@
         {
           "inlineContent" : [
             {
-              "text" : "Links open with the ",
+              "text" : "By default, nothing happens when someone clicks on a link. They can still copy its address, or share it on iOS. To let links open, allow them:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(document)",
+            "    .markdownAllowsOpeningLinks()"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A link can lead to a website, to another app or to a file, and its text can differ from its destination. If you don’t trust the text, only allow the links you expect:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(document)",
+            "    .markdownAllowsOpeningLinks { url in url.scheme == \"https\" }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Allowed links open with the ",
               "type" : "text"
             },
             {
@@ -220,7 +338,7 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask for confirmation first:",
+              "text" : " action of the environment. Replace the action to ask for confirmation first:",
               "type" : "text"
             }
           ],
@@ -229,13 +347,16 @@
         {
           "code" : [
             "struct CarefulView: View {",
-            "    let document: MarkdownDocument",
+            "    @Environment(\\.openURL) private var openURL",
+            "",
             "    @State private var link: URL?",
             "    @State private var asksToOpen = false",
-            "    @Environment(\\.openURL) private var openURL",
+            "",
+            "    let document: MarkdownDocument",
             "",
             "    var body: some View {",
             "        MarkdownView(document)",
+            "            .markdownAllowsOpeningLinks()",
             "            .environment(\\.openURL, OpenURLAction { url in",
             "                link = url",
             "                asksToOpen = true",
@@ -255,7 +376,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Links to files and to file servers, such as ",
+              "text" : "Be especially careful with links to files and to file servers, such as ",
               "type" : "text"
             },
             {
@@ -263,11 +384,20 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " addresses, do nothing by default, because they could start any app on a Mac or connect it to a stranger’s server. If you trust the text, enable them with ",
+              "text" : " addresses. They can start any app on a Mac or connect it to a stranger’s server.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "In UIKit and AppKit, your delegate decides about each link, see ",
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownOpensFileLinks(_:)",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit",
               "isActive" : true,
               "type" : "reference"
             },
@@ -725,12 +855,13 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Conversations",
+      "anchor" : "Essentials",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences"
       ],
-      "title" : "Conversations"
+      "title" : "Essentials"
     }
   ],
   "variants" : [
@@ -759,10 +890,170 @@
   "type" : "link",
   "url" : "#Built-in-limits"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/embedded": {
+  "abstract" : [
+    {
+      "text" : "Only shows images that are a part of the text, as a ",
+      "type" : "text"
+    },
+    {
+      "code" : "data",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " URL. No server ever finds out that somebody reads it.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownRemoteImageLoader",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "embedded"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/embedded",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "embedded",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader\/embedded"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/remote": {
+  "abstract" : [
+    {
+      "text" : "Shows images from the internet and those that are a part of the text.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownRemoteImageLoader",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "remote"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/remote",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "remote",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader\/remote"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
   "abstract" : [
     {
-      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "text" : "Downloads images and prepares them for the screen.",
       "type" : "text"
     }
   ],
@@ -904,68 +1195,6 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/maximumpixelcount"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)": {
-  "abstract" : [
-    {
-      "text" : "Controls whether links to files and file servers are passed to the ",
-      "type" : "text"
-    },
-    {
-      "code" : "openURL",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : " action of the environment.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "func"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "markdownOpensFileLinks"
-    },
-    {
-      "kind" : "text",
-      "text" : "("
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:Sb",
-      "text" : "Bool"
-    },
-    {
-      "kind" : "text",
-      "text" : ") -> "
-    },
-    {
-      "kind" : "keyword",
-      "text" : "some"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:7SwiftUI4ViewP",
-      "text" : "View"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownOpensFileLinks(_:)",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "markdownOpensFileLinks(_:)",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownopensfilelinks(_:)"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
   "abstract" : [
     {
@@ -983,30 +1212,30 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
   "abstract" : [
     {
-      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "text" : "Show images from the internet, from the text itself or from your app, and keep animated ones moving.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
   "kind" : "article",
   "role" : "article",
-  "title" : "Loading images from your own sources",
+  "title" : "Loading images",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/PlatformDifferences": {
   "abstract" : [
     {
-      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
+      "text" : "Check which features you can use on each platform.",
       "type" : "text"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences",
   "kind" : "article",
   "role" : "article",
-  "title" : "Showing conversations",
+  "title" : "Platform differences",
   "type" : "topic",
-  "url" : "\/documentation\/swiftmarkdownrenderer\/showingconversations"
+  "url" : "\/documentation\/swiftmarkdownrenderer\/platformdifferences"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [
@@ -1021,6 +1250,20 @@
   "title" : "Showing your own views",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/showingyourownviews"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit": {
+  "abstract" : [
+    {
+      "text" : "Add Markdown to your view hierarchy without SwiftUI.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Using UIKit and AppKit",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/usinguikitandappkit"
 }
 }
 }

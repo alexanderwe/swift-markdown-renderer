@@ -1416,7 +1416,8 @@
       "anchor" : "Essentials",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText"
       ],
       "title" : "Essentials"
     }
@@ -1747,6 +1748,20 @@
   "title" : "Swift Markdown Renderer Documentation",
   "type" : "topic",
   "url" : "\/documentation\/overview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
+  "abstract" : [
+    {
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Rendering untrusted Markdown",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit": {
   "abstract" : [

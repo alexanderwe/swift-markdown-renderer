@@ -49,7 +49,7 @@ Shows a Markdown document. Its text can be selected across all paragraphs, code 
 
 Receives events of a [`MarkdownTextView`](/documentation/MarkdownRenderer/MarkdownTextView).
 
-### Conversations
+### Streaming
 
 [`MarkdownStream`](/documentation/MarkdownRenderer/MarkdownStream)
 
@@ -113,7 +113,7 @@ Provides the images of a document.
 
 [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader)
 
-Downloads images and prepares them for the screen. Views use it if no other loader is set.
+Downloads images and prepares them for the screen.
 
 [`MarkdownImageSession`](/documentation/MarkdownRenderer/MarkdownImageSession)
 

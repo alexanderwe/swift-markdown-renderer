@@ -28,7 +28,7 @@
 
 # markdownImageLoader(_:)
 
-Sets the object that provides the images for [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view.
+Turns the images of [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView)s within this view on or off, and sets where they come from.
 
 ```
 nonisolated func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> some View
@@ -38,10 +38,8 @@ nonisolated func markdownImageLoader(_ loader: (any MarkdownImageLoader)?) -> so
 
 `loader`
 
-The loader, or `nil` to show the alternative text instead of images. Turn images off for text you
-do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a
-server as part of its URL.
+The loader, or `nil` to show the alternative text instead of images.
 
 ## Discussion
 
-Without this modifier, a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) downloads images through secure connections.
+Use this variant to choose between loaders of different types, or to turn images off for a part of your app.

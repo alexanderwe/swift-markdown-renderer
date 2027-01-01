@@ -75,11 +75,29 @@
             "let textView = MarkdownTextView(frame: .zero)",
             "textView.document = MarkdownDocument(parsing: \"# Title\\n\\nSome *text*.\")",
             "textView.tableStyle = .grid",
-            "\/\/ Shows the alternative text instead of images.",
-            "textView.imageLoader = nil"
+            "\/\/ Without a loader, you see the alternative text of an image.",
+            "textView.imageLoader = MarkdownRemoteImageLoader()"
           ],
           "syntax" : "swift",
           "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Before you load images in a text from other people or from a language model, read ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
         },
         {
           "anchor" : "Respond-to-links-and-selection-changes",
@@ -90,7 +108,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Implement a ",
+              "text" : "Links do nothing until you allow them, because a text can contain links to anything. Implement a ",
               "type" : "text"
             },
             {
@@ -99,7 +117,7 @@
               "type" : "reference"
             },
             {
-              "text" : " to decide which links to open, and to find out when the selection changes. ",
+              "text" : " to decide which ones to open, and to find out when the selection changes. ",
               "type" : "text"
             },
             {
@@ -212,7 +230,7 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:)",
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:animated:)",
               "isActive" : true,
               "type" : "reference"
             },
@@ -291,6 +309,7 @@
       "anchor" : "Essentials",
       "generated" : true,
       "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences"
       ],
       "title" : "Essentials"
@@ -456,7 +475,7 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdowntextview\/removedmenucommands"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:animated:)": {
   "abstract" : [
     {
       "text" : "Scrolls the views around this one until a range is visible, and code or a table that is too wide as well.",
@@ -487,15 +506,32 @@
     },
     {
       "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "animated"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
       "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:)",
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/scrollRangeToVisible(_:animated:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "scrollRangeToVisible(_:)",
+  "title" : "scrollRangeToVisible(_:animated:)",
   "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/scrollrangetovisible(_:)"
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/scrollrangetovisible(_:animated:)"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/selectedRange": {
   "abstract" : [
@@ -782,6 +818,20 @@
   "title" : "Platform differences",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/platformdifferences"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
+  "abstract" : [
+    {
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Rendering untrusted Markdown",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
 }
 }
 }

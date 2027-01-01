@@ -5,15 +5,17 @@
   "identifier" : "/documentation/SwiftMarkdownRenderer/ShowingConversations",
   "metadataVersion" : "0.1.0",
   "role" : "article",
-  "title" : "Showing conversations"
+  "title" : "Showing chats and streaming answers"
 }
 -->
 
-# Showing conversations
+# Showing chats and streaming answers
 
-Keep your chat smooth, even with thousands of messages and an answer that is still streaming.
+Build a chat that scrolls smoothly through thousands of messages, and show an answer from a language model while it’s still arriving.
 
 ## Overview
+
+A chat is demanding in two ways: it contains many messages, and the newest one can grow with every word. This guide covers both. If your app only shows a single text that arrives in pieces, such as a generated summary, go straight to [Append text while it arrives](#Append-text-while-it-arrives).
 
 The library lays out a message in small parts: one for each paragraph and list item, and for every few table rows or lines of code. It creates these layouts off the main thread, shares them between all views, and only draws what is near the visible area. To get the best performance, parse your messages before you show them and put them into a lazy stack.
 
@@ -39,7 +41,7 @@ If your messages are long, you can also create their layout in advance with [`pr
 A `LazyVStack` only creates the messages near the visible area:
 
 ```swift
-struct ConversationView: View {
+struct ChatView: View {
     let messages: [Message]
 
     var body: some View {
@@ -63,8 +65,9 @@ If you receive text in pieces, add them to a [`MarkdownStream`](/documentation/M
 
 ```swift
 struct AnswerView: View {
-    let tokens: AsyncStream<String>
     @State private var stream = MarkdownStream()
+
+    let tokens: AsyncStream<String>
 
     var body: some View {
         MarkdownView(stream)
@@ -113,11 +116,11 @@ The progress is linear. Use `UnitCurve` for a different timing, or `Spring` to l
 
 ```swift
 struct BounceAnimation: MarkdownStreamingAnimation {
-    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)
-
     var duration: TimeInterval {
         spring.settlingDuration(target: 1.0, epsilon: 0.01)
     }
+
+    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)
 
     func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {
         let value = spring.value(target: 1.0, time: configuration.progress * duration)

@@ -96,9 +96,10 @@ Your commands don’t have to be in the menu. With [`markdownSelection(_:)`](/do
 
 ```swift
 struct NoteView: View {
+    @State private var selection: NSRange?
+
     let document: MarkdownDocument
     let quote: (String) -> Void
-    @State private var selection: NSRange?
 
     var body: some View {
         ScrollView {

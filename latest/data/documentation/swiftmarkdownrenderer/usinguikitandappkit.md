@@ -21,13 +21,15 @@ Add Markdown to your view hierarchy without SwiftUI.
 let textView = MarkdownTextView(frame: .zero)
 textView.document = MarkdownDocument(parsing: "# Title\n\nSome *text*.")
 textView.tableStyle = .grid
-// Shows the alternative text instead of images.
-textView.imageLoader = nil
+// Without a loader, you see the alternative text of an image.
+textView.imageLoader = MarkdownRemoteImageLoader()
 ```
+
+Before you load images in a text from other people or from a language model, read <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText>.
 
 ### Respond to links and selection changes
 
-Implement a [`MarkdownTextViewDelegate`](/documentation/MarkdownRenderer/MarkdownTextViewDelegate) to decide which links to open, and to find out when the selection changes. [`selectedRange`](/documentation/MarkdownRenderer/MarkdownTextView/selectedRange) counts UTF-16 code units in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), which is the text on screen and not the source.
+Links do nothing until you allow them, because a text can contain links to anything. Implement a [`MarkdownTextViewDelegate`](/documentation/MarkdownRenderer/MarkdownTextViewDelegate) to decide which ones to open, and to find out when the selection changes. [`selectedRange`](/documentation/MarkdownRenderer/MarkdownTextView/selectedRange) counts UTF-16 code units in [`text`](/documentation/MarkdownRendererCore/MarkdownDocument/text), which is the text on screen and not the source.
 
 ```swift
 final class NoteController: MarkdownTextViewDelegate {
@@ -50,7 +52,7 @@ To remove system commands such as Share, set [`removedMenuCommands`](/documentat
 
 ### Highlight text
 
-Set [`highlights`](/documentation/MarkdownRenderer/MarkdownTextView/highlights) to mark ranges of the text, and call [`scrollRangeToVisible(_:)`](/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:)) to scroll to one of them. To build a search with them, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText>.
+Set [`highlights`](/documentation/MarkdownRenderer/MarkdownTextView/highlights) to mark ranges of the text, and call [`scrollRangeToVisible(_:animated:)`](/documentation/MarkdownRenderer/MarkdownTextView/scrollRangeToVisible(_:animated:)) to scroll to one of them. To build a search with them, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText>.
 
 ### Show text while it arrives
 

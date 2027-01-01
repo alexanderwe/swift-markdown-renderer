@@ -493,9 +493,10 @@
         {
           "code" : [
             "struct NoteView: View {",
+            "    @State private var selection: NSRange?",
+            "",
             "    let document: MarkdownDocument",
             "    let quote: (String) -> Void",
-            "    @State private var selection: NSRange?",
             "",
             "    var body: some View {",
             "        ScrollView {",

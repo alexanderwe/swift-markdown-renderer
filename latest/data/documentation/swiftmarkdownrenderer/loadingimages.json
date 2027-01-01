@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "text" : "Show images from the internet, from the text itself or from your app, and keep animated ones moving.",
       "type" : "text"
     }
   ],
@@ -20,7 +20,7 @@
   "metadata" : {
     "role" : "article",
     "roleHeading" : "Article",
-    "title" : "Loading images from your own sources"
+    "title" : "Loading images"
   },
   "primaryContentSections" : [
     {
@@ -34,7 +34,90 @@
         {
           "inlineContent" : [
             {
-              "text" : "By default, a ",
+              "text" : "A text doesn’t load any images until you allow it. People see the alternative text instead. To turn images on, choose a loader:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(text)",
+            "    .markdownImageLoader(.remote)"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/remote",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " downloads images through secure connections, and also shows images that are embedded in the text as a ",
+              "type" : "text"
+            },
+            {
+              "code" : "data",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " URL. If you only want the embedded ones, use ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/embedded",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". Before you load images in a text from other people or from a language model, read ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The modifier applies to every ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " inside a view, so you can set it once for your whole app. Pass ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to turn images off again for a part of it.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Both are a ",
               "type" : "text"
             },
             {
@@ -43,7 +126,7 @@
               "type" : "reference"
             },
             {
-              "text" : " downloads images through secure connections. To download them with your app’s networking code, give that loader your own session. To get them from somewhere else, implement a ",
+              "text" : " with different settings. To download images with your app’s networking code, create one with your own session. To get images from somewhere else, implement a ",
               "type" : "text"
             },
             {
@@ -357,7 +440,7 @@
               "type" : "reference"
             },
             {
-              "text" : ".",
+              "text" : ", which also starts without a loader.",
               "type" : "text"
             }
           ],
@@ -706,6 +789,166 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownimageloader"
 },
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/embedded": {
+  "abstract" : [
+    {
+      "text" : "Only shows images that are a part of the text, as a ",
+      "type" : "text"
+    },
+    {
+      "code" : "data",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " URL. No server ever finds out that somebody reads it.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownRemoteImageLoader",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "embedded"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/embedded",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "embedded",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader\/embedded"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/remote": {
+  "abstract" : [
+    {
+      "text" : "Shows images from the internet and those that are a part of the text.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownRemoteImageLoader",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "remote"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/remote",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "remote",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader\/remote"
+},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageRequest/allowsRedirect(to:)": {
   "abstract" : [
     {
@@ -901,7 +1144,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
   "abstract" : [
     {
-      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "text" : "Downloads images and prepares them for the screen.",
       "type" : "text"
     }
   ],
@@ -1066,7 +1309,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/imageLoader": {
   "abstract" : [
     {
-      "text" : "Provides the images, or ",
+      "text" : "Provides the images. By default, this is ",
       "type" : "text"
     },
     {
@@ -1074,7 +1317,7 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to show the alternative text instead.",
+      "text" : ", and you see the alternative text of an image instead.",
       "type" : "text"
     }
   ],
@@ -1181,6 +1424,20 @@
   "title" : "Highlighting code",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/highlightingcode"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
+  "abstract" : [
+    {
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Rendering untrusted Markdown",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
   "abstract" : [

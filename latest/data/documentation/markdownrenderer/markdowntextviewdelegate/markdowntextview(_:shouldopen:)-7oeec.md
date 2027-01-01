@@ -28,5 +28,5 @@
 # markdownTextView(_:shouldOpen:)
 
 ```
-@MainActor func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool
+@MainActor func markdownTextView(_: MarkdownTextView, shouldOpen _: URL) -> Bool
 ```

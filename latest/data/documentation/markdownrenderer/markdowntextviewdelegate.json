@@ -546,7 +546,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextViewDelegate/markdownTextView(_:shouldOpen:)": {
   "abstract" : [
     {
-      "text" : "Asks whether the system should open a link. Return ",
+      "text" : "Asks whether the system should open a link that the user has clicked. Return ",
       "type" : "text"
     },
     {

@@ -152,12 +152,12 @@
       "title" : "Essentials"
     },
     {
-      "anchor" : "Conversations",
+      "anchor" : "Streaming",
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation"
       ],
-      "title" : "Conversations"
+      "title" : "Streaming"
     },
     {
       "anchor" : "Appearance",
@@ -1214,7 +1214,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
   "abstract" : [
     {
-      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "text" : "Downloads images and prepares them for the screen.",
       "type" : "text"
     }
   ],

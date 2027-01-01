@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Sets the object that provides the images for ",
+      "text" : "Turns the images of ",
       "type" : "text"
     },
     {
@@ -10,7 +10,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view on or off, and sets where they come from.",
       "type" : "text"
     }
   ],
@@ -255,23 +255,7 @@
                   "type" : "codeVoice"
                 },
                 {
-                  "text" : " to show the alternative text instead of images. Turn images off for text you",
-                  "type" : "text"
-                },
-                {
-                  "text" : " ",
-                  "type" : "text"
-                },
-                {
-                  "text" : "do not trust, such as the output of a language model. An image can otherwise send data from the conversation to a",
-                  "type" : "text"
-                },
-                {
-                  "text" : " ",
-                  "type" : "text"
-                },
-                {
-                  "text" : "server as part of its URL.",
+                  "text" : " to show the alternative text instead of images.",
                   "type" : "text"
                 }
               ],
@@ -293,16 +277,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Without this modifier, a ",
-              "type" : "text"
-            },
-            {
-              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
-              "isActive" : true,
-              "type" : "reference"
-            },
-            {
-              "text" : " downloads images through secure connections.",
+              "text" : "Use this variant to choose between loaders of different types, or to turn images off for a part of your app.",
               "type" : "text"
             }
           ],
@@ -382,40 +357,6 @@
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownimageloader"
 },
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
-  "abstract" : [
-    {
-      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "struct"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownRemoteImageLoader"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "MarkdownRemoteImageLoader"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownRemoteImageLoader",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
-},
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
   "abstract" : [
     {
@@ -453,7 +394,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/markdownImageLoader(_:)": {
   "abstract" : [
     {
-      "text" : "Sets the object that provides the images for ",
+      "text" : "Turns the images of ",
       "type" : "text"
     },
     {
@@ -462,7 +403,7 @@
       "type" : "reference"
     },
     {
-      "text" : "s within this view.",
+      "text" : "s within this view on or off, and sets where they come from.",
       "type" : "text"
     }
   ],

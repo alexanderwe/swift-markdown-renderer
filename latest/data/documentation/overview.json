@@ -87,6 +87,24 @@
         {
           "inlineContent" : [
             {
+              "text" : "The library is also made for chat apps. Chats with thousands of messages scroll smoothly, and an answer from a language model is rendered while it’s still arriving, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
               "text" : "The library supports CommonMark and GitHub’s extensions: tables, task lists, strikethrough, automatic links and footnotes. HTML tags that format text, such as ",
               "type" : "text"
             },
@@ -233,17 +251,17 @@
       "anchor" : "Essentials",
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/PlatformDifferences"
       ],
       "title" : "Essentials"
     },
     {
-      "anchor" : "Conversations",
+      "anchor" : "Chat-and-streaming",
       "identifiers" : [
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
-        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText"
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations"
       ],
-      "title" : "Conversations"
+      "title" : "Chat and streaming"
     },
     {
       "anchor" : "Appearance",
@@ -449,14 +467,14 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
   "abstract" : [
     {
-      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "text" : "Show images from the internet, from the text itself or from your app, and keep animated ones moving.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
   "kind" : "article",
   "role" : "article",
-  "title" : "Loading images from your own sources",
+  "title" : "Loading images",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
 },
@@ -477,14 +495,14 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
   "abstract" : [
     {
-      "text" : "Keep your chat smooth, even with thousands of messages and an answer that is still streaming.",
+      "text" : "Build a chat that scrolls smoothly through thousands of messages, and show an answer from a language model while it’s still arriving.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
   "kind" : "article",
   "role" : "article",
-  "title" : "Showing conversations",
+  "title" : "Showing chats and streaming answers",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/showingconversations"
 },

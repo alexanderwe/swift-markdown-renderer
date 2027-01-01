@@ -280,6 +280,53 @@
         {
           "inlineContent" : [
             {
+              "text" : "Set the binding within ",
+              "type" : "text"
+            },
+            {
+              "code" : "withAnimation(_:_:)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to move the text smoothly. The animation always has the same short duration,",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "whichever one you pass, and stops when the user scrolls. There is none with the accessibility setting ",
+              "type" : "text"
+            },
+            {
+              "inlineContent" : [
+                {
+                  "text" : "Reduce Motion",
+                  "type" : "text"
+                }
+              ],
+              "type" : "emphasis"
+            },
+            {
+              "text" : ":",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "Button(\"Next Match\") {",
+            "    withAnimation { scrollTarget = nextMatch }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
               "text" : "A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a",
               "type" : "text"
             },

@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Asks whether the system should open a link. Return ",
+      "text" : "Asks whether the system should open a link that the user has clicked. Return ",
       "type" : "text"
     },
     {
@@ -258,7 +258,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "Without an implementation, all links are opened except those to files and file servers, which could start any app on a",
+              "text" : "Without an implementation, no link opens, because a text can contain links to anything: to a website, to another app or",
               "type" : "text"
             },
             {
@@ -266,19 +266,28 @@
               "type" : "text"
             },
             {
-              "text" : "Mac or connect it to a stranger’s server. Documents from untrusted sources can still contain links to any app that has",
+              "text" : "to a file. Return ",
               "type" : "text"
             },
             {
-              "text" : " ",
-              "type" : "text"
+              "code" : "true",
+              "type" : "codeVoice"
             },
             {
-              "text" : "registered a URL scheme.",
+              "text" : " if you trust the text, or check the URL first:",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool {",
+            "    url.scheme == \"https\"",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
         }
       ],
       "kind" : "content"
@@ -400,7 +409,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextViewDelegate/markdownTextView(_:shouldOpen:)": {
   "abstract" : [
     {
-      "text" : "Asks whether the system should open a link. Return ",
+      "text" : "Asks whether the system should open a link that the user has clicked. Return ",
       "type" : "text"
     },
     {

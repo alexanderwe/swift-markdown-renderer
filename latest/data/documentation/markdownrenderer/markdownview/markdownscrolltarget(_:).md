@@ -40,6 +40,15 @@ Set the binding to a range of [`text`](/documentation/MarkdownRendererCore/Markd
 range is visible, so the text does not jump back when the user scrolls away and the view is created again. If the text
 does not exist yet, the view scrolls when it arrives. The modifier has no effect on watchOS.
 
+Set the binding within `withAnimation(_:_:)` to move the text smoothly. The animation always has the same short duration,
+whichever one you pass, and stops when the user scrolls. There is none with the accessibility setting *Reduce Motion*:
+
+```swift
+Button("Next Match") {
+    withAnimation { scrollTarget = nextMatch }
+}
+```
+
 A row of a lazy stack or a list only exists near the visible area. Scroll to the row with the proxy of a
 `ScrollViewReader` until it exists, and set the binding afterwards. <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingText> shows how.
 

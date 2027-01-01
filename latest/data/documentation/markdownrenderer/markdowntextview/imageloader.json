@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "Provides the images, or ",
+      "text" : "Provides the images. By default, this is ",
       "type" : "text"
     },
     {
@@ -9,7 +9,7 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to show the alternative text instead.",
+      "text" : ", and you see the alternative text of an image instead.",
       "type" : "text"
     }
   ],
@@ -219,7 +219,7 @@
         {
           "inlineContent" : [
             {
-              "text" : "The standard value is a ",
+              "text" : "Set a ",
               "type" : "text"
             },
             {
@@ -228,7 +228,7 @@
               "type" : "reference"
             },
             {
-              "text" : ", which downloads images through secure connections. Turn images",
+              "text" : " to load images through secure connections, or its variant for embedded images to only",
               "type" : "text"
             },
             {
@@ -236,19 +236,51 @@
               "type" : "text"
             },
             {
-              "text" : "off for text you do not trust, such as the output of a language model. An image can otherwise send data from the",
-              "type" : "text"
-            },
-            {
-              "text" : " ",
-              "type" : "text"
-            },
-            {
-              "text" : "conversation to a server as part of its URL.",
+              "text" : "show those that are a part of the text:",
               "type" : "text"
             }
           ],
           "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "textView.imageLoader = MarkdownRemoteImageLoader()",
+            "textView.imageLoader = MarkdownRemoteImageLoader.embedded"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "content" : [
+            {
+              "inlineContent" : [
+                {
+                  "text" : "An image from the internet is loaded as soon as it is visible, and nobody has to click on anything. Its URL",
+                  "type" : "text"
+                },
+                {
+                  "text" : " ",
+                  "type" : "text"
+                },
+                {
+                  "text" : "can contain data, such as a part of a conversation that a language model was tricked into writing there. Only show",
+                  "type" : "text"
+                },
+                {
+                  "text" : " ",
+                  "type" : "text"
+                },
+                {
+                  "text" : "embedded images in text you do not trust, or write a loader that only accepts certain servers.",
+                  "type" : "text"
+                }
+              ],
+              "type" : "paragraph"
+            }
+          ],
+          "name" : "Important",
+          "style" : "important",
+          "type" : "aside"
         }
       ],
       "kind" : "content"
@@ -327,7 +359,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
   "abstract" : [
     {
-      "text" : "Downloads images and prepares them for the screen. Views use it if no other loader is set.",
+      "text" : "Downloads images and prepares them for the screen.",
       "type" : "text"
     }
   ],
@@ -395,7 +427,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/imageLoader": {
   "abstract" : [
     {
-      "text" : "Provides the images, or ",
+      "text" : "Provides the images. By default, this is ",
       "type" : "text"
     },
     {
@@ -403,7 +435,7 @@
       "type" : "codeVoice"
     },
     {
-      "text" : " to show the alternative text instead.",
+      "text" : ", and you see the alternative text of an image instead.",
       "type" : "text"
     }
   ],
@@ -452,14 +484,14 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
   "abstract" : [
     {
-      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "text" : "Show images from the internet, from the text itself or from your app, and keep animated ones moving.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
   "kind" : "article",
   "role" : "article",
-  "title" : "Loading images from your own sources",
+  "title" : "Loading images",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
 }

@@ -51,8 +51,9 @@ A [`MarkdownView`](/documentation/MarkdownRenderer/MarkdownView) lays out what i
 messages are long or a lot of them appear at once, prepare them before you add them to your model:
 
 ```swift
-struct ConversationView: View {
+struct ChatView: View {
     @Environment(\.self) private var environment
+
     @State private var messages: [MarkdownDocument] = []
 
     private func receive(_ text: String, width: CGFloat) async {

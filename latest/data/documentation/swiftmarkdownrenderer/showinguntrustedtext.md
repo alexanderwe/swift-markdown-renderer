@@ -15,30 +15,25 @@ Control what images and links can do in text that comes from other people or fro
 
 ## Overview
 
-Markdown can’t run code. Tags that format text, such as `<sub>`, are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews>. Images and links need your attention, because the document decides where they lead.
+Markdown can’t run code. Tags that format text, such as `<sub>`, are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews>. Images and links need your attention, because the document decides where they lead. That’s why both are off until you allow them.
 
 A few kilobytes of Markdown can also contain thousands of images and formulas. Limits that are always on keep such a text from using up your app’s memory, see [Built-in limits](#Built-in-limits).
 
 ### Images
 
-Loading an image tells its server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it. By default, a [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) loads images from any server, as long as the connection is secure. Turn images off to show their alternative text instead:
+By default, people see the alternative text of an image and not the image itself. To show images, choose where they may come from:
+
+- **Only from the text:** ``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/embedded`` shows images that are part of the text, as a `data` URL. It never contacts a server, so it’s a good choice for text you don’t trust.
+- **From the internet as well:** ``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/remote`` also downloads images from any server, as long as the connection is secure.
 
 ```swift
 MarkdownView(document)
-    .markdownImageLoader(nil)
+    .markdownImageLoader(.embedded)
 ```
 
-Animated images play automatically. To only show their first frame, turn off [`loadsAnimations`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations):
+Be careful with images from the internet, because they’re loaded without a click. This tells their server that the text was read. The URL can reveal much more than that: a language model can be tricked into writing parts of a conversation into it.
 
-```swift
-var loader = MarkdownRemoteImageLoader()
-loader.loadsAnimations = false
-
-MarkdownView(text)
-    .markdownImageLoader(loader)
-```
-
-You can also restrict images to servers you trust:
+If you need images from the internet in such a text, restrict them to servers you trust:
 
 ```swift
 struct TrustedImageLoader: MarkdownImageLoader {
@@ -51,23 +46,50 @@ struct TrustedImageLoader: MarkdownImageLoader {
 }
 ```
 
-This loader only checks the address in the document. The default loader behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages>.
+This loader only checks the address in the document. The [`MarkdownRemoteImageLoader`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader) behind it also follows redirects from a trusted server to any other one, as long as the connection is secure. If you need to prevent that, download the images with a session of your own that follows no redirects, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages>.
+
+Animated images play automatically. To only show their first frame, turn off [`loadsAnimations`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations):
+
+```swift
+var loader = MarkdownRemoteImageLoader()
+loader.loadsAnimations = false
+
+MarkdownView(text)
+    .markdownImageLoader(loader)
+```
 
 Downloaded images stay in a cache of up to 200 MB on the device. To use another cache or none at all, give the loader your own `URLSession`, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages>.
 
 ### Links
 
-Links open with the `openURL` action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask for confirmation first:
+By default, nothing happens when someone clicks on a link. They can still copy its address, or share it on iOS. To let links open, allow them:
+
+```swift
+MarkdownView(document)
+    .markdownAllowsOpeningLinks()
+```
+
+A link can lead to a website, to another app or to a file, and its text can differ from its destination. If you don’t trust the text, only allow the links you expect:
+
+```swift
+MarkdownView(document)
+    .markdownAllowsOpeningLinks { url in url.scheme == "https" }
+```
+
+Allowed links open with the `openURL` action of the environment. Replace the action to ask for confirmation first:
 
 ```swift
 struct CarefulView: View {
-    let document: MarkdownDocument
+    @Environment(\.openURL) private var openURL
+
     @State private var link: URL?
     @State private var asksToOpen = false
-    @Environment(\.openURL) private var openURL
+
+    let document: MarkdownDocument
 
     var body: some View {
         MarkdownView(document)
+            .markdownAllowsOpeningLinks()
             .environment(\.openURL, OpenURLAction { url in
                 link = url
                 asksToOpen = true
@@ -82,7 +104,9 @@ struct CarefulView: View {
 }
 ```
 
-Links to files and to file servers, such as `smb` addresses, do nothing by default, because they could start any app on a Mac or connect it to a stranger’s server. If you trust the text, enable them with [`markdownOpensFileLinks(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)).
+Be especially careful with links to files and to file servers, such as `smb` addresses. They can start any app on a Mac or connect it to a stranger’s server.
+
+In UIKit and AppKit, your delegate decides about each link, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/UsingUIKitAndAppKit>.
 
 ### Built-in limits
 

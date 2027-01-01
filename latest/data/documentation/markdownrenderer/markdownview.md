@@ -65,8 +65,13 @@ Some modifiers have no effect, because only the views of SwiftUI itself can read
 - Instead of `tint(_:)` on macOS, use ``doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTheme/Text-swift.struct/linkColor``.
 - `lineLimit(_:)` and `truncationMode(_:)` have no counterpart.
 
+### Showing images
+
+You see the alternative text of an image until you choose where images may come from, see
+[`markdownImageLoader(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownImageLoader(_:)-6h83g).
+
 ### Opening links
 
-Links open with the `openURL` action of the environment. Replace it to ask for confirmation first or to handle links in your
-app, which is recommended for text you do not trust. Links to files and file servers do nothing by default, see
-[`markdownOpensFileLinks(_:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)).
+Links do nothing until you allow them with [`markdownAllowsOpeningLinks(where:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownAllowsOpeningLinks(where:)). They then open with the
+`openURL` action of the environment. Replace it to ask for confirmation first or to handle links in your app, which is
+recommended for text you do not trust.

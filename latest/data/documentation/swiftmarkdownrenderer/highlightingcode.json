@@ -666,14 +666,14 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
   "abstract" : [
     {
-      "text" : "Show images that are part of your app or come from a place the default loader can’t reach, and keep animated ones moving.",
+      "text" : "Show images from the internet, from the text itself or from your app, and keep animated ones moving.",
       "type" : "text"
     }
   ],
   "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/LoadingImages",
   "kind" : "article",
   "role" : "article",
-  "title" : "Loading images from your own sources",
+  "title" : "Loading images",
   "type" : "topic",
   "url" : "\/documentation\/swiftmarkdownrenderer\/loadingimages"
 },

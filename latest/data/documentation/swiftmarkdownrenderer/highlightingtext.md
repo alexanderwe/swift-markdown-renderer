@@ -36,6 +36,24 @@ textView.scrollRangeToVisible(matches[0])
 
 Highlights don’t change the layout, and the text stays selectable. They also stay in place when more text arrives. When you switch to a different document, remove or replace them.
 
+### Move smoothly to a match
+
+By default, the text jumps to the range. That’s right while someone is still typing, but when they go from one match to the next, a movement is easier to follow. Set the scroll target within `withAnimation(_:_:)`:
+
+```swift
+Button("Next Match") {
+    withAnimation { scrollTarget = nextMatch }
+}
+```
+
+In UIKit and AppKit, pass `true` for `animated`:
+
+```swift
+textView.scrollRangeToVisible(nextMatch, animated: true)
+```
+
+The animation always takes the same short time, even to a match at the other end of a long document, and whichever animation you pass to `withAnimation(_:_:)`. It stops when someone scrolls. If they’ve turned on *Reduce Motion*, the text still jumps.
+
 ### Choose a color and a shape
 
 [`automatic`](/documentation/MarkdownRenderer/MarkdownHighlightAppearance/automatic) is a yellow marker that adapts to light and dark mode. Use [`prominent`](/documentation/MarkdownRenderer/MarkdownHighlightAppearance/prominent) for a highlight that should stand out from the others, such as the current match.
@@ -55,12 +73,12 @@ struct Underline: Shape {
 
 If you don’t set a text color, the text keeps its own colors, such as those of links and code. Set one if they would be hard to read on your background.
 
-### Find text in a conversation
+### Find text in a chat
 
-In a lazy stack or a list, a row only exists near the visible area. Scroll to the row until it exists, and then to the text inside it:
+A chat shows its messages in a lazy stack or a list, where a row only exists near the visible area. Scroll to the row until it exists, and then to the text inside it:
 
 ```swift
-struct Conversation: View {
+struct ChatView: View {
     struct Match: Equatable {
         let messageID: Message.ID
         let range: NSRange
@@ -71,10 +89,11 @@ struct Conversation: View {
         var ids: Set<Message.ID> = []
     }
 
-    let messages: [Message]
-    let currentMatch: Match?
     @State private var scrollTarget: Match?
     @State private var existingRows = ExistingRows()
+
+    let messages: [Message]
+    let currentMatch: Match?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -110,9 +129,11 @@ struct Conversation: View {
 }
 ```
 
+To animate this as well, call `scrollTo(_:)` and set `scrollTarget` within `withAnimation(_:_:)`.
+
 > Important: Call `scrollTo(_:)` without an anchor, and don’t use a `ScrollPosition`. Otherwise, SwiftUI keeps returning to the edge of the row on iOS instead of staying at the text.
 
-If your conversation mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
+If your chat mixes very short messages with messages that are many screens high, a `LazyVStack` can fail to reach a row that is far away. Use a `List` to avoid this. On tvOS, the text can also move out of view again if a message is more than a hundred screens high.
 
 ### Use the system find bar
 
@@ -120,6 +141,9 @@ On iOS, iPadOS and visionOS, add a `UIFindInteraction` to show the find bar. It 
 
 ```swift
 final class TextFindSession: UIFindSession {
+    override var resultCount: Int { matches.count }
+    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }
+
     private weak var interaction: UIFindInteraction?
     private weak var textView: MarkdownTextView?
     private var matches: [NSRange] = []
@@ -131,9 +155,6 @@ final class TextFindSession: UIFindSession {
         self.interaction = interaction
         super.init()
     }
-
-    override var resultCount: Int { matches.count }
-    override var highlightedResultIndex: Int { currentIndex ?? NSNotFound }
 
     override func performSearch(query: String, options: UITextSearchOptions?) {
         matches = []
@@ -152,8 +173,11 @@ final class TextFindSession: UIFindSession {
     override func highlightNextResult(in direction: UITextStorageDirection) {
         guard !matches.isEmpty else { return }
         let index = direction == .forward ? (currentIndex ?? -1) + 1 : (currentIndex ?? 0) - 1
+        // The first match should be there at once, while someone is still typing.
+        let isFirst = currentIndex == nil
         currentIndex = (index + matches.count) % matches.count
         showMatches()
+        if let currentIndex { textView?.scrollRangeToVisible(matches[currentIndex], animated: !isFirst) }
     }
 
     override func invalidateFoundResults() {
@@ -166,7 +190,6 @@ final class TextFindSession: UIFindSession {
         textView?.highlights = matches.enumerated().map { index, match in
             MarkdownHighlight(match, appearance: index == currentIndex ? .prominent : .automatic)
         }
-        if let currentIndex { textView?.scrollRangeToVisible(matches[currentIndex]) }
         // Without this, the find bar does not show how many matches there are.
         interaction?.updateResultCount()
     }
