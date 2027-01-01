@@ -110,19 +110,21 @@ struct StackedDocumentTests {
         #expect(try run("link", in: text("A [link](https://example.com)", theme: theme)).swiftUI.foregroundColor == .pink)
     }
 
-    @Test("Links to files do nothing unless the app wants them")
-    func linksToFilesDoNothingUnlessTheAppWantsThem() throws {
+    @Test("Links do nothing until the app allows them, and only the allowed ones reach its action")
+    func linksDoNothingUntilTheAppAllowsThem() throws {
         var opened: [URL] = []
         let action = OpenURLAction { url in
             opened.append(url)
             return .handled
         }
         let (file, page) = try (#require(URL(string: "file:///a.txt")), #require(URL(string: "https://example.com")))
-        action.filteringFiles(true)(file)
+        action.asking(nil)(page)
         #expect(opened.isEmpty)
-        action.filteringFiles(true)(page)
-        action.filteringFiles(false)(file)
-        #expect(opened == [page, file])
+        let permission = MarkdownLinkPermission()
+        permission.allows = { $0.scheme == "https" }
+        action.asking(permission)(page)
+        action.asking(permission)(file)
+        #expect(opened == [page])
     }
 
     @Test("Every part of a long code block knows the whole code")

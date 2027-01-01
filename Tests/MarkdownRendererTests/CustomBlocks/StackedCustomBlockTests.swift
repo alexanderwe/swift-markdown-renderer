@@ -45,6 +45,31 @@ struct StackedCustomBlockTests {
             .markdownBlockView(for: .codeBlock) { StackedDocument(document: MarkdownDocument(parsing: $0.source)) }
         #expect(try height(nested) == usual)
     }
+
+    @Test("Links in the view of the app open without a permission, which is only about the text")
+    func linksInTheViewOfTheAppOpen() throws {
+        struct LinkView: View {
+            @Environment(\.openURL) private var openURL
+            let receive: (OpenURLAction) -> Void
+
+            var body: some View {
+                receive(openURL)
+                return Color.red.frame(height: 70)
+            }
+        }
+        var (opened, action): ([URL], OpenURLAction?) = ([], nil)
+        let view = StackedDocument(document: MarkdownDocument(parsing: "```a\n1\n```"))
+            .markdownBlockView(for: .codeBlock) { _ in LinkView { action = $0 } }
+            .environment(\.openURL, OpenURLAction { url in
+                opened.append(url)
+                return .handled
+            })
+        #expect(try height(view) == 70)
+        let url = try #require(URL(string: "https://example.com"))
+        let receivedAction = try #require(action)
+        receivedAction(url)
+        #expect(opened == [url])
+    }
 }
 
 extension Int {

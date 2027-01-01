@@ -291,6 +291,8 @@ struct PlaybackButtonTests {
     @Test("The button receives the clicks in front of the text, and does not open a link", arguments: [false, true])
     func theButtonReceivesClicks(isLink: Bool) async throws {
         try await show(isLink ? "[\(Self.image)](https://example.com)" : Self.image)
+        let delegate = TestDelegate()
+        view.delegate = delegate
         var opened: [URL] = []
         view.openURL = { opened.append($0) }
         let (button, image) = try (#require(button), #require(imageFrame))

@@ -56,13 +56,13 @@ extension MarkdownTextView {
     /// the user selects text.
     func linkActions(for range: NSRange) -> [UIMenuElement] {
         guard let link = controller.layout.link(containing: range), let url = link.url else { return [] }
-        return [
-            UIAction(
-                title: String(localized: "Open Link", bundle: .module),
-                image: UIImage(systemName: "safari"),
-            ) { [weak self] _ in
-                self?.open(link)
-            },
+        let openAction = UIAction(
+            title: String(localized: "Open Link", bundle: .module),
+            image: UIImage(systemName: "safari"),
+        ) { [weak self] _ in
+            self?.open(link)
+        }
+        return (canOpenLinks ? [openAction] : []) + [
             UIAction(
                 title: String(localized: "Copy Link", bundle: .module),
                 image: UIImage(systemName: "document.on.document"),

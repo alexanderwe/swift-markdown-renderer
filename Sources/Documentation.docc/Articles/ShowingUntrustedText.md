@@ -4,7 +4,7 @@ Control what images and links can do in text that comes from other people or fro
 
 ## Overview
 
-Markdown can't run code. Tags that format text, such as `<sub>`, are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see <doc:ShowingYourOwnViews>. Images and links need your attention, because the document decides where they lead.
+Markdown can't run code. Tags that format text, such as `<sub>`, are rendered without their attributes, and all other HTML is only shown as text unless you provide a view for it, see <doc:ShowingYourOwnViews>. Images and links need your attention, because the document decides where they lead. That's why both are off until you allow them.
 
 A few kilobytes of Markdown can also contain thousands of images and formulas. Limits that are always on keep such a text from using up your app's memory, see [Built-in limits](#Built-in-limits).
 
@@ -51,7 +51,21 @@ Downloaded images stay in a cache of up to 200 MB on the device. To use another 
 
 ### Links
 
-Links open with the `openURL` action of the environment. They can open other apps, and their text can differ from their destination. Replace the action to ask for confirmation first:
+By default, nothing happens when someone clicks on a link. They can still copy its address, or share it on iOS. To let links open, allow them:
+
+```swift
+MarkdownView(document)
+    .markdownAllowsOpeningLinks()
+```
+
+A link can lead to a website, to another app or to a file, and its text can differ from its destination. If you don't trust the text, only allow the links you expect:
+
+```swift
+MarkdownView(document)
+    .markdownAllowsOpeningLinks { url in url.scheme == "https" }
+```
+
+Allowed links open with the `openURL` action of the environment. Replace the action to ask for confirmation first:
 
 ```swift
 struct CarefulView: View {
@@ -62,6 +76,7 @@ struct CarefulView: View {
 
     var body: some View {
         MarkdownView(document)
+            .markdownAllowsOpeningLinks()
             .environment(\.openURL, OpenURLAction { url in
                 link = url
                 asksToOpen = true
@@ -76,7 +91,9 @@ struct CarefulView: View {
 }
 ```
 
-Links to files and to file servers, such as `smb` addresses, do nothing by default, because they could start any app on a Mac or connect it to a stranger's server. If you trust the text, enable them with ``/MarkdownRenderer/SwiftUICore/View/markdownOpensFileLinks(_:)``.
+Be especially careful with links to files and to file servers, such as `smb` addresses. They can start any app on a Mac or connect it to a stranger's server.
+
+In UIKit and AppKit, your delegate decides about each link, see <doc:UsingUIKitAndAppKit>.
 
 ### Built-in limits
 

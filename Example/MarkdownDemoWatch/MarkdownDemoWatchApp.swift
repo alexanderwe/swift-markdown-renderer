@@ -9,6 +9,8 @@ struct MarkdownDemoWatchApp: App {
             WatchContentView()
                 // Links have the tint of the app, which is gray on watchOS if nothing else is set.
                 .tint(.blue)
+                // All texts belong to the app, so their links can lead anywhere.
+                .markdownAllowsOpeningLinks()
         }
     }
 }

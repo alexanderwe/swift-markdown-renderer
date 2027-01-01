@@ -84,10 +84,12 @@ struct AppKitCommandTests {
         #expect((attributes(of: "Three")[.link] as? URL)?.host() == "example.com")
     }
 
-    @Test("Links to files are only opened if the delegate agrees")
-    func linksToFilesAreOnlyOpenedIfTheDelegateAgrees() throws {
+    @Test("Links are only opened if the delegate agrees, wherever they lead", arguments: [
+        "https://example.com", "file:///Applications/Calculator.app", "app:page",
+    ])
+    func linksAreOnlyOpenedIfTheDelegateAgrees(address: String) throws {
         final class SilentDelegate: MarkdownTextViewDelegate {}
-        let stage = stage("Some [link text](file:///Applications/Calculator.app) here")
+        let stage = stage("Some [link text](\(address)) here")
         var opened: [URL] = []
         stage.view.openURL = { opened.append($0) }
         try stage.click(at: stage.point(at: "text"))
@@ -131,11 +133,16 @@ struct AppKitCommandTests {
     @Test("The context menu of a link opens and copies it")
     func theContextMenuOfALink() throws {
         let stage = stage()
+        let delegate = TestDelegate()
         var opened: [URL] = []
         stage.view.openURL = { opened.append($0) }
-        let menu = try #require(try stage.view.menu(for: stage.mouse(.rightMouseDown, at: stage.point(at: "docs"))))
+        let event = try stage.mouse(.rightMouseDown, at: stage.point(at: "docs"))
+        // Without a delegate, links do not open, but can still be copied.
+        #expect(stage.view.menu(for: event)?.items.map(\.title).prefix(2) == ["Copy Link", ""])
+        stage.view.delegate = delegate
+        let menu = try #require(stage.view.menu(for: event))
         let titles = menu.items.map(\.title)
-        #expect(titles.prefix(3) == ["Open Link", "Copy Link", ""])
+        #expect(titles.prefix(3) == ["Open Link", "Copy Link", ""] && delegate.urls.isEmpty)
         menu.performActionForItem(at: 0)
         #expect(opened.map(\.absoluteString) == ["https://example.com/docs"])
         menu.performActionForItem(at: 1)

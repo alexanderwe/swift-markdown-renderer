@@ -14,8 +14,6 @@ struct StackedDocument: View {
     @Environment(\.multilineTextAlignment) private var alignment
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityPreferences) private var accessibilityPreferences
-    @Environment(\.markdownOpensFileLinks) private var opensFileLinks
-    @Environment(\.openURL) private var openURL
 
     // MARK: - Public Properties
     /// Creating all rows at once takes too long from about this number on. A lazy stack only creates the visible ones, but it
@@ -51,7 +49,6 @@ struct StackedDocument: View {
         }
         .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
         .environment(\.markdownTheme, theme)
-        .environment(\.openURL, openURL.filteringFiles(!opensFileLinks))
         // A design that was set with `fontDesign(_:)` would also replace the design of code. The resolved font contains it.
         .font(Font(bodyFont.ctFont))
         .fontDesign(nil)
@@ -71,10 +68,14 @@ struct StackedDocument: View {
 }
 
 extension OpenURLAction {
-    /// Returns an action that ignores links to files, like the views of the other platforms do.
-    func filteringFiles(_ isFiltering: Bool) -> OpenURLAction {
+    /// Returns an action that only opens links if the app allows it, like the views of the other platforms do.
+    func asking(_ permission: MarkdownLinkPermission?) -> OpenURLAction {
         OpenURLAction { url in
-            guard url.isOpenedByDefault || !isFiltering else { return .discarded }
+            guard let permission else {
+                Hint.links.show()
+                return .discarded
+            }
+            guard permission.allows(url) else { return .discarded }
             self(url)
             return .handled
         }
@@ -201,6 +202,8 @@ extension MarkdownSegment.Marker {
 struct StackedRowView: View {
     // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
+    @Environment(\.markdownLinkPermission) private var linkPermission
+    @Environment(\.openURL) private var openURL
 
     // MARK: - Public Properties
     let row: StackedRow
@@ -216,6 +219,8 @@ struct StackedRowView: View {
                 .environment(\.markdownBlockViews, CustomBlockViews())
         } else {
             StackedSegment(segment: row.segment, isQuoted: row.isQuoted, code: row.code)
+                // The permission is about the text. The app knows itself which links its own views contain.
+                .environment(\.openURL, openURL.asking(linkPermission))
         }
     }
 

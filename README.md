@@ -113,11 +113,12 @@ struct ContentView: View {
     var body: some View {
         MarkdownView("Hello, **world**!")
             .markdownImageLoader(.remote) // Loads images from the internet
+            .markdownAllowsOpeningLinks() // Opens links when someone clicks on them
     }
 }
 ```
 
-Images are off until you allow them, because a text can come from anyone. You can set the modifier once for your whole app.
+Images and links are off until you allow them, because a text can come from anyone. You can set both modifiers once for your whole app.
 
 ### UIKit and AppKit
 
@@ -202,15 +203,16 @@ The [documentation](https://alexanderwe.github.io/swift-markdown-renderer/) cont
 Take extra care when you render Markdown from other people or from a language model.
 
 - **Images** are off by default, and their alternative text is shown instead. If you turn them on with `.remote`, they're loaded from any server without a click, as long as the connection is secure. An image URL can leak data: a language model can be tricked into putting parts of a conversation into it, and loading the image sends them to a stranger's server. For untrusted text, use `.embedded` or a loader that only allows servers you know.
-- **Links** can open websites and other apps, and their text doesn't have to match their destination. You can intercept them to ask for confirmation. Links to files and file servers are ignored by default.
+- **Links** do nothing by default. If you turn them on, they can open websites, files and other apps, and their text doesn't have to match their destination. For untrusted text, only allow the links you expect, or ask for confirmation first.
 - **HTML** is never executed. Formatting tags such as `<sub>` are rendered without their attributes, and all other HTML is shown as plain text. If you render it with a view of your own, avoid passing it to a web view unchecked.
 - **Size** is limited where it matters: a text with thousands of images, formulas or nested lists can't use up your app's memory. The length of a text has no limit, so set your own if somebody else decides about it.
 
-This only shows images that are part of the text itself, and never contacts a server:
+This only shows images that are part of the text itself, and only opens links to websites with a secure connection:
 
 ```swift
 MarkdownView(text)
     .markdownImageLoader(.embedded)
+    .markdownAllowsOpeningLinks { url in url.scheme == "https" }
 ```
 
 The guide [Rendering untrusted Markdown](Sources/Documentation.docc/Articles/ShowingUntrustedText.md) has examples for restricting images and confirming links, and lists the built-in limits.

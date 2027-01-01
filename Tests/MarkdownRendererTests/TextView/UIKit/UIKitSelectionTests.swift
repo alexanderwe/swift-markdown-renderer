@@ -209,7 +209,13 @@ struct UIKitSelectionTests {
     @Test("A selection inside of a link offers actions for it")
     func linkActions() {
         let host = HostedTextView("Go [to this page](https://example.com) now")
-        #expect(host.textView.linkActions(for: NSRange(location: 6, length: 4)).count == 3)
+        let range = NSRange(location: 6, length: 4)
+        // Without a delegate, links do not open, but can still be copied and shared.
+        #expect(host.textView.linkActions(for: range).map(\.title) == ["Copy Link", "Share Link…"])
+        let delegate = RecordingDelegate()
+        host.textView.delegate = delegate
+        #expect(host.textView.linkActions(for: range).map(\.title) == ["Open Link", "Copy Link", "Share Link…"])
+        #expect(delegate.urls.isEmpty)
         #expect(host.textView.linkActions(for: NSRange(location: 0, length: 6)).isEmpty)
         #expect(host.textView.linkActions(for: NSRange(location: 17, length: 3)).isEmpty)
     }

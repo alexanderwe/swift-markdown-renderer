@@ -50,7 +50,9 @@ extension MarkdownTextView {
         // AppKit adds them when the menu opens.
         menu.automaticallyInsertsWritingToolsItems = !removedMenuCommands.contains(.writingTools)
         if let link = controller.layout.link(at: point), let url = link.url {
-            menu.addItem(ActionItem(.systemText("Open Link")) { [weak self] in self?.open(link) })
+            if canOpenLinks {
+                menu.addItem(ActionItem(.systemText("Open Link")) { [weak self] in self?.open(link) })
+            }
             menu.addItem(ActionItem(.systemText("Copy Link")) { [pasteboard] in
                 pasteboard.clearContents()
                 pasteboard.writeObjects([url as NSURL])

@@ -103,7 +103,7 @@ struct UIKitMenuTests {
             MarkdownMenuButton("Quote", systemImage: "text.quote") { chosen.append(selection.plainText) }
             MarkdownMenuButton("Delete", role: .destructive) {}.disabled()
             MarkdownMenu("More", systemImage: "folder") { MarkdownMenuButton("Nested") { chosen.append("nested") } }
-        })
+        }.markdownAllowsOpeningLinks())
         let view = try #require(host.textView)
         let text = try #require(try menu(of: view, for: NSRange(location: 0, length: 5)))
         #expect(text.children.first == suggestedActions[0] && text.children.last == suggestedActions[1])

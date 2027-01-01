@@ -150,6 +150,8 @@ struct AppKitAccessibilityTests {
     @Test("Links can be opened and focused")
     func linksCanBeOpenedAndFocused() {
         let stage = TestStage(source)
+        let delegate = TestDelegate()
+        stage.view.delegate = delegate
         var opened: [URL] = []
         stage.view.openURL = { opened.append($0) }
         let link = stage.view.unitAccessibilityElements[1].links[0]

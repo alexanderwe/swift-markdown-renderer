@@ -18,7 +18,7 @@ Before you load images in a text from other people or from a language model, rea
 
 ### Respond to links and selection changes
 
-Implement a ``/MarkdownRenderer/MarkdownTextViewDelegate`` to decide which links to open, and to find out when the selection changes. ``/MarkdownRenderer/MarkdownTextView/selectedRange`` counts UTF-16 code units in ``/MarkdownRendererCore/MarkdownDocument/text``, which is the text on screen and not the source.
+Links do nothing until you allow them, because a text can contain links to anything. Implement a ``/MarkdownRenderer/MarkdownTextViewDelegate`` to decide which ones to open, and to find out when the selection changes. ``/MarkdownRenderer/MarkdownTextView/selectedRange`` counts UTF-16 code units in ``/MarkdownRendererCore/MarkdownDocument/text``, which is the text on screen and not the source.
 
 ```swift
 final class NoteController: MarkdownTextViewDelegate {

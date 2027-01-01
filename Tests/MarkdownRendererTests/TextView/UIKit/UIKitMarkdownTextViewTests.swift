@@ -243,6 +243,11 @@ struct UIKitMarkdownTextViewTests {
         }
         #expect(delegate.urls.first?.absoluteString == "https://example.com")
         #expect(delegate.urls.contains { $0.relativeString == "foo/bar" })
+        // The standard answer is no.
+        final class SilentDelegate: MarkdownTextViewDelegate {}
+        #expect(delegate.urls.allSatisfy { !SilentDelegate().markdownTextView(host.textView, shouldOpen: $0) })
+        host.textView.delegate = nil
+        #expect(delegate.urls.allSatisfy { !host.textView.shouldOpen($0) })
     }
 }
 

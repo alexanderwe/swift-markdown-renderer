@@ -11,11 +11,16 @@ public import AppKit
 /// Receives events of a ``MarkdownTextView``.
 @MainActor
 public protocol MarkdownTextViewDelegate: AnyObject {
-    /// Asks whether the system should open a link. Return `false` to handle or to ignore the link.
+    /// Asks whether the system should open a link that the user has clicked. Return `false` to handle or to ignore the link.
     ///
-    /// Without an implementation, all links are opened except those to files and file servers, which could start any app on a
-    /// Mac or connect it to a stranger's server. Documents from untrusted sources can still contain links to any app that has
-    /// registered a URL scheme.
+    /// Without an implementation, no link opens, because a text can contain links to anything: to a website, to another app or
+    /// to a file. Return `true` if you trust the text, or check the URL first:
+    ///
+    /// ```swift
+    /// func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool {
+    ///     url.scheme == "https"
+    /// }
+    /// ```
     func markdownTextView(_ textView: MarkdownTextView, shouldOpen url: URL) -> Bool
 
     /// Called after the user or the app changed ``MarkdownTextView/selectedRange``.
@@ -90,7 +95,11 @@ public protocol MarkdownTextViewDelegate: AnyObject {
 }
 
 extension MarkdownTextViewDelegate {
-    public func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool { url.isOpenedByDefault }
+    public func markdownTextView(_: MarkdownTextView, shouldOpen _: URL) -> Bool {
+        Hint.links.show()
+        return false
+    }
+
     public func markdownTextViewDidChangeSelection(_: MarkdownTextView) {}
 
     #if canImport(UIKit) && !os(tvOS)

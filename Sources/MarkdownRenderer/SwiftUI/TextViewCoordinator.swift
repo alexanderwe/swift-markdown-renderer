@@ -5,9 +5,13 @@ import SwiftUI
 /// Connects a ``MarkdownTextView`` with the environment and the bindings of SwiftUI.
 @MainActor
 final class TextViewCoordinator {
+    // MARK: - Public Properties
+    /// Whether links can open at all. Which of them may do so is only known when somebody clicks on one.
+    var canOpenLinks: Bool { openURL != nil && linkPermission != nil }
+
     // MARK: - Private Properties
     private var openURL: OpenURLAction?
-    private var opensFileLinks = false
+    private var linkPermission: MarkdownLinkPermission?
     private weak var contentObserver: (any MarkdownContentObserver)?
     private var editMenu: MarkdownEditMenu?
     private var locale = Locale.current
@@ -49,7 +53,7 @@ final class TextViewCoordinator {
         defer { isUpdating = false }
 
         openURL = environment.isEnabled ? environment.openURL : nil
-        opensFileLinks = environment.markdownOpensFileLinks
+        linkPermission = environment.markdownLinkPermission
         contentObserver = environment.markdownContentObserver
         editMenu = environment.markdownEditMenu
         locale = environment.locale
@@ -147,9 +151,11 @@ final class TextViewCoordinator {
 
 extension TextViewCoordinator: MarkdownTextViewDelegate {
     func markdownTextView(_: MarkdownTextView, shouldOpen url: URL) -> Bool {
-        // The action opens the link itself if the app has not replaced it, and there is no way to find out whether it has.
-        if url.isOpenedByDefault || opensFileLinks {
-            openURL?(url)
+        if let linkPermission {
+            // The action opens the link itself if the app has not replaced it, and there is no way to find out whether it has.
+            if linkPermission.allows(url) { openURL?(url) }
+        } else {
+            Hint.links.show()
         }
         return false
     }

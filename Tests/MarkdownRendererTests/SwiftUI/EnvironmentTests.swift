@@ -198,24 +198,63 @@ struct EnvironmentTests {
         #expect(try loader(of: view.markdownImageLoader(nil).markdownImageLoader(.remote)) == nil)
     }
 
-    @Test("Links are opened with the action of the environment", arguments: [true, false])
-    func linksAreOpenedWithTheActionOfTheEnvironment(isEnabled: Bool) throws {
-        var opened: [URL] = []
-        let url = try #require(URL(string: "https://example.com"))
-        let host = HostedView(
-            MarkdownView("[Link](https://example.com)")
-                .environment(\.openURL, OpenURLAction { url in
-                    opened.append(url)
-                    return .handled
-                })
-                .disabled(!isEnabled),
-        )
+    // MARK: Links
+    /// Clicks on a link, and returns the addresses that arrive at the `openURL` action of the app.
+    private func openedURLs(_ address: String, _ modify: (MarkdownView) -> some View) throws -> [String] {
+        var opened: [String] = []
+        let host = HostedView(modify(MarkdownView("[Link](\(address))")).environment(\.openURL, OpenURLAction { url in
+            opened.append(url.absoluteString)
+            return .handled
+        }))
         let view = try #require(host.textView)
-        let delegate = try #require(view.delegate)
+        let url = try #require(URL(string: address))
         // The view must not open the link in addition to the action.
-        #expect(!delegate.markdownTextView(view, shouldOpen: url))
-        #expect(opened == (isEnabled ? [url] : []))
-        #expect(view.isSelectable == isEnabled)
+        #expect(try !#require(view.delegate).markdownTextView(view, shouldOpen: url))
+        return opened
+    }
+
+    @Test("Links do nothing until the app allows them, wherever they lead", arguments: [
+        "https://example.com", "file:///Applications/Calculator.app", "smb://example.com/share", "app:page",
+    ])
+    func linksDoNothingUntilTheAppAllowsThem(address: String) throws {
+        #expect(try openedURLs(address) { $0 }.isEmpty)
+        #expect(try openedURLs(address) { $0.markdownAllowsOpeningLinks() } == [address])
+        #expect(try openedURLs(address) { $0.markdownAllowsOpeningLinks { $0.scheme == "app" } } ==
+            (address == "app:page" ? [address] : []))
+        #expect(try openedURLs(address) { $0.markdownAllowsOpeningLinks { _ in false }.markdownAllowsOpeningLinks() }.isEmpty)
+        #expect(try openedURLs(address) { $0.markdownAllowsOpeningLinks().disabled(true) }.isEmpty)
+    }
+
+    @Test("The latest closure decides about a link, and a new one does not update the view")
+    func theLatestClosureDecidesAboutALink() throws {
+        func content(allowsLinks: Bool) -> some View {
+            MarkdownView("[Link](https://example.com)").markdownAllowsOpeningLinks { _ in allowsLinks }
+        }
+        var opened = 0
+        let action = OpenURLAction { _ in
+            opened += 1
+            return .handled
+        }
+        let host = HostedView(content(allowsLinks: false).environment(\.openURL, action))
+        let view = try #require(host.textView)
+        let url = try #require(URL(string: "https://example.com"))
+        _ = view.delegate?.markdownTextView(view, shouldOpen: url)
+        #expect(opened == 0)
+        host.content = content(allowsLinks: true).environment(\.openURL, action)
+        _ = view.delegate?.markdownTextView(view, shouldOpen: url)
+        #expect(opened == 1)
+    }
+
+    @Test("The view knows whether links can open without asking about one")
+    func theViewKnowsWhetherLinksCanOpen() throws {
+        func canOpenLinks(_ view: some View) throws -> Bool { try #require(HostedView(view).textView).canOpenLinks }
+        let view = MarkdownView("[Link](https://example.com)")
+        #expect(try !canOpenLinks(view))
+        #expect(try !canOpenLinks(view.markdownAllowsOpeningLinks().disabled(true)))
+        #expect(try canOpenLinks(view.markdownAllowsOpeningLinks { _ in
+            Issue.record("An app can show an alert here, so nobody must ask before a click.")
+            return false
+        }))
     }
 
     @Test("Formulas are drawn by default if the package can do it, and can be turned off")
@@ -224,25 +263,6 @@ struct EnvironmentTests {
         #expect(try (#require(host.textView).mathRenderer == nil) == (StandardMathRenderer.shared == nil))
         let source = HostedView(MarkdownView("$x$").markdownMathRenderer(nil))
         #expect(try #require(source.textView).mathRenderer == nil)
-    }
-
-    @Test("Links to files and file servers only reach the action if the app wants them", arguments: [
-        "FILE:///Applications/Calculator.app", "smb://example.com/share", "AFP://example.com/share",
-    ], [true, false])
-    func linksToFilesOnlyReachTheActionIfTheAppWantsThem(address: String, opensFileLinks: Bool) throws {
-        var opened: [URL] = []
-        let url = try #require(URL(string: address))
-        let host = HostedView(
-            MarkdownView("Text")
-                .markdownOpensFileLinks(opensFileLinks)
-                .environment(\.openURL, OpenURLAction { url in
-                    opened.append(url)
-                    return .handled
-                }),
-        )
-        let view = try #require(host.textView)
-        #expect(try !#require(view.delegate).markdownTextView(view, shouldOpen: url))
-        #expect(opened == (opensFileLinks ? [url] : []))
     }
 
     @Test("A redacted view keeps its size, but hides the text")

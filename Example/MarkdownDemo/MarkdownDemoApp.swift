@@ -1,3 +1,4 @@
+import MarkdownRenderer
 import SwiftUI
 
 /// A sample app that shows every feature of the library on its own screen and measures its performance.
@@ -14,11 +15,15 @@ struct MarkdownDemoApp: App {
     // MARK: - Subviews
     var body: some Scene {
         WindowGroup {
-            if let output = launchOptions.performanceOutput {
-                UnattendedRunView(output: output, scenarios: launchOptions.performanceScenarios)
-            } else {
-                ContentView(initialScreen: launchOptions.screen)
+            Group {
+                if let output = launchOptions.performanceOutput {
+                    UnattendedRunView(output: output, scenarios: launchOptions.performanceScenarios)
+                } else {
+                    ContentView(initialScreen: launchOptions.screen)
+                }
             }
+            // All texts belong to the app, so their links can lead anywhere.
+            .markdownAllowsOpeningLinks()
         }
         #if os(macOS)
         .defaultSize(width: 1000, height: 760)

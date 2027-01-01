@@ -7,6 +7,7 @@ import os
 /// that they are only readable while a debugger is attached.
 extension Logger {
     static let images = Logger(subsystem: "MarkdownRenderer", category: "images")
+    static let links = Logger(subsystem: "MarkdownRenderer", category: "links")
     static let math = Logger(subsystem: "MarkdownRenderer", category: "math")
     static let syntax = Logger(subsystem: "MarkdownRenderer", category: "syntax")
 }
@@ -17,6 +18,7 @@ extension Logger {
 @MainActor
 enum Hint: Hashable {
     case images
+    case links
 
     // MARK: - Public Properties
     var isShown: Bool { Self.shownHints.contains(self) }
@@ -32,6 +34,11 @@ enum Hint: Hashable {
             Logger.images.notice("""
             There is no image loader, so you see the alternative text of images. To show them, use markdownImageLoader(.remote) \
             or markdownImageLoader(.embedded) in SwiftUI, or set the imageLoader of the text view.
+            """)
+        case .links:
+            Logger.links.notice("""
+            Links do not open until the app allows it. Use markdownAllowsOpeningLinks() in SwiftUI, or implement \
+            markdownTextView(_:shouldOpen:) in the delegate of the text view.
             """)
         }
     }
