@@ -1,0 +1,197 @@
+{
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/StripedMarkdownTableStyle"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/StripedMarkdownTableStyle\/MarkdownTableStyle-Implementations"
+  },
+  "kind" : "article",
+  "metadata" : {
+    "modules" : [
+      {
+        "name" : "MarkdownRenderer"
+      }
+    ],
+    "role" : "collectionGroup",
+    "roleHeading" : "API Collection",
+    "title" : "MarkdownTableStyle Implementations"
+  },
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "topicSections" : [
+    {
+      "anchor" : "Type-Properties",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/StripedMarkdownTableStyle\/striped"
+      ],
+      "title" : "Type Properties"
+    }
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/markdownrenderer\/stripedmarkdowntablestyle\/markdowntablestyle-implementations"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
+  "abstract" : [
+    {
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRenderer",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/StripedMarkdownTableStyle": {
+  "abstract" : [
+    {
+      "text" : "Tints every other row, and only draws a line below the header.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "StripedMarkdownTableStyle"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/StripedMarkdownTableStyle",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "StripedMarkdownTableStyle"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "StripedMarkdownTableStyle",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/stripedmarkdowntablestyle"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/StripedMarkdownTableStyle/striped": {
+  "abstract" : [
+    {
+      "text" : "A tint on every other row, and a line below the header.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "StripedMarkdownTableStyle",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "striped"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/StripedMarkdownTableStyle\/striped",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "striped",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/stripedmarkdowntablestyle\/striped"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
+  "abstract" : [
+    {
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview",
+  "kind" : "article",
+  "role" : "collection",
+  "title" : "Swift Markdown Renderer Documentation",
+  "type" : "topic",
+  "url" : "\/documentation\/overview"
+}
+}
+}

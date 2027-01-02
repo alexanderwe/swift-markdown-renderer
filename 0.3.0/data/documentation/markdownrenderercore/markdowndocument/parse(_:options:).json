@@ -1,0 +1,480 @@
+{
+  "abstract" : [
+    {
+      "text" : "Parses a Markdown source without blocking the calling actor.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/parse(_:options:)"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "externalID" : "s:20MarkdownRendererCore0A8DocumentV5parse_7optionsACSS_AA0A14ParsingOptionsVtYaFZ",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "static"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "keyword",
+        "text" : "func"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "parse"
+      },
+      {
+        "kind" : "text",
+        "text" : "("
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:SS",
+        "text" : "String"
+      },
+      {
+        "kind" : "text",
+        "text" : ", "
+      },
+      {
+        "kind" : "externalParam",
+        "text" : "options"
+      },
+      {
+        "kind" : "text",
+        "text" : ": "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
+        "text" : "MarkdownParsingOptions"
+      },
+      {
+        "kind" : "text",
+        "text" : ") "
+      },
+      {
+        "kind" : "keyword",
+        "text" : "async"
+      },
+      {
+        "kind" : "text",
+        "text" : " -> "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+        "text" : "MarkdownDocument"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "MarkdownRendererCore"
+      }
+    ],
+    "platforms" : [
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iPadOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "Mac Catalyst",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "macOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "tvOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "visionOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "watchOS",
+        "unavailable" : false
+      }
+    ],
+    "role" : "symbol",
+    "roleHeading" : "Type Method",
+    "symbolKind" : "method",
+    "title" : "parse(_:options:)"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "iOS",
+            "iPadOS",
+            "Mac Catalyst",
+            "macOS",
+            "tvOS",
+            "visionOS",
+            "watchOS"
+          ],
+          "tokens" : [
+            {
+              "kind" : "attribute",
+              "text" : "@concurrent"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "static"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "func"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "parse"
+            },
+            {
+              "kind" : "text",
+              "text" : "("
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "_"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "internalParam",
+              "text" : "source"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:SS",
+              "text" : "String"
+            },
+            {
+              "kind" : "text",
+              "text" : ", "
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "options"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
+              "text" : "MarkdownParsingOptions"
+            },
+            {
+              "kind" : "text",
+              "text" : " = MarkdownParsingOptions()) "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "async"
+            },
+            {
+              "kind" : "text",
+              "text" : " -> "
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+              "text" : "MarkdownDocument"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    },
+    {
+      "kind" : "mentions",
+      "mentions" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews"
+      ]
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/markdownrenderercore\/markdowndocument\/parse(_:options:)"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore": {
+  "abstract" : [
+    {
+      "text" : "Parse Markdown and work with its structure, without any user interface.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRendererCore",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument": {
+  "abstract" : [
+    {
+      "text" : "A parsed Markdown document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownDocument",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/parse(_:options:)": {
+  "abstract" : [
+    {
+      "text" : "Parses a Markdown source without blocking the calling actor.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "parse"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "options"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
+      "text" : "MarkdownParsingOptions"
+    },
+    {
+      "kind" : "text",
+      "text" : ") "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "async"
+    },
+    {
+      "kind" : "text",
+      "text" : " -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/parse(_:options:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "parse(_:options:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/parse(_:options:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownParsingOptions": {
+  "abstract" : [
+    {
+      "text" : "The syntax extensions that are recognized while parsing.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownParsingOptions"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownParsingOptions",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownParsingOptions"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownParsingOptions",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownparsingoptions"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingConversations": {
+  "abstract" : [
+    {
+      "text" : "Build a chat that scrolls smoothly through thousands of messages, and show an answer from a language model while it’s still arriving.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Showing chats and streaming answers",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showingconversations"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
+  "abstract" : [
+    {
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Showing your own views",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showingyourownviews"
+}
+}
+}

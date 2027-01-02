@@ -1,0 +1,599 @@
+{
+  "abstract" : [
+    {
+      "text" : "Returns the image for a URL. Throwing an error shows the alternative text instead.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/image(for:)"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "externalID" : "s:16MarkdownRenderer0A11ImageLoaderP5image3forAA0a6LoadedC0V10Foundation3URLV_tYaAA0aC5ErrorOYKF",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "func"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "image"
+      },
+      {
+        "kind" : "text",
+        "text" : "("
+      },
+      {
+        "kind" : "externalParam",
+        "text" : "for"
+      },
+      {
+        "kind" : "text",
+        "text" : ": "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:10Foundation3URLV",
+        "text" : "URL"
+      },
+      {
+        "kind" : "text",
+        "text" : ") "
+      },
+      {
+        "kind" : "keyword",
+        "text" : "async"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "keyword",
+        "text" : "throws"
+      },
+      {
+        "kind" : "text",
+        "text" : "("
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:16MarkdownRenderer0A10ImageErrorO",
+        "text" : "MarkdownImageError"
+      },
+      {
+        "kind" : "text",
+        "text" : ") -> "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:16MarkdownRenderer0A11LoadedImageV",
+        "text" : "MarkdownLoadedImage"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "MarkdownRenderer"
+      }
+    ],
+    "platforms" : [
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "iPadOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "Mac Catalyst",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "macOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "tvOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "visionOS",
+        "unavailable" : false
+      },
+      {
+        "beta" : false,
+        "deprecated" : false,
+        "introducedAt" : "26.0",
+        "name" : "watchOS",
+        "unavailable" : false
+      }
+    ],
+    "required" : true,
+    "role" : "symbol",
+    "roleHeading" : "Instance Method",
+    "symbolKind" : "method",
+    "title" : "image(for:)"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "iOS",
+            "iPadOS",
+            "Mac Catalyst",
+            "macOS",
+            "tvOS",
+            "visionOS",
+            "watchOS"
+          ],
+          "tokens" : [
+            {
+              "kind" : "keyword",
+              "text" : "func"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "image"
+            },
+            {
+              "kind" : "text",
+              "text" : "("
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "for"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "internalParam",
+              "text" : "url"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:10Foundation3URLV",
+              "text" : "URL"
+            },
+            {
+              "kind" : "text",
+              "text" : ") "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "async"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "throws"
+            },
+            {
+              "kind" : "text",
+              "text" : "("
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageError",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:16MarkdownRenderer0A10ImageErrorO",
+              "text" : "MarkdownImageError"
+            },
+            {
+              "kind" : "text",
+              "text" : ") -> "
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:16MarkdownRenderer0A11LoadedImageV",
+              "text" : "MarkdownLoadedImage"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The function can only throw a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageError",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". Wrap the errors of other functions in",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageError\/loadingFailed(_:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/markdownrenderer\/markdownimageloader\/image(for:)"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer": {
+  "abstract" : [
+    {
+      "text" : "Show Markdown in your app, and customize its appearance and behavior.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "MarkdownRenderer",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageError": {
+  "abstract" : [
+    {
+      "text" : "The reasons why an image cannot be shown.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageError"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageError",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageError"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownImageError",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageerror"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageError/loadingFailed(_:)": {
+  "abstract" : [
+    {
+      "text" : "The data could not be retrieved. A view does not try it again, but the next one does.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "loadingFailed"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:s5ErrorP",
+      "text" : "Error"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageError\/loadingFailed(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "MarkdownImageError.loadingFailed(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageerror\/loadingfailed(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader": {
+  "abstract" : [
+    {
+      "text" : "Provides the images of a document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageLoader"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageLoader"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownImageLoader",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageLoader/image(for:)": {
+  "abstract" : [
+    {
+      "text" : "Returns the image for a URL. Throwing an error shows the alternative text instead.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "image"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10Foundation3URLV",
+      "text" : "URL"
+    },
+    {
+      "kind" : "text",
+      "text" : ") "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "async"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "throws"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A10ImageErrorO",
+      "text" : "MarkdownImageError"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A11LoadedImageV",
+      "text" : "MarkdownLoadedImage"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageLoader\/image(for:)",
+  "kind" : "symbol",
+  "required" : true,
+  "role" : "symbol",
+  "title" : "image(for:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimageloader\/image(for:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage": {
+  "abstract" : [
+    {
+      "text" : "An image together with its scale. The images of a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " can also be animated.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownLoadedImage"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownLoadedImage"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownLoadedImage",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownloadedimage"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
+  "abstract" : [
+    {
+      "text" : "Downloads images and prepares them for the screen.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownRemoteImageLoader",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
+}
+}
+}

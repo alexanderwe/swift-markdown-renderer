@@ -1,0 +1,1181 @@
+{
+  "abstract" : [
+    {
+      "text" : "Build a chat that scrolls smoothly through thousands of messages, and show an answer from a language model while it’s still arriving.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingConversations"
+  },
+  "kind" : "article",
+  "metadata" : {
+    "role" : "article",
+    "roleHeading" : "Article",
+    "title" : "Showing chats and streaming answers"
+  },
+  "primaryContentSections" : [
+    {
+      "content" : [
+        {
+          "anchor" : "Overview",
+          "level" : 2,
+          "text" : "Overview",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A chat is demanding in two ways: it contains many messages, and the newest one can grow with every word. This guide covers both. If your app only shows a single text that arrives in pieces, such as a generated summary, go straight to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "#Append-text-while-it-arrives",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The library lays out a message in small parts: one for each paragraph and list item, and for every few table rows or lines of code. It creates these layouts off the main thread, shares them between all views, and only draws what is near the visible area. To get the best performance, parse your messages before you show them and put them into a lazy stack.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Parse-messages-before-you-show-them",
+          "level" : 3,
+          "text" : "Parse messages before you show them",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Parsing is fast, but a message shouldn’t have to wait for it while it scrolls into view. Parse each message with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/parse(_:options:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " and store the ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " instead of the source:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct Message: Identifiable {",
+            "    let id: UUID",
+            "    let document: MarkdownDocument",
+            "}",
+            "",
+            "func message(from text: String) async -> Message {",
+            "    await Message(id: UUID(), document: MarkdownDocument.parse(text))",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If your messages are long, you can also create their layout in advance with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/prepareLayout(width:in:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". They then only have to be drawn when they appear.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Put-messages-into-a-lazy-stack",
+          "level" : 3,
+          "text" : "Put messages into a lazy stack",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A ",
+              "type" : "text"
+            },
+            {
+              "code" : "LazyVStack",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " only creates the messages near the visible area:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct ChatView: View {",
+            "    let messages: [Message]",
+            "",
+            "    var body: some View {",
+            "        ScrollView {",
+            "            LazyVStack(alignment: .leading, spacing: 16) {",
+            "                ForEach(messages) { message in",
+            "                    MarkdownView(message.document)",
+            "                }",
+            "            }",
+            "        }",
+            "        .defaultScrollAnchor(.bottom)",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "For a single long document, you don’t need a lazy stack. A ",
+              "type" : "text"
+            },
+            {
+              "code" : "ScrollView",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " around the ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " is enough.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Append-text-while-it-arrives",
+          "level" : 3,
+          "text" : "Append text while it arrives",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If you receive text in pieces, add them to a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/append(_:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", and call ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/finish()",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " at the end. Only the end of the document is parsed and laid out again. Unfinished markup such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "**bold",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " or ",
+              "type" : "text"
+            },
+            {
+              "code" : "H<sub>2",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " is already shown as if it were closed:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct AnswerView: View {",
+            "    @State private var stream = MarkdownStream()",
+            "",
+            "    let tokens: AsyncStream<String>",
+            "",
+            "    var body: some View {",
+            "        MarkdownView(stream)",
+            "            .markdownStreamingAnimation(.fade)",
+            "            .task {",
+            "                for await token in tokens {",
+            "                    stream.append(token)",
+            "                }",
+            "                stream.finish()",
+            "            }",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If you receive the whole text every time, pass it to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:isComplete:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " and tell the view whether the text is complete. The view finds out what is new:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct GrowingMessageView: View {",
+            "    let text: String",
+            "    let isComplete: Bool",
+            "",
+            "    var body: some View {",
+            "        MarkdownView(text, isComplete: isComplete)",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "anchor" : "Animate-new-text",
+          "level" : 3,
+          "text" : "Animate new text",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Apply ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownStreamingAnimation(_:)-689bz",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " to animate new text with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation\/fade",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation\/rise",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " or your own ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". An animation only changes how text is drawn, so it doesn’t affect scrolling, the selection or VoiceOver. If someone prefers reduced motion, only the opacity changes.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "This animation lets new text grow into place:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct GrowAnimation: MarkdownStreamingAnimation {",
+            "    let duration = 0.25",
+            "",
+            "    func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {",
+            "        let progress = configuration.progress",
+            "        return MarkdownStreamingAppearance(opacity: progress, scale: 0.8 + 0.2 * progress)",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The progress is linear. Use ",
+              "type" : "text"
+            },
+            {
+              "code" : "UnitCurve",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " for a different timing, or ",
+              "type" : "text"
+            },
+            {
+              "code" : "Spring",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to let the text grow slightly too large before it settles:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct BounceAnimation: MarkdownStreamingAnimation {",
+            "    var duration: TimeInterval {",
+            "        spring.settlingDuration(target: 1.0, epsilon: 0.01)",
+            "    }",
+            "",
+            "    private let spring = Spring.bouncy(duration: 0.35, extraBounce: 0.1)",
+            "",
+            "    func appearance(configuration: Configuration) -> MarkdownStreamingAppearance {",
+            "        let value = spring.value(target: 1.0, time: configuration.progress * duration)",
+            "        return MarkdownStreamingAppearance(opacity: min(value, 1), scale: 0.6 + 0.4 * value)",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "New text is redrawn for every frame until the ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation\/duration",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " is over. A spring needs a long time to come to rest, so this example uses a larger ",
+              "type" : "text"
+            },
+            {
+              "code" : "epsilon",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to stop as soon as the remaining movement is too small to notice.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/swiftmarkdownrenderer\/showingconversations"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"#Append-text-while-it-arrives": {
+  "identifier" : "#Append-text-while-it-arrives",
+  "title" : "Append text while it arrives",
+  "titleInlineContent" : [
+    {
+      "text" : "Append text while it arrives",
+      "type" : "text"
+    }
+  ],
+  "type" : "link",
+  "url" : "#Append-text-while-it-arrives"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream": {
+  "abstract" : [
+    {
+      "text" : "Markdown that is received piece by piece, such as the answer of a language model.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "class"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownStream"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownStream"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownStream",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstream"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream/append(_:)": {
+  "abstract" : [
+    {
+      "text" : "Adds text to the end of the document. Has no effect after ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/finish()",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " was called.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "append"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/append(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "append(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstream\/append(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream/finish()": {
+  "abstract" : [
+    {
+      "text" : "Marks the end of the text, so that markup without an end is shown as normal text.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "finish"
+    },
+    {
+      "kind" : "text",
+      "text" : "()"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/finish()",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "finish()",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstream\/finish()"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation": {
+  "abstract" : [
+    {
+      "text" : "Defines how text appears that arrives while a message is streamed.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownStreamingAnimation"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownStreamingAnimation"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownStreamingAnimation",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstreaminganimation"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation/duration": {
+  "abstract" : [
+    {
+      "text" : "The seconds until new text has its final appearance. Use 0 to show it at once.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "duration"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "c:@T@NSTimeInterval",
+      "text" : "TimeInterval"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation\/duration",
+  "kind" : "symbol",
+  "required" : true,
+  "role" : "symbol",
+  "title" : "duration",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstreaminganimation\/duration"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation/fade": {
+  "abstract" : [
+    {
+      "text" : "Fades new text in, which takes about a third of a second.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "FadeMarkdownStreamingAnimation",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "fade"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation\/fade",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "fade",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstreaminganimation\/fade"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStreamingAnimation/rise": {
+  "abstract" : [
+    {
+      "text" : "Fades new text in while it moves up to its position, which takes about a third of a second.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "RiseMarkdownStreamingAnimation",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "rise"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Self"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStreamingAnimation\/rise",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "rise",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstreaminganimation\/rise"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
+  "abstract" : [
+    {
+      "text" : "Shows Markdown with text that can be selected across all paragraphs, code blocks and tables.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownView",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView/init(_:isComplete:)": {
+  "abstract" : [
+    {
+      "text" : "Creates a view that parses a Markdown source.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "identifier",
+      "text" : "init"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "isComplete"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView\/init(_:isComplete:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "init(_:isComplete:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview\/init(_:iscomplete:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownStreamingAnimation(_:)-689bz": {
+  "abstract" : [
+    {
+      "text" : "Sets how text appears that is appended to a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " within this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownStreamingAnimation"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A18StreamingAnimationP",
+      "text" : "MarkdownStreamingAnimation"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownStreamingAnimation(_:)-689bz",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownStreamingAnimation(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownstreaminganimation(_:)-689bz"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument": {
+  "abstract" : [
+    {
+      "text" : "A parsed Markdown document.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownDocument",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/parse(_:options:)": {
+  "abstract" : [
+    {
+      "text" : "Parses a Markdown source without blocking the calling actor.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "parse"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "options"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A14ParsingOptionsV",
+      "text" : "MarkdownParsingOptions"
+    },
+    {
+      "kind" : "text",
+      "text" : ") "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "async"
+    },
+    {
+      "kind" : "text",
+      "text" : " -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/parse(_:options:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "parse(_:options:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/parse(_:options:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/prepareLayout(width:in:)": {
+  "abstract" : [
+    {
+      "text" : "Lays out the document in the background, so that the main thread has nothing left to do when a view shows it.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "prepareLayout"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "width"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:14CoreFoundation7CGFloatV",
+      "text" : "CGFloat"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "in"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI17EnvironmentValuesV",
+      "text" : "EnvironmentValues"
+    },
+    {
+      "kind" : "text",
+      "text" : ") "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "async"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/prepareLayout(width:in:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "prepareLayout(width:in:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/preparelayout(width:in:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
+  "abstract" : [
+    {
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview",
+  "kind" : "article",
+  "role" : "collection",
+  "title" : "Swift Markdown Renderer Documentation",
+  "type" : "topic",
+  "url" : "\/documentation\/overview"
+}
+}
+}

@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "The pixels. For an animated image, this is the first frame.",
+      "text" : "The pixels.",
       "type" : "text"
     }
   ],
@@ -146,6 +146,35 @@
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "For an animated image, a loader provides the first frame. In a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", this is the frame that was visible.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
     }
   ],
   "schemaVersion" : {
@@ -230,7 +259,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage/cgImage": {
   "abstract" : [
     {
-      "text" : "The pixels. For an animated image, this is the first frame.",
+      "text" : "The pixels.",
       "type" : "text"
     }
   ],
@@ -297,6 +326,40 @@
   "title" : "MarkdownRemoteImageLoader",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextItem": {
+  "abstract" : [
+    {
+      "text" : "A part of the text that the user interacts with, such as a link or an image.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextItem"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextItem"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextItem",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextitem"
 }
 }
 }

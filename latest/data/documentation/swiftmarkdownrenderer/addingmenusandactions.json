@@ -1,0 +1,5270 @@
+{
+  "abstract" : [
+    {
+      "text" : "Offer your own commands for parts of a text, such as a link or an image, and decide what a tap on them does.",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions"
+  },
+  "kind" : "article",
+  "metadata" : {
+    "role" : "collectionGroup",
+    "roleHeading" : "API Collection",
+    "title" : "Adding menus and actions to parts of a text"
+  },
+  "primaryContentSections" : [
+    {
+      "content" : [
+        {
+          "anchor" : "Overview",
+          "level" : 2,
+          "text" : "Overview",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Some parts of a text stand for something of their own, such as a link or an image. Your app can offer commands for these ",
+              "type" : "text"
+            },
+            {
+              "inlineContent" : [
+                {
+                  "text" : "items",
+                  "type" : "text"
+                }
+              ],
+              "type" : "emphasis"
+            },
+            {
+              "text" : ", and react when someone taps them.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A long press on an item selects text, just like everywhere else in a document. If you’d rather show a menu, add one with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:)-5vemy",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(message.text)",
+            "    .markdownContextMenu(for: .link) { item in",
+            "        MarkdownMenuButton(\"Save for Later\", systemImage: \"bookmark\") {",
+            "            readingList.add(item.content.destination)",
+            "        }",
+            "        MarkdownLinkCommands(for: item.content)",
+            "    }",
+            "    .markdownContextMenu(for: .image) { item in",
+            "        if let image = item.loadedImage {",
+            "            MarkdownMenuButton(\"Save to Photos\", systemImage: \"square.and.arrow.down\") {",
+            "                photos.save(image.cgImage)",
+            "            }",
+            "        }",
+            "    }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "On iOS, iPadOS and visionOS, the menu opens after a long press, and on macOS and with a pointer after a secondary click. On an Apple TV, people move the focus to the item and hold down the button of the remote. watchOS has no such menu, but you can ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "#Decide-what-a-tap-does",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " on every platform.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Your closure receives a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", which describes the item and contains the document and the position in its text. It runs every time a menu could open, so the commands can depend on the item and on the state of your app.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "People can still select the text of an item that has a menu. They only have to start next to it.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Fill-the-menu",
+          "level" : 3,
+          "text" : "Fill the menu",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The menu contains exactly the commands you create, and you can use the same elements in the menu for selected text, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ExtendingTheSelectionMenu",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "header" : "row",
+          "rows" : [
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Element",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "What it adds",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuButton",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A command",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuToggle",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A command with a checkmark while something is turned on",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuShareLink",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A command that shares a URL, a text or an image. It doesn’t appear on tvOS",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLinkCommands",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The usual commands for a link, which are ",
+                      "type" : "text"
+                    },
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Open Link",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "emphasis"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Copy Link",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "emphasis"
+                    },
+                    {
+                      "text" : " and ",
+                      "type" : "text"
+                    },
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Share Link…",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "emphasis"
+                    },
+                    {
+                      "text" : ". They’re already translated, and tvOS only shows the first one",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuSection",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A group that is separated from the other commands",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenu",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "A submenu",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ]
+          ],
+          "type" : "table"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To leave out one of the commands for a link, for example because your app has its own way to share something, exclude it:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            ".markdownContextMenu(for: .link) { item in",
+            "    MarkdownMenuButton(\"Send to a Friend\", systemImage: \"paperplane\") { send(item.content) }",
+            "    MarkdownLinkCommands(for: item.content, excluding: .share)",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If you don’t create any commands, there is no menu and no preview either, and the long press selects text again. To turn off a menu for a whole part of your app, pass ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:)-3qxdn",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "ConversationView()",
+            "    .markdownContextMenu(for: .link) { item in",
+            "        MarkdownMenuButton(\"Save for Later\") { readingList.add(item.content.destination) }",
+            "    }",
+            "",
+            "\/\/ Somewhere inside of ConversationView",
+            "MarkdownView(systemMessage)",
+            "    .markdownContextMenu(for: .link, menu: nil)"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A menu replaces the one from further out and doesn’t extend it. If one view needs an additional command, put those they share into a function:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "@MarkdownMenuBuilder",
+            "func linkCommands(for item: MarkdownTextItem<MarkdownLink>) -> MarkdownMenuContent {",
+            "    MarkdownMenuButton(\"Save for Later\") { readingList.add(item.content.destination) }",
+            "    MarkdownLinkCommands(for: item.content)",
+            "}",
+            "",
+            "MarkdownView(message.text)",
+            "    .markdownContextMenu(for: .link) { item in",
+            "        linkCommands(for: item)",
+            "        MarkdownMenuButton(\"Report\", role: .destructive) { report(message, item) }",
+            "    }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "This example also shows how a command knows its message. An item describes a part of a text, but not where that text comes from, so set the menu on each message if your commands need to know.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Choose-the-items",
+          "level" : 3,
+          "text" : "Choose the items",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Apply the modifier once for each type of item that needs a menu. You can choose from these types:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "header" : "row",
+          "rows" : [
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Type",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Items",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "What a tap does by default",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/link",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "All links",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Opens the link if you allow it, see ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/link(scheme:)",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ", ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/link(schemes:)",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The links whose address begins with certain schemes",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The same as for other links",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/image",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "All images, whether they’re on a line of their own, within a line of text or animated",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Nothing",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/image(type:)",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : ".standalone",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " images without text next to them, or the small ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : ".inline",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " ones between words",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "The same as for other images",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/any",
+                      "isActive" : true,
+                      "type" : "reference"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Everything above",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ],
+              [
+                {
+                  "inlineContent" : [
+                    {
+                      "text" : "Depends on the item",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            ]
+          ],
+          "type" : "table"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The type also determines the ",
+              "type" : "text"
+            },
+            {
+              "code" : "content",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " of the item you receive, for example a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownLink",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A sentence can contain small images, such as an icon, and a menu or a tap that opens them in full size is often out of place there. Choose ",
+              "type" : "text"
+            },
+            {
+              "code" : ".image(type: .standalone)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " in that case, and the small ones keep behaving like the text around them:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(message.text)",
+            "    .markdownContextMenu(for: .image(type: .standalone)) { item in",
+            "        MarkdownMenuButton(\"Save Image\") { save(item.content) }",
+            "    }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "An image is ",
+              "type" : "text"
+            },
+            {
+              "code" : ".inline",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " if it has text next to it in the same paragraph or table cell, because it’s then only as high as a line. The same goes for every image in a heading. All others are ",
+              "type" : "text"
+            },
+            {
+              "code" : ".standalone",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", even if there are several in a row or if they’re links.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If several types match an item, the more specific one wins, wherever you’ve set it. A menu for ",
+              "type" : "text"
+            },
+            {
+              "code" : ".image(type: .inline)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " therefore comes before one for ",
+              "type" : "text"
+            },
+            {
+              "code" : ".image",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", and email addresses can get a menu of their own:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(message.text)",
+            "    .markdownContextMenu(for: .link) { item in",
+            "        MarkdownMenuButton(\"Save for Later\") { readingList.add(item.content.destination) }",
+            "    }",
+            "    .markdownContextMenu(for: .link(scheme: \"mailto\")) { item in",
+            "        MarkdownMenuButton(\"Add to Contacts\") { contacts.add(item.content.destination) }",
+            "    }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If you set several menus for the same type, the one closest to the ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " wins. Passing ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " for a type also turns off the more specific ones from further out, so ",
+              "type" : "text"
+            },
+            {
+              "code" : ".link",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " includes email addresses in that case.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Items can also contain each other, such as an image that is a link. The inner one then shows its menu, or the one of the outer item if it has none. With ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/link",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", the menu of an image can offer the commands for its link as well:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            ".markdownContextMenu(for: .image) { item in",
+            "    MarkdownMenuButton(\"Save Image\") { save(item.content) }",
+            "    if let link = item.link {",
+            "        MarkdownMenuSection(\"Link\") { MarkdownLinkCommands(for: link) }",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "anchor" : "Show-a-preview",
+          "level" : 3,
+          "text" : "Show a preview",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "On iOS, iPadOS, tvOS and visionOS, the item lifts off the text while its menu is open. To show something else, such as more details, add a preview with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:preview:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ":",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(message.text)",
+            "    .markdownContextMenu(for: .link) { item in",
+            "        MarkdownMenuButton(\"Save for Later\") { readingList.add(item.content.destination) }",
+            "    } preview: { item in",
+            "        Text(item.content.destination)",
+            "            .padding()",
+            "            .frame(width: 280)",
+            "    }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A tap on the preview does the same as a tap on the item. Context menus on macOS have no preview, so the same code only shows your commands there.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The preview grows and shrinks together with its content, for example when your app has looked something up. Show a ",
+              "type" : "text"
+            },
+            {
+              "code" : "ProgressView",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " or a placeholder until then, because the item itself lifts off the text if the preview is empty when the menu opens.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "content" : [
+            {
+              "inlineContent" : [
+                {
+                  "text" : "Be careful with a preview that loads something from an address in the text, such as the page behind a link. Its server finds out that someone is reading the text, although nobody has opened the link. Only do that if you trust the text, see ",
+                  "type" : "text"
+                },
+                {
+                  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+                  "isActive" : true,
+                  "type" : "reference"
+                },
+                {
+                  "text" : ".",
+                  "type" : "text"
+                }
+              ],
+              "type" : "paragraph"
+            }
+          ],
+          "name" : "Important",
+          "style" : "important",
+          "type" : "aside"
+        },
+        {
+          "anchor" : "Decide-what-a-tap-does",
+          "level" : 3,
+          "text" : "Decide what a tap does",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "What a tap on an item does is its ",
+              "type" : "text"
+            },
+            {
+              "inlineContent" : [
+                {
+                  "text" : "primary action",
+                  "type" : "text"
+                }
+              ],
+              "type" : "emphasis"
+            },
+            {
+              "text" : ". Replace it with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownPrimaryAction(for:perform:)-624q2",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", for example to show an image in full size:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct MessageView: View {",
+            "    @State private var presentedImage: MarkdownTextItem<MarkdownImage>?",
+            "",
+            "    let text: String",
+            "",
+            "    var body: some View {",
+            "        MarkdownView(text)",
+            "            .markdownPrimaryAction(for: .image) { presentedImage = $0 }",
+            "            .sheet(item: $presentedImage) { item in",
+            "                if let image = item.loadedImage {",
+            "                    Image(image.cgImage, scale: image.scale, label: Text(item.plainText))",
+            "                        .resizable()",
+            "                        .scaledToFit()",
+            "                } else {",
+            "                    ContentUnavailableView(item.plainText, systemImage: \"photo\")",
+            "                }",
+            "            }",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "You choose the items in the same way as for a menu, and ",
+              "type" : "text"
+            },
+            {
+              "code" : "perform: nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " restores the default in a part of your app. The action also runs for a click, with the remote of an Apple TV, with VoiceOver, and for links with the keyboard.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To react to some of the items only, return a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownPrimaryActionResult",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " from your closure. With ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownPrimaryActionResult\/systemAction",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", the view does what it would do without your action, so a link still needs your permission to open:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "MarkdownView(message.text)",
+            "    .markdownPrimaryAction(for: .link) { item in",
+            "        guard let order = orders[item.content.destination] else { return .systemAction }",
+            "        presentedOrder = order",
+            "        return .handled",
+            "    }",
+            "    .markdownAllowsOpeningLinks { $0.scheme == \"https\" }"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "anchor" : "Show-a-popover-next-to-an-item",
+          "level" : 3,
+          "text" : "Show a popover next to an item",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/frame",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " is the area of the item in the ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", so you can attach a popover to it. SwiftUI has popovers on iOS, iPadOS, macOS and visionOS:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "struct MessageView: View {",
+            "    @State private var selectedLink: MarkdownTextItem<MarkdownLink>?",
+            "",
+            "    let text: String",
+            "",
+            "    var body: some View {",
+            "        MarkdownView(text)",
+            "            .markdownPrimaryAction(for: .link(scheme: \"myapp\")) { selectedLink = $0 }",
+            "            .popover(item: $selectedLink, attachmentAnchor: .rect(.rect(selectedLink?.frame ?? .zero))) { item in",
+            "                LinkDetails(link: item.content)",
+            "                    .presentationCompactAdaptation(.popover)",
+            "            }",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The area is the one at the moment of the tap. In UIKit and AppKit, ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/rects(for:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " returns the current areas of any part of the text.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Use-a-delegate-in-UIKit-and-AppKit",
+          "level" : 3,
+          "text" : "Use a delegate in UIKit and AppKit",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "In UIKit and AppKit, ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextViewDelegate",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " has methods for the same purpose. They’re called for all types of items, and ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/converted(to:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " returns the item if it has the type you’re looking for. In addition, you receive the commands that the library has for an item, so you can keep them next to your own. At the moment, only links have some. This is how it works in UIKit:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "extension MessageViewController: MarkdownTextViewDelegate {",
+            "    func markdownTextView(",
+            "        _ textView: MarkdownTextView,",
+            "        menuFor item: AnyMarkdownTextItem,",
+            "        suggestedActions: [UIMenuElement],",
+            "    ) -> UIMenu? {",
+            "        guard let link = item.converted(to: .link) else { return nil }",
+            "        let save = UIAction(title: \"Save for Later\", image: UIImage(systemName: \"bookmark\")) { [weak self] _ in",
+            "            self?.readingList.add(link.content.destination)",
+            "        }",
+            "        return UIMenu(children: suggestedActions + [save])",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Implement ",
+              "type" : "text"
+            },
+            {
+              "code" : "markdownTextView(_:previewFor:)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " as well to provide a view controller as the preview. In AppKit, you receive menu items instead:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "extension MessageViewController: MarkdownTextViewDelegate {",
+            "    func markdownTextView(",
+            "        _ textView: MarkdownTextView,",
+            "        menuFor item: AnyMarkdownTextItem,",
+            "        suggestedItems: [NSMenuItem],",
+            "    ) -> NSMenu? {",
+            "        guard let link = item.converted(to: .link) else { return nil }",
+            "        let save = NSMenuItem(title: \"Save for Later\", action: #selector(saveLink), keyEquivalent: \"\")",
+            "        save.target = self",
+            "        save.representedObject = link.content.destination",
+            "        let menu = NSMenu()",
+            "        menu.items = suggestedItems + [save]",
+            "        return menu",
+            "    }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The suggested commands have identifiers, such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "markdownCopyLink",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", so you can leave out some of them here as well. Return ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " if an item has no menu. People then get the menu for selected text, as they do without these methods. To skip the small images in sentences, convert the item to ",
+              "type" : "text"
+            },
+            {
+              "code" : ".image(type: .standalone)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", which returns ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " for them.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To change the primary action, return one of your own. The method works like the one in ",
+              "type" : "text"
+            },
+            {
+              "code" : "UITextViewDelegate",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", and has a closure in place of the ",
+              "type" : "text"
+            },
+            {
+              "code" : "UIAction",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " in AppKit:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "func markdownTextView(",
+            "    _ textView: MarkdownTextView,",
+            "    primaryActionFor item: AnyMarkdownTextItem,",
+            "    defaultAction: UIAction?,",
+            ") -> UIAction? {",
+            "    guard let image = item.converted(to: .image) else { return defaultAction }",
+            "    return UIAction(title: \"Show Image\") { [weak self] _ in self?.showFullScreen(image) }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The view also calls it to find out whether an item reacts at all, for example to change the pointer. Only do something in the action, and not in the method itself.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Later versions can add other types of items. Handle the ones you know, and return ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " or the default action for everything else, as in these examples. It also helps to implement the methods in an extension, because the compiler then warns you about a method with a small mistake in its name, which would never be called.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Choose-between-openURL-and-your-own-action",
+          "level" : 3,
+          "text" : "Choose between openURL and your own action",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "You can handle links in two ways. Which one fits depends on what a tap means in your app:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "The link leads to its address:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " Allow links and replace the ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "openURL",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " action of the environment, for example to open websites within your app or to ask for confirmation first. ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : " shows how.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "The link stands for something else:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " Set a primary action, for example to show an order or a source. It receives the whole link with its text and its position, and not only the address.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A primary action for links replaces opening them. It runs for every link of its type, even if you haven’t allowed links with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownAllowsOpeningLinks(where:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". That modifier and the ",
+              "type" : "text"
+            },
+            {
+              "code" : "openURL",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " action of the environment are only used if you return ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownPrimaryActionResult\/systemAction",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". ",
+              "type" : "text"
+            },
+            {
+              "inlineContent" : [
+                {
+                  "text" : "Open Link",
+                  "type" : "text"
+                }
+              ],
+              "type" : "emphasis"
+            },
+            {
+              "text" : " in a menu always follows your permission, and never runs your action.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "With an action for a certain scheme, you can use links of your own in a text, such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "myapp:order\/42",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", while all other links behave as before. Keep two things in mind when you do:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Anyone can write such a link:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " If the text comes from someone else or from a language model, it can contain a ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "myapp",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " link that you haven’t created. Look up what it refers to, ignore what you can’t find, and don’t delete, send or buy anything without asking first.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "People can see the address:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " ",
+                      "type" : "text"
+                    },
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Copy Link",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "emphasis"
+                    },
+                    {
+                      "text" : " and ",
+                      "type" : "text"
+                    },
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Share Link…",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "emphasis"
+                    },
+                    {
+                      "text" : " pass on ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "myapp:order\/42",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " as it is. Without a menu of your own, both are in the menu for selected text on iOS, and ",
+                      "type" : "text"
+                    },
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Copy Link",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "emphasis"
+                    },
+                    {
+                      "text" : " also is on macOS. Set a menu for the scheme to offer something more useful.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        },
+        {
+          "anchor" : "Work-with-images",
+          "level" : 3,
+          "text" : "Work with images",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/loadedImage",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " contains the image that is on screen, so you don’t have to load it again to share it or to show it in another view. It’s ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " while the image is loading, if it couldn’t be loaded, and it can be ",
+              "type" : "text"
+            },
+            {
+              "code" : "nil",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " after the system was low on memory.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To share the image, pass it to a ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuShareLink",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". On iOS, people can only save it to their photo library from there if the ",
+              "type" : "text"
+            },
+            {
+              "code" : "Info.plist",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " of your app explains why, with the key ",
+              "type" : "text"
+            },
+            {
+              "code" : "NSPhotoLibraryAddUsageDescription",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "The image isn’t always the original, because the library makes large ones smaller. Of an animated image, you get the frame that was visible at that moment. Check ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/isAnimated",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " if a command doesn’t make sense for a single frame:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            ".markdownContextMenu(for: .image) { item in",
+            "    if let image = item.loadedImage, !image.isAnimated {",
+            "        MarkdownMenuButton(\"Use as Background\") { background = image.cgImage }",
+            "    }",
+            "    MarkdownMenuButton(\"Save Original\") { save(item.content) }",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To get the original file, load the address in ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownImage\/source",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " yourself:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "code" : [
+            "func originalFile(of image: MarkdownImage) async throws -> Data {",
+            "    guard let url = URL(string: image.source), url.scheme == \"https\" else { throw URLError(.unsupportedURL) }",
+            "    let (data, _) = try await session.data(from: url)",
+            "    return data",
+            "}"
+          ],
+          "syntax" : "swift",
+          "type" : "codeListing"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "This is a second download that can fail, and the limits of ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " don’t apply to it. If you pass the same ",
+              "type" : "text"
+            },
+            {
+              "code" : "session",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/init(session:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ", the file often still is in its cache. Images that are embedded in the text have a ",
+              "type" : "text"
+            },
+            {
+              "code" : "data",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " URL as their address, which already contains the file.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If people can swipe through all images of a message, get them from the document with ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/items(of:)",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ". With ",
+              "type" : "text"
+            },
+            {
+              "code" : ".image(type: .standalone)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", you leave out icons and other small images in sentences. These items aren’t on screen, so they have no ",
+              "type" : "text"
+            },
+            {
+              "code" : "loadedImage",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A few more things are special about images:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Images that are links:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " A tap always belongs to the link, even if you’ve set an action for images.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "Your own views:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownBlockType",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : " has an ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "image",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " as well, which replaces images on a line of their own with a view you provide, see ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ". The library doesn’t know what is inside of your view, so give it a ",
+                      "type" : "text"
+                    },
+                    {
+                      "code" : "contextMenu(menuItems:)",
+                      "type" : "codeVoice"
+                    },
+                    {
+                      "text" : " or a gesture of its own.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "watchOS:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " Images within a line of text appear as text, so only those on a line of their own react to a tap.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        },
+        {
+          "anchor" : "Work-with-text-that-is-still-arriving",
+          "level" : 3,
+          "text" : "Work with text that is still arriving",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "While a text is streaming, its items change with every piece that arrives. A link at the end can already be visible although its address isn’t complete, and an item you’ve kept belongs to an older document than the one on screen. To find out whether two items are the same part of a message, compare their ",
+              "type" : "text"
+            },
+            {
+              "code" : "content",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " and ",
+              "type" : "text"
+            },
+            {
+              "code" : "range",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " instead of the items themselves.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Before you do something that lasts with a link, such as adding it to a list, look at ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/isFinished",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " if the message could still be arriving.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Combine-the-menu-with-others",
+          "level" : 3,
+          "text" : "Combine the menu with others",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "In a chat, the whole message often has a ",
+              "type" : "text"
+            },
+            {
+              "code" : "contextMenu(menuItems:)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " too. The more specific menu comes first, so a link shows its own one and not that of the message. What happens next to it depends on the platform:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "iOS, iPadOS and visionOS:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " A long press on the rest of the text opens the menu of the message and doesn’t select text.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "macOS:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " A secondary click on the text opens the menu for selected text. The menu of the message opens next to the text, or everywhere if you turn off the selection with ",
+                      "type" : "text"
+                    },
+                    {
+                      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownTextSelection(_:)",
+                      "isActive" : true,
+                      "type" : "reference"
+                    },
+                    {
+                      "text" : ".",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "With ",
+              "type" : "text"
+            },
+            {
+              "code" : "disabled(_:)",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", the items in a view have neither a menu nor a primary action, just like other controls.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "anchor" : "Support-VoiceOver-and-the-keyboard",
+          "level" : 3,
+          "text" : "Support VoiceOver and the keyboard",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "You don’t have to do anything for VoiceOver. On iOS, it offers the commands of your menu as actions of the item, and on macOS, it opens the same menu as a click. An image with a primary action is also announced as a button.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "An image between words isn’t an element of its own, so its commands and its primary action belong to the text around it, as long as it’s the only image there. The same goes for a link in a table cell.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Some items can’t be reached without touching or clicking them, so offer what is important in another place as well:",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "items" : [
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "macOS:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " The keyboard reaches links, but not images.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            },
+            {
+              "content" : [
+                {
+                  "inlineContent" : [
+                    {
+                      "inlineContent" : [
+                        {
+                          "text" : "tvOS:",
+                          "type" : "text"
+                        }
+                      ],
+                      "type" : "strong"
+                    },
+                    {
+                      "text" : " The remote reaches links, and images that are on a line of their own.",
+                      "type" : "text"
+                    }
+                  ],
+                  "type" : "paragraph"
+                }
+              ]
+            }
+          ],
+          "type" : "unorderedList"
+        }
+      ],
+      "kind" : "content"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "topicSections" : [
+    {
+      "anchor" : "Adding-menus",
+      "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:)-5vemy",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:preview:)",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:)-3qxdn"
+      ],
+      "title" : "Adding menus"
+    },
+    {
+      "anchor" : "Creating-commands",
+      "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuButton",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuToggle",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuShareLink",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLinkCommands",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuSection",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenu"
+      ],
+      "title" : "Creating commands"
+    },
+    {
+      "anchor" : "Reacting-to-a-tap",
+      "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownPrimaryAction(for:perform:)-624q2",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownPrimaryAction(for:perform:)-4y04i",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownPrimaryActionResult"
+      ],
+      "title" : "Reacting to a tap"
+    },
+    {
+      "anchor" : "Describing-items",
+      "identifiers" : [
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageType",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/AnyMarkdownTextItem",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemContent"
+      ],
+      "title" : "Describing items"
+    }
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/swiftmarkdownrenderer\/addingmenusandactions"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"#Decide-what-a-tap-does": {
+  "identifier" : "#Decide-what-a-tap-does",
+  "title" : "react to a tap",
+  "titleInlineContent" : [
+    {
+      "text" : "react to a tap",
+      "type" : "text"
+    }
+  ],
+  "type" : "link",
+  "url" : "#Decide-what-a-tap-does"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/AnyMarkdownTextItem": {
+  "abstract" : [
+    {
+      "text" : "An item of any type, as the delegate of a text view receives it.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "typealias"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "AnyMarkdownTextItem"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/AnyMarkdownTextItem",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "AnyMarkdownTextItem"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "AnyMarkdownTextItem",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/anymarkdowntextitem"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownBlockType": {
+  "abstract" : [
+    {
+      "text" : "The blocks that an app can show with a view of its own.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownBlockType"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownBlockType",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownBlockType"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownBlockType",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownblocktype"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownImageType": {
+  "abstract" : [
+    {
+      "text" : "Tells the large images of a text from the small ones in its sentences, see ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/image(type:)",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageType"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownImageType",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownImageType"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownImageType",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownimagetype"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemContent": {
+  "abstract" : [
+    {
+      "text" : "What a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " is, for the delegate of a text view and for ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/any",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownItemContent"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemContent",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownItemContent"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownItemContent",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemcontent"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType": {
+  "abstract" : [
+    {
+      "text" : "The parts of a text that an app can add a context menu or an action to.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownItemType"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownItemType"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownItemType",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType/any": {
+  "abstract" : [
+    {
+      "text" : "Everything that the other types stand for, except for what you handle separately.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : ": `Self`"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/any",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "any",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype\/any"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType/image": {
+  "abstract" : [
+    {
+      "text" : "All images, including those within a line of text or a link, except for the types you handle separately.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Content",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownImage",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "image"
+    },
+    {
+      "kind" : "text",
+      "text" : ": `Self`"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/image",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "image",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype\/image"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType/image(type:)": {
+  "abstract" : [
+    {
+      "text" : "The images of one type only.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "image"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "type"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A9ImageTypeO",
+      "text" : "MarkdownImageType"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/image(type:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "image(type:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype\/image(type:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType/link": {
+  "abstract" : [
+    {
+      "text" : "All links, except for those with a scheme you handle separately.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Content",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownLink",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "link"
+    },
+    {
+      "kind" : "text",
+      "text" : ": `Self`"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/link",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "link",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype\/link"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType/link(scheme:)": {
+  "abstract" : [
+    {
+      "text" : "The links whose address begins with a scheme, such as ",
+      "type" : "text"
+    },
+    {
+      "code" : "mailto",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : ". Upper and lower case make no difference.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Content",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownLink",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "link"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "scheme"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/link(scheme:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "link(scheme:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype\/link(scheme:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownItemType/link(schemes:)": {
+  "abstract" : [
+    {
+      "text" : "The links whose address begins with one of several schemes, such as ",
+      "type" : "text"
+    },
+    {
+      "code" : "http",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " and ",
+      "type" : "text"
+    },
+    {
+      "code" : "https",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Content",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownLink",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "link"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "schemes"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownItemType\/link(schemes:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "link(schemes:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownitemtype\/link(schemes:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLinkCommands": {
+  "abstract" : [
+    {
+      "text" : "The usual commands for a link, which open, copy and share it.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownLinkCommands"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLinkCommands",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownLinkCommands"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownLinkCommands",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownlinkcommands"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage/isAnimated": {
+  "abstract" : [
+    {
+      "text" : "Whether the image moves.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "isAnimated"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/isAnimated",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "isAnimated",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownloadedimage\/isanimated"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenu": {
+  "abstract" : [
+    {
+      "text" : "A submenu in the menu for selected text or in the context menu of a part of the text, such as a link.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenu"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenu",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenu"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownMenu",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownmenu"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuButton": {
+  "abstract" : [
+    {
+      "text" : "A command in the menu for selected text or in the context menu of a part of the text, such as a link.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuButton"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuButton",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuButton"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownMenuButton",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownmenubutton"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuSection": {
+  "abstract" : [
+    {
+      "text" : "A group of commands that is separated from the others, in the menu for selected text or for a part of the text.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuSection"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuSection",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuSection"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownMenuSection",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownmenusection"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuShareLink": {
+  "abstract" : [
+    {
+      "text" : "A command that shares something, in the menu for selected text or for a part of the text, such as an image.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuShareLink"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuShareLink",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuShareLink"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownMenuShareLink",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownmenusharelink"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuToggle": {
+  "abstract" : [
+    {
+      "text" : "A command that turns something on and off, in the menu for selected text or for a part of the text, such as a link.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuToggle"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownMenuToggle",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownMenuToggle"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownMenuToggle",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownmenutoggle"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownPrimaryActionResult": {
+  "abstract" : [
+    {
+      "text" : "Tells a view what to do after your action for an item has run, see",
+      "type" : "text"
+    },
+    {
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownPrimaryAction(for:perform:)-4y04i",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownPrimaryActionResult"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownPrimaryActionResult",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownPrimaryActionResult"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownPrimaryActionResult",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownprimaryactionresult"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownPrimaryActionResult/systemAction": {
+  "abstract" : [
+    {
+      "text" : "The view does what it would do without your action.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "systemAction"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A19PrimaryActionResultV",
+      "text" : "MarkdownPrimaryActionResult"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownPrimaryActionResult\/systemAction",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "systemAction",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownprimaryactionresult\/systemaction"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader": {
+  "abstract" : [
+    {
+      "text" : "Downloads images and prepares them for the screen.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownRemoteImageLoader"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownRemoteImageLoader",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/init(session:)": {
+  "abstract" : [
+    {
+      "text" : "Creates a loader with your own session, which can be a ",
+      "type" : "text"
+    },
+    {
+      "code" : "URLSession",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " or a type of your app.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "identifier",
+      "text" : "init"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "session"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A12ImageSessionP",
+      "text" : "MarkdownImageSession"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownRemoteImageLoader\/init(session:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "init(session:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownremoteimageloader\/init(session:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream/document": {
+  "abstract" : [
+    {
+      "text" : "What was received so far. New text appears here a moment after it was appended.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "document"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV",
+      "text" : "MarkdownDocument"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/document",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "document",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstream\/document"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream/finish()": {
+  "abstract" : [
+    {
+      "text" : "Marks the end of the text, so that markup without an end is shown as normal text.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "finish"
+    },
+    {
+      "kind" : "text",
+      "text" : "()"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/finish()",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "finish()",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstream\/finish()"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownStream/isFinished": {
+  "abstract" : [
+    {
+      "text" : "Whether ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/document",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " is complete, which is the case a moment after ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/finish()",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : " was called.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "isFinished"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownStream\/isFinished",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "isFinished",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownstream\/isfinished"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextItem": {
+  "abstract" : [
+    {
+      "text" : "A part of the text that the user interacts with, such as a link or an image.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextItem"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextItem"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextItem",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextitem"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextItem/converted(to:)": {
+  "abstract" : [
+    {
+      "text" : "Returns the same item with the content for a type, or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " if the item does not belong to that type.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Content",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "MarkdownItemContent",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "converted"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "genericParameter",
+      "text" : "Other"
+    },
+    {
+      "kind" : "text",
+      "text" : ">("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "to"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemVA2A0aD7ContentORszrlE9converted2toACyqd__GSgAA0aD4TypeVyqd__G_tSHRd__s8SendableRd__lF5OtherL_qd__mfp",
+      "text" : "Other"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemVA2A0aD7ContentORszrlE9converted2toACyqd__GSgAA0aD4TypeVyqd__G_tSHRd__s8SendableRd__lF5OtherL_qd__mfp",
+      "text" : "Other"
+    },
+    {
+      "kind" : "text",
+      "text" : ">?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/converted(to:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "converted(to:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextitem\/converted(to:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextItem/frame": {
+  "abstract" : [
+    {
+      "text" : "The area of the item in the coordinates of the view that shows the text, for example to show a popover next to it.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "frame"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "c:@S@CGRect",
+      "text" : "CGRect"
+    },
+    {
+      "kind" : "text",
+      "text" : "?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/frame",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "frame",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextitem\/frame"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextItem/link": {
+  "abstract" : [
+    {
+      "text" : "The link that an image belongs to, or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " if it is not a part of one. For a link, this is the link itself.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "link"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A4LinkV",
+      "text" : "MarkdownLink"
+    },
+    {
+      "kind" : "text",
+      "text" : "?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/link",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "link",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextitem\/link"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextItem/loadedImage": {
+  "abstract" : [
+    {
+      "text" : "The image as it is on screen, or ",
+      "type" : "text"
+    },
+    {
+      "code" : "nil",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " if there is none. Links never have one.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "loadedImage"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A11LoadedImageV",
+      "text" : "MarkdownLoadedImage"
+    },
+    {
+      "kind" : "text",
+      "text" : "?"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextItem\/loadedImage",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "loadedImage",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextitem\/loadedimage"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView": {
+  "abstract" : [
+    {
+      "text" : "Shows a Markdown document. Its text can be selected across all paragraphs, code blocks and tables.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "class"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextView"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextView"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextView",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextView/rects(for:)": {
+  "abstract" : [
+    {
+      "text" : "Returns the areas that a part of the text covers, one for each line, in the coordinates of this view.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "rects"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "c:@T@NSRange",
+      "text" : "NSRange"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "c:@S@CGRect",
+      "text" : "CGRect"
+    },
+    {
+      "kind" : "text",
+      "text" : "]"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView\/rects(for:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "rects(for:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextview\/rects(for:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownTextViewDelegate": {
+  "abstract" : [
+    {
+      "text" : "Receives events of a ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : ".",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "protocol"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextViewDelegate"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownTextViewDelegate",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownTextViewDelegate"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownTextViewDelegate",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdowntextviewdelegate"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownView": {
+  "abstract" : [
+    {
+      "text" : "Shows Markdown with text that can be selected across all paragraphs, code blocks and tables.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownView"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownView",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownAllowsOpeningLinks(where:)": {
+  "abstract" : [
+    {
+      "text" : "Allows links in ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view to open.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownAllowsOpeningLinks"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "where"
+    },
+    {
+      "kind" : "text",
+      "text" : ": @"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10Foundation3URLV",
+      "text" : "URL"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownAllowsOpeningLinks(where:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownAllowsOpeningLinks(where:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownallowsopeninglinks(where:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownContextMenu(for:menu:)-3qxdn": {
+  "abstract" : [
+    {
+      "text" : "Turns off the context menu for parts of the text, such as links or images, in ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", and ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownContextMenu"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "Any"
+    },
+    {
+      "kind" : "text",
+      "text" : ">, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "menu"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:s5NeverO",
+      "text" : "Never"
+    },
+    {
+      "kind" : "text",
+      "text" : "?) -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:)-3qxdn",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownContextMenu(for:menu:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowncontextmenu(for:menu:)-3qxdn"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownContextMenu(for:menu:)-5vemy": {
+  "abstract" : [
+    {
+      "text" : "Adds a context menu to parts of the text, such as links or images, in ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", and ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownContextMenu"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "genericParameter",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE19markdownContextMenu3for4menuQrAD0D8ItemTypeVyqd__G_AD0dH7ContentVAD0d4TextK0Vyqd__GYbScMYcctSHRd__s8SendableRd__lFQO0M0qd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "menu"
+    },
+    {
+      "kind" : "text",
+      "text" : ": @"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE19markdownContextMenu3for4menuQrAD0D8ItemTypeVyqd__G_AD0dH7ContentVAD0d4TextK0Vyqd__GYbScMYcctSHRd__s8SendableRd__lFQO0M0qd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A11MenuContentV",
+      "text" : "MarkdownMenuContent"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:)-5vemy",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownContextMenu(for:menu:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowncontextmenu(for:menu:)-5vemy"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownContextMenu(for:menu:preview:)": {
+  "abstract" : [
+    {
+      "text" : "Adds a context menu with a preview to parts of the text, such as links or images, in ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", and ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownContextMenu"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "genericParameter",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE19markdownContextMenu3for4menu7previewQrAD0D8ItemTypeVyqd__G_AD0dH7ContentVAD0d4TextL0Vyqd__GYbScMYccqd_0_APYbScMYcctSHRd__s8SendableRd__AaBRd_0_r0_lFQO0N0qd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "menu"
+    },
+    {
+      "kind" : "text",
+      "text" : ": @"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE19markdownContextMenu3for4menu7previewQrAD0D8ItemTypeVyqd__G_AD0dH7ContentVAD0d4TextL0Vyqd__GYbScMYccqd_0_APYbScMYcctSHRd__s8SendableRd__AaBRd_0_r0_lFQO0N0qd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A11MenuContentV",
+      "text" : "MarkdownMenuContent"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "preview"
+    },
+    {
+      "kind" : "text",
+      "text" : ": @"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE19markdownContextMenu3for4menu7previewQrAD0D8ItemTypeVyqd__G_AD0dH7ContentVAD0d4TextL0Vyqd__GYbScMYccqd_0_APYbScMYcctSHRd__s8SendableRd__AaBRd_0_r0_lFQO0N0qd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownContextMenu(for:menu:preview:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownContextMenu(for:menu:preview:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowncontextmenu(for:menu:preview:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownPrimaryAction(for:perform:)-4y04i": {
+  "abstract" : [
+    {
+      "text" : "Performs an action when the user taps parts of the text, and decides whether the view does what it usually does.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownPrimaryAction"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "genericParameter",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE21markdownPrimaryAction3for7performQrAD0D8ItemTypeVyqd__G_AD0dgH6ResultVAD0d4TextK0Vyqd__GYbScMYcctSHRd__s8SendableRd__lFQO7Contentqd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "perform"
+    },
+    {
+      "kind" : "text",
+      "text" : ": @"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE21markdownPrimaryAction3for7performQrAD0D8ItemTypeVyqd__G_AD0dgH6ResultVAD0d4TextK0Vyqd__GYbScMYcctSHRd__s8SendableRd__lFQO7Contentqd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A19PrimaryActionResultV",
+      "text" : "MarkdownPrimaryActionResult"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownPrimaryAction(for:perform:)-4y04i",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownPrimaryAction(for:perform:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownprimaryaction(for:perform:)-4y04i"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownPrimaryAction(for:perform:)-624q2": {
+  "abstract" : [
+    {
+      "text" : "Performs an action when the user taps parts of the text, such as links or images, in ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Self",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " is ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ", and ",
+        "type" : "text"
+      },
+      {
+        "code" : "View",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownPrimaryAction"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "genericParameter",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "for"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE21markdownPrimaryAction3for7performQrAD0D8ItemTypeVyqd__G_yAD0d4TextK0Vyqd__GYbScMYccSgtSHRd__s8SendableRd__lFQO7Contentqd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "perform"
+    },
+    {
+      "kind" : "text",
+      "text" : ": (@"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:ScM",
+      "text" : "MainActor"
+    },
+    {
+      "kind" : "text",
+      "text" : " ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP16MarkdownRendererE21markdownPrimaryAction3for7performQrAD0D8ItemTypeVyqd__G_yAD0d4TextK0Vyqd__GYbScMYccSgtSHRd__s8SendableRd__lFQO7Contentqd__mfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:s4Voida",
+      "text" : "Void"
+    },
+    {
+      "kind" : "text",
+      "text" : ")?) -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownPrimaryAction(for:perform:)-624q2",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownPrimaryAction(for:perform:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdownprimaryaction(for:perform:)-624q2"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownTextSelection(_:)": {
+  "abstract" : [
+    {
+      "text" : "Controls whether the text of ",
+      "type" : "text"
+    },
+    {
+      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
+      "isActive" : true,
+      "type" : "reference"
+    },
+    {
+      "text" : "s within this view can be selected.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdownTextSelection"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A17TextSelectabilityO",
+      "text" : "MarkdownTextSelectability"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "some"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:7SwiftUI4ViewP",
+      "text" : "View"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownTextSelection(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "markdownTextSelection(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowntextselection(_:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownDocument/items(of:)": {
+  "abstract" : [
+    {
+      "text" : "Returns the links, the images or all items of the document, in reading order.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "items"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "genericParameter",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "of"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8ItemTypeV",
+      "text" : "MarkdownItemType"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV0aB0E5items2ofSayAD0A8TextItemVyxGGAD0aH4TypeVyxG_tSHRzs8SendableRzlF7ContentL_xmfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">) -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:16MarkdownRenderer0A8TextItemV",
+      "text" : "MarkdownTextItem"
+    },
+    {
+      "kind" : "text",
+      "text" : "<"
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:20MarkdownRendererCore0A8DocumentV0aB0E5items2ofSayAD0A8TextItemVyxGGAD0aH4TypeVyxG_tSHRzs8SendableRzlF7ContentL_xmfp",
+      "text" : "Content"
+    },
+    {
+      "kind" : "text",
+      "text" : ">]"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownDocument\/items(of:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "items(of:)",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdowndocument\/items(of:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownImage/source": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "source"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownImage\/source",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "source",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownimage\/source"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownLink": {
+  "abstract" : [
+    {
+      "text" : "A link and the text that opens it.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownLink"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRendererCore\/MarkdownLink",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "MarkdownLink"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownLink",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderercore\/markdownlink"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/Overview": {
+  "abstract" : [
+    {
+      "text" : "Render Markdown natively in SwiftUI, UIKit and AppKit.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/Overview",
+  "kind" : "article",
+  "role" : "collection",
+  "title" : "Swift Markdown Renderer Documentation",
+  "type" : "topic",
+  "url" : "\/documentation\/overview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu": {
+  "abstract" : [
+    {
+      "text" : "Add your own commands to the menu for selected text, and remove system commands you don’t need.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ExtendingTheSelectionMenu",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Changing the selection menu",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/extendingtheselectionmenu"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingUntrustedText": {
+  "abstract" : [
+    {
+      "text" : "Control what images and links can do in text that comes from other people or from a language model, and find out which limits keep your app stable.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingUntrustedText",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Rendering untrusted Markdown",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showinguntrustedtext"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ShowingYourOwnViews": {
+  "abstract" : [
+    {
+      "text" : "Replace blocks such as diagrams, charts or tables with your own SwiftUI views.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/ShowingYourOwnViews",
+  "kind" : "article",
+  "role" : "article",
+  "title" : "Showing your own views",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/showingyourownviews"
+}
+}
+}

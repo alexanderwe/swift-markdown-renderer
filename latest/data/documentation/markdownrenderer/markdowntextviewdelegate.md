@@ -32,3 +32,8 @@ Receives events of a [`MarkdownTextView`](/documentation/MarkdownRenderer/Markdo
 ```
 @MainActor protocol MarkdownTextViewDelegate : AnyObject
 ```
+
+## Overview
+
+All methods are optional. Implement them in an extension of your class, because the compiler then warns you about a method
+that is nearly the same as one of these and would never be called.

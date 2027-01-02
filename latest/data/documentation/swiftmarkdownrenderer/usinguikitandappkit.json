@@ -160,6 +160,30 @@
           "type" : "codeListing"
         },
         {
+          "anchor" : "Add-menus-and-actions-to-parts-of-a-text",
+          "level" : 3,
+          "text" : "Add menus and actions to parts of a text",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "Your delegate can also provide a context menu for parts of a text, such as a link or an image, and do something of its own when someone taps them, for example show an image in full size. ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " contains examples for both frameworks.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
           "anchor" : "Change-the-selection-menu",
           "level" : 3,
           "text" : "Change the selection menu",
@@ -776,6 +800,20 @@
   "title" : "Swift Markdown Renderer Documentation",
   "type" : "topic",
   "url" : "\/documentation\/overview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/AddingMenusAndActions": {
+  "abstract" : [
+    {
+      "text" : "Offer your own commands for parts of a text, such as a link or an image, and decide what a tap on them does.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Adding menus and actions to parts of a text",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/addingmenusandactions"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu": {
   "abstract" : [

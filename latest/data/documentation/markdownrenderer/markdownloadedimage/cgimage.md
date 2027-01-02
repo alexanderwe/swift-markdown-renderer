@@ -27,8 +27,12 @@
 
 # cgImage
 
-The pixels. For an animated image, this is the first frame.
+The pixels.
 
 ```
 let cgImage: CGImage
 ```
+
+## Discussion
+
+For an animated image, a loader provides the first frame. In a [`MarkdownTextItem`](/documentation/MarkdownRenderer/MarkdownTextItem), this is the frame that was visible.

@@ -32,3 +32,7 @@ The images on a line of their own. Images that are links or next to other images
 ```
 static var image: `Self` { get }
 ```
+
+## Discussion
+
+To add a context menu or an action to all images, see [`image`](/documentation/MarkdownRenderer/MarkdownItemType/image).

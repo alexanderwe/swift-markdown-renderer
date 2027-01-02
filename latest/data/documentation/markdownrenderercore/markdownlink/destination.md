@@ -27,6 +27,8 @@
 
 # destination
 
+The address as it is written in the source. It does not have to be a valid one.
+
 ```
 let destination: String
 ```

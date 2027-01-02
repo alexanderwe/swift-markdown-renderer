@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "The address as it is written in the source. It does not have to be a valid one.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -214,7 +220,10 @@
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRendererCore/MarkdownLink/destination": {
   "abstract" : [
-
+    {
+      "text" : "The address as it is written in the source. It does not have to be a valid one.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {

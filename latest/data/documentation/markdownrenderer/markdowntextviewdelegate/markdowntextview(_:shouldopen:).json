@@ -258,6 +258,44 @@
         {
           "inlineContent" : [
             {
+              "text" : "The method is called whenever a link is about to open, no matter whether somebody has tapped it or chosen ",
+              "type" : "text"
+            },
+            {
+              "inlineContent" : [
+                {
+                  "text" : "Open Link",
+                  "type" : "text"
+                }
+              ],
+              "type" : "emphasis"
+            },
+            {
+              "text" : " in a",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "menu. To do something else for a tap only, implement the method for the primary action, which is asked first. It can be a",
+              "type" : "text"
+            },
+            {
+              "text" : " ",
+              "type" : "text"
+            },
+            {
+              "text" : "better fit for links that stand for something else than an address, because it receives the whole link.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
               "text" : "Without an implementation, no link opens, because a text can contain links to anything: to a website, to another app or",
               "type" : "text"
             },

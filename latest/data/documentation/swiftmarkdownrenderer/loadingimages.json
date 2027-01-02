@@ -621,6 +621,30 @@
           "type" : "paragraph"
         },
         {
+          "anchor" : "Offer-commands-for-images",
+          "level" : 3,
+          "text" : "Offer commands for images",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "To let people save an image or open it in full size, add a context menu or an action for a tap. You can also limit both to images that stand on their own, so that small ones in a sentence still behave like text. ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " shows how.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
           "anchor" : "Let-people-pause-animated-images",
           "level" : 3,
           "text" : "Let people pause animated images",
@@ -1410,6 +1434,20 @@
   "title" : "Swift Markdown Renderer Documentation",
   "type" : "topic",
   "url" : "\/documentation\/overview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/AddingMenusAndActions": {
+  "abstract" : [
+    {
+      "text" : "Offer your own commands for parts of a text, such as a link or an image, and decide what a tap on them does.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Adding menus and actions to parts of a text",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/addingmenusandactions"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/HighlightingCode": {
   "abstract" : [

@@ -407,7 +407,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuBuilder": {
   "abstract" : [
     {
-      "text" : "Collects the items of a menu for selected text. It supports conditions, loops and checks for availability.",
+      "text" : "Collects the items of a menu for selected text or for a part of the text.",
       "type" : "text"
     }
   ],

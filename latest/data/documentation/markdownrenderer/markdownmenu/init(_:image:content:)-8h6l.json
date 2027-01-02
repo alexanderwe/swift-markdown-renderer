@@ -278,16 +278,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenu": {
   "abstract" : [
     {
-      "text" : "A submenu in the menu for selected text, see ",
-      "type" : "text"
-    },
-    {
-      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(menu:)",
-      "isActive" : true,
-      "type" : "reference"
-    },
-    {
-      "text" : ".",
+      "text" : "A submenu in the menu for selected text or in the context menu of a part of the text, such as a link.",
       "type" : "text"
     }
   ],
@@ -388,7 +379,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownMenuBuilder": {
   "abstract" : [
     {
-      "text" : "Collects the items of a menu for selected text. It supports conditions, loops and checks for availability.",
+      "text" : "Collects the items of a menu for selected text or for a part of the text.",
       "type" : "text"
     }
   ],
@@ -461,95 +452,6 @@
   "title" : "MarkdownMenuContent",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownmenucontent"
-},
-"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)": {
-  "abstract" : [
-    {
-      "text" : "Adds your commands to the menu that appears when the user selects text in ",
-      "type" : "text"
-    },
-    {
-      "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownView",
-      "isActive" : true,
-      "type" : "reference"
-    },
-    {
-      "text" : "s within this view.",
-      "type" : "text"
-    }
-  ],
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "func"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "markdownEditMenu"
-    },
-    {
-      "kind" : "text",
-      "text" : "("
-    },
-    {
-      "kind" : "externalParam",
-      "text" : "menu"
-    },
-    {
-      "kind" : "text",
-      "text" : ": @"
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:ScM",
-      "text" : "MainActor"
-    },
-    {
-      "kind" : "text",
-      "text" : " ("
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:16MarkdownRenderer0A13TextSelectionV",
-      "text" : "MarkdownTextSelection"
-    },
-    {
-      "kind" : "text",
-      "text" : ") -> "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:16MarkdownRenderer0A11MenuContentV",
-      "text" : "MarkdownMenuContent"
-    },
-    {
-      "kind" : "text",
-      "text" : ") -> "
-    },
-    {
-      "kind" : "keyword",
-      "text" : "some"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:7SwiftUI4ViewP",
-      "text" : "View"
-    }
-  ],
-  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/SwiftUICore\/View\/markdownEditMenu(menu:)",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "markdownEditMenu(menu:)",
-  "type" : "topic",
-  "url" : "\/documentation\/markdownrenderer\/swiftuicore\/view\/markdowneditmenu(menu:)"
 }
 }
 }

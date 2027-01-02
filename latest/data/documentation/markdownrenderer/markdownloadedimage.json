@@ -192,6 +192,7 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/cgImage",
+        "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/isAnimated",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/scale",
         "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/size"
       ],
@@ -426,7 +427,7 @@
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage/cgImage": {
   "abstract" : [
     {
-      "text" : "The pixels. For an animated image, this is the first frame.",
+      "text" : "The pixels.",
       "type" : "text"
     }
   ],
@@ -517,6 +518,43 @@
   "title" : "init(cgImage:scale:)",
   "type" : "topic",
   "url" : "\/documentation\/markdownrenderer\/markdownloadedimage\/init(cgimage:scale:)"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage/isAnimated": {
+  "abstract" : [
+    {
+      "text" : "Whether the image moves.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "isAnimated"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/MarkdownRenderer\/MarkdownLoadedImage\/isAnimated",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "isAnimated",
+  "type" : "topic",
+  "url" : "\/documentation\/markdownrenderer\/markdownloadedimage\/isanimated"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/MarkdownRenderer/MarkdownLoadedImage/scale": {
   "abstract" : [

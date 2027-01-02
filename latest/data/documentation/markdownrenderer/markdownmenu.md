@@ -27,7 +27,7 @@
 
 # MarkdownMenu
 
-A submenu in the menu for selected text, see [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)).
+A submenu in the menu for selected text or in the context menu of a part of the text, such as a link.
 
 ```
 struct MarkdownMenu

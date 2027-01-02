@@ -27,12 +27,15 @@
 
 # MarkdownMenuButton
 
-A command in the menu for selected text, see [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)).
+A command in the menu for selected text or in the context menu of a part of the text, such as a link.
 
 ```
 struct MarkdownMenuButton
 ```
 
 ## Overview
+
+Create it in the closure of [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)) or
+[`markdownContextMenu(for:menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownContextMenu(for:menu:)-5vemy).
 
 It is created in the same way as a `Button`. The role has no effect on macOS.

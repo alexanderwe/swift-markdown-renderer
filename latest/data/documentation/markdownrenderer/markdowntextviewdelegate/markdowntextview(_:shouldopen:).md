@@ -35,6 +35,10 @@ Asks whether the system should open a link that the user has clicked. Return `fa
 
 ## Discussion
 
+The method is called whenever a link is about to open, no matter whether somebody has tapped it or chosen *Open Link* in a
+menu. To do something else for a tap only, implement the method for the primary action, which is asked first. It can be a
+better fit for links that stand for something else than an address, because it receives the whole link.
+
 Without an implementation, no link opens, because a text can contain links to anything: to a website, to another app or
 to a file. Return `true` if you trust the text, or check the URL first:
 

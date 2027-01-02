@@ -27,8 +27,14 @@
 
 # MarkdownMenuBuilder
 
-Collects the items of a menu for selected text. It supports conditions, loops and checks for availability.
+Collects the items of a menu for selected text or for a part of the text.
 
 ```
 @resultBuilder enum MarkdownMenuBuilder
 ```
+
+## Overview
+
+It supports conditions, loops and checks for availability. Use a [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton), a [`MarkdownMenuToggle`](/documentation/MarkdownRenderer/MarkdownMenuToggle), a
+[`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu), a [`MarkdownMenuSection`](/documentation/MarkdownRenderer/MarkdownMenuSection), a [`MarkdownMenuShareLink`](/documentation/MarkdownRenderer/MarkdownMenuShareLink) and [`MarkdownLinkCommands`](/documentation/MarkdownRenderer/MarkdownLinkCommands). Other views cannot be a
+part of these menus.

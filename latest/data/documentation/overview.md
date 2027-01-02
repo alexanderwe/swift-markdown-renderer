@@ -73,6 +73,10 @@ Two features are off by default. Enable them with package traits:
 
   <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/ExtendingTheSelectionMenu>
 
+### Menus and actions
+
+  <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/AddingMenusAndActions>
+
 ### Modules
 
 The library has two public modules. Import `MarkdownRenderer`, which also gives you everything from `MarkdownRendererCore`.

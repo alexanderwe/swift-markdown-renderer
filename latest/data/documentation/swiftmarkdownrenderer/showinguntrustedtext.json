@@ -376,6 +376,32 @@
         {
           "inlineContent" : [
             {
+              "text" : "A link can also stand for something in your app and not for an address, for example an order. Your own action then fits better than ",
+              "type" : "text"
+            },
+            {
+              "code" : "openURL",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", because it receives the whole link, see ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
               "text" : "Be especially careful with links to files and to file servers, such as ",
               "type" : "text"
             },
@@ -398,6 +424,41 @@
             },
             {
               "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/UsingUIKitAndAppKit",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : ".",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "These rules only apply to links that the library opens. If your app has its own action for a tap on a link or a command in its context menu, you receive the address as it is written in the text, so check it before you open it. This is also important for links with a scheme of your own, such as ",
+              "type" : "text"
+            },
+            {
+              "code" : "myapp:order\/42",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : ", because anyone can write them. Look up what such a link refers to, and ask before you do something that can’t be undone.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "A preview that loads the page behind a link has the same risk as an image from the internet: the server finds out that someone is reading the text. See ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
               "isActive" : true,
               "type" : "reference"
             },
@@ -1208,6 +1269,20 @@
   "title" : "Swift Markdown Renderer Documentation",
   "type" : "topic",
   "url" : "\/documentation\/overview"
+},
+"doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/AddingMenusAndActions": {
+  "abstract" : [
+    {
+      "text" : "Offer your own commands for parts of a text, such as a link or an image, and decide what a tap on them does.",
+      "type" : "text"
+    }
+  ],
+  "identifier" : "doc:\/\/dev.alexanderweiss.swift_markdown_renderer\/documentation\/SwiftMarkdownRenderer\/AddingMenusAndActions",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Adding menus and actions to parts of a text",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftmarkdownrenderer\/addingmenusandactions"
 },
 "doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/LoadingImages": {
   "abstract" : [

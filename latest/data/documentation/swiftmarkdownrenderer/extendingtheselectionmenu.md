@@ -26,7 +26,7 @@ MarkdownView(message.text)
     }
 ```
 
-You create a [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton) like a `Button`, and group commands in a submenu with a [`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu). These types aren’t views, because iOS can’t show SwiftUI views in this menu.
+You create a [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton) like a `Button`, a [`MarkdownMenuToggle`](/documentation/MarkdownRenderer/MarkdownMenuToggle) like a `Toggle`, and a [`MarkdownMenuShareLink`](/documentation/MarkdownRenderer/MarkdownMenuShareLink) like a `ShareLink`. To group commands, put them in a [`MarkdownMenuSection`](/documentation/MarkdownRenderer/MarkdownMenuSection) or in a submenu with a [`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu). These types aren’t views, because iOS can’t show SwiftUI views in this menu.
 
 The closure runs every time the menu opens, so your commands can depend on the selection and on the state of your app:
 
@@ -51,6 +51,8 @@ The closure runs every time the menu opens, so your commands can depend on the s
 ```
 
 An iPhone only has room for one or two of your commands before people have to expand the menu. Put the most important one first and keep the titles short. Images only appear in the expanded menu, and macOS 27 usually hides them.
+
+To offer commands for a part of the text that isn’t selected, such as a link or an image, add a context menu, see <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/AddingMenusAndActions>.
 
 ### Remove system commands
 
@@ -165,11 +167,23 @@ On iOS, VoiceOver moves from paragraph to paragraph and doesn’t select text. I
 
 [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton)
 
-A command in the menu for selected text, see [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)).
+A command in the menu for selected text or in the context menu of a part of the text, such as a link.
+
+[`MarkdownMenuToggle`](/documentation/MarkdownRenderer/MarkdownMenuToggle)
+
+A command that turns something on and off, in the menu for selected text or for a part of the text, such as a link.
+
+[`MarkdownMenuShareLink`](/documentation/MarkdownRenderer/MarkdownMenuShareLink)
+
+A command that shares something, in the menu for selected text or for a part of the text, such as an image.
+
+[`MarkdownMenuSection`](/documentation/MarkdownRenderer/MarkdownMenuSection)
+
+A group of commands that is separated from the others, in the menu for selected text or for a part of the text.
 
 [`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu)
 
-A submenu in the menu for selected text, see [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)).
+A submenu in the menu for selected text or in the context menu of a part of the text, such as a link.
 
 [`MarkdownTextSelection`](/documentation/MarkdownRenderer/MarkdownTextSelection)
 
@@ -177,7 +191,7 @@ The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/
 
 [`MarkdownMenuBuilder`](/documentation/MarkdownRenderer/MarkdownMenuBuilder)
 
-Collects the items of a menu for selected text. It supports conditions, loops and checks for availability.
+Collects the items of a menu for selected text or for a part of the text.
 
 [`MarkdownMenuContent`](/documentation/MarkdownRenderer/MarkdownMenuContent)
 

@@ -61,5 +61,9 @@ MarkdownView(message.text)
 Allowed links go to the `openURL` action of the environment. Replace it to handle links in your app, or to ask for
 confirmation first, because the text of a link can claim to lead somewhere else.
 
+If links stand for something in your app and not for an address, use
+[`markdownPrimaryAction(for:perform:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownPrimaryAction(for:perform:)-624q2) instead. Your action then runs without this
+permission.
+
 Apply this modifier to a single view or to your whole app. The innermost one wins if there are several. Links in your own
 views, such as those of [`markdownBlockView(for:content:)`](/documentation/MarkdownRenderer/MarkdownView/markdownBlockView(for:content:)), always work.

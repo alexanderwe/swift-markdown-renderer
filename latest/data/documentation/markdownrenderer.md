@@ -135,6 +135,33 @@ The reasons why an image cannot be shown.
 
 Turns LaTeX formulas into images.
 
+### Menus and actions
+
+[`MarkdownItemType`](/documentation/MarkdownRenderer/MarkdownItemType)
+
+The parts of a text that an app can add a context menu or an action to.
+
+[`MarkdownImageType`](/documentation/MarkdownRenderer/MarkdownImageType)
+
+Tells the large images of a text from the small ones in its sentences, see [`image(type:)`](/documentation/MarkdownRenderer/MarkdownItemType/image(type:)).
+
+[`MarkdownTextItem`](/documentation/MarkdownRenderer/MarkdownTextItem)
+
+A part of the text that the user interacts with, such as a link or an image.
+
+[`AnyMarkdownTextItem`](/documentation/MarkdownRenderer/AnyMarkdownTextItem)
+
+An item of any type, as the delegate of a text view receives it.
+
+[`MarkdownItemContent`](/documentation/MarkdownRenderer/MarkdownItemContent)
+
+What a [`MarkdownTextItem`](/documentation/MarkdownRenderer/MarkdownTextItem) is, for the delegate of a text view and for [`any`](/documentation/MarkdownRenderer/MarkdownItemType/any).
+
+[`MarkdownPrimaryActionResult`](/documentation/MarkdownRenderer/MarkdownPrimaryActionResult)
+
+Tells a view what to do after your action for an item has run, see
+[`markdownPrimaryAction(for:perform:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownPrimaryAction(for:perform:)-4y04i).
+
 ### Selection and highlights
 
 [`MarkdownTextSelectability`](/documentation/MarkdownRenderer/MarkdownTextSelectability)
@@ -147,11 +174,27 @@ The text that is selected in a [`MarkdownView`](/documentation/MarkdownRenderer/
 
 [`MarkdownMenuButton`](/documentation/MarkdownRenderer/MarkdownMenuButton)
 
-A command in the menu for selected text, see [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)).
+A command in the menu for selected text or in the context menu of a part of the text, such as a link.
+
+[`MarkdownMenuToggle`](/documentation/MarkdownRenderer/MarkdownMenuToggle)
+
+A command that turns something on and off, in the menu for selected text or for a part of the text, such as a link.
+
+[`MarkdownMenuShareLink`](/documentation/MarkdownRenderer/MarkdownMenuShareLink)
+
+A command that shares something, in the menu for selected text or for a part of the text, such as an image.
+
+[`MarkdownLinkCommands`](/documentation/MarkdownRenderer/MarkdownLinkCommands)
+
+The usual commands for a link, which open, copy and share it.
+
+[`MarkdownMenuSection`](/documentation/MarkdownRenderer/MarkdownMenuSection)
+
+A group of commands that is separated from the others, in the menu for selected text or for a part of the text.
 
 [`MarkdownMenu`](/documentation/MarkdownRenderer/MarkdownMenu)
 
-A submenu in the menu for selected text, see [`markdownEditMenu(menu:)`](/documentation/MarkdownRenderer/SwiftUICore/View/markdownEditMenu(menu:)).
+A submenu in the menu for selected text or in the context menu of a part of the text, such as a link.
 
 [`MarkdownSystemCommands`](/documentation/MarkdownRenderer/MarkdownSystemCommands)
 

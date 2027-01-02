@@ -125,6 +125,10 @@ If your loader or session is a class, create it once and keep it outside the `bo
 
 The limits of the inner loader also apply to your files. An image that is larger than [`maximumPixelLength`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/maximumPixelLength) shows only its first frame. To keep all images still, set [`loadsAnimations`](/documentation/MarkdownRenderer/MarkdownRemoteImageLoader/loadsAnimations) to `false`.
 
+### Offer commands for images
+
+To let people save an image or open it in full size, add a context menu or an action for a tap. You can also limit both to images that stand on their own, so that small ones in a sentence still behave like text. <doc://dev.alexanderweiss.swift_markdown_renderer/documentation/SwiftMarkdownRenderer/AddingMenusAndActions> shows how.
+
 ### Let people pause animated images
 
 Movement next to a text can make it hard to read. That’s why animated images that stand on their own come with a button in the corner, so people can pause them and play them again. If an image is also a link, the button only takes up its corner, and the rest of the image still opens the link.

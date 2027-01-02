@@ -1,0 +1,9 @@
+{
+  "bundleDisplayName" : "SwiftMarkdownRenderer",
+  "bundleID" : "dev.alexanderweiss.swift_markdown_renderer",
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 1,
+    "patch" : 0
+  }
+}
