@@ -28,6 +28,7 @@ A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every App
 - **Math:** inline and block formulas written in LaTeX, including matrices and chemical equations.
 - **Syntax highlighting:** code blocks in 17 languages, with colors you can customize.
 - **Native text selection:** select across paragraphs, tables and code blocks with the system's handles, menus and keyboard shortcuts, and add your own commands to the menu.
+- **Menus and actions:** add a context menu with your own commands and a preview to parts of a text, such as links and images, or decide what a tap on them does.
 - **Streaming:** render Markdown while it is still arriving, for example from a language model. Only the new text is parsed and laid out, and it can fade in or use an animation of your own.
 - **Performance:** text is laid out off the main thread, and only the visible part of a document is drawn.
 - **Customization:** adjust fonts, colors and spacing, restyle tables and code blocks, or replace them with your own SwiftUI views.
@@ -46,6 +47,8 @@ A Markdown rendering library for SwiftUI, UIKit and AppKit. It runs on every App
 | Syntax highlighting¹ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Text selection and copying | ✅ | ✅ | ✅ | – | – |
 | Custom selection menu | ✅ | ✅ | ✅ | – | – |
+| Custom context menus | ✅ | ✅ | ✅ | ✅ | – |
+| Custom tap actions | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Streaming | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Streaming animations | ✅ | ✅ | ✅ | ✅ | – |
 | Highlights | ✅ | ✅ | ✅ | ✅ | – |

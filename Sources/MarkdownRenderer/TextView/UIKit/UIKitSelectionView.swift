@@ -139,6 +139,16 @@ final class UIKitSelectionView: UIView, UITextInput {
         }
     }
 
+    /// Whether a finger at this point moves a handle. The area is as large as that of other small controls.
+    func isOnHandle(_ point: CGPoint) -> Bool {
+        guard isFirstResponder, controller.selectedRange != nil, let displayInteraction else { return false }
+        return displayInteraction.handleViews.contains { handle in
+            let frame = handle.convert(handle.bounds, to: self)
+            let (width, height) = (max(0, 44 - frame.width), max(0, 44 - frame.height))
+            return !handle.isHidden && frame.insetBy(dx: -width / 2, dy: -height / 2).contains(point)
+        }
+    }
+
     /// Moves the highlight and the handles to the current position of the text.
     func update() {
         displayInteraction?.setNeedsSelectionUpdate()
@@ -241,7 +251,7 @@ final class UIKitSelectionView: UIView, UITextInput {
         let range = nsRange(textRange)
         // Without a selection, there is nothing that an app could offer commands for.
         guard let textView, range.length > 0 else { return nil }
-        let linkActions = textView.linkActions(for: range)
+        let linkActions = textView.controller.layout.link(containing: range).map { textView.linkActions(for: $0) } ?? []
         let removedCommands = textView.removedMenuCommands
         let actions = linkActions + suggestedActions.removing(removedCommands)
         let menu = textView.delegate?.markdownTextView(textView, editMenuForTextIn: range, suggestedActions: actions)

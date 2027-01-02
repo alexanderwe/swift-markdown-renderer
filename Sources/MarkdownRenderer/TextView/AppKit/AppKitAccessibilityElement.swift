@@ -210,16 +210,36 @@ final class UnitAccessibilityElement: TextAccessibilityElement, BlockAccessibili
         accessibilityString(for: accessibilitySelectedTextRange())
     }
 
-    // MARK: Animated images
-    /// Lets the user pause and play an image with VoiceOver, just like with its button.
+    // MARK: Custom actions
+    /// Lets the user pause and play an image with VoiceOver, just like with its button. An image between words has no element of
+    /// its own, so its primary action is here as well.
     override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
-        playbackActions(at: segment.textRange.location) ?? super.accessibilityCustomActions()
+        let (view, range, isImage) = (view, segment.textRange, isImage)
+        let action = isImage ? nil : MainActor.assumeIsolated { view?.onlyImageAction(in: range) }.map { action in
+            NSAccessibilityCustomAction(name: action.name) { MainActor.assumeIsolated(action.perform) }
+        }
+        let actions = (playbackActions(at: range.location) ?? []) + [action].compactMap(\.self)
+        return actions.isEmpty ? super.accessibilityCustomActions() : actions
+    }
+
+    // MARK: Primary action
+    /// Only an image can be pressed, and only if that does something.
+    override func isAccessibilitySelectorAllowed(_ selector: Selector) -> Bool {
+        guard selector == #selector(accessibilityPerformPress) else { return super.isAccessibilitySelectorAllowed(selector) }
+        let (view, offset, isImage) = (view, segment.textRange.location, isImage)
+        return isImage && MainActor.assumeIsolated { view?.hasPrimaryAction(forImageAt: offset) } == true
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        let (view, offset, isImage) = (view, segment.textRange.location, isImage)
+        return isImage && MainActor.assumeIsolated { view?.activateImage(at: offset) } == true
     }
 
     // MARK: Menu
     /// Shows the menu for the selected part of the text, or for all of it.
     override func accessibilityPerformShowMenu() -> Bool {
-        let (view, range) = (view, segment.textRange)
+        let (view, range, isImage) = (view, segment.textRange, isImage)
+        if isImage, MainActor.assumeIsolated({ view?.showItemMenu(at: range.location) }) == true { return true }
         guard let view, MainActor.assumeIsolated({ view.isSelectable }) else { return false }
         // The menu stays open until somebody chooses a command, but the assistive technology expects an answer at once. The
         // main queue would stand still in the meantime, unlike the run loop.
@@ -325,8 +345,14 @@ final class LinkAccessibilityElement: TextAccessibilityElement {
 
     override func accessibilityPerformPress() -> Bool {
         let (view, link) = (view, link)
-        MainActor.assumeIsolated { view?.open(link) }
+        MainActor.assumeIsolated { view?.activate(link) }
         return view != nil
+    }
+
+    /// Shows the context menu of the app. Without one, the menu of the text around the link is the right one.
+    override func accessibilityPerformShowMenu() -> Bool {
+        let (view, offset) = (view, link.range.location)
+        return MainActor.assumeIsolated { view?.showItemMenu(at: offset) } == true || super.accessibilityPerformShowMenu()
     }
 
     /// Lets the user pause and play an image that is also a link, just like with its button.

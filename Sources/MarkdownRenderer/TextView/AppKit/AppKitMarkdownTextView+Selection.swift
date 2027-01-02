@@ -7,6 +7,9 @@ enum MouseAction {
     case none
     /// Opens a link if the button is released on it, or selects text if the mouse moves before.
     case press(UnitLink, at: CGPoint)
+    /// Tells the app about a click on the image at an offset, or selects text like ``press(_:at:)``. The event is the first one,
+    /// because the views around the text receive it if nobody else wants the click.
+    case pressImage(Int, NSEvent)
     /// Drags the selected text to another place, or removes the selection if the mouse does not move.
     case drag(NSEvent)
     /// Extends the selection. The event is the last one, to continue while the mouse rests outside of the visible area.
@@ -127,6 +130,12 @@ extension MarkdownTextView {
             mouseAction = .press(link, at: point)
             return
         }
+        if event.clickCount == 1, !event.modifierFlags.contains(.shift), let image = controller.layout.image(at: point),
+           hasPrimaryAction(forImageAt: image.offset)
+        {
+            mouseAction = .pressImage(image.offset, event)
+            return
+        }
         guard isSelectable else {
             mouseAction = .none
             return super.mouseDown(with: event)
@@ -164,6 +173,17 @@ extension MarkdownTextView {
             guard isSelectable, hypot(point.x - start.x, point.y - start.y) > 3 else { return }
             startSelecting(at: start, event: event)
             extendSelection(with: event)
+        case let .pressImage(_, mouseDown):
+            let start = convert(mouseDown.locationInWindow, from: nil)
+            guard hypot(point.x - start.x, point.y - start.y) > 3 else { return }
+            if isSelectable {
+                startSelecting(at: start, event: event)
+                extendSelection(with: event)
+            } else {
+                mouseAction = .none
+                super.mouseDown(with: mouseDown)
+                super.mouseDragged(with: event)
+            }
         case let .drag(start):
             // Like in other text views, moving the mouse immediately selects something else.
             if event.timestamp - start.timestamp > 0.15 {
@@ -188,13 +208,32 @@ extension MarkdownTextView {
             super.mouseUp(with: event)
         case let .press(link, _):
             if controller.layout.link(at: point) == link {
-                open(link)
+                activate(link, at: point)
+            }
+        case let .pressImage(offset, mouseDown):
+            guard controller.layout.image(at: point)?.offset != offset || !activateImage(at: offset) else { break }
+            // Nothing has happened, so the click does the same as elsewhere in the text.
+            if isSelectable {
+                let start = convert(mouseDown.locationInWindow, from: nil)
+                select(TextSelection(at: start, granularity: .character, navigator: navigator), byUser: true)
+            } else {
+                passOn(mouseDown, mouseUp: event)
             }
         case .drag:
             select(TextSelection(at: point, granularity: .character, navigator: navigator), byUser: true)
         case .select:
             break
         }
+    }
+
+    /// Gives a click that was held back to the views around the text, such as a table that selects the row.
+    private func passOn(_ mouseDown: NSEvent, mouseUp: NSEvent) {
+        // Some views wait for the button to be released while they handle the first event, so the second one has to be there.
+        window?.postEvent(mouseUp, atStart: true)
+        super.mouseDown(with: mouseDown)
+        // Others return at once and receive it afterwards.
+        let remaining = window?.nextEvent(matching: .leftMouseUp, until: nil, inMode: .eventTracking, dequeue: true)
+        if let remaining { super.mouseUp(with: remaining) }
     }
 
     private func extendSelection(with event: NSEvent) {

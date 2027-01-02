@@ -23,7 +23,10 @@ public struct MarkdownTextSelection: Sendable, Hashable {
     }
 }
 
-/// A command in the menu for selected text, see ``SwiftUICore/View/markdownEditMenu(menu:)``.
+/// A command in the menu for selected text or in the context menu of a part of the text, such as a link.
+///
+/// Create it in the closure of ``SwiftUICore/View/markdownEditMenu(menu:)`` or
+/// ``SwiftUICore/View/markdownContextMenu(for:menu:)-5vemy``.
 ///
 /// It is created in the same way as a `Button`. The role has no effect on macOS.
 public struct MarkdownMenuButton: Sendable {
@@ -92,7 +95,7 @@ public struct MarkdownMenuButton: Sendable {
     }
 }
 
-/// A submenu in the menu for selected text, see ``SwiftUICore/View/markdownEditMenu(menu:)``.
+/// A submenu in the menu for selected text or in the context menu of a part of the text, such as a link.
 ///
 /// It is created in the same way as a `Menu`, and is not shown if it is empty.
 public struct MarkdownMenu: Sendable {
@@ -163,7 +166,19 @@ public struct MarkdownMenuContent: Sendable {
 
     enum Kind: Sendable {
         case button(role: ButtonRole?, action: @MainActor () -> Void)
+        case toggle(isOn: Binding<Bool>)
         case menu([Item])
+        case section([Item])
+        /// Without a title, the command has the usual one.
+        case share(SharedItem)
+        /// The commands of the library, which depend on the view that shows the menu. They have titles of their own.
+        case linkCommands(MarkdownLink, excluding: MarkdownLinkCommands.Commands)
+    }
+
+    enum SharedItem: Sendable {
+        case url(URL)
+        case text(String)
+        case image(MarkdownLoadedImage)
     }
 
     enum Title: Sendable {
@@ -186,15 +201,23 @@ public struct MarkdownMenuContent: Sendable {
         case resource(ImageResource)
     }
 
-    /// All items except empty submenus.
+    /// All items except empty submenus and sections.
     var items: [Item] = []
 }
 
-/// Collects the items of a menu for selected text. It supports conditions, loops and checks for availability.
+/// Collects the items of a menu for selected text or for a part of the text.
+///
+/// It supports conditions, loops and checks for availability. Use a ``MarkdownMenuButton``, a ``MarkdownMenuToggle``, a
+/// ``MarkdownMenu``, a ``MarkdownMenuSection``, a ``MarkdownMenuShareLink`` and ``MarkdownLinkCommands``. Other views cannot be a
+/// part of these menus.
 @resultBuilder
 public enum MarkdownMenuBuilder {
     public static func buildExpression(_ button: MarkdownMenuButton) -> MarkdownMenuContent {
         MarkdownMenuContent(items: [button.item])
+    }
+
+    public static func buildExpression(_ toggle: MarkdownMenuToggle) -> MarkdownMenuContent {
+        MarkdownMenuContent(items: [toggle.item])
     }
 
     public static func buildExpression(_ menu: MarkdownMenu) -> MarkdownMenuContent {
@@ -202,8 +225,30 @@ public enum MarkdownMenuBuilder {
         return MarkdownMenuContent(items: [menu.item])
     }
 
+    public static func buildExpression(_ section: MarkdownMenuSection) -> MarkdownMenuContent {
+        if case let .section(items) = section.item.kind, items.isEmpty { return MarkdownMenuContent() }
+        return MarkdownMenuContent(items: [section.item])
+    }
+
+    public static func buildExpression(_ shareLink: MarkdownMenuShareLink) -> MarkdownMenuContent {
+        MarkdownMenuContent(items: [shareLink.item])
+    }
+
+    public static func buildExpression(_ commands: MarkdownLinkCommands) -> MarkdownMenuContent {
+        MarkdownMenuContent(items: [commands.item])
+    }
+
     public static func buildExpression(_ content: MarkdownMenuContent) -> MarkdownMenuContent {
         content
+    }
+
+    /// Explains what to do instead, because the error of the compiler would otherwise not mention the right types.
+    @available(*, unavailable, message: """
+    This menu cannot contain views. Use MarkdownMenuButton, MarkdownMenuToggle, MarkdownMenu, MarkdownMenuSection or \
+    MarkdownMenuShareLink instead.
+    """)
+    public static func buildExpression(_: some View) -> MarkdownMenuContent {
+        MarkdownMenuContent()
     }
 
     public static func buildBlock(_ contents: MarkdownMenuContent...) -> MarkdownMenuContent {

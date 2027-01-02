@@ -37,6 +37,7 @@ extension MarkdownTextView {
     /// Creates what is needed to react to touches. Most messages in a chat are never touched.
     func prepareForTouches() {
         prepareForLinks()
+        prepareForItemMenus()
         guard isSelectable, selectionView == nil else { return }
         let view = UIKitSelectionView(textView: self)
         // The buttons need the touches above them.

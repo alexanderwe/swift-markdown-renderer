@@ -58,6 +58,19 @@ final class AccessibilityTests: XCTestCase {
         }
     }
 
+    func testContextMenusScreen() throws {
+        app.launchArguments = ["-screen", "context-menus"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Context Menus"].waitForExistence(timeout: 10))
+        try audit("context-menus") { issue in
+            guard let element = issue.element else { return false }
+            // The buttons of the screen look like the system wants it.
+            let isSystemButton = element.elementType == .button && element.label != "Copy Code"
+            // Text with commands counts as a control, but nobody has to touch it: VoiceOver has its own menu for them.
+            return isSystemButton || issue.auditType == .hitRegion && element.elementType == .staticText
+        }
+    }
+
     private func audit(pages: [String]) throws {
         for page in pages {
             app.launchArguments = ["-screen", "gallery", "-page", page]

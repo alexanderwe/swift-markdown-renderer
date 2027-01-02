@@ -8,12 +8,18 @@ final class TextViewCoordinator {
     // MARK: - Public Properties
     /// Whether links can open at all. Which of them may do so is only known when somebody clicks on one.
     var canOpenLinks: Bool { openURL != nil && linkPermission != nil }
+    /// Whether the app has a context menu for any parts of the text.
+    var hasItemMenus: Bool { !itemMenus.isEmpty }
 
     // MARK: - Private Properties
     private var openURL: OpenURLAction?
     private var linkPermission: MarkdownLinkPermission?
     private weak var contentObserver: (any MarkdownContentObserver)?
     private var editMenu: MarkdownEditMenu?
+    private var itemMenus = ItemHandlers<MarkdownItemMenu>()
+    private var itemActions = ItemHandlers<MarkdownItemAction>()
+    /// The environment of the ``MarkdownView``, which previews share with it.
+    private var environment: EnvironmentValues?
     private var locale = Locale.current
 
     private var selection: Binding<NSRange?>?
@@ -35,7 +41,7 @@ final class TextViewCoordinator {
         #if canImport(AppKit) && !targetEnvironment(macCatalyst)
         view.appMenuItems = { [weak self, weak view] range in
             guard let self, let view else { return [] }
-            return menuItems(for: range, in: view).map { $0.menuItem(in: self.locale) }
+            return menuItems(for: range, in: view).menuItems(in: MenuContext(textView: view, locale: locale, range: range))
         }
         #endif
         view.controller.didFinishLayoutChange = { [weak self, weak view] in
@@ -69,6 +75,9 @@ final class TextViewCoordinator {
         linkPermission = environment.markdownLinkPermission
         contentObserver = environment.markdownContentObserver
         editMenu = environment.markdownEditMenu
+        itemMenus = environment.isEnabled ? environment.markdownItemMenus : ItemHandlers()
+        itemActions = environment.isEnabled ? environment.markdownItemActions : ItemHandlers()
+        self.environment = environment
         locale = environment.locale
         #if !os(tvOS)
         view.removedMenuCommands = environment.markdownRemovedMenuCommands
@@ -103,6 +112,12 @@ final class TextViewCoordinator {
             binding: environment.markdownScrollTarget,
             isAnimated: transaction.animation != nil && !transaction.disablesAnimations,
         )
+    }
+
+    // MARK: Primary action
+    /// The action of the app for an item, or `nil` if it has none.
+    func primaryAction(for item: AnyMarkdownTextItem) -> (() -> MarkdownPrimaryActionResult)? {
+        itemActions.handler(for: item.kinds).map { handler in { handler.perform(item) } }
     }
 
     // MARK: Scrolling
@@ -195,16 +210,46 @@ extension TextViewCoordinator: MarkdownTextViewDelegate {
         editMenuForTextIn range: NSRange,
         suggestedActions: [UIMenuElement],
     ) -> UIMenu? {
-        let items = menuItems(for: range, in: view)
-        guard !items.isEmpty else { return nil }
+        let elements = menuItems(for: range, in: view).elements(in: MenuContext(textView: view, locale: locale, range: range))
+        guard !elements.isEmpty else { return nil }
         // The commands belong next to Copy. Those that look something up or share it come later.
         let edit = suggestedActions.firstIndex { ($0 as? UIMenu)?.identifier == .standardEdit }
         var actions = suggestedActions
         actions.insert(
-            UIMenu(options: .displayInline, children: items.map { $0.element(in: locale) }),
+            UIMenu(options: .displayInline, children: elements),
             at: edit.map { $0 + 1 } ?? actions.endIndex,
         )
         return UIMenu(children: actions)
+    }
+    #endif
+
+    #if canImport(UIKit)
+    func markdownTextView(
+        _ view: MarkdownTextView,
+        menuFor item: AnyMarkdownTextItem,
+        suggestedActions _: [UIMenuElement],
+    ) -> UIMenu? {
+        let items = itemMenus.handler(for: item.kinds)?.content(item).items ?? []
+        let elements = items.elements(in: MenuContext(textView: view, locale: locale, range: item.range))
+        return elements.isEmpty ? nil : UIMenu(children: elements)
+    }
+
+    func markdownTextView(_ view: MarkdownTextView, previewFor item: AnyMarkdownTextItem) -> UIViewController? {
+        guard let preview = itemMenus.handler(for: item.kinds)?.preview(item), let window = view.window else { return nil }
+        // The system makes previews smaller that do not fit, but flexible views need to know how much space there is.
+        let availableSize = window.bounds.inset(by: window.safeAreaInsets).insetBy(dx: 16, dy: 16).size
+        return UIKitPreviewController(preview, environment: environment, availableSize: availableSize)
+    }
+    #elseif canImport(AppKit)
+    func markdownTextView(
+        _ view: MarkdownTextView,
+        menuFor item: AnyMarkdownTextItem,
+        suggestedItems _: [NSMenuItem],
+    ) -> NSMenu? {
+        let items = itemMenus.handler(for: item.kinds)?.content(item).items ?? []
+        let menu = NSMenu()
+        menu.items = items.menuItems(in: MenuContext(textView: view, locale: locale, range: item.range))
+        return menu.items.isEmpty ? nil : menu
     }
     #endif
 

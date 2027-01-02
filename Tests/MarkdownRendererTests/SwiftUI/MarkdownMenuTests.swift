@@ -17,7 +17,10 @@ struct MarkdownMenuTests {
             let title = item.title.string(in: .current)
             return switch item.kind {
             case .button: title
-            case let .menu(items): "\(title) [\(outline(items).joined(separator: ", "))]"
+            case let .toggle(isOn): "\(title) \(isOn.wrappedValue ? "on" : "off")"
+            case let .menu(items), let .section(items): "\(title) [\(outline(items).joined(separator: ", "))]"
+            case .share: "Share \(title)"
+            case let .linkCommands(link, _): "Link \(link.destination)"
             }
         }
     }
@@ -48,9 +51,26 @@ struct MarkdownMenuTests {
             + ["Menu [Number 1, Number 2, Number 3, Nested [Deep]]", "Function 1", "Function 2"])
     }
 
+    @Test("Toggles, sections, sharing and the commands for a link are in the order in which they are written")
+    func otherItems() throws {
+        let url = try #require(URL(string: "https://a.com"))
+        let link = MarkdownLink(destination: "https://b.com", title: nil, content: [])
+        let result = outline {
+            MarkdownMenuToggle("Bookmark", systemImage: "bookmark", isOn: .constant(true))
+            MarkdownMenuSection("Group") {
+                MarkdownMenuShareLink(item: url)
+                MarkdownMenuShareLink("Text", item: "Text")
+            }
+            MarkdownMenuSection { MarkdownLinkCommands(for: link) }
+            MarkdownMenuToggle(String("Off"), isOn: .constant(false)).disabled()
+        }
+        #expect(result == ["Bookmark on", "Group [Share , Share Text]", " [Link https://b.com]", "Off off"])
+    }
+
     @Test("A menu can be empty, and an empty submenu is not shown")
     func emptyMenus() {
         #expect(outline {}.isEmpty)
+        #expect(outline { MarkdownMenuSection("Empty") { MarkdownMenuSection {} } }.isEmpty)
         #expect(outline { MarkdownMenu("Empty") { MarkdownMenu("Also empty") {} } }.isEmpty)
     }
 

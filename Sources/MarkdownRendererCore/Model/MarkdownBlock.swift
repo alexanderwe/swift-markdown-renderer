@@ -1,3 +1,5 @@
+public import Foundation
+
 /// A structural element of a Markdown document, such as a paragraph or a table.
 public struct MarkdownBlock: Sendable, Hashable, Identifiable {
     /// Identifies a block by its position in the document tree.
@@ -207,9 +209,16 @@ public indirect enum MarkdownInline: Sendable, Hashable {
 /// A link and the text that opens it.
 public struct MarkdownLink: Sendable, Hashable {
     // MARK: - Public Properties
+    /// The address as it is written in the source. It does not have to be a valid one.
     public let destination: String
     public let title: String?
     public let content: [MarkdownInline]
+
+    /// The ``destination`` as a URL, or `nil` if it is not a valid one.
+    ///
+    /// The address comes from the text and can lead anywhere, so check it before you open it. Without a scheme, such as in
+    /// `page.html`, only you know what it refers to.
+    public var url: URL? { URL(string: destination) }
 
     // MARK: - Initializers
     package init(destination: String, title: String?, content: [MarkdownInline]) {

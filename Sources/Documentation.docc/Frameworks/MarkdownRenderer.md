@@ -48,11 +48,24 @@ Use a ``MarkdownView`` in SwiftUI and a ``MarkdownTextView`` in UIKit and AppKit
 - ``MarkdownImageError``
 - ``MarkdownMathRenderer``
 
+### Menus and actions
+
+- ``MarkdownItemType``
+- ``MarkdownImageType``
+- ``MarkdownTextItem``
+- ``AnyMarkdownTextItem``
+- ``MarkdownItemContent``
+- ``MarkdownPrimaryActionResult``
+
 ### Selection and highlights
 
 - ``MarkdownTextSelectability``
 - ``MarkdownTextSelection``
 - ``MarkdownMenuButton``
+- ``MarkdownMenuToggle``
+- ``MarkdownMenuShareLink``
+- ``MarkdownLinkCommands``
+- ``MarkdownMenuSection``
 - ``MarkdownMenu``
 - ``MarkdownSystemCommands``
 - ``MarkdownHighlight``

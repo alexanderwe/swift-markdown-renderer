@@ -85,6 +85,8 @@ extension MarkdownTextView {
 
     func cursor(at point: CGPoint) -> NSCursor {
         if controller.layout.link(at: point) != nil { return .pointingHand }
+        if let image = controller.layout.image(at: point),
+           hasPrimaryAction(forImageAt: image.offset) { return .pointingHand }
         return isSelectable ? .iBeam : .arrow
     }
 
@@ -154,7 +156,7 @@ extension MarkdownTextView {
 
     func openFocusedLink(with event: NSEvent) -> Bool {
         guard let focusedLink, [" ", "\r", "\u{3}"].contains(event.charactersIgnoringModifiers) else { return false }
-        open(focusedLink)
+        activate(focusedLink)
         return true
     }
 

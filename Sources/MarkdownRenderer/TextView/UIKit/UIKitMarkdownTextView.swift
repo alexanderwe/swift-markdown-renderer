@@ -17,6 +17,8 @@ public final class MarkdownTextView: UIView {
     private(set) lazy var renderer = UIKitLayoutRenderer(attachments: controller.attachments)
     let scrollObserver = UIKitScrollObserver()
     private(set) lazy var accessibilityTree = UIKitAccessibilityTree(textView: self)
+    /// Shows the context menus for items such as links and images, or `nil` as long as there is no need for one.
+    var itemMenu: UIKitItemMenu?
     #if os(tvOS)
     var focusItems: [UIKitFocusItem.Position: UIKitFocusItem] = [:]
     private(set) lazy var focusEdges = [UIKitFocusEdge(.left, of: self), UIKitFocusEdge(.right, of: self)]
@@ -114,19 +116,30 @@ public final class MarkdownTextView: UIView {
     private var scrollAnchor: ScrollAnchor?
     private var isLayingOut = false
 
+    #if os(tvOS)
+    /// How far the background of the focused text reaches beyond it.
+    static let itemHighlightMargin = CGSize(width: 10, height: 6)
+    #else
+    /// How far the background of a touched link reaches beyond its text.
+    static let itemHighlightMargin = CGSize(width: 3, height: 1)
+    #endif
+
     /// The areas behind the text: a selection that the system does not show, and the touched link.
     private var interactionHighlights: [SolidArea] {
         var areas: [SolidArea] = []
+        let margin = Self.itemHighlightMargin
         #if os(tvOS)
         let showsSelection = true
         areas += (focusedItem?.highlightedFrames ?? []).map {
-            SolidArea(frame: $0.insetBy(dx: -10, dy: -6), color: .label.withAlphaComponent(0.15), cornerRadius: 10)
+            let frame = $0.insetBy(dx: -margin.width, dy: -margin.height)
+            return SolidArea(frame: frame, color: .label.withAlphaComponent(0.15), cornerRadius: 10)
         }
         #else
         let showsSelection = !isSystemShowingSelection
         if let pressedLink {
             areas += controller.layout.textRects(for: pressedLink.range).map {
-                SolidArea(frame: $0.insetBy(dx: -3, dy: -1), color: .systemFill, cornerRadius: 5)
+                let frame = $0.insetBy(dx: -margin.width, dy: -margin.height)
+                return SolidArea(frame: frame, color: .systemFill, cornerRadius: 5)
             }
         }
         #endif

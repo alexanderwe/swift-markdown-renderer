@@ -6,6 +6,7 @@ enum Screen: String, Identifiable, Hashable {
     case chat
     case longList = "long-list"
     case selection
+    case contextMenus = "context-menus"
     #if !os(tvOS)
     case find
     #endif
@@ -15,9 +16,9 @@ enum Screen: String, Identifiable, Hashable {
 
     #if os(tvOS)
     /// There is no text selection on tvOS, and entering text with a remote is tedious.
-    static let features: [Screen] = [.gallery, .chat, .longList, .customization, .platformViews]
+    static let features: [Screen] = [.gallery, .chat, .longList, .contextMenus, .customization, .platformViews]
     #else
-    static let features: [Screen] = [.gallery, .chat, .longList, .selection, .find, .customization, .platformViews]
+    static let features: [Screen] = [.gallery, .chat, .longList, .selection, .contextMenus, .find, .customization, .platformViews]
     #endif
 
     var id: Self { self }
@@ -28,6 +29,7 @@ enum Screen: String, Identifiable, Hashable {
         case .chat: "Chat"
         case .longList: "Long List"
         case .selection: "Selection"
+        case .contextMenus: "Context Menus"
         #if !os(tvOS)
         case .find: "Find"
         #endif
@@ -47,6 +49,7 @@ enum Screen: String, Identifiable, Hashable {
         case .chat: "bubble.left.and.bubble.right"
         case .longList: "list.bullet"
         case .selection: "selection.pin.in.out"
+        case .contextMenus: "contextualmenu.and.cursorarrow"
         #if !os(tvOS)
         case .find: "magnifyingglass"
         #endif
@@ -62,6 +65,7 @@ enum Screen: String, Identifiable, Hashable {
         case .chat: ChatScreen()
         case .longList: LongListScreen()
         case .selection: SelectionScreen()
+        case .contextMenus: ContextMenusScreen()
         #if !os(tvOS)
         case .find: FindScreen()
         #endif

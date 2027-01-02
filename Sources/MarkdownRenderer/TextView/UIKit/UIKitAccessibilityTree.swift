@@ -201,9 +201,22 @@ final class UIKitTextElement: UIAccessibilityElement {
         set {}
     }
 
+    /// An image is also a button if a tap on it does something, which can change at any time.
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get {
+            let isButton = text.isImage && text.link == nil && textView?.hasPrimaryAction(forImageAt: text.range.location) == true
+            return isButton ? super.accessibilityTraits.union(.button) : super.accessibilityTraits
+        }
+        set { super.accessibilityTraits = newValue }
+    }
+
     #if !os(tvOS)
     override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
-        get { playbackAction + (textView?.menuAccessibilityActions(for: text.range) ?? []) }
+        get {
+            guard let textView else { return [] }
+            return playbackAction + textView.itemAccessibilityActions(in: text.range) + textView
+                .menuAccessibilityActions(for: text.range)
+        }
         set {}
     }
     #endif
@@ -230,18 +243,21 @@ final class UIKitTextElement: UIAccessibilityElement {
         super.init(accessibilityContainer: container)
         accessibilityAttributedLabel = text.label
         accessibilityValue = text.value
-        accessibilityTraits = text.link == nil ? .staticText : .link
-        if text.isHeading { accessibilityTraits.insert(.header) }
+        // Changing the property itself would also store that an image is a button now.
+        var traits: UIAccessibilityTraits = text.link == nil ? .staticText : .link
+        if text.isHeading { traits.insert(.header) }
         if text.isImage {
-            accessibilityTraits.insert(.image)
-            accessibilityTraits.remove(.staticText)
+            traits.insert(.image)
+            traits.remove(.staticText)
         }
+        accessibilityTraits = traits
     }
 
     // MARK: - Methods
     override func accessibilityActivate() -> Bool {
-        guard let link = text.link, let textView else { return false }
-        textView.open(UnitLink(destination: link, range: text.range))
+        guard let textView else { return false }
+        guard let link = text.link else { return text.isImage && textView.activateImage(at: text.range.location) }
+        textView.activate(UnitLink(destination: link, range: text.range))
         return true
     }
 

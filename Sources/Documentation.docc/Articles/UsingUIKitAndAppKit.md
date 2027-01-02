@@ -35,6 +35,10 @@ final class NoteController: MarkdownTextViewDelegate {
 }
 ```
 
+### Add menus and actions to parts of a text
+
+Your delegate can also provide a context menu for parts of a text, such as a link or an image, and do something of its own when someone taps them, for example show an image in full size. <doc:AddingMenusAndActions> contains examples for both frameworks.
+
 ### Change the selection menu
 
 To remove system commands such as Share, set ``/MarkdownRenderer/MarkdownTextView/removedMenuCommands``. To add your own commands, implement the menu method of your delegate, which works like the one in `UITextViewDelegate` or `NSTextViewDelegate`. <doc:ExtendingTheSelectionMenu> shows both.

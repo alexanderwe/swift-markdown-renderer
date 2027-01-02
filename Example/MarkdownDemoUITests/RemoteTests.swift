@@ -34,6 +34,41 @@ final class RemoteTests: XCTestCase {
         XCTAssertNotEqual(code.screenshot().pngRepresentation, start, "The focus cannot leave the code")
     }
 
+    func testLongPressOpensMenuOfFocusedItem() {
+        app.launchArguments = ["-screen", "context-menus"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts.matching(labelContains("This sentence")).firstMatch.waitForExistence(timeout: 10))
+        // From the menu into the page, and then from the heading to the first link.
+        press(.right)
+        XCUIRemote.shared.press(.select, forDuration: 1.5)
+        XCTAssertFalse(command("Bookmark").waitForExistence(timeout: 2), "A heading has no menu")
+        press(.down)
+        XCUIRemote.shared.press(.select, forDuration: 1.5)
+        XCTAssertTrue(command("Open Link").waitForExistence(timeout: 3))
+        // The details in the preview arrive after two seconds.
+        sleep(3)
+        takeScreenshot(named: "remote-link-menu")
+        press(.select)
+        XCTAssertTrue(
+            app.staticTexts.matching(labelContains("Added https://example.com")).firstMatch
+                .waitForExistence(timeout: 3),
+        )
+
+        press(.down)
+        XCUIRemote.shared.press(.select, forDuration: 1.5)
+        XCTAssertTrue(command("Use as Background").waitForExistence(timeout: 3))
+        XCTAssertFalse(command("Bookmark").exists)
+        takeScreenshot(named: "remote-image-menu")
+    }
+
+    private func labelContains(_ text: String) -> NSPredicate {
+        NSPredicate(format: "label CONTAINS %@", text)
+    }
+
+    private func command(_ title: String) -> XCUIElement {
+        app.cells.containing(NSPredicate(format: "label == %@", title)).firstMatch
+    }
+
     private func press(_ button: XCUIRemote.Button, count: Int = 1) {
         for _ in 0 ..< count { XCUIRemote.shared.press(button) }
         // Wait for the end of the animations.

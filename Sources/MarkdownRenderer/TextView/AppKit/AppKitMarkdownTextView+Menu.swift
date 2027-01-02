@@ -46,19 +46,12 @@ extension MarkdownTextView {
         // An app can provide its own menu.
         guard menu == nil else { return super.menu(for: event) }
         let point = convert(event.locationInWindow, from: nil)
+        if let menu = contextMenu(for: textItems(at: point)) { return menu }
         let menu = NSMenu()
         // AppKit adds them when the menu opens.
         menu.automaticallyInsertsWritingToolsItems = !removedMenuCommands.contains(.writingTools)
-        if let link = controller.layout.link(at: point), let url = link.url {
-            if canOpenLinks {
-                menu.addItem(ActionItem(.systemText("Open Link")) { [weak self] in self?.open(link) })
-            }
-            menu.addItem(ActionItem(.systemText("Copy Link")) { [pasteboard] in
-                pasteboard.clearContents()
-                pasteboard.writeObjects([url as NSURL])
-                pasteboard.setString(link.destination, forType: .string)
-            })
-        }
+        // This menu already has a command that shares the text.
+        controller.layout.link(at: point).map { linkItems(for: $0, excluding: .share).forEach(menu.addItem) }
         if isSelectable {
             // Like in other text views, the commands refer to the word under the pointer.
             if !(selectedRange.map { navigator.contains(point, in: $0) } ?? false) {
@@ -69,6 +62,62 @@ extension MarkdownTextView {
         guard let delegate else { return menu.items.isEmpty ? super.menu(for: event) : menu }
         let result = delegate.markdownTextView(self, menu: menu, for: event, at: navigator.character(at: point))
         return result?.items.isEmpty == true ? super.menu(for: event) : result
+    }
+
+    /// The commands for a link, or an empty array if it has no valid address.
+    func linkItems(for link: UnitLink, excluding excludedCommands: MarkdownLinkCommands.Commands = []) -> [NSMenuItem] {
+        guard let url = link.url else { return [] }
+        let openItem = ActionItem(.systemText("Open Link")) { [weak self] in self?.open(link) }
+        openItem.identifier = .markdownOpenLink
+        let copyItem = ActionItem(.systemText("Copy Link")) { [pasteboard] in
+            pasteboard.clearContents()
+            pasteboard.writeObjects([url as NSURL])
+            pasteboard.setString(link.destination, forType: .string)
+        }
+        copyItem.identifier = .markdownCopyLink
+        var items: [NSMenuItem] = []
+        if canOpenLinks, !excludedCommands.contains(.open) { items.append(openItem) }
+        if !excludedCommands.contains(.copy) { items.append(copyItem) }
+        if !excludedCommands.contains(.share) {
+            let shareItem = NSSharingServicePicker(items: [url]).standardShareMenuItem
+            shareItem.identifier = .markdownShareLink
+            items.append(shareItem)
+        }
+        return items
+    }
+
+    /// The menu of the app for the first item that has one. It does not refer to the selection, which therefore stays as it is.
+    func contextMenu(for items: [AnyMarkdownTextItem]) -> NSMenu? {
+        guard let delegate else { return nil }
+        for item in items {
+            var suggestedItems: [NSMenuItem] = []
+            if case let .link(link) = item.content {
+                let link = UnitLink(destination: link.destination, range: item.range)
+                suggestedItems = linkItems(for: link)
+            }
+            if let menu = delegate.markdownTextView(self, menuFor: item, suggestedItems: suggestedItems), !menu.items.isEmpty {
+                // They would refer to the selected text, and not to the item.
+                menu.automaticallyInsertsWritingToolsItems = false
+                return menu
+            }
+        }
+        return nil
+    }
+
+    /// Shows the menu of the app for the item at a position in the text, for assistive technologies.
+    ///
+    /// - Returns: `false` if there is none.
+    func showItemMenu(at offset: Int) -> Bool {
+        guard contextMenu(for: textItems(at: offset)) != nil else { return false }
+        // The menu stays open until somebody chooses a command, but the assistive technology expects an answer at once.
+        RunLoop.main.perform { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let menu = self.contextMenu(for: self.textItems(at: offset)) else { return }
+                let frame = self.controller.layout.textRects(for: NSRange(location: offset, length: 1)).first ?? .zero
+                menu.popUp(positioning: nil, at: CGPoint(x: frame.minX, y: frame.maxY), in: self)
+            }
+        }
+        return true
     }
 
     /// Shows the menu for a text, as if somebody had selected it and clicked on it.

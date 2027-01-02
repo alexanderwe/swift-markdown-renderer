@@ -13,6 +13,8 @@ You need version 26 or later of each platform.
 | Text selection and copying | Yes | Yes | No | No |
 | Custom commands in the selection menu | Yes | Yes | No | No |
 | Removing system commands from the selection menu | Yes | Yes | No | No |
+| Context menus for parts of a text, such as links | Yes, with a preview | Yes, without a preview | With the remote and a preview, but not for images within a line of text | No |
+| Your own actions for taps on parts of a text | Yes | Yes | With the remote, but not for images within a line of text | Yes, but not for images within a line of text |
 | Highlights, and scrolling to them | Yes | Yes | Yes | No |
 | System find bar | With your own `UIFindInteraction` | If the view is the document view of its scroll view | No | No |
 | Wide tables scroll sideways | Yes | Yes | With the remote | Yes |

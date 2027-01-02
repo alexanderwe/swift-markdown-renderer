@@ -10,6 +10,7 @@ A sample app for iOS, iPadOS, macOS, tvOS, visionOS and watchOS. It shows every 
 | Chat | An answer that arrives piece by piece, with several animations for new text. The history can have 10,000 messages | `ChatScreen`, `StreamingReply` |
 | Long List | One document with up to 10,000 list items | `LongListScreen` |
 | Selection | Selecting text from code, reading the current selection, and adding your own commands to its menu. Not on tvOS | `SelectionScreen` |
+| Context Menus | Your own commands and a preview for links and images, a menu of their own for email addresses, a message that has a menu as well, and actions for a tap | `ContextMenusScreen` |
 | Find | Finding text in a whole conversation, even in messages that aren't on screen, with several colors and shapes for the highlights. Not on tvOS | `FindScreen`, `HighlightOptions` |
 | Customization | Everything you can change: themes, table and code block styles, code colors, streaming animations, highlights, the selection menu, links and images, plus custom views for a `chart` code block and the HTML element `details`. The options open in an inspector, or in a sheet on iPhone | `CustomizationScreen`, `CustomizationOptions`, `HighlightOptions`, `ChartBlock`, `DetailsBlock` |
 | UIKit or AppKit | The SwiftUI view in the cells of a table view, and `MarkdownTextView` with Auto Layout, a delegate, a command in the menu for selected text and, on iOS, the find bar of the system | `MessageTable`, `TextViewExample`, `TextFindSession` |
@@ -31,7 +32,7 @@ To run the app on a device, select your own team under *Signing & Capabilities*.
 
 With launch arguments, you can jump straight to a screen, for example to take screenshots with a script:
 
-- `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `find`, `customization`, `platform-views` or `performance`.
+- `-screen <name>` opens a screen: `gallery`, `chat`, `long-list`, `selection`, `context-menus`, `find`, `customization`, `platform-views` or `performance`.
 - `-screen gallery -page <name>` opens a page of the gallery, such as `code-blocks` or `long-answer`. The names are the raw values of `GalleryPage` and `TestDocument`. The watchOS app only needs `-page`. On tvOS, the list stays visible behind a page that was opened this way.
 - `-screen find -query <text>` searches for a text right away.
 - `-screen customization -highlights <name>` highlights some words: `Automatic`, `Prominent` or `Custom`.

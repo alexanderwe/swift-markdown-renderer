@@ -41,6 +41,7 @@ final class ScreenTests: XCTestCase {
         app.launch()
         for (screen, title) in [
             ("gallery", "Gallery"), ("chat", "Chat"), ("long-list", "Long List"), ("selection", "Selection"),
+            ("context-menus", "Context Menus"),
             ("find", "Find"), ("customization", "Customization"), ("platform-views", "UIKit"), ("performance", "Performance Lab"),
         ] {
             let row = app.descendants(matching: .any)["screen-\(screen)"].firstMatch

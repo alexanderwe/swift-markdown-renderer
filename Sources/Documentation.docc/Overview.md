@@ -60,6 +60,10 @@ Two features are off by default. Enable them with package traits:
 - <doc:HighlightingText>
 - <doc:ExtendingTheSelectionMenu>
 
+### Menus and actions
+
+- <doc:AddingMenusAndActions>
+
 ### Modules
 
 The library has two public modules. Import `MarkdownRenderer`, which also gives you everything from `MarkdownRendererCore`.

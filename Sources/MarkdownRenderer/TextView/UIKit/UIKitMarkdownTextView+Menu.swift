@@ -10,6 +10,23 @@ extension MarkdownTextView {
         let menu = delegate?.markdownTextView(self, editMenuForTextIn: range, suggestedActions: [])
         return menu?.children.flatMap { $0.accessibilityActions(in: []) } ?? []
     }
+
+    /// The actions for an item, for VoiceOver: those in its context menu, and the primary one of an image between words.
+    ///
+    /// An image between words has no element of its own, so its actions belong to the text around it. With several images or
+    /// links in a text, nobody would know which one an action refers to.
+    func itemAccessibilityActions(in range: NSRange) -> [UIAccessibilityCustomAction] {
+        guard delegate != nil, range.length > 0 else { return [] }
+        var items = textItems(at: range.location).filter { NSIntersectionRange($0.range, range) == range }
+        var actions: [UIAccessibilityCustomAction] = []
+        if items.isEmpty, let image = document.onlyImage(in: range) {
+            items = textItems(at: image.range.location)
+            if let action = onlyImageAction(in: range) {
+                actions.append(UIAccessibilityCustomAction(name: action.name) { _ in action.perform() })
+            }
+        }
+        return actions + (contextMenu(for: items)?.menu.children.flatMap { $0.accessibilityActions(in: []) } ?? [])
+    }
 }
 
 @MainActor
@@ -60,7 +77,8 @@ extension UIMenuElement {
             return menu.children.flatMap { $0.accessibilityActions(in: path) }
         }
         guard let action = self as? UIAction, action.attributes.isDisjoint(with: [.disabled, .hidden]) else { return [] }
-        let name = (path + [action.title]).joined(separator: ", ")
+        let state = action.state == .on ? [String(localized: "Checked", bundle: .module)] : []
+        let name = (path + [action.title] + state).joined(separator: ", ")
         let result = UIAccessibilityCustomAction(name: name, image: action.image) { _ in
             action.performWithSender(nil, target: nil)
             return true

@@ -69,7 +69,9 @@ public enum MarkdownImageError: Error {
 /// An image together with its scale. The images of a ``MarkdownRemoteImageLoader`` can also be animated.
 public struct MarkdownLoadedImage: Sendable {
     // MARK: - Public Properties
-    /// The pixels. For an animated image, this is the first frame.
+    /// The pixels.
+    ///
+    /// For an animated image, a loader provides the first frame. In a ``MarkdownTextItem``, this is the frame that was visible.
     public let cgImage: CGImage
 
     /// The number of pixels per point.
@@ -77,6 +79,12 @@ public struct MarkdownLoadedImage: Sendable {
 
     /// The other frames, if there are some.
     var animation: ImageAnimation?
+
+    /// Whether the image moves.
+    ///
+    /// This is `false` for a file with several frames if only the first one was loaded, because the image is too large or
+    /// ``MarkdownRemoteImageLoader/loadsAnimations`` is turned off.
+    public var isAnimated: Bool { animation != nil }
 
     /// The size in points.
     public var size: CGSize {

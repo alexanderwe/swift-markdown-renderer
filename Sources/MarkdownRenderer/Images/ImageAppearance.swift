@@ -41,22 +41,3 @@ extension MarkdownLink {
         URL(string: destination)?.host() ?? destination
     }
 }
-
-extension [MarkdownInline] {
-    /// Whether there are images and no text around them.
-    var containsOnlyImages: Bool {
-        var hasImage = false
-        for inline in self {
-            switch inline {
-            case .image: hasImage = true
-            case .softBreak, .lineBreak: break
-            case let .text(text) where text.allSatisfy(\.isWhitespace): break
-            case let .link(link) where link.content.containsOnlyImages: hasImage = true
-            case let .emphasis(children) where children.containsOnlyImages: hasImage = true
-            case let .strong(children) where children.containsOnlyImages: hasImage = true
-            default: return false
-            }
-        }
-        return hasImage
-    }
-}

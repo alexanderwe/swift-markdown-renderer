@@ -93,9 +93,15 @@ struct CarefulView: View {
 }
 ```
 
+A link can also stand for something in your app and not for an address, for example an order. Your own action then fits better than `openURL`, because it receives the whole link, see <doc:AddingMenusAndActions>.
+
 Be especially careful with links to files and to file servers, such as `smb` addresses. They can start any app on a Mac or connect it to a stranger's server.
 
 In UIKit and AppKit, your delegate decides about each link, see <doc:UsingUIKitAndAppKit>.
+
+These rules only apply to links that the library opens. If your app has its own action for a tap on a link or a command in its context menu, you receive the address as it is written in the text, so check it before you open it. This is also important for links with a scheme of your own, such as `myapp:order/42`, because anyone can write them. Look up what such a link refers to, and ask before you do something that can't be undone.
+
+A preview that loads the page behind a link has the same risk as an image from the internet: the server finds out that someone is reading the text. See <doc:AddingMenusAndActions>.
 
 ### Built-in limits
 

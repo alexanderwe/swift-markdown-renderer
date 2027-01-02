@@ -97,6 +97,7 @@ final class UIKitCellElement: UIAccessibilityElement {
                 UIAccessibilityCustomAction(name: link.label.string) { [weak self] _ in self?.open(link) ?? false }
             }
             #if !os(tvOS)
+            actions += textView?.itemAccessibilityActions(in: links.count == 1 ? links[0].range : segment.textRange) ?? []
             actions += textView?.menuAccessibilityActions(for: segment.textRange) ?? []
             #endif
             return actions
@@ -150,7 +151,7 @@ final class UIKitCellElement: UIAccessibilityElement {
 
     private func open(_ text: AccessibilityText) -> Bool {
         guard let link = text.link, let textView else { return false }
-        textView.open(UnitLink(destination: link, range: text.range))
+        textView.activate(UnitLink(destination: link, range: text.range))
         return true
     }
 }

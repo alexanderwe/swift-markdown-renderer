@@ -134,6 +134,16 @@ final class AttachmentController {
         }
     }
 
+    /// The image as it is on screen, or `nil` if it is not in memory.
+    func loadedImage(for source: UnitAttachment.Source) -> MarkdownLoadedImage? {
+        guard let key = key(for: source), case let .image(pixels, playback) = store.currentPixels(for: key),
+              let width = store.metrics(for: key)?.size.width, width > 0 else { return nil }
+        // The frames of an animated image can have another number of pixels than the first one, but the size stays the same.
+        var image = MarkdownLoadedImage(cgImage: pixels, scale: CGFloat(pixels.width) / width)
+        image.animation = playback?.animation
+        return image
+    }
+
     // MARK: Sizes
     /// Returns all sizes that are known. Renders formulas that are probably visible if there is time for it.
     ///

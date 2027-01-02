@@ -15,7 +15,7 @@ MarkdownView(message.text)
     }
 ```
 
-You create a ``/MarkdownRenderer/MarkdownMenuButton`` like a `Button`, and group commands in a submenu with a ``/MarkdownRenderer/MarkdownMenu``. These types aren't views, because iOS can't show SwiftUI views in this menu.
+You create a ``/MarkdownRenderer/MarkdownMenuButton`` like a `Button`, a ``/MarkdownRenderer/MarkdownMenuToggle`` like a `Toggle`, and a ``/MarkdownRenderer/MarkdownMenuShareLink`` like a `ShareLink`. To group commands, put them in a ``/MarkdownRenderer/MarkdownMenuSection`` or in a submenu with a ``/MarkdownRenderer/MarkdownMenu``. These types aren't views, because iOS can't show SwiftUI views in this menu.
 
 The closure runs every time the menu opens, so your commands can depend on the selection and on the state of your app:
 
@@ -40,6 +40,8 @@ The closure runs every time the menu opens, so your commands can depend on the s
 ```
 
 An iPhone only has room for one or two of your commands before people have to expand the menu. Put the most important one first and keep the titles short. Images only appear in the expanded menu, and macOS 27 usually hides them.
+
+To offer commands for a part of the text that isn't selected, such as a link or an image, add a context menu, see <doc:AddingMenusAndActions>.
 
 ### Remove system commands
 
@@ -153,6 +155,9 @@ On iOS, VoiceOver moves from paragraph to paragraph and doesn't select text. Ins
 ### Creating a menu
 
 - ``/MarkdownRenderer/MarkdownMenuButton``
+- ``/MarkdownRenderer/MarkdownMenuToggle``
+- ``/MarkdownRenderer/MarkdownMenuShareLink``
+- ``/MarkdownRenderer/MarkdownMenuSection``
 - ``/MarkdownRenderer/MarkdownMenu``
 - ``/MarkdownRenderer/MarkdownTextSelection``
 - ``/MarkdownRenderer/MarkdownMenuBuilder``

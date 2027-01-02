@@ -6,21 +6,31 @@ import SwiftUI
 struct StackedImages: View {
     // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
+    @Environment(\.stackedItems) private var items
+    @Environment(\.markdownImageLoader) private var loader
 
     // MARK: - State Properties
     @ScaledMetric private var firstBaseline: CGFloat = 13
 
     // MARK: - Public Properties
     let inlines: [MarkdownInline]
+    /// The position of the first image in the text of the document.
+    var offset = 0
 
     // MARK: - Subviews
     var body: some View {
         VStack(alignment: .leading, spacing: theme.blockSpacing / 2) {
-            ForEach(Array(inlines.linkedImages().enumerated()), id: \.offset) { _, image in
+            ForEach(inlines.linkedImages(from: offset), id: \.offset) { image in
                 if let link = image.link {
+                    let destination = StackedItems.destination(of: link)
                     Link(destination: link) { StackedImage(image: image.image) }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(image.image.label.isEmpty ? link.host() ?? link.absoluteString : image.image.label)
+                        .accessibilityLabel(
+                            image.image.label.isEmpty ? destination.host() ?? destination.absoluteString : image.image.label,
+                        )
+                } else if let action = items?.action(forImageAt: image.offset, loader: loader) {
+                    Button(action: action) { StackedImage(image: image.image) }
+                        .buttonStyle(.plain)
                 } else {
                     StackedImage(image: image.image)
                         .accessibilityHidden(image.image.label.isEmpty)
@@ -33,12 +43,17 @@ struct StackedImages: View {
 }
 
 extension [MarkdownInline] {
-    fileprivate func linkedImages(link: URL? = nil) -> [(image: MarkdownImage, link: URL?)] {
-        flatMap { inline -> [(image: MarkdownImage, link: URL?)] in
-            switch inline {
-            case let .image(image): [(image, link)]
-            case let .link(link): link.content.linkedImages(link: URL(string: link.destination))
-            case let .emphasis(children), let .strong(children): children.linkedImages(link: link)
+    /// The images with their positions in the text of the document.
+    ///
+    /// - Parameter start: The position of the first element.
+    fileprivate func linkedImages(from start: Int, link: URL? = nil) -> [(image: MarkdownImage, link: URL?, offset: Int)] {
+        var position = start
+        return flatMap { inline -> [(image: MarkdownImage, link: URL?, offset: Int)] in
+            defer { position += inline.renderedText.utf16.count }
+            return switch inline {
+            case let .image(image): [(image, link, position)]
+            case let .link(link): link.content.linkedImages(from: position, link: URL(string: link.destination))
+            case let .emphasis(children), let .strong(children): children.linkedImages(from: position, link: link)
             default: []
             }
         }

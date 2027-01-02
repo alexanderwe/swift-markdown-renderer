@@ -35,7 +35,7 @@ struct StackedSegment: View {
     @ViewBuilder private var content: some View {
         switch segment.content {
         case let .paragraph(inlines) where inlines.containsOnlyImages:
-            StackedImages(inlines: inlines)
+            StackedImages(inlines: inlines, offset: segment.textRange.location)
         case let .paragraph(inlines):
             text(inlines, font: bodyFont)
                 .foregroundStyle(textColor)

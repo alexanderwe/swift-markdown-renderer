@@ -31,15 +31,23 @@ extension MarkdownTextView {
         }
         let item = context.nextFocusedItem as? UIKitFocusItem
         focusedItem = item?.textView === self ? item : nil
+        if focusedItem != nil { prepareForItemMenus() }
         if let link = focusedItem?.link { controller.scrollContent(toShow: link.range) }
     }
 
     override public func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        if presses.contains(where: { $0.type == .select }), let link = focusedItem?.link {
-            open(link)
-        } else {
-            super.pressesEnded(presses, with: event)
-        }
+        // A tap on an image that is a link belongs to the link, which is the last item.
+        if presses.contains(where: { $0.type == .select }), let item = focusedTextItems.last, activate(item) { return }
+        super.pressesEnded(presses, with: event)
+    }
+
+    /// The link with the focus and the image in it, or the image in a block that contains nothing else.
+    var focusedTextItems: [AnyMarkdownTextItem] {
+        guard let focusedItem else { return [] }
+        if let link = focusedItem.link { return textItems(at: link.range.location) }
+        guard let index = controller.layout.unitIndex(forTextOffset: focusedItem.position.offset) else { return [] }
+        let range = controller.layout.units[index].segment.textRange
+        return range.length == 1 ? textItems(at: range.location) : []
     }
 
     private func focusItems(in unit: LayoutUnit, near rect: CGRect) -> [UIKitFocusItem] {

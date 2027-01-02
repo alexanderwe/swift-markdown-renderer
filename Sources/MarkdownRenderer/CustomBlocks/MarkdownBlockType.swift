@@ -52,6 +52,8 @@ extension MarkdownBlockType where Content == MarkdownTable {
 
 extension MarkdownBlockType where Content == MarkdownImage {
     /// The images on a line of their own. Images that are links or next to other images are not included.
+    ///
+    /// To add a context menu or an action to all images, see ``MarkdownItemType/image``.
     public static var image: Self {
         Self(kind: .image) { $0.first?.content.image }
     }

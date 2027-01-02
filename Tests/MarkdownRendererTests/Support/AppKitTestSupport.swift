@@ -14,6 +14,21 @@ final class TestWindow: NSWindow {
     override var isKeyWindow: Bool { isActive }
     override var occlusionState: NSWindow.OcclusionState { isUncovered ? .visible : [] }
     override var canBecomeKey: Bool { true }
+
+    private var postedEvents: [NSEvent] = []
+
+    /// The tests run without an app. Reading from its queue of events would end the process, and the tests would seem to pass.
+    override func postEvent(_ event: NSEvent, atStart: Bool) {
+        postedEvents.insert(event, at: atStart ? 0 : postedEvents.count)
+    }
+
+    override func nextEvent(
+        matching mask: NSEvent.EventTypeMask, until _: Date?, inMode _: RunLoop.Mode, dequeue: Bool,
+    ) -> NSEvent? {
+        guard let index = postedEvents.firstIndex(where: { mask.contains(NSEvent.EventTypeMask(type: $0.type)) })
+        else { return nil }
+        return dequeue ? postedEvents.remove(at: index) : postedEvents[index]
+    }
 }
 
 enum TestScrollBars {

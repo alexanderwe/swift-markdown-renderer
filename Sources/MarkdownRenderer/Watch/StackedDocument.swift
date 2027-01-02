@@ -8,6 +8,7 @@ struct StackedDocument: View {
     // MARK: - Environment Properties
     @Environment(\.markdownTheme) private var theme
     @Environment(\.markdownBlockViews) private var blockViews
+    @Environment(\.markdownItemActions) private var itemActions
     @Environment(\.font) private var font
     @Environment(\.fontResolutionContext) private var fontContext
     @Environment(\.lineSpacing) private var lineSpacing
@@ -56,21 +57,29 @@ struct StackedDocument: View {
 
     private func rowViews(_ rows: [StackedRow], customBlocks: [CustomBlock], fillsWidth: Bool) -> some View {
         let customBlocks = Dictionary(uniqueKeysWithValues: customBlocks.map { ($0.id, $0) })
+        let items = itemActions.isEmpty ? nil : StackedItems(document: document, actions: itemActions)
         return ForEach(rows) { row in
-            StackedRowView(row: row, customView: customBlocks[row.id].flatMap { blockViews.view(for: $0, in: document)?.body })
-                .frame(
-                    maxWidth: fillsWidth ? .infinity : nil,
-                    alignment: Alignment(horizontal: alignment.horizontal, vertical: .top),
-                )
-                .environment(\.layoutDirection, row.isRightToLeft ? .rightToLeft : .leftToRight)
+            StackedRowView(
+                row: row,
+                items: items,
+                customView: customBlocks[row.id].flatMap { blockViews.view(for: $0, in: document)?.body },
+            )
+            .frame(
+                maxWidth: fillsWidth ? .infinity : nil,
+                alignment: Alignment(horizontal: alignment.horizontal, vertical: .top),
+            )
+            .environment(\.layoutDirection, row.isRightToLeft ? .rightToLeft : .leftToRight)
         }
     }
 }
 
 extension OpenURLAction {
     /// Returns an action that only opens links if the app allows it, like the views of the other platforms do.
-    func asking(_ permission: MarkdownLinkPermission?) -> OpenURLAction {
-        OpenURLAction { url in
+    ///
+    /// - Parameter items: Knows the links that do something else.
+    func asking(_ permission: MarkdownLinkPermission?, items: StackedItems? = nil) -> OpenURLAction {
+        OpenURLAction { tappedURL in
+            guard let url = items.map({ $0.performAction(for: tappedURL) }) ?? tappedURL else { return .handled }
             guard let permission else {
                 Hint.links.show()
                 return .discarded
@@ -207,6 +216,8 @@ struct StackedRowView: View {
 
     // MARK: - Public Properties
     let row: StackedRow
+    /// The actions of the app for links and images.
+    var items: StackedItems?
     /// The view of the app that replaces the segment.
     var customView: AnyView?
 
@@ -218,9 +229,10 @@ struct StackedRowView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .environment(\.markdownBlockViews, CustomBlockViews())
         } else {
-            StackedSegment(segment: row.segment, isQuoted: row.isQuoted, code: row.code)
+            StackedSegment(segment: items?.marking(row.segment) ?? row.segment, isQuoted: row.isQuoted, code: row.code)
                 // The permission is about the text. The app knows itself which links its own views contain.
-                .environment(\.openURL, openURL.asking(linkPermission))
+                .environment(\.openURL, openURL.asking(linkPermission, items: items))
+                .environment(\.stackedItems, items)
         }
     }
 
